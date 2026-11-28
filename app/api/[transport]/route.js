@@ -196,7 +196,7 @@ const archivesUnavailable = (query, why, state, portal) => {
   const rec = process.env.ARCHIVES_API_KEY ? '' : '\n· 참고: 서버에 ARCHIVES_API_KEY가 없어 자동 조회가 꺼져 있습니다.';
   return `국가기록원 '${query}' — 일시 조회 불가(외부 기관 점검)\n`
     + `· 상태: ${stateLine}\n`
-    + `· 원인: ${why}. data.go.kr 게이트웨이와 우리 서버 설정은 정상입니다 — 서비스키 재발급·호출방식 변경으로는 풀리지 않고 기관 복구에 달려 있습니다.${rec}\n`
+    + `· 원인: ${why} — data.go.kr 게이트웨이와 우리 서버 설정은 정상입니다. 서비스키 재발급·호출방식 변경으로는 풀리지 않고 기관 복구에 달려 있습니다.${rec}\n`
     + `· 의미: '0건'이 아닙니다 — 이 기관에 기록이 없다는 뜻이 아닙니다(확정 0건과 구분해 표시).\n`
     + `· 지금 할 수 있는 것:\n`
     + `  ① 기관 복구 후 같은 질의로 재호출: archives_search(query='${query}')\n`
@@ -3202,7 +3202,7 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
         const xml = await gtext(api);
         if (!xml.includes('searchError') && !xml.includes('<item>') && /<total>\s*0\s*<\/total>/.test(xml)) return text(`국가기록원 '${query}' — 0건(API 정상 응답). 띄어쓰기·다른 표기(예: '한일협정 조인', '한일회담')로 재검색하거나 포털: ${portal}`); // v1.96.4: 0건을 API 오류로 표기하던 문제
         if (xml.includes('searchError') || !xml.includes('<item>')) { // v3.59: 불명확한 'API 오류(코드 04)' 대신 구조화 안내 — 기관 포털이 '시스템 점검' 안내를 내는지 1회 확인해 상태·의미(0건 아님)·대체 경로를 함께 준다
-          const why = dataGoKrWhy(String(xml).split(key).join('***').split(sk).join('***')); // v2.99.5 인증키는 ***로 가림
+          const why = dataGoKrWhy(String(xml).split(key).join('***').split(sk).join('***')).split(' · ')[0]; // v2.99.5 인증키는 ***로 가림 · v3.59.1 코드·원인만 취하고 조치 문장은 아래 안내에서 한 번만 쓴다(중복 제거)
           return text(archivesUnavailable(query, why, await archivesPortalState(portal), portal));
         }
         const tot = xtag(xml, 'total') || '?';
