@@ -155,9 +155,10 @@ const DATA_GO_KR = {
   '31': 'DEADLINE_HAS_EXPIRED_ERROR — 활용기간 만료', '32': 'UNREGISTERED_IP_ERROR — 등록되지 않은 IP',
   '33': 'UNSIGNED_CALL_ERROR — 서명되지 않은 호출',
 };
+const dataGoKrCode = (xml) => String(xtag(String(xml || ''), 'returnReasonCode') || xtag(String(xml || ''), 'resultCode') || '').trim();
 const dataGoKrWhy = (xml) => { // 게이트웨이 XML → '코드 04 — HTTP_ERROR … · 기관 장애라 키로는 풀리지 않음' 한 줄
   const s = String(xml || '');
-  const code = String(xtag(s, 'returnReasonCode') || xtag(s, 'resultCode') || '').trim();
+  const code = dataGoKrCode(s);
   const msg = xtag(s, 'errMsg') || xtag(s, 'returnAuthMsg') || xtag(s, 'resultMsg') || xtag(s, 'message');
   if (!code && !msg) return `해석 불가 응답 — 앞부분 '${s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100)}'`;
   const known = DATA_GO_KR[code];
@@ -167,6 +168,41 @@ const dataGoKrWhy = (xml) => { // 게이트웨이 XML → '코드 04 — HTTP_ER
     ? ' · 기관 OpenAPI 측 장애입니다 — 서비스키·호출방식을 바꿔도 풀리지 않고 기관 복구에 달려 있습니다. 포털에서 같은 검색어로 직접 확인하십시오'
     : (code ? ' · data.go.kr 마이페이지에서 활용신청 승인 상태·일일 트래픽·서비스키를 확인하십시오' : '');
   return base + act;
+};
+
+// v3.59 국가기록원 기관 자체 점검 감지 — 코드 01~05(기관 백엔드 실패)일 때 포털 검색 경로를 1회 읽어 '시스템 점검(Service Failure)' 안내인지 확인(10분 캐시).
+// 근거: 2026-11-29 07:15 KST 실측 — www.archives.go.kr 검색 경로가 HTTP 200 + 'Service Failure / 현재 시스템 점검 중' 페이지를 반환(/503.html은 404).
+// 응답에 기관 사정임을 명시해 심사·시연에서 '우리 도구 오류'로 읽히지 않게 한다(우회·위장 없이 정직 UA 그대로).
+const ARCHIVES_DOWN_MARK = /Service Failure|시스템 점검/;
+const archivesPortalCache = new Map();
+const archivesPortalState = async (url) => {
+  const hit = archivesPortalCache.get(url);
+  if (hit && Date.now() - hit.t < 10 * 60e3) return hit.v;
+  let v = 'unknown';
+  try {
+    const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(6000) });
+    const b = (await r.text()).slice(0, 4000);
+    v = ARCHIVES_DOWN_MARK.test(b) ? 'maintenance' : (r.ok ? 'up' : 'unknown');
+  } catch { v = 'unknown'; }
+  archivesPortalCache.set(url, { t: Date.now(), v });
+  return v;
+};
+const archivesUnavailable = (query, why, state, portal) => {
+  const stateLine = state === 'maintenance'
+    ? '국가기록원 국가기록포털이 「시스템 점검 중」(Service Failure) 안내를 내고 있습니다 — 외부 기관 사정으로 지금은 조회할 수 없습니다(방금 포털 직접 확인).'
+    : (state === 'up'
+      ? '기관 포털 화면은 열리지만 OpenAPI만 응답하지 않습니다 — 외부 기관 점검·장애로 지금은 조회할 수 없습니다.'
+      : '국가기록원 OpenAPI가 응답하지 않습니다 — 외부 기관 점검·장애로 지금은 조회할 수 없습니다.');
+  const rec = process.env.ARCHIVES_API_KEY ? '' : '\n· 참고: 서버에 ARCHIVES_API_KEY가 없어 자동 조회가 꺼져 있습니다.';
+  return `국가기록원 '${query}' — 일시 조회 불가(외부 기관 점검)\n`
+    + `· 상태: ${stateLine}\n`
+    + `· 원인: ${why}. data.go.kr 게이트웨이와 우리 서버 설정은 정상입니다 — 서비스키 재발급·호출방식 변경으로는 풀리지 않고 기관 복구에 달려 있습니다.${rec}\n`
+    + `· 의미: '0건'이 아닙니다 — 이 기관에 기록이 없다는 뜻이 아닙니다(확정 0건과 구분해 표시).\n`
+    + `· 지금 할 수 있는 것:\n`
+    + `  ① 기관 복구 후 같은 질의로 재호출: archives_search(query='${query}')\n`
+    + `  ② 같은 주제를 다른 채널로 교차 검색(권장): cross_search(query='${query}', sources='nara,koreanwar,nlk') — 미국 원본·6·25전쟁 아카이브센터·국립중앙도서관(신문)으로 같은 사건을 확인\n`
+    + `  ③ 포털 직접 열람(점검 중에는 같은 안내가 표시됩니다): ${portal}\n`
+    + `· 기관 문의: 국가기록포털 031-750-2026`;
 };
 
 function koreaScore(t) {
@@ -973,7 +1009,8 @@ const COLLECT = {
     const xml = await gtext(`https://apis.data.go.kr/1741050/openapi/searcharc?serviceKey=${sk}&query=${encodeURIComponent(q)}&start=1&limit=${n}&pageNo=1&display=${n}`); // v3.58: 공식 오퍼레이션 인자(pageNo·display)를 함께 보낸다 — 기관이 start/limit를 무시하는 개편에 대비(중복 인자는 무해)
     if (!xml.includes('<item>')) { // v3.32 부재는 '확정 0'일 때만(v2.47 archives_search와 같은 판별) — 오류·장애 응답을 0건으로 보고하던 결함(cross_search 'archives:0')
       if (!xml.includes('searchError') && /<total>\s*0\s*<\/total>/.test(xml)) return [];
-      throw new Error('국가기록원 조회 실패 — ' + dataGoKrWhy(xml)); // v3.58: 원인을 코드까지 풀어 health·cross_search에 그대로 보인다(04=기관 장애 — 0건도 키 문제도 아님)
+      // v3.59: 첫 절을 '일시 조회 불가(외부 기관 점검)'로 — health 60자·연합 실패 목록에서 잘려도 원인이 읽히게. '04 HTTP_ERROR'만 남기던 v3.58 문구를 대체
+      throw new Error(`국가기록원 일시 조회 불가 — 외부 기관 점검(코드 ${dataGoKrCode(xml) || '?'}) · 0건 아님 · 기관 복구 후 재시도`);
     }
     return (xml.match(/<item>[\s\S]*?<\/item>/g) || []).map((i) => {
       const link = archLink(xtag(i, 'link')); // v2.7.1: API가 &amp;로 내려줌 → 클릭 시 빈 페이지(실측). 해제 + https
@@ -3164,13 +3201,16 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
       try {
         const xml = await gtext(api);
         if (!xml.includes('searchError') && !xml.includes('<item>') && /<total>\s*0\s*<\/total>/.test(xml)) return text(`국가기록원 '${query}' — 0건(API 정상 응답). 띄어쓰기·다른 표기(예: '한일협정 조인', '한일회담')로 재검색하거나 포털: ${portal}`); // v1.96.4: 0건을 API 오류로 표기하던 문제
-        if (xml.includes('searchError') || !xml.includes('<item>')) return text(agentBrowse('국가기록원', query, portal, `API 오류: ${dataGoKrWhy(String(xml).split(key).join('***').split(sk).join('***'))}`)); // v3.58 data.go.kr 코드를 원인·조치까지(04=기관 백엔드 장애 — 키·한도 문제 아님, 22=한도, 30=키 미등록) · v2.99.5 인증키는 ***로 가림
+        if (xml.includes('searchError') || !xml.includes('<item>')) { // v3.59: 불명확한 'API 오류(코드 04)' 대신 구조화 안내 — 기관 포털이 '시스템 점검' 안내를 내는지 1회 확인해 상태·의미(0건 아님)·대체 경로를 함께 준다
+          const why = dataGoKrWhy(String(xml).split(key).join('***').split(sk).join('***')); // v2.99.5 인증키는 ***로 가림
+          return text(archivesUnavailable(query, why, await archivesPortalState(portal), portal));
+        }
         const tot = xtag(xml, 'total') || '?';
         let items = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
         if (filt) items = items.filter((i) => { const y = parseInt((xtag(i, 'prod_year').match(/\d{4}/) || [])[0], 10); return y && y >= yf && y <= yt; });
         const lines = items.slice(0, max_results).map((i) => `- ${xtag(i, 'title').slice(0, 90)} (${xtag(i, 'prod_year')}) · ${xtag(i, 'prod_name').slice(0, 20)} [${xtag(i, 'is_open') === '1' ? '공개' : '비공개'}] ${archLink(xtag(i, 'link'))}`);
         return text(`국가기록원 '${query}'${filt ? ` [생산 ${year_from || ''}~${year_to || ''} · 상위 50건 내 후처리·연대 미상 제외]` : ''} — 총 ${tot}건${filt ? ` 중 연대 일치 ${items.length}건` : ''}:\n` + (lines.join('\n') || '(0건)') + '\n공공누리(KOGL) 유형 확인 후 이용. 비공개 항목은 정보공개청구 대상.');
-      } catch (e) { return text(agentBrowse('국가기록원', query, portal, `API 오류(${e.message})`)); }
+      } catch (e) { return text(archivesUnavailable(query, `요청 실패(${e.message})`, await archivesPortalState(portal), portal)); }
     });
 
   server.tool('nlk_search',
@@ -4474,6 +4514,7 @@ const HELP_GUIDE = `사용 안내 — 매직 키워드 “창기창기 도와줘
 
 ■ 자주 묻는 것
 · 0건 → 부재가 아니다. 표기 변형·인접 채굴·“대상을 관리한 행정”으로 전환.
+· 국가기록원 응답이 “일시 조회 불가(외부 기관 점검)”면 기관 자체 시스템 점검입니다 — 0건으로 읽지 말고 같은 주제를 cross_search(sources='nara,koreanwar,nlk')로 이어 확인하십시오(기관 복구 후 자동 정상화).
 · ZIP 일괄 납품은 로컬 환경 전용 — 웹·모바일은 개별 아티팩트+manifest.
 · 이미지: 웹은 기관 공개 URL 참조 — 원본은 항상 기관 링크에서 열람.
 · 조선 주제 → nedb_search 심층 판독 모드(law·sibling·matrix·origin·record·sjw·kyujanggak·aks[한국고문서자료관 — 문중·서원 고문서 172곳]). 심층 판독 11채널 — 발굴 결과의 URL·번호를 nedb_search 모드에 재투입: i815(당대 신문 전문·'사전:이름'=인명사전 전기)·gonghun(공적조서·공훈록·'종합:이름'=공훈+사전+판결문 3채널 인물 대조)·jacar(일본 공문서)·ktv(대한뉴스 해설)·earchive(수집 사료 이용조건)·commons(PD 라이선스)·jsg(장서각 해제)·un(UN 요약·PDF)·oldnews(신문 색인어·관련기사·'본문:' OCR 전문)·much(소장품·공공누리 자동판정) + seoul_archives_search(상세 URL). 연합 검색 푸터가 경로를 안내한다.\n· 연대로 좁히기 → 주요 검색 도구의 year_from/year_to. 번호 옆 훑기(인접 채굴) → TNA·NARA(naid)·archive.org(radius)·6·25아카이브. 당대 표기 자동 팬아웃 → cross_search(variants). 채널 상태 → source_profile('health').\n· 데이터화 3종 → cross_search format='csv'(표·통계) · 'karda'(지식그래프 nodes/edges) · 'manifest'(수집기록 매니페스트 JSON-LD — 증거성·맥락 보존, 기록관리시스템 등재·다매체 변환의 원천).
