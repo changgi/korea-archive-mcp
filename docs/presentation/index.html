@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KOREA ARCHIVE 통합검색 — 2026 비 마이 에이전트 발표자료</title>
+<meta name="description" content="2026 비 마이 에이전트(Be My Agent) 공모전 제출 발표자료 — 3D 인터랙티브 발표, PPT 웹 덱, 기획서, 5분 시연 대본, 점검표.">
+<meta name="theme-color" content="#EFE9DD">
+<style>
+  :root{
+    --paper:#EFE9DD; --surface:#FBF8F0; --surface2:#F4EFE4;
+    --ink:#33302A; --num:#5A5448; --mut:#7A7468; --rule:#9A9180; --border:#C9C0AC;
+    --accent:#8A6A3A; --accent-bg:#E7DCC6;
+    --serif:"Source Serif 4","Noto Serif KR","NanumMyeongjo","AppleMyungjo",serif;
+    --sans:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+    --mono:"IBM Plex Mono","D2Coding",ui-monospace,"SFMono-Regular",Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:var(--serif);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* 상단 */
+  header{border-bottom:1px solid var(--rule)}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:58px}
+  .brand{font-family:var(--mono);font-size:13px;letter-spacing:.9px;font-weight:600;text-decoration:none}
+  .brand span{color:var(--mut);font-weight:400}
+  header nav{font-family:var(--mono);font-size:12px;letter-spacing:.5px;color:var(--mut);display:flex;gap:18px;flex-wrap:wrap}
+  header nav a{text-decoration:none;color:var(--mut)}
+  header nav a:hover{color:var(--ink)}
+
+  /* 표지 */
+  .hero{padding:64px 0 44px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:1.4px;color:var(--mut);text-transform:uppercase}
+  h1{font-size:clamp(2.1rem,5.4vw,3.5rem);line-height:1.14;letter-spacing:-.03em;font-weight:600;margin:14px 0 6px}
+  .sub{font-size:1.12rem;color:var(--num);max-width:640px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+  .chip{font-family:var(--sans);font-size:.82rem;letter-spacing:.01em;background:var(--surface);border:1px solid var(--border);padding:5px 12px;color:var(--num)}
+  .chip b{color:var(--ink);font-weight:700}
+  .rule{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);height:6px;margin:34px 0 0}
+
+  /* 대표 카드 */
+  .feature{display:grid;grid-template-columns:1.15fr .85fr;gap:0;border:1px solid var(--border);background:var(--surface);margin-top:36px}
+  .feature .body{padding:30px 30px 28px;display:flex;flex-direction:column;justify-content:center}
+  .feature .tag{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--accent);font-weight:600}
+  .feature h2{font-size:clamp(1.5rem,3vw,2rem);line-height:1.25;letter-spacing:-.02em;font-weight:600;margin:10px 0 10px}
+  .feature p{font-family:var(--sans);font-size:.95rem;color:var(--num);max-width:44ch}
+  .feature .shot{position:relative;background:var(--ink);overflow:hidden;min-height:240px}
+  .feature .shot img{width:100%;height:100%;object-fit:cover;display:block;opacity:.94}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--sans);font-weight:700;font-size:.95rem;
+       padding:12px 20px;border:1px solid var(--ink);background:transparent;color:var(--ink);transition:.15s}
+  .btn.main{background:var(--ink);color:var(--paper)}
+  .btn:hover{transform:translateY(-1px)}
+  .btn .k{font-family:var(--mono);font-weight:400;font-size:12px;opacity:.7}
+
+  /* 자료 목록 */
+  section.list{padding:56px 0 20px}
+  .sechead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:1px solid var(--rule);padding-bottom:10px}
+  .sechead h3{font-family:var(--mono);font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut);font-weight:600}
+  .sechead .n{font-family:var(--mono);font-size:12px;color:var(--rule)}
+  .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0;border-left:1px solid var(--border);border-top:0}
+  .item{background:var(--surface);border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:24px 24px 20px;display:flex;flex-direction:column;min-height:210px;transition:background .15s}
+  .item:hover{background:var(--surface2)}
+  .item .code{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--rule)}
+  .item h4{font-size:1.16rem;font-weight:600;letter-spacing:-.01em;margin:8px 0 6px}
+  .item p{font-family:var(--sans);font-size:.88rem;color:var(--num);line-height:1.6}
+  .item .foot{margin-top:auto;padding-top:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .item .foot a{font-family:var(--sans);font-size:.86rem;font-weight:700;text-decoration:none;border-bottom:1px solid var(--accent);color:var(--accent);padding-bottom:1px}
+  .item .foot a.alt{color:var(--mut);border-bottom-color:var(--border);font-weight:500}
+  .item .size{font-family:var(--mono);font-size:11px;color:var(--rule);margin-left:auto}
+
+  /* 진행 안내 */
+  .run{padding:52px 0 0}
+  table.flow{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:.92rem;margin-top:18px}
+  table.flow th{font-family:var(--mono);font-size:11px;letter-spacing:.8px;color:var(--mut);text-align:left;font-weight:600;border-bottom:1px solid var(--rule);padding:8px 10px}
+  table.flow td{border-bottom:1px solid var(--border);padding:12px 10px;vertical-align:top;color:var(--num)}
+  table.flow td:first-child{font-family:var(--mono);color:var(--ink);white-space:nowrap}
+  table.flow td b{color:var(--ink)}
+  .keys{margin-top:26px;font-family:var(--sans);font-size:.86rem;color:var(--mut);background:var(--surface);border:1px solid var(--border);padding:16px 18px}
+  kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--border);border-bottom-width:2px;border-radius:3px;padding:1px 6px;background:#fff;color:var(--ink)}
+
+  footer{margin-top:64px;border-top:1px solid var(--rule);padding:26px 0 44px}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;color:var(--mut);letter-spacing:.3px}
+  footer a{text-decoration:none;border-bottom:1px solid var(--border)}
+
+  @media (max-width:760px){
+    .feature{grid-template-columns:1fr}
+    .feature .shot{min-height:170px;order:-1}
+    .hero{padding:44px 0 30px}
+    header .wrap{height:auto;padding-top:12px;padding-bottom:12px;align-items:flex-start;flex-direction:column;gap:6px}
+    header nav{gap:12px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="../">🏛️ KOREA ARCHIVE <span>/ 발표자료</span></a>
+    <nav>
+      <a href="#deck">웹 덱</a>
+      <a href="#files">자료 목록</a>
+      <a href="#run">발표 진행</a>
+      <a href="https://korea.archives.ai.kr">서비스</a>
+      <a href="https://github.com/changgi/korea-archive-mcp">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <div class="kicker">2026 비 마이 에이전트 · Be My Agent — 제출 발표자료</div>
+    <h1>KOREA ARCHIVE<br>통합검색</h1>
+    <p class="sub">전 세계 문서고에 흩어진 한국 기록을, 한국어 한 문장으로. 찾은 기록의 원문·출처·이용 권리까지 한 응답에.</p>
+    <div class="chips">
+      <span class="chip">MCP 도구 <b>20종</b></span>
+      <span class="chip">채널 <b>33개</b> (해외 13 · 국내 16 · 갤러리)</span>
+      <span class="chip">문서고 <b>9개국 30곳</b></span>
+      <span class="chip"><b>MIT</b> · 설치·로그인·키 없음</span>
+      <span class="chip">참가자 <b>송창기</b> (개인)</span>
+    </div>
+    <div class="rule"></div>
+  </div>
+
+  <div class="feature">
+    <div class="body">
+      <div class="tag">MAIN — 먼저 이것부터</div>
+      <h2>3D 인터랙티브 발표</h2>
+      <p>일곱 장면으로 서사를 따라가는 웹 발표. 관측소 → 프리즘 → 궤도 → 교차 → 방패 → 산출 → 지구.
+         단일 HTML 파일(외부 요청 0)이라 인터넷이 없어도 열립니다.</p>
+      <div class="actions">
+        <a class="btn main" href="korea_archive_mcp_3d_presentation.html" target="_blank" rel="noopener">3D 발표 바로 열기 <span class="k">↗</span></a>
+        <a class="btn" href="korea_archive_mcp_presentation_deck.html" target="_blank" rel="noopener">PPT 웹 덱</a>
+      </div>
+    </div>
+    <a class="shot" href="korea_archive_mcp_3d_presentation.html" target="_blank" rel="noopener" aria-label="3D 발표 열기">
+      <img src="preview-3d.jpg" alt="3D 발표 일곱 장면 접점 시트" loading="lazy">
+    </a>
+  </div>
+
+  <section class="list" id="files">
+    <div class="sechead">
+      <h3>발표자료 일체</h3>
+      <span class="n">8 FILES</span>
+    </div>
+    <div class="items">
+
+      <div class="item">
+        <div class="code">P–01 / HTML</div>
+        <h4>3D 인터랙티브 발표</h4>
+        <p>7장면 · three.js 인라인 · 키보드·휠·스와이프 · <kbd>G</kbd> 전체 보기 · <kbd>A</kbd> 자동 재생</p>
+        <div class="foot">
+          <a href="korea_archive_mcp_3d_presentation.html" target="_blank" rel="noopener">열기 ↗</a>
+          <span class="size">693 KB</span>
+        </div>
+      </div>
+
+      <div class="item" id="deck">
+        <div class="code">P–02 / HTML</div>
+        <h4>PPT 웹 덱</h4>
+        <p>9장 · 1600×900 · <kbd>→</kbd> 진행 · <kbd>N</kbd> 발표 노트 · <kbd>G</kbd> 그리드 · <kbd>F</kbd> 전체화면</p>
+        <div class="foot">
+          <a href="korea_archive_mcp_presentation_deck.html" target="_blank" rel="noopener">열기 ↗</a>
+          <span class="size">47 KB</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="code">P–03 / PDF</div>
+        <h4>기획(제안)서</h4>
+        <p>심사 5항목(문제 정의·실행 완성도·일치·실사용 가치·구성)에 1:1 대응 · 실측값 갱신 2026-11-29</p>
+        <div class="foot">
+          <a href="korea_archive_mcp_proposal.pdf" target="_blank" rel="noopener">PDF 열기 ↗</a>
+          <a class="alt" href="korea_archive_mcp_proposal.pdf" download>내려받기</a>
+          <span class="size">174 KB</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="code">P–04 / MD</div>
+        <h4>기획서 원문</h4>
+        <p>서식이 확정되면 절 단위로 옮겨 끼우는 원본(markdown). §7에 제출 서식 매핑표.</p>
+        <div class="foot">
+          <a href="https://github.com/changgi/korea-archive-mcp/blob/main/docs/presentation/proposal_draft.md" target="_blank" rel="noopener">원문 읽기 ↗</a>
+          <a class="alt" href="proposal_draft.md" download>.md 파일</a>
+          <span class="size">33 KB</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="code">P–05 / MD</div>
+        <h4>5분 시연 대본</h4>
+        <p>심사위원이 그대로 입력하는 세 문장 — 전시 기획자 · 연구자 · 일반 시민·기록관.</p>
+        <div class="foot">
+          <a href="https://github.com/changgi/korea-archive-mcp/blob/main/docs/presentation/demo_5min_script.md" target="_blank" rel="noopener">원문 읽기 ↗</a>
+          <a class="alt" href="demo_5min_script.md" download>.md 파일</a>
+          <span class="size">15 KB</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="code">P–06 / PPTX</div>
+        <h4>원본 파워포인트</h4>
+        <p>현장에서 파워포인트로 직접 발표할 때 쓰는 편집용 원본.</p>
+        <div class="foot">
+          <a href="korea_archive_mcp_presentation.pptx" download>PPTX 내려받기</a>
+          <span class="size">87 KB</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="code">P–07 / MD</div>
+        <h4>발표 점검표</h4>
+        <p>P0/P1 우선순위별 준비 항목과 확인 상태 — 제출 전 마지막 점검용.</p>
+        <div class="foot">
+          <a href="https://github.com/changgi/korea-archive-mcp/blob/main/docs/presentation/readiness_checklist.md" target="_blank" rel="noopener">원문 읽기 ↗</a>
+          <a class="alt" href="readiness_checklist.md" download>.md 파일</a>
+          <span class="size">23 KB</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="code">P–08 / MD</div>
+        <h4>3D 스토리보드</h4>
+        <p>장면별 연출 의도·카메라·자막 원문 — 3D 발표를 수정하거나 구두 해설을 붙일 때.</p>
+        <div class="foot">
+          <a href="https://github.com/changgi/korea-archive-mcp/blob/main/docs/presentation/korea_archive_mcp_3d_storyboard.md" target="_blank" rel="noopener">원문 읽기 ↗</a>
+          <a class="alt" href="korea_archive_mcp_3d_storyboard.md" download>.md 파일</a>
+          <span class="size">12 KB</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="run" id="run">
+    <div class="sechead">
+      <h3>발표 진행</h3>
+      <span class="n">10 + 5 + 5 MIN</span>
+    </div>
+    <table class="flow">
+      <tr><th>TIME</th><th>무엇</th><th>어떻게</th></tr>
+      <tr><td>0–10분</td><td><b>3D 발표</b></td><td>브라우저 새 탭에서 <a href="korea_archive_mcp_3d_presentation.html" target="_blank" rel="noopener"><b>3D 발표</b></a> → <kbd>→</kbd>로 일곱 장면. 관측소(문제) → 프리즘(번역) → 궤도(채널) → 교차(원본·수집본) → 방패(장애 대응) → 산출(원문·권리) → 지구(확장)</td></tr>
+      <tr><td>10–15분</td><td><b>웹 덱</b></td><td><a href="korea_archive_mcp_presentation_deck.html" target="_blank" rel="noopener"><b>PPT 웹 덱</b></a> 9장 — 수치·근거·한계를 정면으로. 발표 노트는 <kbd>N</kbd></td></tr>
+      <tr><td>15–20분</td><td><b>5분 시연</b></td><td><a href="https://github.com/changgi/korea-archive-mcp/blob/main/docs/presentation/demo_5min_script.md" target="_blank" rel="noopener"><b>시연 대본</b></a>의 세 문장을 AI 비서에 그대로 입력 — 결과는 <code>korea.archives.ai.kr/api/mcp</code> 실서비스</td></tr>
+    </table>
+    <div class="keys">
+      <b style="color:var(--ink)">3D 발표 조작</b> — <kbd>←</kbd><kbd>→</kbd> 장면 이동 · <kbd>Space</kbd> 다음 · <kbd>PageUp/Down</kbd> · 휠·터치 스와이프 · <kbd>G</kbd> 전체 보기 · <kbd>A</kbd> 자동 재생 · <kbd>Esc</kbd> 닫기 · 주소 끝 <code>#1</code>~<code>#7</code>로 장면 지정<br>
+      <b style="color:var(--ink)">웹 덱 조작</b> — <kbd>→</kbd><kbd>Space</kbd> 다음 · <kbd>←</kbd><kbd>Backspace</kbd> 이전 · <kbd>Home</kbd><kbd>End</kbd> 처음/끝 · <kbd>G</kbd> 그리드 · <kbd>N</kbd> 노트 · <kbd>F</kbd> 전체화면 · <kbd>?</kbd> 도움말<br>
+      인터넷이 끊겨도 3D 발표와 웹 덱은 열립니다(외부 요청 없음). 시연만 네트워크가 필요합니다.
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>KOREA ARCHIVE 통합검색 · 2026 비 마이 에이전트(Be My Agent) · 제출 마감 2026-12-11 15:00</div>
+    <div>
+      <a href="https://korea.archives.ai.kr/api/mcp">API</a> ·
+      <a href="https://korea-archive-mcp.vercel.app/help.html">사용 안내</a> ·
+      <a href="https://github.com/changgi/korea-archive-mcp">Repository</a> ·
+      <a href="../">서비스 홈</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

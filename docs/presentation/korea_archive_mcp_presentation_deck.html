@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KOREA ARCHIVE 통합검색 — 2026 비 마이 에이전트 발표 덱</title>
+<style>
+  :root{
+    --paper:#EFE9DD; --surface:#F6F2E8; --surface-a:#FBF8F0;
+    --ink:#33302A; --num:#5A5448; --mut:#7A7468; --rule:#9A9180; --border:#C9C0AC;
+    --card1:#F3F0E8; --card2:#E8E3D8; --card3:#DCD5C6; --inkcard:#3A3730;
+    --serif:"Source Serif 4","Noto Serif KR","NanumMyeongjo",serif;
+    --mono:"IBM Plex Mono","Noto Sans KR",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#22201C;color:var(--ink);font-family:var(--serif)}
+  #stage-wrap{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}
+  #stage{width:1600px;height:900px;position:relative;transform-origin:center center;background:var(--paper)}
+  .slide{position:absolute;inset:0;background:var(--paper);overflow:hidden;display:none}
+  .slide.on{display:block}
+  .slide.dark{background:var(--ink);color:var(--paper)}
+
+  /* ── chrome ─────────────────────────────── */
+  .kicker{position:absolute;left:72px;top:30px;font-family:var(--mono);font-size:15px;letter-spacing:.9px;color:var(--mut)}
+  .dark .kicker{color:var(--rule)}
+  .kicker b{font-weight:600}
+  .tabs{position:absolute;right:72px;top:0;display:flex;gap:8px}
+  .tab{width:118px;height:44px;display:grid;place-items:center;font-family:var(--mono);font-size:12.5px;letter-spacing:.6px;
+       color:var(--mut);background:var(--paper);border:1px solid var(--rule);border-top:0;
+       clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+  .tab.now{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
+  .dark .tab{background:transparent;color:var(--rule);border-color:var(--rule)}
+  .dark .tab.now{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+  h1.t{position:absolute;left:72px;top:92px;width:1456px;margin:0;font-size:40px;line-height:1.16;font-weight:600;letter-spacing:-.6px}
+  .rule2{position:absolute;left:72px;top:190px;width:1456px;border-top:2px solid var(--ink)}
+  .rule2:after{content:"";position:absolute;left:0;top:5px;width:100%;border-top:1px solid var(--ink)}
+  .figtab{position:absolute;left:72px;top:222px;width:1456px;display:flex;align-items:center;gap:18px}
+  .figtab .code{background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.5px;padding:5px 14px}
+  .figtab .label{font-size:16.5px;font-weight:600}
+  .figtab .unit{margin-left:auto;font-family:var(--mono);font-size:12.5px;color:var(--mut);letter-spacing:.4px}
+  .figline{position:absolute;left:72px;top:252px;width:1456px;border-top:1px solid var(--rule)}
+  .foot{position:absolute;left:72px;bottom:34px;width:1000px;font-family:var(--mono);font-size:12px;line-height:1.5;color:var(--mut)}
+  .dark .foot{color:var(--rule)}
+  .fol{position:absolute;right:72px;bottom:32px;font-family:var(--mono);font-size:12px;color:var(--num);letter-spacing:.4px}
+  .dark .fol{color:var(--rule)}
+  .doclabel{position:absolute;left:72px;bottom:12px;font-family:var(--mono);font-size:10.5px;color:var(--border);letter-spacing:.6px}
+
+  /* ── cover ─────────────────────────────── */
+  .cover-meta{position:absolute;left:72px;top:48px;font-family:var(--mono);font-size:13px;color:var(--num);letter-spacing:.6px}
+  .cover-code{position:absolute;right:72px;top:48px;font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.8px}
+  .cover-rule{position:absolute;left:72px;top:84px;width:1456px;border-top:1px solid var(--ink)}
+  .cover-title{position:absolute;left:64px;top:118px;width:1000px;margin:0;font-size:104px;line-height:1.08;font-weight:600;letter-spacing:-3px}
+  .cover-sub{position:absolute;right:72px;top:130px;width:430px;font-size:19px;line-height:1.55;color:var(--ink)}
+  .cover-sub b{display:block;font-size:20px;letter-spacing:-.2px;margin-bottom:4px}
+  .drawer{position:absolute;left:72px;top:382px;width:1456px;height:310px}
+  .card{position:absolute;left:0;height:50px;border:1px solid var(--rule);border-left:0;display:flex;align-items:center;gap:18px;padding:0 26px;
+        background:var(--card1);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%)}
+  .card b{font-size:20px;font-weight:600;letter-spacing:-.2px}
+  .card span{font-family:var(--mono);font-size:12px;color:var(--num);letter-spacing:.5px}
+  .card.c3{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .card.c3 span{color:var(--border)}
+  .cover-note{position:absolute;left:72px;top:726px;width:1456px;font-family:var(--mono);font-size:13px;color:var(--num);line-height:1.9}
+  .cover-note b{font-weight:600;color:var(--ink)}
+
+  /* ── generic ledger ─────────────────────── */
+  table.ledger{position:absolute;left:72px;top:276px;width:1456px;border-collapse:collapse;font-size:18px}
+  table.ledger th{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.8px;color:var(--mut);text-align:left;padding:0 12px 10px 0;border-bottom:1.4px solid var(--ink)}
+  table.ledger td{padding:14px 12px 14px 0;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.35}
+  table.ledger tr.hl td{background:var(--surface)}
+  .mono{font-family:var(--mono)}
+  .num{font-family:var(--mono);letter-spacing:-.5px}
+  .mut{color:var(--mut)}
+  .big{font-size:30px;font-family:var(--mono);letter-spacing:-1px}
+
+  /* 문제 */
+  .conv{position:absolute;left:72px;top:276px;width:860px}
+  .conv .row{display:grid;grid-template-columns:190px 1fr 210px;align-items:center;height:64px;border-bottom:1px solid var(--border);padding:0 8px}
+  .conv .row:nth-child(odd){background:var(--surface)}
+  .conv .ko{font-size:21px;font-weight:600}
+  .conv .en{font-family:var(--mono);font-size:19px;color:var(--num)}
+  .conv .src{font-family:var(--mono);font-size:12px;color:var(--mut);text-align:right}
+  .conv .head{height:34px;border-bottom:1.2px solid var(--ink);font-family:var(--mono);font-size:12px;color:var(--mut);letter-spacing:.7px}
+  .scale{position:absolute;right:72px;top:300px;width:520px}
+  .scale .item{margin-bottom:26px}
+  .scale .n{font-family:var(--mono);font-size:56px;letter-spacing:-2.5px;line-height:1}
+  .scale .n em{font-family:var(--serif);font-size:22px;font-style:normal;color:var(--num);margin-left:8px;letter-spacing:0}
+  .scale .cap{font-family:var(--mono);font-size:12.5px;color:var(--mut);margin-top:4px}
+  .scale .box{margin-top:16px;border:1px solid var(--rule);padding:16px 18px;font-size:16px;line-height:1.5}
+  .walls{position:absolute;left:72px;top:640px;width:860px}
+  .walls .h{font-size:15px;color:var(--mut);border-bottom:1px solid var(--rule);padding-bottom:8px;margin-bottom:6px;font-family:var(--serif)}
+  .walls .w{display:grid;grid-template-columns:64px 150px 1fr;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--surface)}
+  .walls .w span{font-family:var(--mono);font-size:13px;color:var(--num)}
+  .walls .w b{font-size:18px}
+  .walls .w em{font-style:normal;font-size:15px;color:var(--num)}
+
+  /* 해법 */
+  .steps{position:absolute;left:72px;top:276px;width:1456px}
+  .steps .s{display:grid;grid-template-columns:64px 170px 210px 1fr;align-items:center;height:74px;border-bottom:1px solid var(--border);padding:0 10px}
+  .steps .s:nth-child(odd){background:var(--surface)}
+  .steps .s .i{font-family:var(--mono);font-size:22px;color:var(--num)}
+  .steps .s .n{font-size:22px;font-weight:600}
+  .steps .s .d{font-family:var(--mono);font-size:13px;color:var(--num)}
+  .steps .s .e{font-size:18px}
+  .resp{position:absolute;left:72px;top:676px;width:1000px;border:1px solid var(--border);background:var(--surface-a);padding:14px 18px;
+        font-family:var(--mono);font-size:14px;color:var(--ink);line-height:1.5}
+  .nokey{position:absolute;right:72px;top:676px;width:432px;background:var(--ink);color:var(--paper);padding:16px 20px;font-size:17px;line-height:1.45}
+
+  /* 간지 */
+  .div-num{position:absolute;left:20px;top:120px;font-family:var(--mono);font-size:600px;line-height:.8;letter-spacing:-30px;color:var(--paper);opacity:1}
+  .div-hatch{position:absolute;left:72px;top:120px;width:760px;height:760px;
+    background:repeating-linear-gradient(45deg,transparent 0 10px,rgba(239,233,221,.16) 10px 11px)}
+  .div-right{position:absolute;right:72px;top:150px;width:620px}
+  .div-right .en{font-family:var(--mono);font-size:12.5px;letter-spacing:2px;color:var(--rule);margin-bottom:14px}
+  .div-right h2{margin:0 0 26px;font-size:56px;font-weight:600;letter-spacing:-1.6px;line-height:1.05}
+  .div-right .c{font-size:23px;line-height:1.5;color:var(--surface);margin-bottom:40px}
+  .div-right .lbl{font-family:var(--mono);font-size:11.5px;letter-spacing:1.2px;color:var(--rule);border-bottom:1px solid var(--rule);padding-bottom:8px;margin-bottom:4px}
+  .div-right .row{display:flex;gap:22px;padding:11px 0;border-bottom:1px solid #57524a;font-size:16px}
+  .div-right .row span{font-family:var(--mono);font-size:12px;color:var(--rule);width:74px}
+  .div-keys{position:absolute;right:72px;bottom:150px;width:620px;display:flex;gap:28px;border-top:1px solid var(--rule);padding-top:16px}
+  .div-keys div{flex:1}
+  .div-keys .v{font-family:var(--mono);font-size:30px;letter-spacing:-1px}
+  .div-keys .k{font-size:12.5px;color:var(--rule);margin-top:4px;line-height:1.4}
+
+  /* 시나리오 */
+  .scen{position:absolute;left:72px;top:276px;width:1456px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .scen .col{display:flex;flex-direction:column}
+  .scen .hd{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--rule);padding-bottom:8px}
+  .scen .hd b{font-size:21px}
+  .scen .hd span{font-family:var(--mono);font-size:12px;color:var(--mut)}
+  .scen .ask{margin:14px 0 6px;border:1px solid var(--border);background:var(--surface-a);padding:16px 18px;font-size:17px;line-height:1.6;min-height:118px}
+  .scen .res{border-bottom:1px solid var(--border);padding:12px 0 10px}
+  .scen .res .n{font-family:var(--mono);font-size:25px;letter-spacing:-.6px}
+  .scen .res .l{font-size:13.5px;color:var(--num);margin-top:2px}
+
+  /* 정직 (ink) */
+  .honest-title{position:absolute;left:72px;top:92px;width:1080px;font-size:52px;line-height:1.16;font-weight:600;letter-spacing:-1.2px;color:var(--paper)}
+  .notice{position:absolute;left:72px;top:296px;width:720px;height:412px;border:1px solid var(--rule);background:var(--inkcard);padding:20px 24px}
+  .notice .cap{font-family:var(--mono);font-size:12px;color:var(--rule);letter-spacing:1px;margin-bottom:14px}
+  .notice pre{margin:0;font-family:var(--mono);font-size:13.6px;line-height:1.58;color:var(--surface);white-space:pre-wrap}
+  .rules{position:absolute;right:72px;top:300px;width:600px}
+  .rules .r{border-bottom:1px solid #57524a;padding:12px 0 16px;display:grid;grid-template-columns:44px 1fr;gap:8px}
+  .rules .r b{grid-column:2;font-size:21px;color:var(--paper)}
+  .rules .r span{font-family:var(--mono);font-size:13px;color:var(--rule)}
+  .rules .r em{grid-column:2;font-style:normal;font-size:15px;line-height:1.5;color:#D9D2C4}
+  .three{position:absolute;left:72px;bottom:96px;width:1456px;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);padding-top:14px}
+  .three div{padding-right:30px}
+  .three .h{font-family:var(--mono);font-size:11.5px;letter-spacing:1px;color:var(--rule)}
+  .three .v{font-size:22px;margin:6px 0 2px;color:var(--paper);font-weight:600}
+  .three .d{font-size:13.5px;color:#C9C0AC}
+
+  /* 가치 */
+  .outs{position:absolute;left:72px;top:276px;width:1456px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .outs .o .code{background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:1px;text-align:center;padding:6px 0}
+  .outs .o b{display:block;font-size:20px;margin:10px 0 6px}
+  .outs .o p{margin:0 0 8px;font-size:15px;line-height:1.45;color:var(--num);min-height:44px}
+  .outs .o .ev{font-family:var(--mono);font-size:12px;color:var(--mut);border-top:1px solid var(--border);padding-top:8px}
+  .two{position:absolute;left:72px;top:492px;width:1456px;display:grid;grid-template-columns:1fr 1fr;gap:56px}
+  .two .h{font-family:var(--mono);font-size:12px;color:var(--mut);letter-spacing:.9px;border-bottom:1px solid var(--rule);padding-bottom:8px;margin-bottom:2px}
+  .two .row{display:grid;grid-template-columns:180px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);font-size:16px;align-items:baseline}
+  .two .row b{font-weight:600}
+  .two .row span{color:var(--num);font-size:15px}
+  .two .row .k{font-family:var(--mono);font-size:13px;color:var(--num)}
+  .reach{position:absolute;left:72px;bottom:74px;width:1456px;font-family:var(--mono);font-size:13px;color:var(--ink)}
+
+  /* 판권 */
+  .colo-title{position:absolute;left:72px;top:110px;width:1000px;font-size:72px;line-height:1.14;font-weight:600;letter-spacing:-2px;color:var(--paper);margin:0}
+  .colo-sub{position:absolute;left:72px;top:300px;font-size:19px;color:var(--surface)}
+  .colo-cards{position:absolute;left:72px;top:370px;width:640px;border:1px solid var(--rule);background:var(--inkcard);padding:22px 26px}
+  .colo-cards .h{font-family:var(--mono);font-size:11.5px;letter-spacing:1.2px;color:var(--rule);margin-bottom:8px}
+  .colo-cards .v{font-family:var(--mono);font-size:19px;color:var(--paper);margin-bottom:14px;word-break:break-all}
+  .colo-cards .r{font-size:14px;color:#C9C0AC;line-height:1.6}
+  .colo-right{position:absolute;right:72px;top:370px;width:660px;border:1px solid var(--rule);padding:22px 26px}
+  .colo-right .h{font-family:var(--mono);font-size:11.5px;letter-spacing:1.2px;color:var(--rule);margin-bottom:10px}
+  .colo-right pre{margin:0;font-family:var(--mono);font-size:14px;line-height:1.7;color:var(--paper);white-space:pre-wrap}
+  .colo-index{position:absolute;left:72px;bottom:110px;width:1456px;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;border-top:1px solid var(--rule);padding-top:14px}
+  .colo-index div{font-size:14px;color:var(--paper)}
+  .colo-index span{display:block;font-family:var(--mono);font-size:10.5px;color:var(--rule);letter-spacing:1px;margin-bottom:4px}
+
+  /* ── UI ─────────────────────────────────── */
+  #hud{position:fixed;left:0;right:0;bottom:0;height:34px;display:flex;align-items:center;gap:16px;padding:0 18px;
+       background:rgba(24,22,19,.92);color:#CFC7B8;font-family:var(--mono);font-size:11.5px;letter-spacing:.5px;
+       opacity:0;transition:opacity .25s;pointer-events:none}
+  #hud.show{opacity:1}
+  #hud .grow{flex:1}
+  #bar{position:fixed;left:0;top:0;height:3px;background:#C9C0AC;width:0;transition:width .25s;z-index:60}
+  #help{position:fixed;inset:0;background:rgba(20,18,16,.92);display:none;place-items:center;z-index:70;color:#EFE9DD;font-family:var(--mono)}
+  #help.on{display:grid}
+  #help table{border-collapse:collapse;font-size:14px}
+  #help td{padding:7px 18px;border-bottom:1px solid #3f3a33}
+  #help kbd{background:#3a352e;border:1px solid #57524a;border-radius:3px;padding:2px 7px;font-family:var(--mono)}
+  #notes{position:fixed;right:0;top:0;bottom:0;width:360px;background:#1b1916;color:#D9D2C4;font-family:var(--mono);font-size:12.5px;
+         line-height:1.6;padding:22px;transform:translateX(100%);transition:transform .25s;z-index:65;overflow:auto}
+  #notes.on{transform:none}
+  #notes h4{margin:0 0 10px;font-family:var(--serif);font-size:16px;color:#EFE9DD}
+  #grid{position:fixed;inset:0;background:rgba(20,18,16,.95);display:none;grid-template-columns:repeat(3,1fr);gap:18px;padding:28px;z-index:68;overflow:auto}
+  #grid.on{display:grid}
+  #grid .cell{position:relative;cursor:pointer;border:1px solid #57524a;aspect-ratio:16/9;overflow:hidden;background:#EFE9DD}
+  #grid .cell .mini{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;pointer-events:none}
+  #grid .cell .no{position:absolute;right:8px;bottom:6px;font-family:var(--mono);font-size:11px;color:#EFE9DD;background:rgba(0,0,0,.55);padding:2px 7px}
+  .step{opacity:0;transform:translateY(6px);transition:opacity .28s,transform .28s}
+  .step.on{opacity:1;transform:none}
+
+  @media print{
+    @page{size:1600px 900px;margin:0}
+    html,body{background:#fff}
+    #stage-wrap{position:static;display:block}
+    #stage{transform:none!important;width:1600px;height:900px}
+    .slide{display:block!important;position:relative;page-break-after:always}
+    .step{opacity:1!important;transform:none!important}
+    #hud,#bar,#help,#notes,#grid{display:none!important}
+  }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="stage-wrap"><div id="stage">
+
+  <!-- 1 표지 -->
+  <section class="slide on" data-title="표지">
+    <div class="cover-meta">기록관리 실무자 · 개인 출품   ·   2026 비 마이 에이전트(Be My Agent) 공모전</div>
+    <div class="cover-code">KAM-MCP-2026-11 / REV.03</div>
+    <div class="cover-rule"></div>
+    <h1 class="cover-title">한국 기록 30곳을<br>한국어 한 문장으로</h1>
+    <div class="cover-sub">
+      <b>KOREA ARCHIVE 통합검색 MCP</b>
+      33채널 · 도구 20종 · 읽기 전용<br>송창기 · 2026. 11. 29.
+    </div>
+    <div class="drawer">
+      <div class="card" style="top:0;width:1150px"><b>A  해외 원본</b><span>13채널</span></div>
+      <div class="card" style="top:54px;left:44px;width:1040px"><b>B  국내 기관</b><span>16채널</span></div>
+      <div class="card c3" style="top:108px;left:88px;width:900px"><b>C  심층 판독</b><span>25모드</span></div>
+      <div class="card" style="top:162px;left:132px;width:1000px"><b>D  권리·검증</b><span>A–D 등급</span></div>
+      <div class="card" style="top:216px;left:176px;width:900px"><b>E  산출물</b><span>CSV · KARDA · IIIF</span></div>
+      <div class="card" style="top:270px;left:220px;width:800px"><b>F  재현</b><span>3회 동일</span></div>
+    </div>
+    <div class="cover-note">
+      <b>KAM-MCP 2026-11</b> · KOREA ARCHIVE 통합검색 — 30개 기관 33채널 · 도구 20종 · 심층 판독 25모드 / 송창기 편.<br>
+      — 서울 : korea.archives.ai.kr, 2026. 11. &nbsp;&nbsp; 9 folios : 도판 4, 표 5 ; 16:9<br>
+      1. 문제 &nbsp; 2. 실측 &nbsp; 3. 정직 &nbsp; 4. 가치 &nbsp;&nbsp; I. korea-archive-mcp &nbsp; II. 공모전 출품작
+    </div>
+    <div class="doclabel">KAM-MCP-2026-11 · KOREA ARCHIVE 통합검색</div>
+    <div class="fol">FOL. 01</div>
+  </section>
+
+  <!-- 2 문제 -->
+  <section class="slide" data-title="문제 — 두 개의 벽">
+    <div class="kicker"><b>§01</b> · THE WALL / 두 개의 벽</div>
+    <div class="tabs"><div class="tab now">01 문제</div><div class="tab">02 실측</div><div class="tab">03 정직</div><div class="tab">04 가치</div></div>
+    <h1 class="t">기록은 30곳에 있는데, 한국어로는 찾을 수 없다 — 문서고마다 다른 말로 적혀 있다</h1>
+    <div class="rule2"></div>
+    <div class="figtab"><span class="code">FIG. 01</span><span class="label">같은 사건이 기관마다 다른 이름으로 적힌다</span><span class="unit">실측 변환 · 2026-11-29</span></div>
+    <div class="figline"></div>
+
+    <div class="conv">
+      <div class="row head"><div>한국어 질의</div><div>기관의 색인어</div><div class="src">확인</div></div>
+      <div class="row"><div class="ko">장진호</div><div class="en">Chosin Reservoir</div><div class="src">미국 NARA · 514건</div></div>
+      <div class="row"><div class="ko" lang="ja">長津湖</div><div class="en">長津湖 (Chōshinko)</div><div class="src">일본 JACAR · NDL</div></div>
+      <div class="row"><div class="ko">임진강</div><div class="en">Imjin River</div><div class="src">영국 TNA · 13,534건</div></div>
+      <div class="row"><div class="ko">병인양요</div><div class="en">expédition de Corée 1866</div><div class="src">프랑스 Gallica</div></div>
+      <div class="row"><div class="ko">서울 (1910–45)</div><div class="en">Keijo · Chosen</div><div class="src">당대 표기 자동 팬아웃</div></div>
+    </div>
+
+    <div class="scale">
+      <div class="item"><div class="n">514<em>건</em></div><div class="cap">NARA, 'Chosin Reservoir'</div></div>
+      <div class="item"><div class="n">13,534<em>건</em></div><div class="cap">TNA, 'Korea'</div></div>
+      <div class="item"><div class="n">201<em>건</em></div><div class="cap">6·25 아카이브센터, '인천상륙'</div></div>
+      <div class="box">문제는 "자료가 없다"가 아니라 "찾을 수 없다"입니다. 한 기관의 개선으로는 풀리지 않습니다.</div>
+    </div>
+
+    <div class="walls">
+      <div class="h">두 개의 벽 — 이 도구가 없애는 것 · 표기 변환 규칙 279개(한→영·프 172 · 한→일 107)</div>
+      <div class="w"><span>벽 ①</span><b>시대의 말</b><em>1910–45년 서울은 Keijo, 부산은 Fusan. 오늘의 단어로는 그 시대 기록을 놓친다.</em></div>
+      <div class="w"><span>벽 ②</span><b>기관의 문법</b><em>기관마다 API·HTML·연도·권리 표기가 다르고, 일부는 해외 IP를 막는다.</em></div>
+    </div>
+    <div class="foot">주  건수는 2026-11-29 운영 엔드포인트 실측(nara_search·tna_search·koreanwar_search). 출처 — 기관 카탈로그.</div>
+    <div class="fol">FOL. 02</div>
+  </section>
+
+  <!-- 3 해법 -->
+  <section class="slide" data-title="해법 — 한 문장이 기관의 말로">
+    <div class="kicker"><b>§01</b> · THE INTERPRETER / 한 문장이 기관의 말로</div>
+    <div class="tabs"><div class="tab now">01 문제</div><div class="tab">02 실측</div><div class="tab">03 정직</div><div class="tab">04 가치</div></div>
+    <h1 class="t">한국어 한 문장을 33채널의 문법으로 바꿔 한 응답에 묶는다</h1>
+    <div class="rule2"></div>
+    <div class="figtab"><span class="code">TAB. 01</span><span class="label">요청 한 건이 지나는 다섯 단계</span><span class="unit">도구 20종 · 채널 33개</span></div>
+    <div class="figline"></div>
+    <div class="steps">
+      <div class="s"><div class="i">1</div><div class="n">질의</div><div class="d">한국어 한 문장</div><div class="e">“장진호 전투 기록 찾아줘”</div></div>
+      <div class="s"><div class="i">2</div><div class="n">변환</div><div class="d">언어 · 당대 표기</div><div class="e">Chosin Reservoir · 長津湖 · Keijo</div></div>
+      <div class="s"><div class="i">3</div><div class="n">발굴</div><div class="d">33채널 동시</div><div class="e">해외 13 · 국내 16 · 갤러리 · 12초 타임박스</div></div>
+      <div class="s"><div class="i">4</div><div class="n">판독</div><div class="d">심층 25모드</div><div class="e">공훈록 · 판결문 · 장서각 해제 · 신문 OCR</div></div>
+      <div class="s"><div class="i">5</div><div class="n">검증·산출</div><div class="d">권리 A~D · 5포맷</div><div class="e">원본 대조 · CSV · KARDA · IIIF · 매니페스트</div></div>
+    </div>
+    <div class="resp">교차수집 '장진호' — [nara:5 · koreanwar:5 · nara원본확인:4] → 병합 9건 (복수출처 우선 정렬)</div>
+    <div class="nokey">설치·로그인·API 키 없음 — 주소 하나</div>
+    <div class="foot">주  채널 수는 코드 COLLECT·ARCHIVE_META 기준. 출처 — 저장소 app/api/[transport]/route.js · 운영 tools/list 20종.</div>
+    <div class="fol">FOL. 03</div>
+  </section>
+
+  <!-- 4 실측 -->
+  <section class="slide" data-title="실측 — 증거 대장">
+    <div class="kicker"><b>§02</b> · THE LEDGER / 운영 실측</div>
+    <div class="tabs"><div class="tab">01 문제</div><div class="tab now">02 실측</div><div class="tab">03 정직</div><div class="tab">04 가치</div></div>
+    <h1 class="t">같은 질의를 다시 넣어도 같은 응답이 나온다 — 2026-11-29 운영 엔드포인트 실측</h1>
+    <div class="rule2"></div>
+    <div class="figtab"><span class="code">TAB. 02</span><span class="label">증거 대장 — 호출 결과를 그대로 옮겼다</span><span class="unit">2026-11-29 07:26 KST</span></div>
+    <div class="figline"></div>
+    <table class="ledger">
+      <tr><th style="width:90px">No.</th><th style="width:330px">호출</th><th>결과</th><th style="width:190px">수치</th><th style="width:110px">판정</th></tr>
+      <tr><td class="mono">S-01</td><td class="mono" style="font-size:15px">cross_search("장진호",<br>nara+koreanwar)</td><td>병합 9건 · 그중 5건이 미국 원본+국내 수집본 교차확인 · 3회 바이트 동일</td><td class="big">72983bea</td><td class="mono">동일</td></tr>
+      <tr class="hl"><td class="mono">S-02</td><td class="mono" style="font-size:15px">format="manifest"</td><td>JSON 블록 닫힘 · json.loads 성공 · 19건 + 축약 11건 표기</td><td class="big">19,282B</td><td class="mono">유효</td></tr>
+      <tr><td class="mono">S-03</td><td class="mono" style="font-size:15px">nara_search(naid 22015,<br>radius 2)</td><td>문서에 적힌 그대로 호출 — ±2 인접 5건 · 중심 NAID 1건 포함</td><td class="big">1,243B</td><td class="mono">정상</td></tr>
+      <tr><td class="mono">S-04</td><td class="mono" style="font-size:15px">format="csv" + 다운로드</td><td>200 OK · 엑셀용 BOM 포함 · 8건 병합</td><td class="big">2,657B</td><td class="mono">정상</td></tr>
+      <tr><td class="mono">S-05</td><td class="mono" style="font-size:15px">source_profile("health")</td><td>33채널 중 32 정상 · 1곳은 기관 자체 점검(0건 아님)</td><td class="big">32 / 33</td><td class="mono">정직</td></tr>
+    </table>
+    <div class="reading" style="position:absolute;left:72px;top:668px;width:1456px;display:grid;grid-template-columns:repeat(3,1fr);gap:36px">
+      <div style="border-top:1px solid var(--rule);padding-top:10px"><div class="mono" style="font-size:11.5px;color:var(--mut);letter-spacing:.9px">읽는 법 ①</div><div style="font-size:15.5px;line-height:1.5;margin-top:6px">서명 <span class="mono">72983bea</span>는 응답 원문의 sha256 앞 8자 — 3회 호출이 같은 바이트였음을 뜻한다.</div></div>
+      <div style="border-top:1px solid var(--rule);padding-top:10px"><div class="mono" style="font-size:11.5px;color:var(--mut);letter-spacing:.9px">읽는 법 ②</div><div style="font-size:15.5px;line-height:1.5;margin-top:6px">매니페스트는 <b>전체 30건 중 19건 + 축약 11건</b>. 잘라 버리지 않고 건수를 덜어내 JSON을 닫는다.</div></div>
+      <div style="border-top:1px solid var(--rule);padding-top:10px"><div class="mono" style="font-size:11.5px;color:var(--mut);letter-spacing:.9px">읽는 법 ③</div><div style="font-size:15.5px;line-height:1.5;margin-top:6px">32/33의 1곳은 국가기록원 <b>기관 자체 점검</b> — 실패를 0건으로 바꾸지 않는다.</div></div>
+    </div>
+    <div class="resp" style="top:782px;width:1456px;padding:11px 18px">재현: python3 verify_endpoint.py --url https://korea.archives.ai.kr/api/mcp → PASS 7 · WARN 2 · FAIL 0 (WARN 2건은 모두 국가기록원 외부 점검)</div>
+    <div class="foot">출처 — baseline_2026-11-29.txt · measure_2026-11-29.txt. 수치는 응답 원문에서 그대로 옮겼다.</div>
+    <div class="fol">FOL. 04</div>
+  </section>
+
+  <!-- 5 간지 -->
+  <section class="slide dark" data-title="간지 — 02 실측">
+    <div class="tabs"><div class="tab">01 문제</div><div class="tab now">02 실측</div><div class="tab">03 정직</div><div class="tab">04 가치</div></div>
+    <div class="div-num">02</div>
+    <div class="div-hatch"></div>
+    <div class="div-right">
+      <div class="en">THE LEDGER</div>
+      <h2>실측</h2>
+      <div class="c">같은 문장을 다시 넣으면 같은 답이 나온다. 그 답이 산출물로 남는다.</div>
+      <div class="lbl">이 섹션의 장</div>
+      <div class="row"><span>FOL. 04</span><div>증거 대장 — 호출과 수치</div></div>
+      <div class="row"><span>FOL. 06</span><div>세 가지 쓰임 — 기록관·연구자·시민</div></div>
+    </div>
+    <div class="div-keys">
+      <div><div class="v">9</div><div class="k">건 병합 · 5건 교차확인</div></div>
+      <div><div class="v">3</div><div class="k">회 연속 같은 응답</div></div>
+      <div><div class="v">19,282</div><div class="k">B 유효 JSON</div></div>
+    </div>
+    <div class="doclabel" style="color:#57524a">KAM-MCP-2026-11 · KOREA ARCHIVE 통합검색</div>
+    <div class="fol">FOL. 05</div>
+  </section>
+
+  <!-- 6 시나리오 -->
+  <section class="slide" data-title="쓰임 — 세 가지 장면">
+    <div class="kicker"><b>§02</b> · IN USE / 쓰이는 장면</div>
+    <div class="tabs"><div class="tab">01 문제</div><div class="tab now">02 실측</div><div class="tab">03 정직</div><div class="tab">04 가치</div></div>
+    <h1 class="t">같은 엔드포인트가 기록관·연구자·시민의 서로 다른 결정을 돕는다</h1>
+    <div class="rule2"></div>
+    <div class="figtab"><span class="code">TAB. 03</span><span class="label">심사위원이 그대로 입력하는 세 문장</span><span class="unit">11-29 실측 응답</span></div>
+    <div class="figline"></div>
+    <div class="scen">
+      <div class="col">
+        <div class="hd"><b>A  전시 기획자</b><span>하루 → 10분</span></div>
+        <div class="ask">장진호 전투 기록 찾아줘.<br>미국 원본과 국내 수집본을<br>같이 보여줘.</div>
+        <div class="res"><div class="n">9 건</div><div class="l">병합 · 5건 교차확인</div></div>
+        <div class="res"><div class="n">NAID 22345</div><div class="l">NARA 원본 직결</div></div>
+        <div class="res"><div class="n">College Park</div><div class="l">소장단위 · 촬영설명</div></div>
+      </div>
+      <div class="col">
+        <div class="hd"><b>B  연구자</b><span>각주 정확도</span></div>
+        <div class="ask">안중근 의거 당시<br>신문 기사 찾아줘</div>
+        <div class="res"><div class="n">1909-11-09</div><div class="l">대한매일신보</div></div>
+        <div class="res"><div class="n">3 면 3 단</div><div class="l">각주에 그대로</div></div>
+        <div class="res"><div class="n">OCR</div><div class="l">본문까지</div></div>
+      </div>
+      <div class="col">
+        <div class="hd"><b>C  일반 시민</b><span>설치 3분</span></div>
+        <div class="ask">유관순 종합 정리해줘.<br>공훈록이랑 판결문을<br>같이 보여줘.</div>
+        <div class="res"><div class="n">mngNo 3536</div><div class="l">공훈록</div></div>
+        <div class="res"><div class="n">징역 3 년</div><div class="l">경성복심법원</div></div>
+        <div class="res"><div class="n">Class A</div><div class="l">게재 가능</div></div>
+      </div>
+    </div>
+    <div class="resp" style="top:772px;width:1456px">세 문장 모두 2~5채널 고정 질의 — 시연·재현 카드로 같은 문장을 쓰면 같은 응답이 나온다(외부 장애 시 대체 카드 표는 대본 §3.5).</div>
+    <div class="foot">출처 — 11-29 실측 응답(장진호 · 안중근 oldnews · 유관순 gonghun). 인물 대조는 공훈록·판결문 채널만 확대해 보여준다.</div>
+    <div class="fol">FOL. 06</div>
+  </section>
+
+  <!-- 7 정직 -->
+  <section class="slide dark" data-title="정직 — 하지 않는 것">
+    <div class="kicker"><b>§03</b> · HONESTY / 하지 않는 것과 못 하는 것</div>
+    <div class="tabs"><div class="tab">01 문제</div><div class="tab">02 실측</div><div class="tab now">03 정직</div><div class="tab">04 가치</div></div>
+    <div class="honest-title">조회 실패를 0건으로 바꾸지 않는다.<br>기관이 죽으면 기관이 죽었다고 말한다.</div>
+    <div class="notice">
+      <div class="cap">2026-11-29 실시간 응답 — 국가기록원</div>
+      <pre>국가기록원 '한국전쟁' — 일시 조회 불가
+(외부 기관 점검)
+
+· 상태: 기관 포털이 「시스템 점검 중」
+  (Service Failure) — 방금 직접 확인
+· 원인: 코드 04 · 게이트웨이·키 정상
+· 의미: '0건'이 아닙니다
+  이 기관에 기록이 없다는 뜻이 아님
+· 지금 할 수 있는 것
+  ① 복구 후 같은 질의 재호출
+  ② nara · koreanwar · nlk로 교차
+  ③ 포털 직접 열람
+· 기관 문의 031-750-2026
+
+※ 이 응답이 화면에 그대로 나옵니다</pre>
+    </div>
+    <div class="rules">
+      <div class="r"><span>01</span><b>실패와 0건을 구분한다</b><em>조회 실패 채널은 '—', 확정 0건은 '0'. "그 기관에 없다는 뜻이 아니다"를 응답에 명시.</em></div>
+      <div class="r"><span>02</span><b>권리는 초판정, 판단은 사람</b><em>KOGL·NARA Use Restriction을 실조회해 A~D 등급만 제시. 최종 판단은 사람 몫.</em></div>
+      <div class="r"><span>03</span><b>AI가 장면을 만들지 않는다</b><em>산출물에는 실물 기록만. 원문 전체 대신 기관 공개 범위의 판독·메타.</em></div>
+      <div style="margin-top:26px;border:1px solid #57524a;padding:16px 18px">
+        <div class="mono" style="font-size:11px;letter-spacing:1px;color:var(--rule)">현재 상태 · 2026-11-29</div>
+        <div style="font-size:16px;line-height:1.55;color:#D9D2C4;margin-top:6px">33채널 중 <b style="color:#EFE9DD">32 정상</b>, 1곳은 기관 자체 점검. 복구되면 같은 질의가 자동으로 정상화되고, 그 전까지 응답이 그 사실을 먼저 말합니다.</div>
+      </div>
+    </div>
+    <div class="three">
+      <div><div class="h">확정 0건</div><div class="v">0</div><div class="d">그 기관에 그 검색어로 없다</div></div>
+      <div><div class="h">조회 실패</div><div class="v">—</div><div class="d">시간 초과·차단 — 0건이 아니다</div></div>
+      <div><div class="h">기관 점검</div><div class="v">일시 조회 불가</div><div class="d">대체 채널 3가지를 함께 안내</div></div>
+    </div>
+    <div class="doclabel" style="color:#57524a">KAM-MCP-2026-11 · KOREA ARCHIVE 통합검색</div>
+    <div class="fol">FOL. 07</div>
+  </section>
+
+  <!-- 8 가치 -->
+  <section class="slide" data-title="가치 — 산출과 확산">
+    <div class="kicker"><b>§04</b> · OUTPUT &amp; REACH / 산출과 확산</div>
+    <div class="tabs"><div class="tab">01 문제</div><div class="tab">02 실측</div><div class="tab">03 정직</div><div class="tab now">04 가치</div></div>
+    <h1 class="t">찾은 기록은 CSV·지식그래프·IIIF·매니페스트로 나가 기록관리시스템에 바로 들어간다</h1>
+    <div class="rule2"></div>
+    <div class="figtab"><span class="code">TAB. 04</span><span class="label">응답이 곧 업무 산출물이 된다</span><span class="unit">포맷 5종 · 보고서 틀 11종</span></div>
+    <div class="figline"></div>
+    <div class="outs">
+      <div class="o"><div class="code">CSV</div><b>표 · 통계</b><p>45행 상한 + 봉인 다운로드 · 엑셀용 BOM</p><div class="ev">2,657B 실측</div></div>
+      <div class="o"><div class="code">KARDA</div><b>지식그래프</b><p>nodes·edges JSON — Gephi·Neo4j 직투입</p><div class="ev">20,837B 실측</div></div>
+      <div class="o"><div class="code">IIIF</div><b>연속 이미지</b><p>컬렉션·기관별 매니페스트 — 뷰어·딥줌</p><div class="ev">/iiif/nara/22345 200</div></div>
+      <div class="o"><div class="code">MANIFEST</div><b>보존 패키지</b><p>JSON-LD · provenance · heldBy · fixity</p><div class="ev">19,282B 유효</div></div>
+    </div>
+    <div class="two">
+      <div>
+        <div class="h">누구의 어떤 반복 업무를 지우는가</div>
+        <div class="row"><b>기록관·박물관</b><span>전시·교육 콘텐츠의 실물 기록과 권리 확인</span></div>
+        <div class="row"><b>연구자·대학원생</b><span>논문 각주용 1차 사료 — 신문명·날짜·면·단</span></div>
+        <div class="row"><b>기자·작가·PD</b><span>사건·인물 원본 기록의 빠른 수집과 대조</span></div>
+        <div class="row"><b>일반 시민</b><span>설치·로그인·키 없이 AI 비서에 주소 하나</span></div>
+      </div>
+      <div>
+        <div class="h">스스로 고장을 발견하는 운영</div>
+        <div class="row"><span class="k">verify</span><span>push·PR — 구문·도구 20종·24KB 가드</span></div>
+        <div class="row"><span class="k">golden</span><span>127케이스 출력 구조 회귀</span></div>
+        <div class="row"><span class="k">health</span><span>매일 33채널 골든 질의 (외부 점검은 기관 사정으로 표기)</span></div>
+        <div class="row"><span class="k">fixity · ledger</span><span>본문 지문 원장 · 발견 누적 원장</span></div>
+        <div class="row"><span class="k">deploy-prebuilt</span><span>GitHub 빌드 → Vercel prebuilt (빌드 CPU 0)</span></div>
+      </div>
+    </div>
+    <div class="reach">확산 지표 — 원장 누적 발견 기록 · 재방문 질의 비율 · CSV·IIIF 산출 사용 건수. 기록관리 교육 현장에 먼저 배포.</div>
+    <div class="foot">출처 — 11-29 실측 포맷 응답 · 저장소 .github/workflows · public/fixity-ledger.json.</div>
+    <div class="fol">FOL. 08</div>
+  </section>
+
+  <!-- 9 판권 -->
+  <section class="slide dark" data-title="판권">
+    <div class="kicker">COLOPHON · 판권</div>
+    <h1 class="colo-title">한국 기록 30곳을,<br>한국어 한 문장으로.</h1>
+    <div class="colo-sub">제출 2026-12-11 15:00 · 빌더 등록 2026-12-04 · 이 덱의 모든 수치는 2026-11-29 운영 엔드포인트 실측</div>
+    <div class="colo-cards">
+      <div class="h">엔드포인트</div>
+      <div class="v">korea.archives.ai.kr/api/mcp</div>
+      <div class="r">저장소 github.com/changgi/korea-archive-mcp (MIT)<br>발행 송창기(개인) · 기록관리 실무자</div>
+    </div>
+    <div class="colo-right">
+      <div class="h">심사 재현</div>
+      <pre>python3 verify_endpoint.py --url \
+  https://korea.archives.ai.kr/api/mcp
+→ PASS 7 · WARN 2 · FAIL 0
+
+같은 문장을 넣으면 같은 답이 나옵니다.</pre>
+    </div>
+    <div class="colo-index">
+      <div><span>FOL. 02</span>문제 — 두 개의 벽</div>
+      <div><span>FOL. 03</span>해법 — 다섯 단계</div>
+      <div><span>FOL. 04</span>실측 — 증거 대장</div>
+      <div><span>FOL. 06</span>쓰임 — 세 장면</div>
+      <div><span>FOL. 07</span>정직 — 0건과 실패</div>
+      <div><span>FOL. 08</span>가치 — 산출·운영</div>
+    </div>
+    <div class="doclabel" style="color:#57524a">KAM-MCP-2026-11 · KOREA ARCHIVE 통합검색</div>
+    <div class="fol">FOL. 09</div>
+  </section>
+
+</div></div>
+
+<div id="bar-line"></div>
+<div id="hud">
+  <span id="hud-pos">01 / 09</span><span id="hud-title">표지</span>
+  <span class="grow"></span>
+  <span>← → 이동 · Space 단계 · G 그리드 · N 노트 · F 전체화면 · ? 도움말</span>
+</div>
+<div id="notes"><h4>발표 노트</h4><div id="notes-body"></div></div>
+<div id="grid"></div>
+<div id="help">
+  <table>
+    <tr><td><kbd>→</kbd> <kbd>Space</kbd></td><td>다음 (단계 → 장)</td></tr>
+    <tr><td><kbd>←</kbd> <kbd>Backspace</kbd></td><td>이전</td></tr>
+    <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>처음 / 마지막</td></tr>
+    <tr><td><kbd>G</kbd></td><td>전체 그리드</td></tr>
+    <tr><td><kbd>N</kbd></td><td>발표 노트</td></tr>
+    <tr><td><kbd>F</kbd></td><td>전체화면</td></tr>
+    <tr><td><kbd>?</kbd></td><td>이 도움말 닫기</td></tr>
+    <tr><td>클릭</td><td>다음 단계 / 장</td></tr>
+  </table>
+</div>
+
+<script>
+(function(){
+  const stage = document.getElementById('stage');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const bar = document.getElementById('bar');
+  const hud = document.getElementById('hud');
+  const hudPos = document.getElementById('hud-pos');
+  const hudTitle = document.getElementById('hud-title');
+  const notes = document.getElementById('notes');
+  const notesBody = document.getElementById('notes-body');
+  const grid = document.getElementById('grid');
+  const help = document.getElementById('help');
+  let cur = 0, step = 0;
+
+  const NOTES = [
+    "표지. 2026 비 마이 에이전트 공모전 출품작 KOREA ARCHIVE 통합검색(korea-archive-mcp).\n\n한국 관련 기록은 전 세계 문서고에 흩어져 있는데, 정작 한국어로는 찾을 수 없습니다. 이 도구는 한국어 한 문장을 각 문서고의 언어·시대 표기로 바꿔 30개 기관을 동시에 뒤집니다.",
+    "문제. 같은 사건이 미국에서는 Chosin Reservoir, 일본에서는 長津湖, 프랑스에서는 expédition de Corée 1866으로 적혀 있습니다. 오늘의 한국어로 검색하면 그 시대 기록 대부분을 놓칩니다.\n\nNARA 514건, TNA 13,534건, 6·25 아카이브센터 201건 — 자료는 있는데 한국어로 닿지 않는 것이 첫 번째 벽입니다.",
+    "해법. 사용자는 한국어로 한 문장만 넣습니다. 도구가 그 문장을 각 기관의 색인 언어와 그 시대 표기로 바꾸고 33채널을 동시에 뒤집니다. 찾은 것은 판독·권리·산출 단계로 이어져 한 응답에 정리됩니다.\n\n설치도 로그인도 API 키도 없습니다.",
+    "실측. 심사에서 중요한 것은 '다시 넣어도 같은가'입니다. 장진호 교차 검색은 3회 모두 같은 서명 72983bea로 9건이 나왔고, 그중 5건이 미국 원본과 국내 수집본으로 교차확인됩니다.\n\n매니페스트는 19,282바이트 유효 JSON, CSV는 2,657바이트 BOM 포함. 문서에 적힌 nara_search 호출도 그대로 됩니다.",
+    "간지. 02 실측 — 이 섹션은 호출과 수치만 담습니다. 같은 문장을 다시 넣으면 같은 답이 나오고, 그 답이 산출물로 남습니다.",
+    "시나리오. 전시 기획자는 장진호 한 문장으로 미국 원본과 국내 수집본이 묶인 9건을 받고, 사진 1건의 원본 번호로 권리까지 확인합니다. 연구자는 신문명·날짜·면·단이 그대로 나오는 서지를 각주에 옮깁니다. 시민은 유관순 한 이름으로 공훈록과 판결문을 동시에 봅니다.",
+    "정직성. 이 덱에서 가장 중요한 장입니다. 11월 29일 현재 국가기록원 포털은 기관 자체 시스템 점검 중입니다. 도구는 그것을 0건으로 바꾸지 않고 '일시 조회 불가, 0건 아님, 대체 채널'로 돌려줍니다.\n\n권리 판정은 초판정이고 최종 판단은 사람 몫입니다. AI가 인물·장면을 그리지 않습니다.",
+    "가치. 찾은 결과가 표에서 끝나지 않습니다. CSV는 엑셀로, KARDA는 지식그래프로, IIIF는 뷰어로, 매니페스트는 기록관리시스템 등재용으로 나갑니다.\n\n운영은 6개 워크플로가 스스로 점검하고, 배포는 GitHub 러너에서 빌드해 Vercel 비용 위험을 줄였습니다.",
+    "마무리. 주소 한 줄, 저장소 하나. 12월 4일 빌더에 이 커넥터를 등록하고 12월 11일 15시까지 제출합니다. 심사위원이 같은 문장을 넣으면 같은 답이 나옵니다."
+  ];
+
+  function stepsOf(s){ return Array.from(s.querySelectorAll('.step')); }
+
+  function show(i, keepStep){
+    i = Math.max(0, Math.min(slides.length-1, i));
+    if (i !== cur) keepStep = false;
+    slides[cur].classList.remove('on');
+    cur = i;
+    const s = slides[cur];
+    s.classList.add('on');
+    const st = stepsOf(s);
+    if (!keepStep) step = 0;
+    step = Math.max(0, Math.min(st.length, step));
+    st.forEach((el, k)=> el.classList.toggle('on', k < step));
+    if (st.length && step === 0) { /* 첫 진입: 단계 0 표시 */ }
+    hudPos.textContent = String(cur+1).padStart(2,'0') + ' / ' + String(slides.length).padStart(2,'0');
+    hudTitle.textContent = s.dataset.title || '';
+    bar.style.width = ((cur+1)/slides.length*100) + '%';
+    notesBody.textContent = NOTES[cur] || '';
+    try{ history.replaceState(null,'','#'+(cur+1)); }catch(e){}
+  }
+
+  function next(){
+    const st = stepsOf(slides[cur]);
+    if (step < st.length){ step++; show(cur, true); return; }
+    if (cur < slides.length-1) show(cur+1);
+  }
+  function prev(){
+    if (step > 0){ step--; show(cur, true); return; }
+    if (cur > 0) { const p = slides[cur-1]; step = stepsOf(p).length; show(cur-1, true); }
+  }
+
+  function fit(){
+    const pad = 24;
+    const sx = (window.innerWidth - pad) / 1600;
+    const sy = (window.innerHeight - pad - 34) / 900;
+    const k = Math.min(sx, sy);
+    stage.style.transform = 'scale(' + k + ')';
+  }
+
+  function toggleGrid(){
+    if (!grid.classList.contains('on')){
+      grid.innerHTML = '';
+      slides.forEach((s, i)=>{
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        const mini = document.createElement('div');
+        mini.className = 'mini';
+        mini.innerHTML = s.outerHTML;
+        const clone = mini.firstElementChild;
+        clone.classList.add('on');
+        clone.querySelectorAll('.step').forEach(e=>e.classList.add('on'));
+        mini.appendChild(clone);
+        const no = document.createElement('div'); no.className='no'; no.textContent = String(i+1).padStart(2,'0');
+        cell.appendChild(mini); cell.appendChild(no);
+        cell.onclick = ()=>{ grid.classList.remove('on'); show(i); };
+        grid.appendChild(cell);
+      });
+      grid.classList.add('on');
+      const cells = grid.querySelectorAll('.cell');
+      const scale = cells[0].clientWidth / 1600;
+      grid.querySelectorAll('.mini').forEach(m=> m.style.transform = 'scale(' + scale + ')');
+      grid.dataset.scaled = '1';
+    } else grid.classList.remove('on');
+  }
+
+  window.addEventListener('resize', ()=>{ fit();
+    if (grid.classList.contains('on')){ const c = grid.querySelector('.cell'); const sc = c.clientWidth/1600;
+      grid.querySelectorAll('.mini').forEach(m=> m.style.transform='scale('+sc+')'); }
+  });
+  document.addEventListener('keydown', (e)=>{
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace'){ e.preventDefault(); prev(); }
+    else if (e.key === 'Home'){ show(0); }
+    else if (e.key === 'End'){ show(slides.length-1); }
+    else if (e.key === 'g' || e.key === 'G'){ toggleGrid(); }
+    else if (e.key === 'n' || e.key === 'N'){ notes.classList.toggle('on'); }
+    else if (e.key === 'f' || e.key === 'F'){ if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+    else if (e.key === '?' ){ help.classList.toggle('on'); }
+    else if (e.key === 'Escape'){ help.classList.remove('on'); grid.classList.remove('on'); }
+    else if (e.key === 'ArrowDown' && help.classList.contains('on')) { help.classList.remove('on'); }
+  });
+  document.getElementById('stage-wrap').addEventListener('click', (e)=>{ if (e.target.closest('#grid')) return; next(); });
+  let tx = null;
+  window.addEventListener('touchstart', e=>{ tx = e.touches[0].clientX; }, {passive:true});
+  window.addEventListener('touchend', e=>{ if (tx===null) return; const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) (dx < 0 ? next() : prev()); tx = null; }, {passive:true});
+  window.addEventListener('mousemove', (e)=>{ if (e.clientY > window.innerHeight - 60) hud.classList.add('show'); else hud.classList.remove('show'); });
+
+  const h = parseInt((location.hash||'').replace('#',''), 10);
+  fit();
+  show(Number.isFinite(h) && h>0 ? h-1 : 0);
+})();
+</script>
+</body>
+</html>
