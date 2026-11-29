@@ -4,108 +4,133 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KOREA ARCHIVE 통합검색 — 2026 비 마이 에이전트 발표자료</title>
-<meta name="description" content="2026 비 마이 에이전트(Be My Agent) 공모전 제출 발표자료 — 3D 인터랙티브 발표, PPT 웹 덱, 기획서, 5분 시연 대본, 점검표.">
-<meta name="theme-color" content="#EFE9DD">
+<meta name="description" content="2026 비 마이 에이전트(Be My Agent) 공모전 제출 발표자료 — 3D 인터랙티브 발표, PPT 웹 덱, 기획서, 5분 시연 대본.">
+<meta name="theme-color" content="#05070f">
 <style>
   :root{
-    --paper:#EFE9DD; --surface:#FBF8F0; --surface2:#F4EFE4;
-    --ink:#33302A; --num:#5A5448; --mut:#7A7468; --rule:#9A9180; --border:#C9C0AC;
-    --accent:#8A6A3A; --accent-bg:#E7DCC6;
-    --serif:"Source Serif 4","Noto Serif KR","NanumMyeongjo","AppleMyungjo",serif;
+    --ink:#04060d; --ink2:#070b18; --panel:rgba(14,21,44,.62);
+    --paper:#F5F0E6; --mist:#A9B6D4; --dim:#8B93A9;
+    --gold:#EBB55F; --gold-soft:#FFDFA6; --gold-deep:#8A6531;
+    --cyan:#59E7FF; --violet:#B08CFF;
+    --line:rgba(235,181,95,.20); --line2:rgba(214,232,255,.10);
+    --serif:"Noto Serif KR","NanumMyeongjo","AppleMyungjo",serif;
     --sans:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
     --mono:"IBM Plex Mono","D2Coding",ui-monospace,"SFMono-Regular",Consolas,monospace;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
-  body{background:var(--paper);color:var(--ink);font-family:var(--serif);line-height:1.6;-webkit-font-smoothing:antialiased}
+  body{background:var(--ink);color:var(--paper);font-family:var(--serif);line-height:1.65;-webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(110% 70% at 72% -10%, rgba(58,86,178,.34) 0%, rgba(20,30,66,.20) 38%, rgba(4,6,13,0) 68%),
+      radial-gradient(70% 50% at 8% 20%, rgba(140,110,220,.16), rgba(4,6,13,0) 70%),
+      linear-gradient(180deg,#060a16,#04060d 60%,#04060d);}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:repeating-linear-gradient(180deg, rgba(200,220,255,.5) 0 1px, rgba(0,0,0,0) 1px 3px);opacity:.035}
   a{color:inherit}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 28px;position:relative;z-index:1}
 
   /* 상단 */
-  header{border-bottom:1px solid var(--rule)}
-  header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:58px}
-  .brand{font-family:var(--mono);font-size:13px;letter-spacing:.9px;font-weight:600;text-decoration:none}
-  .brand span{color:var(--mut);font-weight:400}
-  header nav{font-family:var(--mono);font-size:12px;letter-spacing:.5px;color:var(--mut);display:flex;gap:18px;flex-wrap:wrap}
-  header nav a{text-decoration:none;color:var(--mut)}
-  header nav a:hover{color:var(--ink)}
+  header{position:sticky;top:0;z-index:20;background:rgba(5,8,17,.72);border-bottom:1px solid var(--line2);
+    backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2)}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12.5px;letter-spacing:1.6px;font-weight:600;text-decoration:none}
+  .brand .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px 3px rgba(235,181,95,.55)}
+  .brand em{font-style:normal;font-family:var(--serif);letter-spacing:.4px;font-size:13.5px;color:var(--gold-soft);font-weight:400}
+  header nav{font-family:var(--mono);font-size:11.5px;letter-spacing:.9px;color:var(--dim);display:flex;gap:20px;flex-wrap:wrap}
+  header nav a{text-decoration:none;color:var(--dim);transition:.18s}
+  header nav a:hover{color:var(--gold-soft)}
 
   /* 표지 */
-  .hero{padding:64px 0 44px}
-  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:1.4px;color:var(--mut);text-transform:uppercase}
-  h1{font-size:clamp(2.1rem,5.4vw,3.5rem);line-height:1.14;letter-spacing:-.03em;font-weight:600;margin:14px 0 6px}
-  .sub{font-size:1.12rem;color:var(--num);max-width:640px}
+  .hero{padding:76px 0 40px}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:2.4px;color:var(--gold);text-transform:uppercase}
+  h1{font-size:clamp(2.3rem,5.6vw,3.7rem);line-height:1.12;letter-spacing:-.03em;font-weight:600;margin:16px 0 10px;color:#FBF6EA}
+  h1 span{display:block;background:linear-gradient(96deg,#FFF3DC,#EBB55F 46%,#9FC0FF 96%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{font-family:var(--sans);font-size:1.06rem;color:var(--mist);max-width:640px}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
-  .chip{font-family:var(--sans);font-size:.82rem;letter-spacing:.01em;background:var(--surface);border:1px solid var(--border);padding:5px 12px;color:var(--num)}
-  .chip b{color:var(--ink);font-weight:700}
-  .rule{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);height:6px;margin:34px 0 0}
+  .chip{font-family:var(--mono);font-size:.73rem;letter-spacing:.5px;background:rgba(235,181,95,.06);
+    border:1px solid rgba(235,181,95,.26);padding:6px 12px;color:#D8C7A4}
+  .chip b{color:var(--gold-soft);font-weight:600}
+  .rule{margin-top:34px;height:1px;background:linear-gradient(90deg,rgba(235,181,95,.55),rgba(89,231,255,.18) 40%,rgba(235,181,95,0))}
 
   /* 대표 카드 */
-  .feature{display:grid;grid-template-columns:1.15fr .85fr;gap:0;border:1px solid var(--border);background:var(--surface);margin-top:36px}
-  .feature .body{padding:30px 30px 28px;display:flex;flex-direction:column;justify-content:center}
-  .feature .tag{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--accent);font-weight:600}
-  .feature h2{font-size:clamp(1.5rem,3vw,2rem);line-height:1.25;letter-spacing:-.02em;font-weight:600;margin:10px 0 10px}
-  .feature p{font-family:var(--sans);font-size:.95rem;color:var(--num);max-width:44ch}
-  .feature .shot{position:relative;background:var(--ink);overflow:hidden;min-height:240px}
-  .feature .shot img{width:100%;height:100%;object-fit:cover;display:block;opacity:.94}
-  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-  .meta{font-family:var(--mono);font-size:11px;letter-spacing:.5px;color:var(--mut);margin-top:20px}
-  .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--sans);font-weight:700;font-size:.95rem;
-       padding:12px 20px;border:1px solid var(--ink);background:transparent;color:var(--ink);transition:.15s}
-  .btn.main{background:var(--ink);color:var(--paper)}
-  .btn:hover{transform:translateY(-1px)}
-  .btn .k{font-family:var(--mono);font-weight:400;font-size:12px;opacity:.7}
+  .feature{display:grid;grid-template-columns:1.05fr .95fr;gap:0;margin-top:34px;
+    background:linear-gradient(150deg,rgba(22,32,66,.72),rgba(7,11,24,.9));
+    border:1px solid var(--line);border-radius:4px;overflow:hidden;
+    box-shadow:0 40px 90px rgba(0,0,0,.5),inset 0 1px 0 rgba(214,232,255,.08)}
+  .feature .body{padding:34px 34px 30px;display:flex;flex-direction:column;justify-content:center}
+  .feature .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:1.8px;color:var(--gold)}
+  .feature h2{font-size:clamp(1.5rem,2.6vw,1.95rem);line-height:1.26;letter-spacing:-.02em;font-weight:600;margin:12px 0 10px;color:#FBF6EA}
+  .feature p{font-family:var(--sans);font-size:.92rem;color:var(--mist);max-width:44ch}
+  .feature .shot{position:relative;background:#05080f;overflow:hidden;min-height:260px;border-left:1px solid var(--line2)}
+  .feature .shot img{width:100%;height:100%;object-fit:cover;display:block;opacity:.95;transition:transform .6s ease}
+  .feature .shot:hover img{transform:scale(1.03)}
+  .feature .shot::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,8,15,.55),rgba(5,8,17,0) 55%)}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+  .meta{font-family:var(--mono);font-size:10.5px;letter-spacing:.6px;color:var(--dim);margin-top:20px}
+  .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--sans);font-weight:700;font-size:.9rem;
+    padding:12px 20px;border:1px solid rgba(235,181,95,.4);background:transparent;color:var(--gold-soft);border-radius:3px;transition:.18s}
+  .btn.main{background:linear-gradient(120deg,#F3D49A,#EBB55F);color:#120E07;border-color:transparent;box-shadow:0 10px 30px rgba(235,181,95,.22)}
+  .btn:hover{transform:translateY(-1px);border-color:rgba(235,181,95,.8)}
+  .btn .k{font-family:var(--mono);font-weight:400;font-size:11px;opacity:.7}
 
   /* 자료 목록 */
-  section.list{padding:56px 0 20px}
-  .sechead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:1px solid var(--rule);padding-bottom:10px}
-  .sechead h3{font-family:var(--mono);font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut);font-weight:600}
-  .sechead .n{font-family:var(--mono);font-size:12px;color:var(--rule)}
-  .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0;border-left:1px solid var(--border);border-top:0}
-  .item{background:var(--surface);border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:24px 24px 20px;display:flex;flex-direction:column;min-height:210px;transition:background .15s}
-  .item:hover{background:var(--surface2)}
-  .item .code{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--rule)}
-  .item h4{font-size:1.16rem;font-weight:600;letter-spacing:-.01em;margin:8px 0 6px}
-  .item p{font-family:var(--sans);font-size:.88rem;color:var(--num);line-height:1.6}
+  section.list{padding:64px 0 8px}
+  .sechead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+  .sechead h3{font-family:var(--mono);font-size:11.5px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:600}
+  .sechead .n{font-family:var(--mono);font-size:11px;color:var(--dim)}
+  .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;margin-top:18px}
+  .item{background:linear-gradient(155deg,rgba(20,29,60,.55),rgba(7,11,24,.8));border:1px solid var(--line2);border-radius:4px;
+    padding:22px 22px 18px;display:flex;flex-direction:column;min-height:206px;transition:.2s}
+  .item:hover{border-color:rgba(235,181,95,.45);transform:translateY(-2px);box-shadow:0 18px 40px rgba(0,0,0,.4)}
+  .item .code{font-family:var(--mono);font-size:10px;letter-spacing:1.4px;color:rgba(89,231,255,.55)}
+  .item h4{font-size:1.1rem;font-weight:600;letter-spacing:-.01em;margin:9px 0 6px;color:#F7F1E4}
+  .item p{font-family:var(--sans);font-size:.85rem;color:var(--dim);line-height:1.62}
   .item .foot{margin-top:auto;padding-top:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-  .item .foot a{font-family:var(--sans);font-size:.86rem;font-weight:700;text-decoration:none;border-bottom:1px solid var(--accent);color:var(--accent);padding-bottom:1px}
-  .item .foot a.alt{color:var(--mut);border-bottom-color:var(--border);font-weight:500}
-  .item .size{font-family:var(--mono);font-size:11px;color:var(--rule);margin-left:auto}
-  .code-line{font-family:var(--mono);font-size:.72rem;line-height:1.55;background:#fff;border:1px solid var(--border);color:var(--ink);padding:7px 9px;margin-top:12px;word-break:break-all;user-select:all}
-  .code-line em{display:block;font-style:normal;color:var(--mut);font-size:.7rem;margin-top:3px}
+  .item .foot a{font-family:var(--sans);font-size:.82rem;font-weight:700;text-decoration:none;color:var(--gold-soft);border-bottom:1px solid rgba(235,181,95,.5);padding-bottom:1px}
+
+  .item .foot a.alt{color:var(--dim);border-bottom-color:var(--line2);font-weight:500}
+  .item .size{font-family:var(--mono);font-size:10px;color:rgba(139,147,169,.75);margin-left:auto}
+  .code-line{font-family:var(--mono);font-size:.7rem;line-height:1.55;background:rgba(4,7,16,.8);border:1px solid var(--line2);color:#CFE0FF;padding:8px 10px;margin-top:12px;word-break:break-all;user-select:all;border-radius:3px}
+  .code-line em{display:block;font-style:normal;color:var(--dim);font-size:.68rem;margin-top:3px}
 
   /* 진행 안내 */
-  .run{padding:52px 0 0}
-  .tablewrap{overflow-x:auto}
-  table.flow{width:100%;min-width:520px;border-collapse:collapse;font-family:var(--sans);font-size:.92rem;margin-top:18px}
-  table.flow th{font-family:var(--mono);font-size:11px;letter-spacing:.8px;color:var(--mut);text-align:left;font-weight:600;border-bottom:1px solid var(--rule);padding:8px 10px}
-  table.flow td{border-bottom:1px solid var(--border);padding:12px 10px;vertical-align:top;color:var(--num)}
-  table.flow td:first-child{font-family:var(--mono);color:var(--ink);white-space:nowrap}
-  table.flow td:nth-child(2){white-space:nowrap;color:var(--ink)}
-  table.flow td b{color:var(--ink)}
-  .keys{margin-top:26px;font-family:var(--sans);font-size:.86rem;color:var(--mut);background:var(--surface);border:1px solid var(--border);padding:16px 18px}
-  kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--border);border-bottom-width:2px;border-radius:3px;padding:1px 6px;background:#fff;color:var(--ink)}
+  .run{padding:56px 0 0}
+  .tablewrap{overflow-x:auto;margin-top:18px}
+  table.flow{width:100%;min-width:540px;border-collapse:collapse;font-family:var(--sans);font-size:.88rem}
+  table.flow th{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;color:var(--gold);text-align:left;font-weight:600;border-bottom:1px solid var(--line);padding:8px 10px}
+  table.flow td{border-bottom:1px solid var(--line2);padding:13px 10px;vertical-align:top;color:var(--mist)}
+  table.flow td:first-child{font-family:var(--mono);color:var(--gold-soft);white-space:nowrap}
+  table.flow td:nth-child(2){white-space:nowrap;color:var(--paper)}
+  table.flow td b{color:var(--paper)}
+  table.flow a{color:var(--gold-soft);text-decoration:none;border-bottom:1px solid rgba(235,181,95,.45)}
+  table.flow code{font-family:var(--mono);font-size:.78rem;color:#A9E9FF}
+  .keys{margin-top:26px;font-family:var(--sans);font-size:.83rem;line-height:1.9;color:var(--dim);
+    background:rgba(14,21,44,.5);border:1px solid var(--line2);border-left:2px solid rgba(235,181,95,.5);padding:16px 18px;border-radius:0 3px 3px 0}
+  .keys b{color:var(--paper)}
+  kbd{font-family:var(--mono);font-size:10.5px;border:1px solid rgba(214,232,255,.22);border-bottom-width:2px;border-radius:3px;padding:1px 6px;background:rgba(4,7,16,.7);color:#DCE7FF}
 
-  footer{margin-top:64px;border-top:1px solid var(--rule);padding:26px 0 44px}
-  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;color:var(--mut);letter-spacing:.3px}
-  footer a{text-decoration:none;border-bottom:1px solid var(--border)}
+  footer{margin-top:70px;border-top:1px solid var(--line2);padding:26px 0 46px}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.3px}
+  footer a{text-decoration:none;color:var(--mist);border-bottom:1px solid var(--line2)}
+  footer a:hover{color:var(--gold-soft)}
 
-  @media (max-width:760px){
+  @media (max-width:820px){
     .feature{grid-template-columns:1fr}
-    .feature .shot{min-height:170px;order:-1}
-    .hero{padding:44px 0 30px}
-    header .wrap{height:auto;padding-top:12px;padding-bottom:12px;align-items:flex-start;flex-direction:column;gap:6px}
-    header nav{gap:12px}
+    .feature .shot{min-height:190px;border-left:0;border-bottom:1px solid var(--line2);order:-1}
+    .hero{padding:48px 0 28px}
+    header .wrap{height:auto;padding-top:12px;padding-bottom:12px;align-items:flex-start;flex-direction:column;gap:8px}
+    header nav{gap:14px;font-size:11px}
+    .wrap{padding:0 18px}
+    .items{grid-template-columns:1fr}
   }
 </style>
 </head>
 <body>
-
 <header>
   <div class="wrap">
-    <a class="brand" href="../">🏛️ KOREA ARCHIVE <span>/ 발표자료</span></a>
+    <a class="brand" href="../"><span class="dot"></span>KOREA ARCHIVE <em>/ 발표자료</em></a>
     <nav>
-      <a href="#deck">웹 덱</a>
+      <a href="#deck">3D 발표</a>
       <a href="#files">자료 목록</a>
       <a href="#run">발표 진행</a>
       <a href="https://korea.archives.ai.kr">서비스</a>
@@ -118,7 +143,7 @@
 
   <div class="hero">
     <div class="kicker">2026 비 마이 에이전트 · Be My Agent — 제출 발표자료</div>
-    <h1>KOREA ARCHIVE<br>통합검색</h1>
+    <h1>KOREA ARCHIVE<span>통합검색</span></h1>
     <p class="sub">전 세계 문서고에 흩어진 한국 기록을, 한국어 한 문장으로. 찾은 기록의 원문·출처·이용 권리까지 한 응답에.</p>
     <div class="chips">
       <span class="chip">MCP 도구 <b>20종</b></span>
@@ -130,7 +155,7 @@
     <div class="rule"></div>
   </div>
 
-  <div class="feature">
+  <div class="feature" id="deck">
     <div class="body">
       <div class="tag">MAIN — 먼저 이것부터</div>
       <h2>3D 인터랙티브 발표</h2>
@@ -150,7 +175,7 @@
   <section class="list" id="files">
     <div class="sechead">
       <h3>발표자료 일체</h3>
-      <span class="n">9 ITEMS</span>
+      <span class="n">8 ITEMS</span>
     </div>
     <div class="items">
 
@@ -160,11 +185,11 @@
         <p>7장면 · three.js 인라인 · 키보드·휠·스와이프 · <kbd>G</kbd> 전체 보기 · <kbd>A</kbd> 자동 재생</p>
         <div class="foot">
           <a href="korea_archive_mcp_3d_presentation.html" target="_blank" rel="noopener">열기 ↗</a>
-          <span class="size">693 KB</span>
+          <span class="size">781 KB</span>
         </div>
       </div>
 
-      <div class="item" id="deck">
+      <div class="item">
         <div class="code">P–02 / HTML</div>
         <h4>PPT 웹 덱</h4>
         <p>9장 · 1600×900 · <kbd>→</kbd> 진행 · <kbd>N</kbd> 발표 노트 · <kbd>G</kbd> 그리드 · <kbd>F</kbd> 전체화면</p>
@@ -190,8 +215,7 @@
         <h4>기획서 원문</h4>
         <p>서식이 확정되면 절 단위로 옮겨 끼우는 원본(markdown). §7에 제출 서식 매핑표.</p>
         <div class="foot">
-          <a href="https://github.com/changgi/korea-archive-mcp/blob/main/docs/presentation/proposal_draft.md" target="_blank" rel="noopener">원문 읽기 ↗</a>
-          <a class="alt" href="proposal_draft.md" download>.md 파일</a>
+          <a href="proposal_draft.md" download>원문 내려받기</a>
           <span class="size">33 KB</span>
         </div>
       </div>
@@ -201,8 +225,7 @@
         <h4>5분 시연 대본</h4>
         <p>심사위원이 그대로 입력하는 세 문장 — 전시 기획자 · 연구자 · 일반 시민·기록관.</p>
         <div class="foot">
-          <a href="https://github.com/changgi/korea-archive-mcp/blob/main/docs/presentation/demo_5min_script.md" target="_blank" rel="noopener">원문 읽기 ↗</a>
-          <a class="alt" href="demo_5min_script.md" download>.md 파일</a>
+          <a href="demo_5min_script.md" download>대본 내려받기</a>
           <span class="size">15 KB</span>
         </div>
       </div>
@@ -219,28 +242,16 @@
 
       <div class="item">
         <div class="code">P–07 / MD</div>
-        <h4>발표 점검표</h4>
-        <p>P0/P1 우선순위별 준비 항목과 확인 상태 — 제출 전 마지막 점검용.</p>
-        <div class="foot">
-          <a href="https://github.com/changgi/korea-archive-mcp/blob/main/docs/presentation/readiness_checklist.md" target="_blank" rel="noopener">원문 읽기 ↗</a>
-          <a class="alt" href="readiness_checklist.md" download>.md 파일</a>
-          <span class="size">23 KB</span>
-        </div>
-      </div>
-
-      <div class="item">
-        <div class="code">P–08 / MD</div>
         <h4>3D 스토리보드</h4>
         <p>장면별 연출 의도·카메라·자막 원문 — 3D 발표를 수정하거나 구두 해설을 붙일 때.</p>
         <div class="foot">
-          <a href="https://github.com/changgi/korea-archive-mcp/blob/main/docs/presentation/korea_archive_mcp_3d_storyboard.md" target="_blank" rel="noopener">원문 읽기 ↗</a>
-          <a class="alt" href="korea_archive_mcp_3d_storyboard.md" download>.md 파일</a>
+          <a href="korea_archive_mcp_3d_storyboard.md" download>원문 내려받기</a>
           <span class="size">12 KB</span>
         </div>
       </div>
 
       <div class="item">
-        <div class="code">P–09 / ENDPOINT</div>
+        <div class="code">P–08 / ENDPOINT</div>
         <h4>실서비스 엔드포인트</h4>
         <p>AI 비서 커넥터에 아래 주소를 등록하면 도구 20종이 바로 붙습니다. 주소는 그대로 복사해 쓰세요.</p>
         <div class="code-line">https://korea.archives.ai.kr/api/mcp<em>≡ korea-archive-mcp.vercel.app · 동일 배포</em></div>
@@ -264,12 +275,12 @@
       <tr><th>TIME</th><th>무엇</th><th>어떻게</th></tr>
       <tr><td>0–10분</td><td><b>3D 발표</b></td><td>브라우저 새 탭에서 <a href="korea_archive_mcp_3d_presentation.html" target="_blank" rel="noopener"><b>3D 발표</b></a> — <kbd>→</kbd> 키로 일곱 장면을 넘기며 관측소(문제) → 프리즘(번역) → 궤도(채널) → 교차(원본·수집본) → 방패(장애 대응) → 산출(원문·권리) → 네트워크(확장)</td></tr>
       <tr><td>10–15분</td><td><b>웹 덱</b></td><td><a href="korea_archive_mcp_presentation_deck.html" target="_blank" rel="noopener"><b>PPT 웹 덱</b></a> 9장 — 수치·근거·한계를 정면으로. 발표 노트는 <kbd>N</kbd></td></tr>
-      <tr><td>15–20분</td><td><b>5분 시연</b></td><td><a href="https://github.com/changgi/korea-archive-mcp/blob/main/docs/presentation/demo_5min_script.md" target="_blank" rel="noopener"><b>시연 대본</b></a>의 세 문장을 AI 비서에 그대로 입력 — 결과는 <code>korea.archives.ai.kr/api/mcp</code> 실서비스</td></tr>
+      <tr><td>15–20분</td><td><b>5분 시연</b></td><td><a href="demo_5min_script.md" download><b>시연 대본</b></a>의 세 문장을 AI 비서에 그대로 입력 — 결과는 <code>korea.archives.ai.kr/api/mcp</code> 실서비스</td></tr>
     </table>
     </div>
     <div class="keys">
-      <b style="color:var(--ink)">3D 발표 조작</b> — <kbd>←</kbd><kbd>→</kbd> 장면 이동 · <kbd>Space</kbd> 다음 · <kbd>PageUp/Down</kbd> · 휠·터치 스와이프 · <kbd>G</kbd> 전체 보기 · <kbd>A</kbd> 자동 재생 · <kbd>Esc</kbd> 닫기 · 주소 끝 <code>#1</code>~<code>#7</code>로 장면 지정<br>
-      <b style="color:var(--ink)">웹 덱 조작</b> — <kbd>→</kbd><kbd>Space</kbd> 다음 · <kbd>←</kbd><kbd>Backspace</kbd> 이전 · <kbd>Home</kbd><kbd>End</kbd> 처음/끝 · <kbd>G</kbd> 그리드 · <kbd>N</kbd> 노트 · <kbd>F</kbd> 전체화면 · <kbd>?</kbd> 도움말<br>
+      <b>3D 발표 조작</b> — <kbd>←</kbd><kbd>→</kbd> 장면 이동 · <kbd>Space</kbd> 다음 · <kbd>PageUp/Down</kbd> · 휠·터치 스와이프 · <kbd>G</kbd> 전체 보기 · <kbd>A</kbd> 자동 재생 · <kbd>Esc</kbd> 닫기 · 주소 끝 <code>#1</code>~<code>#7</code>로 장면 지정<br>
+      <b>웹 덱 조작</b> — <kbd>→</kbd><kbd>Space</kbd> 다음 · <kbd>←</kbd><kbd>Backspace</kbd> 이전 · <kbd>Home</kbd><kbd>End</kbd> 처음/끝 · <kbd>G</kbd> 그리드 · <kbd>N</kbd> 노트 · <kbd>F</kbd> 전체화면 · <kbd>?</kbd> 도움말<br>
       인터넷이 끊겨도 3D 발표와 웹 덱은 열립니다(외부 요청 없음). 시연만 네트워크가 필요합니다.
     </div>
   </section>
