@@ -1,6 +1,6 @@
 {
  "note": "KOREA ARCHIVE 지명 사전 — 다국어 변환표(TOPICS) 지명 대응 + 기관 로마자 변형을 표준명으로. 표제·기관 장소 칸에서만 매칭(요약 본문 제외). 기관 표기 장소는 subjects.json 그대로 — 이 사전은 그 위의 연결 층. 지우지 않음.",
- "updated": "2026-11-28T22:11:59Z",
+ "updated": "2026-11-29T12:46:20Z",
  "places": {
   "흥남": {
    "labels": [
@@ -115,7 +115,9 @@
    "records": [
     "earchive:AUS001_36_01V0000_767",
     "koreanwar:2022-US-02-AV-D-00215",
+    "koreanwar:2022-US-02-AV-D-00315",
     "nara:NAID 22344",
+    "nara:NAID 22604",
     "nedb:npda_1936_04_03_w0005_0910",
     "nedb:npda_1936_07_09_w0005_1090",
     "oldnews:CNTS-00133841718"
@@ -260,6 +262,7 @@
     "awm:F07533",
     "awm:P00675.051",
     "awm:SWEJ0286",
+    "commons:https://commons.wikimedia.org/wiki/File%3AKorean-war-09.1950-before-inchon.png",
     "europeana:/08602/IL5000018837",
     "europeana:/08611/censorship3433",
     "europeana:/08611/censorship3471",
@@ -302,6 +305,7 @@
    "sources": [
     "archives",
     "awm",
+    "commons",
     "europeana",
     "gallery",
     "heritage",
@@ -349,6 +353,7 @@
     "europeana:/08602/IL5000015794",
     "europeana:/08611/censorship3433",
     "europeana:/2022039/11088_de_bo133_29675",
+    "foia:https://opengov.seoul.go.kr/sanction/37152357",
     "gallery:s01/4",
     "gallery:s13/1",
     "heritage:11-0000010000000-11",
@@ -376,6 +381,7 @@
     "koreanwar:2022-KR-03-PF-A-00039",
     "koreanwar:2022-KR-03-PF-A-00267",
     "koreanwar:2022-KR-03-PF-A-00268",
+    "koreanwar:2022-US-02-AV-D-00200",
     "ktv:5241",
     "ktv:5272",
     "nara:NAID 22137",
@@ -396,6 +402,7 @@
     "commons",
     "earchive",
     "europeana",
+    "foia",
     "gallery",
     "heritage",
     "ia",
@@ -498,12 +505,15 @@
     "ia:111-adc-8630",
     "koreanwar:2011-US-01-PF-A-00687",
     "koreanwar:2022-KR-03-PF-A-00319",
+    "koreanwar:2022-US-02-AV-D-00273",
+    "nara:NAID 21940",
     "oldnews:CNTS-00109355902"
    ],
    "sources": [
     "awm",
     "ia",
     "koreanwar",
+    "nara",
     "oldnews"
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/place/taegu.json"
@@ -672,11 +682,15 @@
     "awm:ART90301",
     "awm:F03507",
     "awm:JK0780",
-    "europeana:/08611/censorship3433"
+    "europeana:/08611/censorship3433",
+    "koreanwar:2022-US-02-AV-D-00315",
+    "nara:NAID 22604"
    ],
    "sources": [
     "awm",
-    "europeana"
+    "europeana",
+    "koreanwar",
+    "nara"
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/place/kimpo.json"
   },
@@ -812,12 +826,14 @@
     "awm:P02956.002",
     "awm:P07797.002",
     "awm:P07797.003",
+    "earchive:COH006_22",
     "europeana:/9200111/BibliographicResource_1000085970856",
     "koreanwar:1993-KR-05-BP-A-00011",
     "nara:NAID 20315"
    ],
    "sources": [
     "awm",
+    "earchive",
     "europeana",
     "koreanwar",
     "nara"
