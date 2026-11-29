@@ -4473,7 +4473,7 @@ K.CH = [
   function setSceneFog(c) { scene.fog = new THREE.FogExp2(c.color, c.density); }
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min(.05, (now - last) / 1000);
+    const dt = Math.min(.3, (now - last) / 1000);
     last = now;
     if (document.hidden) return;
     frameCount++;
