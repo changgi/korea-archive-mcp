@@ -211,6 +211,149 @@ body.dragging{cursor:grabbing}
   #narr h1{font-size:clamp(20px,2.32vw,36.5px);word-break:keep-all}
 }
 #chips span{will-change:transform,opacity}
+/* ══════════════════════════════════════════════════════════════════
+   자유 탐험 (FREE EXPLORE) — 모드 토글 · 핫스팟 · 상세 카드
+   ══════════════════════════════════════════════════════════════════ */
+#xmode{position:fixed;right:var(--pad);top:clamp(46px,7vh,78px);z-index:16;display:flex;gap:2px;padding:3px;
+  border:1px solid var(--line);border-radius:3px;background:rgba(4,6,11,.74);backdrop-filter:blur(9px);
+  box-shadow:0 12px 38px rgba(0,0,0,.5)}
+#xmode button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:7px 11px 6px;border-radius:2px;
+  font:500 9.5px/1 var(--mono);letter-spacing:.08em;color:#8B95AC;white-space:nowrap;transition:color .25s,background .25s}
+#xmode button i{font-style:normal;font-size:11.5px;line-height:1;filter:saturate(.9)}
+#xmode button.on{color:#1A1206;background:linear-gradient(180deg,#F6D9A3,#D8A75F);
+  box-shadow:0 2px 12px rgba(216,167,95,.34)}
+#xmode button.on i{filter:none}
+#xmode button:not(.on):hover{color:var(--gold-soft)}
+body.explore #xmode{border-color:rgba(227,179,106,.42)}
+
+/* ── 극장 HUD 는 탐험 모드에서 물러난다 ────────────── */
+body.explore #narr,body.explore #tele,body.explore #cap,body.explore #bot{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body.explore #gl{cursor:grab}
+body.explore #gl:active{cursor:grabbing}
+
+/* ── 탐험 HUD ─────────────────────────────────── */
+#xhud{position:fixed;inset:0;z-index:13;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .55s ease,visibility .55s}
+body.explore #xhud{opacity:1;visibility:visible}
+#xhud .panel{border:1px solid rgba(227,179,106,.30);border-radius:2px;
+  background:linear-gradient(180deg,rgba(4,6,11,.90),rgba(4,6,11,.66));backdrop-filter:blur(9px);
+  box-shadow:0 18px 52px rgba(0,0,0,.5);pointer-events:auto}
+#xhLeft{position:fixed;left:var(--pad);bottom:clamp(24px,4.6vh,52px);width:min(30vw,356px);padding:16px 17px 14px}
+#xhLeft .k{display:flex;align-items:center;gap:9px;font:500 9px/1 var(--mono);letter-spacing:.26em;color:var(--gold)}
+#xhLeft .k:before{content:"";width:22px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+#xhLeft .k em{font-style:normal;color:#7E89A1;letter-spacing:.1em}
+#xhLeft h2{margin:11px 0 8px;font-family:var(--serif);font-weight:500;font-size:19px;line-height:1.4;letter-spacing:-.01em;word-break:keep-all}
+#xhLeft p{margin:0;font:400 11px/1.75 var(--sans);color:#B9C4D7;word-break:keep-all;overflow-wrap:anywhere}
+#xhLeft kbd{font:inherit;border:1px solid rgba(200,215,240,.26);border-radius:2px;padding:1px 4px;margin:0 1px;color:#DCCBAA}
+#xhLeft .moves{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+#xhLeft .moves button{all:unset;cursor:pointer;padding:6px 9px 5px;border:1px solid rgba(190,210,240,.18);
+  font:500 9px/1 var(--mono);letter-spacing:.06em;color:#9FAAC1;transition:color .22s,border-color .22s,background .22s}
+#xhLeft .moves button:hover{color:#1A1206;background:linear-gradient(180deg,#F3D69E,#D6A45C);border-color:transparent}
+
+#xhRight{position:fixed;right:var(--pad);top:50%;transform:translateY(-50%);width:min(21vw,246px);padding:13px 12px 11px}
+#xhRight .h{display:flex;justify-content:space-between;align-items:baseline;font:500 9px/1 var(--mono);
+  letter-spacing:.24em;color:rgba(255,220,166,.66);padding-bottom:9px;margin-bottom:9px;border-bottom:1px solid var(--line2)}
+#xhRight .h b{color:var(--gold-soft);font-weight:500;letter-spacing:.06em}
+#xhRight .list{display:flex;flex-direction:column;gap:3px;touch-action:pan-x}
+#xhRight .list button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:baseline;padding:6px 6px 5px;
+  border-left:1px solid transparent;font:400 10px/1.35 var(--sans);color:#A8B3C8;transition:color .2s,background .2s,border-color .2s}
+#xhRight .list button u{text-decoration:none;font:500 8.5px/1 var(--mono);color:#6C768D;letter-spacing:.06em}
+#xhRight .list button:hover,#xhRight .list button:focus-visible{color:#F4E6CB;border-left-color:var(--gold);background:rgba(227,179,106,.07)}
+#xhRight .list button:hover u{color:var(--gold)}
+
+#xhHint{display:none;position:fixed;left:50%;top:clamp(84px,12vh,118px);transform:translateX(-50%);z-index:14;
+  font:400 9px/1 var(--mono);letter-spacing:.14em;color:#D9C6A2;padding:6px 10px 5px;border:1px solid rgba(227,179,106,.26);
+  border-radius:2px;background:rgba(4,6,11,.66);backdrop-filter:blur(6px)}
+
+/* ── 핫스팟 마커 ──────────────────────────────── */
+#xmarks{position:fixed;inset:0;z-index:12;pointer-events:none;display:none}
+body.explore #xmarks{display:block}
+.xm{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;
+  border:0;background:none;padding:0;margin:0;cursor:pointer;pointer-events:auto;opacity:.94;
+  transition:opacity .25s ease;will-change:left,top}
+.xm i{width:13px;height:13px;border-radius:50%;border:1px solid #FFE0B0;position:relative;
+  background:radial-gradient(circle at 40% 36%,rgba(255,240,214,.96),rgba(255,196,120,.42));
+  box-shadow:0 0 14px rgba(255,198,124,.85),inset 0 0 6px rgba(255,226,170,.9)}
+.xm i:before{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(255,214,150,.42);
+  animation:xpulse 3s ease-out infinite}
+@keyframes xpulse{0%{transform:scale(.55);opacity:.85}72%{transform:scale(1.55);opacity:0}100%{transform:scale(1.55);opacity:0}}
+.xm b{font:500 9.5px/1 var(--mono);letter-spacing:.05em;color:#F3E4C9;white-space:nowrap;
+  padding:6px 9px 5px;border:1px solid rgba(227,179,106,.36);border-radius:2px;
+  background:rgba(6,9,16,.74);backdrop-filter:blur(5px);text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.xm:hover i,.xm.sel i{box-shadow:0 0 22px rgba(255,206,132,1),inset 0 0 8px rgba(255,236,196,1)}
+.xm:hover b,.xm.sel b{color:#1A1206;background:linear-gradient(180deg,#F8DEAC,#DCAE66);border-color:transparent;text-shadow:none}
+.xm.off{display:none}
+
+/* ── 상세 카드 ─────────────────────────────────── */
+#xcard{position:fixed;inset:0;z-index:22;display:flex;align-items:center;justify-content:center;padding:var(--pad);
+  opacity:0;pointer-events:none;transition:opacity .34s ease}
+#xcard.on{opacity:1;pointer-events:auto}
+#xcard .scrim{position:absolute;inset:0;background:radial-gradient(120% 92% at 50% 44%,rgba(3,5,10,.68),rgba(3,5,10,.93));
+  backdrop-filter:blur(7px)}
+#xcard .box{position:relative;width:min(624px,100%);max-height:86vh;overflow:auto;padding:30px 32px 25px;
+  border:1px solid rgba(227,179,106,.34);background:linear-gradient(180deg,#0C121B,#070A11);
+  box-shadow:0 44px 120px rgba(0,0,0,.74);transform:translateY(10px);transition:transform .34s ease}
+#xcard.on .box{transform:translateY(0)}
+#xcard .box:before{content:"";position:absolute;left:0;right:0;top:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+#xcard .x{all:unset;cursor:pointer;position:absolute;right:13px;top:13px;padding:6px 9px;color:#7A849B;
+  font:400 12px/1 var(--mono);border:1px solid rgba(190,210,240,.14);transition:color .2s,border-color .2s}
+#xcard .x:hover{color:var(--gold-soft);border-color:var(--line)}
+#xcard .n{font:500 9.5px/1 var(--mono);letter-spacing:.22em;color:var(--gold)}
+#xcard h3{margin:12px 0 4px;font-family:var(--serif);font-weight:500;font-size:clamp(20px,2.2vw,27px);line-height:1.36;letter-spacing:-.01em;color:#F6EFE2}
+#xcard .sub{font:400 9px/1.4 var(--mono);letter-spacing:.2em;color:#6E7A93;text-transform:uppercase}
+#xcard .body{margin:17px 0 0;font:400 13px/1.9 var(--sans);color:#C2CBDD;word-break:keep-all;overflow-wrap:anywhere}
+#xcard .q{margin:16px 0 0;padding:11px 13px 11px 14px;border-left:2px solid var(--gold);
+  background:rgba(227,179,106,.07)}
+#xcard .q span{display:block;font:500 8.5px/1 var(--mono);letter-spacing:.22em;color:rgba(255,220,166,.62);margin-bottom:7px}
+#xcard .q code{display:block;font:400 12.5px/1.65 var(--mono);color:#F4E3C4;word-break:keep-all;overflow-wrap:anywhere}
+#xcard .tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+#xcard .tools i{font-style:normal;font:400 8.5px/1 var(--mono);letter-spacing:.04em;color:#93A0B8;
+  border:1px solid rgba(190,210,240,.16);padding:4px 6px 3px}
+#xcard .ep{margin-top:14px;padding-top:11px;border-top:1px solid var(--line2);display:flex;justify-content:space-between;
+  gap:10px;align-items:baseline;font:400 8.5px/1.5 var(--mono);letter-spacing:.06em;color:#6B7691}
+#xcard .ep b{color:var(--gold-soft);font-weight:500;letter-spacing:0;font-size:9.5px;word-break:break-all;text-align:right}
+#xcard .act{display:flex;gap:7px;margin-top:18px}
+#xcard .act button{all:unset;cursor:pointer;padding:10px 15px 9px;font:500 10px/1 var(--mono);letter-spacing:.1em;text-align:center}
+#xcard .act .go{flex:1;color:#1A1206;background:linear-gradient(180deg,#F6D9A3,#D6A45C);box-shadow:0 6px 22px rgba(214,164,92,.28)}
+#xcard .act .go:hover{background:linear-gradient(180deg,#FFE7BE,#E0B06A)}
+#xcard .act .cl{color:#9AA5BB;border:1px solid rgba(190,210,240,.18)}
+#xcard .act .cl:hover{color:var(--gold-soft);border-color:var(--line)}
+
+/* ── 모바일 ───────────────────────────────────── */
+@media(max-width:820px){
+  #top .brand i{display:none}
+  #top .brand b{font-size:10.5px;letter-spacing:.2em}
+  #xmode{top:clamp(46px,6.6vh,66px);right:calc(var(--pad) * .78);padding:2px}
+  #xmode button{padding:7px 9px 6px;font-size:9px;letter-spacing:.04em}
+  #xmode button i{font-size:10.5px}
+  #xhLeft{display:none}
+  #xhHint{display:block}
+  #xhRight{left:calc(var(--pad) * .72);right:calc(var(--pad) * .72);top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);
+    width:auto;transform:none;padding:9px 10px 8px}
+  #xhRight .h{padding-bottom:7px;margin-bottom:7px;font-size:8px;letter-spacing:.18em}
+  #xhRight .list{flex-direction:row;gap:5px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px;
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 90%,rgba(0,0,0,.15) 100%);mask-image:linear-gradient(90deg,#000 0,#000 90%,rgba(0,0,0,.15) 100%)}
+  #xhRight .list::-webkit-scrollbar{display:none}
+  #xhRight .list button{flex:none;border:1px solid rgba(190,210,240,.16);border-left:1px solid rgba(190,210,240,.16);
+    border-radius:2px;padding:7px 9px 6px;font-size:9.5px;gap:5px;white-space:nowrap}
+  #xhRight .list button:hover{border-color:var(--line)}
+  .xm b{font-size:8px;padding:4px 6px 3px;letter-spacing:.02em}
+  .xm i{width:11px;height:11px}
+  #xcard{padding:calc(var(--pad) * .72);align-items:flex-end}
+  #xcard .box{padding:20px 18px 16px;max-height:84vh}
+  #xcard h3{font-size:18.5px;padding-right:22px}
+  #xcard .body{font-size:11.5px;line-height:1.78}
+  #xcard .q code{font-size:11px}
+  #xcard .ep{flex-direction:column;gap:4px;align-items:flex-start}
+  #xcard .ep b{text-align:left}
+  #xcard .act button{padding:11px 12px 10px;font-size:9.5px}
+}
+@media(max-height:560px){
+  #xhLeft{bottom:14px;padding:11px 12px 10px}
+  #xhLeft h2{font-size:15px;margin:7px 0 5px}
+  #xhLeft p{font-size:10px;line-height:1.6}
+  #xhRight{display:none}
+}
 </style>
 </head>
 <body>
@@ -3795,6 +3938,7 @@ function build() {
   buildHUD3D();
   buildFinale();
   FX.init();
+  XP.init();
 
   initPost();
   bindUI();
@@ -3976,6 +4120,7 @@ function bindUI() {
   $('idxclose').onclick = closeIdx;
 
   addEventListener('keydown', (e) => {
+    if (window.__exploreOn) return;
     if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); setScene(S.i + 1); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); setScene(S.i - 1); }
     else if (e.key === 'a' || e.key === 'A') { S.playing = !S.playing; S.t = 0; }
@@ -3997,6 +4142,7 @@ function bindUI() {
     }
   }, { passive: true });
   addEventListener('pointerdown', (e) => {
+    if (window.__exploreOn) return;
     S.dragging = true; S.px = e.clientX; S.py = e.clientY;
     document.body.classList.add('dragging');
     if (e.target.tagName === 'CANVAS' || e.target.id === 'still') {
@@ -4006,6 +4152,7 @@ function bindUI() {
   });
   addEventListener('pointerup', () => { S.dragging = false; document.body.classList.remove('dragging'); });
   addEventListener('wheel', (e) => {
+    if (window.__exploreOn) return;
     FX.wheel(e.deltaY * 0.012);
   }, { passive: true });
 
@@ -4025,7 +4172,7 @@ function frame() {
   S.t += dt * 1000;
 
   /* 자동 진행 */
-  if (S.playing && S.t > SCENES[S.i].dur) setScene(S.i + 1);
+  if (!window.__exploreOn && S.playing && S.t > SCENES[S.i].dur) setScene(S.i + 1);
 
   const sc = SCENES[S.i];
   FX.frame(dt, t);
@@ -4061,7 +4208,7 @@ function frame() {
   if (S.reflU) S.reflU.uTime.value = t;
 
   /* 카메라 */
-  if (S.camP) {
+  if (S.camP && !window.__exploreOn) {
     const k = 1 - Math.pow(0.004, dt);
     const fit = camera.aspect < 1.28 ? clamp(1.72 / Math.max(camera.aspect, 0.4), 1, 2.05) : 1;
     const px = S.camP.x + S.tx * 6.2 + S.yaw * 30 + S.dolly * 0.35;
@@ -4158,6 +4305,7 @@ function frame() {
   const str = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
   if (el.textContent !== str) el.textContent = str;
 
+  XP.frame(dt, t);
   if (composer) composer.render(); else renderer.render(scene, camera);
 }
 
@@ -4262,6 +4410,612 @@ window.__hideStill = () => { const s = document.getElementById('still'); s.style
 window.__progress = (ms) => { S.t = ms; };
 window.__pause = () => { S.playing = false; };
 window.__play = () => { S.playing = true; };
+
+/* ===== EXPLORE LAYER (injected) ===== */
+/* =========================================================================
+   XP — 자유 탐험 (FREE EXPLORE)
+   · 자동 장면 전환 정지 · 360° 오빗/패닝 · 휠 줌 · WASD/방향키 비행
+   · 모바일 터치 드래그 · 두 손가락 핀치/패닝
+   · Three.js Raycaster 핫스팟 8곳 → 실측 상세 카드
+   · 카메라 시점은 Ola 스프링 보간 (극장 모드 복귀 시 기존 lerp 로 글라이드)
+   ========================================================================= */
+const XP = (function () {
+  'use strict';
+
+  const LIB = window.KLIB || {};
+  const Ola = LIB.Ola;
+  const EP = 'https://korea.archives.ai.kr/api/mcp';
+
+  /* ── 핫스팟 (실측 근거) ─────────────────────────────────────────── */
+  const HS = [
+    {
+      id: 'busan', n: '01', k: 'CHAPTER 01 · 1895', label: '1895 · 해관문서', screen: false,
+      title: '부산 개항장, 해관 문서',
+      sub: 'BUSAN — OPEN PORT · FUSAN',
+      body: '개항장 등불 아래에서 해관 문서와 통상 장정이 처음 검색됩니다. "부산"은 1895년 표기 Fusan으로, "인천"은 Chemulpo로 바꿔 30개 문서고를 동시에 뒤집니다.',
+      query: '1895년 부산 개항장 해관 문서 찾아줘',
+      tools: ['cross_search', 'tna_search', 'archives_search'],
+      anchor: [-7.6, 18.4, 5.2]
+    },
+    {
+      id: 'keijo', n: '02', k: 'CHAPTER 02 · 1910—1930', label: '1910 · 철도기록', screen: false,
+      title: '경성역, 철도·지적 기록',
+      sub: 'KEIJO — GYEONGSEONG STATION',
+      body: '일제강점기 기록에는 서울이 Keijo, 한국이 Chosen·Corea로 적혀 있습니다. 오늘의 지명으로 물어도 그 시대 표기로 바꿔 철도·지적·호적 기록을 함께 찾아냅니다.',
+      query: '1910년대 경성역 철도 기록 찾아줘',
+      tools: ['nara_search', 'tna_search', 'archives_search'],
+      anchor: [-11.5, 31.4, 6.9]
+    },
+    {
+      id: 'chosin', n: '03', k: 'CHAPTER 03 · 1950', label: '1950 · 장진호', screen: false,
+      title: '장진호, 눈보라 속의 사진',
+      sub: 'CHOSIN RESERVOIR · NARA 512건',
+      body: '"장진호"를 Chosin Reservoir(미국)·長津湖(일본)로 바꿔 512건을 찾고, 두 곳 이상에서 확인된 기록에는 교차확인 표시를 붙입니다. NAID 24033 「MARINE RETREAT IN KOREA」가 원본으로 묶입니다.',
+      query: '장진호 전투 기록 찾아줘',
+      tools: ['cross_search', 'nara_search', 'koreanwar_search'],
+      anchor: [8.6, 10.6, 7.8]
+    },
+    {
+      id: 'nara', n: '04', k: 'CHAPTER 04 · 1953', label: '1953 · 이용권리', screen: false,
+      title: 'NARA, 써도 되는 기록인가',
+      sub: 'WASHINGTON D.C. · RIGHTS A—D',
+      body: '기록마다 이용 권리를 A(자유 이용)부터 D(이용 불가)까지 등급으로 판정합니다. 기록번호 276537577은 Class A — 이용 제한 없음(Unrestricted)을 실확인, 출처 표기만 권장합니다.',
+      query: '이 미국 기록 사진 게재해도 되는지 확인해줘 (276537577)',
+      tools: ['judge_rights', 'nara_search'],
+      anchor: [-18.6, 17.6, 5.4]
+    },
+    {
+      id: 'cross', n: '05', k: 'CROSS SEARCH', label: '교차검색 · 9기관', screen: false,
+      title: '교차검색, 9개 기관 노드',
+      sub: '30 INSTITUTIONS · 33 CHANNELS',
+      body: '한 문장이 30개 문서고로 동시에 뻗습니다. 장진호 검색에서 9건 중 5건이 두 기관에서 확인된 기록으로 돌아왔고, 결과는 텍스트·CSV·KARDA·매니페스트로 받을 수 있습니다.',
+      query: '장진호 기록 찾아서 표로 정리해줘',
+      tools: ['cross_search format=csv', 'cross_search format=karda', 'manifest'],
+      anchor: [1.8, 23.6, 8.2]
+    },
+    {
+      id: 'channels', n: '06', k: 'FACADE · 33 CHANNELS', label: '33채널 아카이브', screen: true,
+      title: '33개 채널, 한 장의 파사드',
+      sub: '9 COUNTRIES · ERA NAMES',
+      body: '파사드 화면은 33개 채널의 응답을 한 장으로 합성합니다. 옛 국호·옛 지명 변환층 위에서 국내 16곳과 해외 14곳의 기록이 같은 문장으로 모입니다.',
+      query: '안중근 의거 당시 신문 기사 찾아줘',
+      tools: ['archives_search', 'nlk_search', 'europeana_search'],
+      anchor: [-4.6, 13.8, 0.7]
+    },
+    {
+      id: 'tools', n: '07', k: '20 TOOLS', label: '20 도구 작업대', screen: true,
+      title: '20개 도구, 한 문장에서 결과물까지',
+      sub: 'PLAYMCP · 20 TOOLS ≤ 24KB',
+      body: '검색에서 끝나지 않습니다. nedb_search 판독 14모드, 인접 채굴, report_template까지 — "장진호 풀패키지" 한 마디로 보고서·카드뉴스·포스터·발표자료가 이어집니다.',
+      query: '장진호 풀패키지로 만들어줘',
+      tools: ['report_template', 'scrape_plan', 'nedb_search'],
+      anchor: [12.4, 17.2, 2.4]
+    },
+    {
+      id: 'endpoint', n: '08', k: 'MCP ENDPOINT', label: 'MCP 엔드포인트', screen: true,
+      title: '한 줄로 연결되는 엔드포인트',
+      sub: 'KOREA.ARCHIVES.AI.KR/API/MCP',
+      body: 'Claude·PlayMCP에 주소 한 줄을 등록하면 끝입니다. 30곳 중 32/33 정상, PASS 7 · WARN 2 · FAIL 0, Class A. 읽기 전용·20도구·24KB 제한을 코드마다 자동 검사합니다.',
+      query: '창기창기 도와줘',
+      tools: ['source_profile health', 'query_bank'],
+      anchor: [0, 7.4, 4.6]
+    }
+  ];
+
+  const MOVE = {
+    KeyW: 1, KeyA: 1, KeyS: 1, KeyD: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1,
+    KeyQ: 1, KeyE: 1, Space: 1, ShiftLeft: 1, ShiftRight: 1
+  };
+  const PRESET = {
+    home: { tx: 0, ty: 16.2, tz: 0, dist: 66, yaw: 0.02, pitch: 0.03 },
+    side: { tx: 0, ty: 16.2, tz: 0, dist: 54, yaw: 1.02, pitch: 0.14 },
+    top: { tx: 0, ty: 15.2, tz: 0, dist: 58, yaw: 0.56, pitch: 0.56 },
+    close: { tx: 0, ty: 18.4, tz: 1.6, dist: 24, yaw: 0, pitch: 0.05 }
+  };
+
+  const P = { on: false, ready: false, hover: -1, sel: -1, drag: false, moved: 0, lx: 0, ly: 0, inside: false, saved: null };
+  const K = {};
+  let cam = null;
+  let hoverTick = 0, lastCursor = '';
+  const dom = {};
+  const marks = [];
+  const rings = [];
+  const hits = [];
+  const ptrs = new Map();
+  let pinch0 = 0, pinchD = 0, mid0 = null;
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  const T = new THREE.Vector3();
+  const tmp = new THREE.Vector3();
+
+  const el = (tag, cls, txt) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  };
+  const vw = () => cam || { yaw: 0, pitch: 0.03, dist: 66, tx: 0, ty: 16, tz: 0 };
+
+  function setView(obj, dur) {
+    if (!cam) return;
+    if (typeof cam.set === 'function') cam.set(obj, dur == null ? 600 : dur);
+    else for (const k in obj) cam[k] = obj[k];
+  }
+
+  /* ── 3D 발광 링 ─────────────────────────────────────────────── */
+  function ringTexture() {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(64, 64, 18, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,214,150,0)');
+    g.addColorStop(0.52, 'rgba(255,206,140,.04)');
+    g.addColorStop(0.70, 'rgba(255,222,170,.55)');
+    g.addColorStop(0.78, 'rgba(255,246,224,.95)');
+    g.addColorStop(0.86, 'rgba(255,206,140,.42)');
+    g.addColorStop(1, 'rgba(255,180,110,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c); t.needsUpdate = true; return t;
+  }
+
+  function buildRings() {
+    const tex = ringTexture();
+    HS.forEach((h, i) => {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: tex, color: 0xFFD79A, transparent: true, depthWrite: false,
+        blending: THREE.AdditiveBlending, opacity: 0.55
+      }));
+      sp.position.set(h.anchor[0], h.anchor[1], h.anchor[2]);
+      sp.scale.set(4.6, 4.6, 1);
+      sp.userData.ph = i * 0.9;
+      stageGroup.add(sp);
+      rings.push(sp);
+
+      const hit = new THREE.Mesh(
+        new THREE.SphereGeometry(2.7, 10, 8),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
+      );
+      hit.position.copy(sp.position);
+      hit.userData.hi = i;
+      stageGroup.add(hit);
+      hits.push(hit);
+    });
+  }
+
+  /* ── UI ─────────────────────────────────────────────────────── */
+  function buildDom() {
+    /* 모드 토글 */
+    const mode = el('div'); mode.id = 'xmode';
+    mode.setAttribute('role', 'group'); mode.setAttribute('aria-label', '발표 모드');
+    const bT = el('button'); bT.type = 'button'; bT.className = 'on';
+    bT.innerHTML = '<i>🎬</i>극장 발표'; bT.title = '타임라인 발표로 돌아가기';
+    const bX = el('button'); bX.type = 'button';
+    bX.innerHTML = '<i>🧭</i>자유 탐험'; bX.title = '파사드를 직접 돌아보기';
+    mode.append(bT, bX);
+    document.body.appendChild(mode);
+    dom.mode = mode; dom.bT = bT; dom.bX = bX;
+
+    /* 탐험 HUD */
+    const hud = el('div'); hud.id = 'xhud';
+
+    const left = el('div', 'panel'); left.id = 'xhLeft';
+    left.innerHTML =
+      '<div class="k">FREE EXPLORE <em>자유 탐험</em></div>' +
+      '<h2>파사드로 걸어 들어가세요</h2>' +
+      '<p>드래그로 360° 회전, 휠·핀치로 줌, <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>·방향키로 비행합니다. ' +
+      '빛나는 핫스팟을 누르면 그 기록의 실측 상세가 열립니다.</p>' +
+      '<div class="moves">' +
+      '<button data-fly="home">정면</button><button data-fly="side">측면</button>' +
+      '<button data-fly="top">조감도</button><button data-fly="close">클로즈업</button>' +
+      '</div>';
+
+    const right = el('div', 'panel'); right.id = 'xhRight';
+    right.innerHTML = '<div class="h"><span>HOTSPOTS</span><b>08</b></div><div class="list"></div>';
+    dom.list = right.querySelector('.list');
+
+    const hint = el('div', null, '드래그 회전 · 핀치 줌 · 핫스팟 탭'); hint.id = 'xhHint';
+
+    hud.append(left, right, hint);
+    document.body.appendChild(hud);
+
+    /* 마커 레이어 */
+    const layer = el('div'); layer.id = 'xmarks';
+    document.body.appendChild(layer);
+    dom.layer = layer;
+
+    /* 상세 카드 */
+    const card = el('div'); card.id = 'xcard'; card.setAttribute('aria-hidden', 'true');
+    card.innerHTML =
+      '<div class="scrim"></div>' +
+      '<article class="box" role="dialog" aria-modal="true" aria-labelledby="xcTitle">' +
+      '<button class="x" aria-label="닫기">✕</button>' +
+      '<div class="n"></div><h3 id="xcTitle"></h3><div class="sub"></div>' +
+      '<p class="body"></p>' +
+      '<div class="q"><span>실측 예시 질의</span><code></code></div>' +
+      '<div class="tools"></div>' +
+      '<div class="ep"><span>MCP ENDPOINT</span><b>' + EP + '</b></div>' +
+      '<div class="act"><button class="go" type="button">이 지점으로 이동</button>' +
+      '<button class="cl" type="button">닫기</button></div>' +
+      '</article>';
+    document.body.appendChild(card);
+    dom.card = card;
+    dom.cn = card.querySelector('.n');
+    dom.title = card.querySelector('h3');
+    dom.sub = card.querySelector('.sub');
+    dom.body = card.querySelector('.body');
+    dom.q = card.querySelector('.q code');
+    dom.tools = card.querySelector('.tools');
+    dom.go = card.querySelector('.go');
+
+    /* 이벤트 */
+    bT.addEventListener('click', () => exit());
+    bX.addEventListener('click', () => enter());
+    left.querySelectorAll('[data-fly]').forEach((b) => {
+      b.addEventListener('click', () => { const p = PRESET[b.dataset.fly]; if (p) setView(p, 1050); });
+    });
+    card.querySelector('.scrim').addEventListener('click', closeCard);
+    card.querySelector('.x').addEventListener('click', closeCard);
+    card.querySelector('.cl').addEventListener('click', closeCard);
+  }
+
+  function buildMarks() {
+    let tapped = 0;
+    const tap = (i, e) => {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      const now = Date.now();
+      if (now - tapped < 400) return;
+      tapped = now;
+      openCard(i);
+    };
+    HS.forEach((h, i) => {
+      const b = el('button'); b.type = 'button'; b.className = 'xm';
+      b.innerHTML = '<i></i><b>' + h.label + '</b>';
+      b.setAttribute('aria-label', h.n + ' ' + h.title);
+      b.addEventListener('click', (e) => tap(i, e));
+      b.addEventListener('touchend', (e) => tap(i, e), { passive: false });
+      b.addEventListener('pointerenter', () => { P.hover = i; });
+      b.addEventListener('pointerleave', () => { if (P.hover === i) P.hover = -1; });
+      dom.layer.appendChild(b);
+      marks.push({ el: b, h, v: new THREE.Vector3(h.anchor[0], h.anchor[1], h.anchor[2]) });
+
+      const li = el('button'); li.type = 'button';
+      li.innerHTML = '<u>' + h.n + '</u><span>' + h.label + '</span>';
+      li.addEventListener('click', () => { flyToHotspot(i); openCard(i); });
+      dom.list.appendChild(li);
+    });
+  }
+
+  /* ── 카드 ───────────────────────────────────────────────────── */
+  function openCard(i) {
+    const h = HS[i]; if (!h) return;
+    P.sel = i;
+    dom.cn.textContent = h.k;
+    dom.title.textContent = h.title;
+    dom.sub.textContent = h.sub;
+    dom.body.textContent = h.body;
+    dom.q.textContent = '“' + h.query + '”';
+    dom.tools.innerHTML = h.tools.map((x) => '<i>' + x + '</i>').join('');
+    dom.go.onclick = () => { flyToHotspot(i); closeCard(); };
+    dom.card.classList.add('on');
+    dom.card.setAttribute('aria-hidden', 'false');
+    marks.forEach((m, k) => m.el.classList.toggle('sel', k === i));
+  }
+  function closeCard() {
+    if (!dom.card) return;
+    dom.card.classList.remove('on');
+    dom.card.setAttribute('aria-hidden', 'true');
+    P.sel = -1;
+    marks.forEach((m) => m.el.classList.remove('sel'));
+  }
+  const cardOpen = () => !!(dom.card && dom.card.classList.contains('on'));
+
+  function flyToHotspot(i) {
+    const m = marks[i]; if (!m) return;
+    const a = m.v;
+    setView({
+      tx: a.x, ty: a.y, tz: a.z, dist: 26,
+      yaw: clamp(a.x * 0.014, -0.55, 0.55),
+      pitch: clamp((a.y - 16.2) * 0.006 + 0.06, -0.22, 0.55)
+    }, 1000);
+  }
+
+  /* ── 모드 ───────────────────────────────────────────────────── */
+  function enter() {
+    if (!P.ready || P.on || !camera) return;
+    P.on = true;
+    window.__exploreOn = true;
+    P.saved = { i: S.i, t: S.t, playing: S.playing };
+    S.playing = false;
+    if (stillEl) stillEl.classList.add('off');
+    popGroups.forEach((g) => { g.visible = true; });
+    if (S.hud3d && S.i !== 0) S.hud3d.visible = true;
+    closeCard();
+    document.body.classList.add('explore');
+    dom.bT.classList.remove('on'); dom.bX.classList.add('on');
+
+    /* 지금 보던 시점에서 그대로 이어받는다 */
+    const tgt = S.look ? S.look.clone() : (S.camT ? S.camT.clone() : new THREE.Vector3(0, 16, 0));
+    const dRaw = Math.max(7, camera.position.distanceTo(tgt));
+    /* 세로 화면: 극장 fit(×2.05)으로 멀어진 카메라를 파사드가 차도록 당긴다 */
+    const d = camera.aspect < 0.9 ? clamp(dRaw * 0.62, 26, 120) : dRaw;
+    const dir = camera.position.clone().sub(tgt);
+    const yaw = Math.atan2(dir.x, dir.z);
+    const pitch = Math.asin(clamp(dir.y / Math.max(d, 0.001), -1, 1));
+    setView({ yaw, pitch, dist: d, tx: tgt.x, ty: tgt.y, tz: tgt.z }, 20);
+    applyView();
+  }
+
+  function exit() {
+    if (!P.on) return;
+    P.on = false;
+    window.__exploreOn = false;
+    document.body.classList.remove('explore');
+    closeCard();
+    for (const k in K) delete K[k];
+    P.hover = -1; P.sel = -1; P.drag = false; P.moved = 0;
+    ptrs.clear();
+    dom.bX.classList.remove('on'); dom.bT.classList.add('on');
+    marks.forEach((m) => m.el.classList.add('off'));
+    rings.forEach((r) => { r.material.opacity = 0; });
+    const gl = document.getElementById('gl');
+    if (gl) gl.style.cursor = '';
+    S.yaw = 0; S.pitch = 0; S.dolly = 0; S.tx = 0; S.ty = 0; S.t = 0;
+    S.playing = true;
+    setScene(S.i, false);
+  }
+
+  /* ── 카메라 ─────────────────────────────────────────────────── */
+  function applyView() {
+    const v = vw();
+    const cp = Math.cos(v.pitch);
+    camera.position.set(
+      v.tx + v.dist * Math.sin(v.yaw) * cp,
+      v.ty + v.dist * Math.sin(v.pitch),
+      v.tz + v.dist * Math.cos(v.yaw) * cp
+    );
+    T.set(v.tx, v.ty, v.tz);
+    camera.lookAt(T);
+  }
+
+  function clampTarget(v) {
+    v.tx = clamp(v.tx, -58, 58);
+    v.ty = clamp(v.ty, 1.6, 54);
+    v.tz = clamp(v.tz, -60, 88);
+  }
+
+  function stepKeys(dt) {
+    let f = 0, r = 0, u = 0;
+    if (K.KeyW || K.ArrowUp) f += 1;
+    if (K.KeyS || K.ArrowDown) f -= 1;
+    if (K.KeyD || K.ArrowRight) r += 1;
+    if (K.KeyA || K.ArrowLeft) r -= 1;
+    if (K.KeyE || K.Space) u += 1;
+    if (K.KeyQ) u -= 1;
+    if (!f && !r && !u) return;
+    const v = vw();
+    const sp = Math.max(7, v.dist) * 0.46 * (K.ShiftLeft || K.ShiftRight ? 2.3 : 1) * Math.min(dt, 0.05);
+    const cy = Math.cos(v.yaw), sy = Math.sin(v.yaw), cp = Math.cos(v.pitch);
+    const fx = -sy * cp, fy = -Math.sin(v.pitch), fz = -cy * cp;
+    setView({
+      tx: clamp(v.tx + (fx * f + cy * r) * sp, -58, 58),
+      ty: clamp(v.ty + (fy * f + u) * sp, 1.6, 54),
+      tz: clamp(v.tz + (fz * f - sy * r) * sp, -60, 88)
+    }, 90);
+  }
+
+  function orbit(dx, dy) {
+    const v = vw();
+    setView({
+      yaw: v.yaw - dx * 0.0042,
+      pitch: clamp(v.pitch + dy * 0.0034, -1.22, 1.26)
+    }, 240);
+  }
+
+  function pan(dx, dy) {
+    const v = vw();
+    const k = Math.max(0.02, v.dist) * 0.0016;
+    setView({
+      tx: clamp(v.tx - Math.cos(v.yaw) * dx * k, -58, 58),
+      ty: clamp(v.ty + dy * k, 1.6, 54),
+      tz: clamp(v.tz + Math.sin(v.yaw) * dx * k, -60, 88)
+    }, 120);
+  }
+
+  function zoom(f, dur) {
+    const v = vw();
+    setView({ dist: clamp(v.dist * f, 7, 150) }, dur == null ? 320 : dur);
+  }
+
+  /* ── 마커·링 갱신 ───────────────────────────────────────────── */
+  let lastHover = -2;
+  function updateMarks(t) {
+    const w = innerWidth, h = innerHeight;
+    const behind = camera.position.z < -2.6;
+    for (let i = 0; i < marks.length; i++) {
+      const m = marks[i];
+      tmp.copy(m.v).project(camera);
+      const x = (tmp.x * 0.5 + 0.5) * w;
+      const y = (-tmp.y * 0.5 + 0.5) * h;
+      const vis = tmp.z > -1 && tmp.z < 1 && x > -70 && x < w + 70 && y > -50 && y < h + 50 &&
+        !(behind && m.h.screen);
+      const off = m.el.classList.contains('off');
+      if (!vis) { if (!off) m.el.classList.add('off'); }
+      else {
+        if (off) m.el.classList.remove('off');
+        m.el.style.left = clamp(x, 54, w - 54).toFixed(1) + 'px';
+        m.el.style.top = clamp(y, 64, h - 74).toFixed(1) + 'px';
+      }
+    }
+    if (lastHover !== P.hover) {
+      lastHover = P.hover;
+      for (let i = 0; i < marks.length; i++) marks[i].el.classList.toggle('sel', i === P.hover || i === P.sel);
+    }
+  }
+
+  function updateRings(t) {
+    for (let i = 0; i < rings.length; i++) {
+      const r = rings[i];
+      const on = (i === P.hover || i === P.sel);
+      r.material.opacity = (on ? 0.95 : 0.46) + 0.14 * Math.sin(t * 1.7 + r.userData.ph);
+      const s = 3.9 + (on ? 1.05 : 0.5) + Math.sin(t * 1.2 + r.userData.ph) * 0.28;
+      r.scale.set(s, s, 1);
+    }
+  }
+
+  function pick(mx, my) {
+    ndc.set((mx / innerWidth) * 2 - 1, -(my / innerHeight) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const got = raycaster.intersectObjects(hits, false);
+    return got.length ? got[0].object.userData.hi : -1;
+  }
+
+  function updateCursor() {
+    if ((++hoverTick % 3) === 0 && P.inside && !P.drag) P.hover = pick(P.lx, P.ly);
+    const gl = document.getElementById('gl');
+    if (!gl) return;
+    const cur = P.drag ? 'grabbing' : (P.hover >= 0 ? 'pointer' : 'grab');
+    if (cur !== lastCursor) { gl.style.cursor = cur; lastCursor = cur; }
+  }
+
+  /* ── 프레임 훅 ──────────────────────────────────────────────── */
+  function frame(dt, t) {
+    if (!P.ready || !P.on) return;
+    stepKeys(dt);
+    applyView();
+    updateMarks(t);
+    updateRings(t);
+    updateCursor();
+  }
+
+  /* ── 입력 ───────────────────────────────────────────────────── */
+  function bind() {
+    const W = window;
+
+    W.addEventListener('keydown', (e) => {
+      if (!P.on) return;
+      if (e.key === 'Escape') {
+        if (cardOpen()) closeCard(); else exit();
+        e.preventDefault(); e.stopPropagation();
+        return;
+      }
+      if (cardOpen()) return;
+      const c = e.code;
+      if (MOVE[c]) {
+        K[c] = 1;
+        e.preventDefault(); e.stopPropagation();
+        return;
+      }
+      if (/^Digit[1-8]$/.test(c)) {
+        openCard(parseInt(c.slice(5), 10) - 1);
+        e.preventDefault(); e.stopPropagation();
+      }
+    }, true);
+
+    W.addEventListener('keyup', (e) => { if (K[e.code]) delete K[e.code]; }, true);
+    W.addEventListener('blur', () => { for (const k in K) delete K[k]; });
+
+    const gl = document.getElementById('gl');
+
+    W.addEventListener('pointerdown', (e) => {
+      if (!P.on) return;
+      if (e.target !== gl) return;
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
+      P.drag = false; P.moved = 0;
+      if (ptrs.size === 2) {
+        const [a, b] = [...ptrs.values()];
+        pinch0 = Math.hypot(a.x - b.x, a.y - b.y);
+        pinchD = vw().dist;
+        mid0 = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      }
+      e.preventDefault();
+    }, true);
+
+    W.addEventListener('pointermove', (e) => {
+      if (e.target !== gl && P.on) { P.inside = false; } else { P.inside = true; P.lx = e.clientX; P.ly = e.clientY; }
+      if (!P.on) return;
+      const p = ptrs.get(e.pointerId);
+      if (!p) return;
+      const dx = e.clientX - p.x, dy = e.clientY - p.y;
+      p.x = e.clientX; p.y = e.clientY;
+      if (ptrs.size >= 2) {
+        const [a, b] = [...ptrs.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinch0 > 4 && d > 4) setView({ dist: clamp(pinchD * (pinch0 / d), 7, 150) }, 180);
+        const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        if (mid0) pan(mid.x - mid0.x, mid.y - mid0.y);
+        mid0 = mid;
+        P.moved = 99;
+        return;
+      }
+      P.moved += Math.abs(dx) + Math.abs(dy);
+      if (!P.drag && P.moved > 5) { P.drag = true; if (e.shiftKey) P.panMode = true; }
+      if (P.drag) {
+        if (e.shiftKey || P.panMode) pan(dx, dy); else orbit(dx, dy);
+      }
+    }, { capture: true, passive: true });
+
+    const up = (e) => {
+      if (!P.on) return;
+      const p = ptrs.get(e.pointerId);
+      ptrs.delete(e.pointerId);
+      if (ptrs.size === 0) {
+        const tap = p && P.moved < 6 && !cardOpen();
+        P.drag = false; P.panMode = false; P.moved = 0;
+        pinch0 = 0; mid0 = null;
+        if (tap) {
+          const i = pick(e.clientX, e.clientY);
+          if (i >= 0) openCard(i);
+        }
+      }
+    };
+    W.addEventListener('pointerup', up, true);
+    W.addEventListener('pointercancel', up, true);
+
+    W.addEventListener('wheel', (e) => {
+      if (!P.on) return;
+      const t = e.target;
+      if (t && t.closest && t.closest('#xcard,#xhRight,#xhLeft,#xmode')) return;
+      e.preventDefault();
+      zoom(Math.exp(e.deltaY * 0.0011), 300);
+    }, { capture: true, passive: false });
+
+    /* 3D 훅 */
+    window.__xp = () => {
+      const v = vw();
+      return {
+        on: P.on, ready: P.ready,
+        yaw: +v.yaw.toFixed(3), pitch: +v.pitch.toFixed(3), dist: +v.dist.toFixed(1),
+        target: [+v.tx.toFixed(1), +v.ty.toFixed(1), +v.tz.toFixed(1)],
+        cam: camera ? camera.position.toArray().map((x) => +x.toFixed(2)) : null,
+        hover: P.hover, sel: P.sel, card: cardOpen(),
+        marks: marks.filter((m) => !m.el.classList.contains('off')).length,
+        rings: rings.length, saved: P.saved
+      };
+    };
+    window.__xpEnter = enter;
+    window.__xpExit = exit;
+    window.__xpCard = openCard;
+    window.__xpClose = closeCard;
+    window.__xpFly = (i) => flyToHotspot(i);
+    window.__xpPreset = (k) => { const p = PRESET[k]; if (p) setView(p, 1050); return k; };
+    window.__xpDrag = (dx, dy) => { orbit(dx, dy); };
+  }
+
+  function init() {
+    if (P.ready) return;
+    P.ready = true;
+    buildDom();
+    buildMarks();
+    buildRings();
+    bind();
+    cam = Ola
+      ? Ola({ yaw: 0.02, pitch: 0.03, dist: 66, tx: 0, ty: 16.2, tz: 0 }, 520)
+      : { yaw: 0.02, pitch: 0.03, dist: 66, tx: 0, ty: 16.2, tz: 0 };
+    if (camera) { applyView(); }
+  }
+
+  return { init, frame, enter, exit, openCard, closeCard };
+})();
+/* ===== /EXPLORE ===== */
 
 boot();
 })();
