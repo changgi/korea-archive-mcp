@@ -1,7 +1,7 @@
 # KOREA ARCHIVE — 기록의 건축 · 3D 아카이브 필름 (스토리보드)
 
 > 산출물: `korea_archive_mcp_3d_presentation.html` — 단일 HTML · three.js r149 인라인(608KB) + 공식 애드온 인라인
-> (EffectComposer · RenderPass · UnrealBloomPass · ShaderPass · Sky) · 외부 요청 0건 · 2,215KB
+> (EffectComposer · RenderPass · UnrealBloomPass · ShaderPass · Sky) · 외부 요청 0건 · 2,269KB
 > 기준 콘텐츠: `proposal_draft.md` · `demo_5min_script.md` — 2026-11-29 07:26 KST 운영 엔드포인트 실측값
 > 갱신 2026-11-29 (3D 건축·시대 이동 리메이크)
 
@@ -72,7 +72,13 @@
 | 콘솔 | 페이지 에러 0 · 콘솔 경고 0 (최종 캡처 기준) |
 | 외부 요청 | 0건 (모든 텍스처·three.js·애드온 인라인) |
 | 상호작용 | `→/←`, `G`, 챕터 점프, 휠, 드래그, 자동재생 실측 |
-| 파일 | 단일 HTML 2,215KB |
+| 파일 | 단일 HTML 2,269KB · GitHub Pages 라이브 200 확인 |
+
+### 배포
+
+- `https://changgi.github.io/korea-archive-mcp/presentation/korea_archive_mcp_3d_presentation.html` — HTTP 200 · Pages build `built`
+- 이동 검증: `K.transferTo(1)` → 3.6초 지구 저공 비행 후 `mode=chapter, scene=1` 착지 실측
+- 모바일 390×844: HUD 하단 시트·연대 카운터 상단 좌측·캡션 숨김으로 겹침 제거
 
 ### 알려진 한계 (다음 회차)
 
