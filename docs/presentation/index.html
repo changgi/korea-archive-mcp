@@ -71,10 +71,13 @@
   .item .foot a{font-family:var(--sans);font-size:.86rem;font-weight:700;text-decoration:none;border-bottom:1px solid var(--accent);color:var(--accent);padding-bottom:1px}
   .item .foot a.alt{color:var(--mut);border-bottom-color:var(--border);font-weight:500}
   .item .size{font-family:var(--mono);font-size:11px;color:var(--rule);margin-left:auto}
+  .code-line{font-family:var(--mono);font-size:.76rem;line-height:1.5;background:#fff;border:1px solid var(--border);color:var(--ink);padding:7px 9px;margin-top:12px;word-break:break-all;user-select:all}
+  .code-line em{display:block;font-style:normal;color:var(--mut);font-size:.7rem;margin-top:3px}
 
   /* 진행 안내 */
   .run{padding:52px 0 0}
-  table.flow{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:.92rem;margin-top:18px}
+  .tablewrap{overflow-x:auto}
+  table.flow{width:100%;min-width:520px;border-collapse:collapse;font-family:var(--sans);font-size:.92rem;margin-top:18px}
   table.flow th{font-family:var(--mono);font-size:11px;letter-spacing:.8px;color:var(--mut);text-align:left;font-weight:600;border-bottom:1px solid var(--rule);padding:8px 10px}
   table.flow td{border-bottom:1px solid var(--border);padding:12px 10px;vertical-align:top;color:var(--num)}
   table.flow td:first-child{font-family:var(--mono);color:var(--ink);white-space:nowrap}
@@ -239,9 +242,11 @@
       <div class="item">
         <div class="code">P–09 / ENDPOINT</div>
         <h4>실서비스 엔드포인트</h4>
-        <p>심사·시연에 쓰는 주소. AI 비서 커넥터에 아래 주소 하나를 등록하면 바로 도구 20종이 붙습니다.</p>
+        <p>AI 비서 커넥터에 아래 주소를 등록하면 도구 20종이 바로 붙습니다. 주소는 그대로 복사해 쓰세요.</p>
+        <div class="code-line">https://korea.archives.ai.kr/api/mcp<em>≡ https://korea-archive-mcp.vercel.app/api/mcp</em></div>
         <div class="foot">
-          <a href="https://korea.archives.ai.kr/api/mcp" target="_blank" rel="noopener">korea.archives.ai.kr/api/mcp ↗</a>
+          <a href="https://korea.archives.ai.kr" target="_blank" rel="noopener">서비스 홈 ↗</a>
+          <a class="alt" href="https://korea-archive-mcp.vercel.app/help.html" target="_blank" rel="noopener">사용 안내</a>
           <span class="size">JSON-RPC</span>
         </div>
       </div>
@@ -254,12 +259,14 @@
       <h3>발표 진행</h3>
       <span class="n">10 + 5 + 5 MIN</span>
     </div>
+    <div class="tablewrap">
     <table class="flow">
       <tr><th>TIME</th><th>무엇</th><th>어떻게</th></tr>
       <tr><td>0–10분</td><td><b>3D 발표</b></td><td>브라우저 새 탭에서 <a href="korea_archive_mcp_3d_presentation.html" target="_blank" rel="noopener"><b>3D 발표</b></a> — <kbd>→</kbd> 키로 일곱 장면을 넘기며 관측소(문제) → 프리즘(번역) → 궤도(채널) → 교차(원본·수집본) → 방패(장애 대응) → 산출(원문·권리) → 네트워크(확장)</td></tr>
       <tr><td>10–15분</td><td><b>웹 덱</b></td><td><a href="korea_archive_mcp_presentation_deck.html" target="_blank" rel="noopener"><b>PPT 웹 덱</b></a> 9장 — 수치·근거·한계를 정면으로. 발표 노트는 <kbd>N</kbd></td></tr>
       <tr><td>15–20분</td><td><b>5분 시연</b></td><td><a href="https://github.com/changgi/korea-archive-mcp/blob/main/docs/presentation/demo_5min_script.md" target="_blank" rel="noopener"><b>시연 대본</b></a>의 세 문장을 AI 비서에 그대로 입력 — 결과는 <code>korea.archives.ai.kr/api/mcp</code> 실서비스</td></tr>
     </table>
+    </div>
     <div class="keys">
       <b style="color:var(--ink)">3D 발표 조작</b> — <kbd>←</kbd><kbd>→</kbd> 장면 이동 · <kbd>Space</kbd> 다음 · <kbd>PageUp/Down</kbd> · 휠·터치 스와이프 · <kbd>G</kbd> 전체 보기 · <kbd>A</kbd> 자동 재생 · <kbd>Esc</kbd> 닫기 · 주소 끝 <code>#1</code>~<code>#7</code>로 장면 지정<br>
       <b style="color:var(--ink)">웹 덱 조작</b> — <kbd>→</kbd><kbd>Space</kbd> 다음 · <kbd>←</kbd><kbd>Backspace</kbd> 이전 · <kbd>Home</kbd><kbd>End</kbd> 처음/끝 · <kbd>G</kbd> 그리드 · <kbd>N</kbd> 노트 · <kbd>F</kbd> 전체화면 · <kbd>?</kbd> 도움말<br>
