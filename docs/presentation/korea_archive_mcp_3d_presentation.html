@@ -3205,11 +3205,11 @@ K.chapter6 = function () {
   g.add(K.addGlow(g, 0, H + .4, (z0 + z1) / 2, 12, 0xcfe4ff, .5));
   /* 금고문 */
   const doorGrp = new THREE.Group(); doorGrp.position.set(0, 5.4, z0);
-  const frame = new THREE.Mesh(new THREE.TorusGeometry(6.0, .42, 10, 64), K.M.steel); doorGrp.add(frame);
-  const frame2 = new THREE.Mesh(new THREE.TorusGeometry(6.6, .16, 8, 64), K.M.gold); frame2.position.z = -.3; doorGrp.add(frame2);
+  const frame = new THREE.Mesh(new THREE.TorusGeometry(6.0, .30, 10, 64), K.mat({ color: 0x2a3038, rough: .45, metal: .8, envI: .8 })); doorGrp.add(frame);
+  const frame2 = new THREE.Mesh(new THREE.TorusGeometry(6.45, .09, 8, 64), K.M.goldDim); frame2.position.z = -.3; doorGrp.add(frame2);
   for (let i = 0; i < 16; i++) {
     const a = i / 16 * Math.PI * 2;
-    doorGrp.add(K.cyl(.14, .14, .5, 8, K.M.goldDim, Math.cos(a) * 5.6, Math.sin(a) * 5.6, .2));
+    doorGrp.add(K.cyl(.09, .09, .34, 8, K.M.goldDim, Math.cos(a) * 5.6, Math.sin(a) * 5.6, .16));
     doorGrp.children[doorGrp.children.length - 1].rotation.x = Math.PI / 2;
   }
   /* 열린 문짝 */
