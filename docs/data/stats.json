@@ -1,8 +1,8 @@
 {
- "updated": "2026-11-29T12:46:09Z",
+ "updated": "2026-11-29T22:12:39Z",
  "records": 1125,
- "new_records": 68,
- "new_batches": 40,
+ "new_records": 0,
+ "new_batches": 0,
  "by_source": {
   "nara": 166,
   "ia": 120,
@@ -47,16 +47,16 @@
   "karda": 2
  },
  "queries": {
-  "added": 29,
-  "total": 229,
-  "calls": 376,
+  "added": 2,
+  "total": 231,
+  "calls": 379,
   "by_tool": {
    "cross_search": 183,
-   "nedb_search": 96,
+   "nedb_search": 97,
    "source_profile": 23,
    "judge_rights": 18,
+   "archives_search": 15,
    "nara_search": 13,
-   "archives_search": 13,
    "tna_search": 8,
    "seoul_archives_search": 7,
    "koreanwar_item": 6,
