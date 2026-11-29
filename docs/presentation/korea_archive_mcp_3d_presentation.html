@@ -3616,6 +3616,14 @@ const FX = (function () {
       e.pts.visible = e.u.uPower.value > 0.004;
     });
 
+    /* 장면 00: Veo 영상이 준비되면 인트로 포스터를 걷어내고 파사드 필름으로*/
+    if (S.i === 0) {
+      if (S.vidActive && stillEl && !S.fxStillGone) {
+        S.fxStillGone = 1;
+        setTimeout(() => { if (S.i === 0) stillEl.classList.add('off'); }, 1200);
+      }
+    } else { S.fxStillGone = 0; }
+
     /* 피날레: 캘리그라피가 드러나는 순간 입자 폭발 */
     if (frozenT === null && S.i === 6 && !S.fxRose && S.t > (S.finalDelay || 700) + 620) {
       S.fxRose = true; burst(emitters.rose, t);
