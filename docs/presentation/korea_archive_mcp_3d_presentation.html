@@ -3167,6 +3167,7 @@ const FX = (function () {
   let dolTarget = 0;
   let frozenT = null;
   let pointerSeen = false;
+  let camOla = null, camOlaOn = false;
   let curV = 1, curRun = false;
   let booted = false;
   const emitters = {};
@@ -3599,6 +3600,7 @@ const FX = (function () {
     if (!ON) return;
     /* Ola 로 부드럽게 보간된 값이 카메라·셰이더로 흘러 들어간다 */
     S.tx = par.x; S.ty = par.y; S.dolly = dol.v;
+    if (camOlaOn && camOla && S.camP) { S.camP.x = camOla.x; S.camP.y = camOla.y; S.camP.z = camOla.z; }
     camera.fov = mood.fov;
     camera.updateProjectionMatrix();
     if (screenU) screenU.uDisp.value = mood.disp;
@@ -3639,6 +3641,17 @@ const FX = (function () {
     if (!ON) return;
     const m = MOOD[i] || MOOD[0];
     mood.set({ fov: m.fov, disp: m.disp, bloom: m.bloom, glow: m.glow }, 1100);
+
+    /* 카메라 위치 전환 — Ola 1.3s 스무스 글라이드 (장면 목표를 부드럽게 이동) */
+    if (!instant && S.camP) {
+      const from = camera.position;
+      if (!camOla) camOla = Ola({ x: from.x, y: from.y, z: from.z }, 1300);
+      else camOla.set({ x: from.x, y: from.y, z: from.z }, 0);
+      camOla.set({ x: S.camP.x, y: S.camP.y, z: S.camP.z }, 1300);
+      camOlaOn = true;
+    } else {
+      camOlaOn = false;
+    }
 
     /* 커튼 · 스윕 · 플래시 */
     curtainCut(instant);
