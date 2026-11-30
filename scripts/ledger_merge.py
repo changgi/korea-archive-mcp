@@ -2824,6 +2824,11 @@ def main():
             mu = {k: str(v) for k, v in (o.get("meta") or [])}
             if mu.get("유형") or mu.get("의제"):
                 o["partOf"] = " › ".join(x for x in ["UN 디지털도서관", mu.get("유형", ""), ("의제 " + mu["의제"].split(" ")[0]) if mu.get("의제") else ""] if x); o["partOf_src"] = "기관 MARC XML(930 유형·991 의제)"
+        if o["key"].startswith("seoul:") and not o.get("partOf"):  # v3.62.1 브레드크럼('계층')이 없고 '계층(상위 시리즈)'만 판독된 기록건 — 상위 단위 이름 + 기관 식별번호의 수준 부호(SR 시리즈·FI 기록철)
+            sms_ = {m[0]: str(m[1]) for m in (o.get("meta") or []) if m and len(m) > 1}
+            sup_ = re.match(r"\s*(.+?)\s*\[aggregation (\d+)\]", sms_.get("계층(상위 시리즈)", ""))
+            slv_ = re.search(r"-(SR|FI)" + (sup_[2] if sup_ else "x") + r"\b", sms_.get("식별번호", ""))
+            if sup_: o["partOf"] = f"서울기록원 › {({'SR': '시리즈 ', 'FI': '기록철 '}).get(slv_[1], '') if slv_ else ''}{sup_[1]}"; o["partOf_src"] = f"기관 상세 판독(상위 단위 aggregation {sup_[2]} · 수준 부호 {slv_[1] if slv_ else '미표기'} — 식별번호 {sms_.get('식별번호', '')})"
         if o["key"].startswith("foia:") and not o.get("partOf") and "/sanction/" in o["key"]:  # v3.62 수집 경로 자체가 기관 분류(결재문서 목록) — 부서·단위업무는 상세 미판독이라 넣지 않는다
             o["partOf"] = "서울정보소통광장 › 결재문서"; o["partOf_src"] = "기관 목록 경로(/sanction/list — 결재문서 목록에서 수집, 주소 /sanction/{번호})"
         cm_ = next((str(v) for k, v in (o.get("meta") or []) if k == "범주(Commons)"), "") if o["key"].startswith("commons:") else ""
