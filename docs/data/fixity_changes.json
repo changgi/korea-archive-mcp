@@ -1,10 +1,67 @@
 {
-"updated": "2026-11-29T22:12:39Z",
-"watched": 1015,
-"changed_records": 198,
+"updated": "2026-11-30T14:38:02Z",
+"watched": 1021,
+"changed_records": 201,
 "suspected_source_changes": 0,
 "note": "지문 = 원 기관 응답(우리 판독기 정규형, 판독 시각 등 변동 항목 제외)의 SHA-256-16. pv = 판독기(route.js·lib) 지문. 이력은 지우지 않는다.",
 "changes": [
+{
+"key": "koreanwar:1990-US-01-PF-A-00054",
+"title": "흥남철수작전 당시 유엔군 철수를 엄호하는 미 해군 군함 세인트 호 사진 2",
+"url": "https://www.koreanwar.or.kr:8443/searchDetail.do?archRfcd=1990-US-01-PF-A-00054",
+"history": [
+{
+"at": "2026-11-24",
+"h": "beeb890f1ec9a26a",
+"pv": "1033444958fe",
+"kind": "첫 지문"
+},
+{
+"at": "2026-11-30",
+"h": "4e9464e26bd1601b",
+"pv": "3c6dbcd6c208",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "oldnews:CNTS-00133841567",
+"title": "서울 前面을 强化?, 第十軍撤收作戰進行 — 서울신문 [1면 1단]",
+"url": "https://nl.go.kr/newspaper/detail.do?content_id=CNTS-00133841567",
+"history": [
+{
+"at": "2026-11-24",
+"h": "a92a15b54a5c6822",
+"pv": "1033444958fe",
+"kind": "첫 지문"
+},
+{
+"at": "2026-11-30",
+"h": "fd08a5f6a248e99f",
+"pv": "3c6dbcd6c208",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "oldnews:CNTS-00134989837",
+"title": "라루 前船長에 勳章興南難民撤收有功 — 중앙일보(이북) [4면 12단]",
+"url": "https://nl.go.kr/newspaper/detail.do?content_id=CNTS-00134989837",
+"history": [
+{
+"at": "2026-11-24",
+"h": "1c112c886d3f0cd9",
+"pv": "1033444958fe",
+"kind": "첫 지문"
+},
+{
+"at": "2026-11-30",
+"h": "0dc70bc17ca05713",
+"pv": "3c6dbcd6c208",
+"kind": "판독기 변경 동반"
+}
+]
+},
 {
 "key": "koreanwar:1990-US-01-PF-A-00046",
 "title": "흥남철수작전 당시 대기 중인 유엔군 군함들 사진 2",
