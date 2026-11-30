@@ -1087,6 +1087,7 @@ ENVELOPE_WHY = {
     "nlna": ("매체", "문서군(inventaris) 기술 — 사진은 Europeana dataset 경로"),
     "seoul": ("매체", "집합 기술(aggregation·컬렉션) — 이미지는 하위 기록건(item)에, 기록건은 /iiif/seoul 브리지"),
     "earchive": ("기술", "원문 이미지는 기관 PDF 뷰어(fnPdfViewer, 스크립트) 전용 · robots 전체 Disallow(표시) · 이용조건 원문은 기관 표기(예: 제한적 이용 가능 — 출처·비상업·원 소장처 권리 확인), 2026-11-25 실측. 사본이면 origin_holder(원 소장처 계층) 참조"),
+    "foia": ("기술", "서울정보소통광장 결재문서 — 수집기는 결재문서 목록(/sanction/list)의 제목·링크만 판독, 상세·첨부 미판독: 기관 사이트가 해외망 차단·운영망(icn1)에서도 간헐 시간 초과(2026-11-30 health 실측 6.1s) — 우회하지 않음, 기관 페이지에서 열람"),  # v3.62
     "nrich": ("미구축", "브리지 대상 유형(국외문화유산·금석문·초상화·괘불·연구DB 이미지) 밖의 기록(발간자료 등)"),
 }
 
@@ -2823,6 +2824,8 @@ def main():
             mu = {k: str(v) for k, v in (o.get("meta") or [])}
             if mu.get("유형") or mu.get("의제"):
                 o["partOf"] = " › ".join(x for x in ["UN 디지털도서관", mu.get("유형", ""), ("의제 " + mu["의제"].split(" ")[0]) if mu.get("의제") else ""] if x); o["partOf_src"] = "기관 MARC XML(930 유형·991 의제)"
+        if o["key"].startswith("foia:") and not o.get("partOf") and "/sanction/" in o["key"]:  # v3.62 수집 경로 자체가 기관 분류(결재문서 목록) — 부서·단위업무는 상세 미판독이라 넣지 않는다
+            o["partOf"] = "서울정보소통광장 › 결재문서"; o["partOf_src"] = "기관 목록 경로(/sanction/list — 결재문서 목록에서 수집, 주소 /sanction/{번호})"
         cm_ = next((str(v) for k, v in (o.get("meta") or []) if k == "범주(Commons)"), "") if o["key"].startswith("commons:") else ""
         if cm_ and not o.get("partOf"): o["partOf"] = "Commons › " + cm_.split("; ")[0][:120]; o["partOf_src"] = "Commons 범주(기관 분류 체계 — 숨김 범주 제외, 첫 범주)"  # v2.65
         if not o.get("partOf"): o["partOf_derived"] = derive_path(o)
