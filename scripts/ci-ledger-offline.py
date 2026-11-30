@@ -2,7 +2,7 @@
 """v2.74 원장 병합 오프라인 전 과정 시험 — 네트워크를 막고(모든 외부 호출 실패) 저장소의 docs/data 사본으로 ledger_merge.main()을 끝까지 실행한다.
 문법 검사로는 안 잡히는 실행 결함(이름 미정의·줄 끝 주석이 코드를 삼킴 등)을 CI에서 잡는다. 사본에서만 돌고 저장소는 바꾸지 않는다.
 검사: 예외 없이 끝남 · 원장 항목 수가 줄지 않음 · 등록부 사슬 정상(--verify) · 기록별 페이지·사이트맵·데이터 목록 생성."""
-import json, os, shutil, subprocess, sys, tempfile, urllib.request
+import json, os, re, shutil, subprocess, sys, tempfile, urllib.request
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 tmp = tempfile.mkdtemp(prefix="ka-ledger-")
 for d in ("scripts", "lib", os.path.join("app", "api", "[transport]")):
@@ -175,6 +175,14 @@ try:  # v3.62.1 서울기록원 기록건 — 기관 '계층(상위 시리즈)'�
     _fi = [o for o in _L if o["key"] == "seoul:1944006"]
     if _fi and not str(_fi[0].get("partOf", "")).startswith("서울기록원 › 기록철 서대문형무소개보수공사"): bad.append(f"seoul:1944006 계층 수준 오판 {_fi[0].get('partOf')}")
 except Exception as ex: bad.append(f"서울기록원 계층 검사 실패 {ex}")
+try:  # v3.63 기록 카드만 담은 브리지는 실물 이미지가 아니다 · 영상 캔버스는 썸네일로 쓰지 않는다
+    _cd = [o for o in _L if "card.svg" in (o.get("thumb") or "") and not str(o.get("iiif_kind", "")).startswith("기록 봉투")]
+    if _cd: bad.append(f"카드 브리지를 실물 이미지로 분류 {len(_cd)}건(v3.63)")
+    _mv = [o for o in _L if re.search(r"\.(mp4|m4v|mov|mp3|wav)(\?|$)", o.get("thumb") or "", re.I)]
+    if _mv: bad.append(f"영상·음성 파일을 썸네일로 사용 {len(_mv)}건(v3.63)")
+    _nb = [o for o in _L if o["key"].startswith(("nara:", "tna:")) and str(o.get("iiif_kind", "")).startswith("기록 봉투") and (o.get("envelope_basis") or {}).get("type") in (None, "미구축")]
+    if _nb: bad.append(f"NARA·TNA 카드 봉투 사유 미구축 {len(_nb)}건(v3.63)")
+except Exception as ex: bad.append(f"카드·AV 분류 검사 실패 {ex}")
 reg = subprocess.run([sys.executable, os.path.join(tmp, "scripts", "records_register.py"), "--verify"], capture_output=True, text=True)
 if reg.returncode not in (0,): bad.append("등록부 검증 실패: " + (reg.stdout + reg.stderr)[-200:])
 if os.environ.get("KEEP"): print("사본:", tmp)
