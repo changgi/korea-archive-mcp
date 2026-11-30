@@ -125,7 +125,7 @@ DEEP = {"i815": ("nedb_search", lambda o: o.get("url") and {"mode": "i815", "que
 DEEP["nedb"] = ("nedb_search", lambda o: re.match(r"^[a-z]{2,5}_[0-9a-z_]+$", o["key"].split(":", 1)[1]) and {"mode": "item", "query": o["key"].split(":", 1)[1]})  # v2.61 한국사DB 기록(levelId) — 시대별 경로 판독
 DEEP["nlk"] = ("nlk_search", lambda o: o.get("id") and o.get("title") and {"query": re.sub(r"\s*[:;\[].*$", "", o["title"])[:60] or o["title"][:60], "max_results": 20})  # v2.72 국립중앙도서관 — 같은 기록 번호 줄만(nlk_own)
 DEEP["kyudb"] = ("nedb_search", lambda o: re.match(r"^[^\x00-\x7f]{1,4}[0-9][0-9.\-]*$", str(o.get("id") or "")) and {"mode": "kyujanggak", "query": o["id"]})  # v2.55 규장각 해제(기관 해설문) — 같은 청구기호 행만 쓴다
-IIIF_V = {"koreanwar": 2, "ktv": 2, "seoul": 2, "awm": 2, "commons": 3, "europeana": 2, "heritage": 2, "much": 2, "nrich": 2, "nara": 3, "tna": 2, "ia": 2, "ndl": 2, "gallery": 2}  # v2.76 권리/출처 표기 분리로 IIIF 기록 전부 재판독  # commons 2 = 범주(Commons, 숨김 제외)  # v2.63 우리 IIIF 브리지 판 — awm 2 = 기관 상세 표 전부(자료 유형·매체 형태·제작자·제작지·분쟁)와 본문 설명
+IIIF_V = {"koreanwar": 2, "ktv": 2, "seoul": 2, "awm": 2, "commons": 3, "europeana": 2, "heritage": 2, "much": 2, "nrich": 2, "nara": 4, "tna": 2, "ia": 2, "ndl": 2, "gallery": 2}  # v2.76 권리/출처 표기 분리로 IIIF 기록 전부 재판독  # commons 2 = 범주(Commons, 숨김 제외)  # v2.63 우리 IIIF 브리지 판 — awm 2 = 기관 상세 표 전부(자료 유형·매체 형태·제작자·제작지·분쟁)와 본문 설명
 DEEP_V = {"oldnews": 2, "seoul": 2, "aks": 2, "jsg": 2, "nedb": 5, "un": 2}  # nedb 5 = 실패 응답으로 비워진 메타 복구(v2.69.3)  # nedb 4 = 기술 항목 줄 판별 엄격화(v2.69.2)  # nedb 3 = 법전 조문 판독 교정(v2.69.1 — 검색창 문구 오인)  # un 2 = 기관 MARC XML(제목·문서기호·유형·날짜·의제)  # v2.61.1 nedb 2 = 표 없는 기록(삼국사기)·원문 이미지만(신문) 판독  # v2.56 jsg 2 = 장서각 개체 태깅·인물 전거(UCI)  # v2.32 판독기 판 — 판이 오르면 이미 보강된 기록도 한 번 다시 판독(서울기록원: 기관 계층·생산자·보존이력 추가)
 _sid = [None]
 
@@ -293,6 +293,8 @@ def enrich(o, budget):
                         b = j["items"][0]["items"][0]["items"][0]["body"]
                     else:
                         b = j["sequences"][0]["canvases"][0]["images"][0]["resource"]
+                    if b.get("type") in ("Video", "Sound"): o["iiif_av"] = b["type"]; raise ValueError("AV")  # v3.63 영상·음성 캔버스 — 썸네일 이미지가 아니다(mp4를 <img>로 쓰지 않는다)
+                    o.pop("iiif_av", None)
                     svc = b.get("service"); svc = (svc[0] if isinstance(svc, list) and svc else svc) or {}
                     sid = svc.get("id") or svc.get("@id") if isinstance(svc, dict) else ""
                     tu = f"{sid.rstrip('/')}/full/240,/0/default.jpg" if sid else (b.get("id") or b.get("@id") or "")
@@ -1062,7 +1064,10 @@ def iiif_kind(o):
     m = (o.get("iiif") or "") if not o.get("iiif_status") else ""
     if not m: return "기록 봉투(이미지 없음 — 기록 정보만 담은 브리지)"
     if re.search(r"/iiif/(ktv|kw|seoul)/", m) and o.get("enrich_status") == "ok" and not o.get("thumb"): return "기록 봉투(브리지 — 원 기관 페이지에 이 기록의 공개 이미지 없음)"  # v3.5 이미지 없는 KTV 브리지는 봉투로
-    if re.search(r"korea-archive-mcp\.vercel\.app/iiif/|changgi\.github\.io/korea-archive-mcp/", m): return "원 기관 이미지로 구축(KOREA ARCHIVE 브리지)"
+    if re.search(r"korea-archive-mcp\.vercel\.app/iiif/|changgi\.github\.io/korea-archive-mcp/", m):
+        if o.get("iiif_av"): return "원 기관 영상·음성으로 구축(KOREA ARCHIVE 브리지)"  # v3.63 mp4 판독 AV 캔버스
+        if "card.svg" in (o.get("thumb") or ""): return "기록 봉투(브리지 — 원 기관 표시 이미지 없음, 기록 카드)"  # v3.63 카드만 담은 브리지를 실물 이미지로 세던 결함
+        return "원 기관 이미지로 구축(KOREA ARCHIVE 브리지)"
     return "원 기관 제공 매니페스트"
 
 # v3.9.2 기록 봉투 사유 — '이미지 없음'이 왜인지(권리·기술·매체·미구축)를 기준 정보로 축적. 근거는 source_profile 간이 프로파일·MAINTAINING 실측.
@@ -1088,6 +1093,8 @@ ENVELOPE_WHY = {
     "seoul": ("매체", "집합 기술(aggregation·컬렉션) — 이미지는 하위 기록건(item)에, 기록건은 /iiif/seoul 브리지"),
     "earchive": ("기술", "원문 이미지는 기관 PDF 뷰어(fnPdfViewer, 스크립트) 전용 · robots 전체 Disallow(표시) · 이용조건 원문은 기관 표기(예: 제한적 이용 가능 — 출처·비상업·원 소장처 권리 확인), 2026-11-25 실측. 사본이면 origin_holder(원 소장처 계층) 참조"),
     "foia": ("기술", "서울정보소통광장 결재문서 — 수집기는 결재문서 목록(/sanction/list)의 제목·링크만 판독, 상세·첨부 미판독: 기관 사이트가 해외망 차단·운영망(icn1)에서도 간헐 시간 초과(2026-11-30 health 실측 6.1s) — 우회하지 않음, 기관 페이지에서 열람"),  # v3.62
+    "nara": ("매체", "NARA 표시 이미지 없음 — 디지털 사본이 없거나(원본은 NARA 열람 청구·소장단위) 원본 매체(TIFF·PDF·영상 길이 판독 실패)는 매니페스트 rendering(내려받기)으로(브리지 기록 카드 표기)"),  # v3.63
+    "tna": ("매체", "TNA 미디지털화 문서 — 원본은 Kew 열람실(브리지 기록 카드 표기 '원본은 Kew에서 열람')"),  # v3.63
     "nrich": ("미구축", "브리지 대상 유형(국외문화유산·금석문·초상화·괘불·연구DB 이미지) 밖의 기록(발간자료 등)"),
 }
 
@@ -2492,7 +2499,7 @@ def write_quality(recs):
     """v2.39 데이터 품질 시계열 — 기록 항목별 채움률을 날마다 쌓는다(지우지 않음, 같은 날은 갱신). 떨어지면 수집기·판독기 이상 신호."""
     R = [o for o in recs if o.get("entry_type", "기록") == "기록"]
     F = {"요약": lambda o: o.get("summary"), "요약(메타 합성 포함)": lambda o: o.get("summary") or o.get("summary_composed"), "연대": lambda o: decade(o), "기관 계층": lambda o: o.get("partOf"), "계층(파생 포함)": lambda o: o.get("partOf") or o.get("partOf_derived"),
-         "기관 IIIF": lambda o: o.get("iiif") and not o.get("iiif_status"), "IIIF(원 기관 제공)": lambda o: iiif_kind(o).startswith("원 기관 제공"), "IIIF(원 기관 이미지로 구축)": lambda o: iiif_kind(o).startswith("원 기관 이미지"),
+         "기관 IIIF": lambda o: o.get("iiif") and not o.get("iiif_status"), "IIIF(원 기관 제공)": lambda o: iiif_kind(o).startswith("원 기관 제공"), "IIIF(원 기관 이미지로 구축)": lambda o: iiif_kind(o).startswith("원 기관 이미지"), "IIIF(원 기관 영상·음성으로 구축)": lambda o: iiif_kind(o).startswith("원 기관 영상"),
          "IIIF(실물 이미지 — 같은 기록 다른 소장처 포함)": lambda o: not iiif_kind(o).startswith("기록 봉투") or bool(o.get("iiif_same")), "IIIF(실물 이미지 — 제공+구축)": lambda o: not iiif_kind(o).startswith("기록 봉투"), "IIIF(브리지 포함)": lambda o: o.get("iiif") or o.get("iiif_built"), "썸네일": lambda o: o.get("thumb_ok"), "권리 표시": lambda o: o.get("rights_view"),
          "메타": lambda o: o.get("meta"), "원문 지문": lambda o: o.get("fixity"), "발견 경로": lambda o: o.get("found_by"), "발견 경로(파생 포함)": lambda o: o.get("found_by") or (o.get("found_by_derived") or {}).get("tools"),
          "관련 기록 연결": lambda o: REL.get(o["key"]), "같은 기록(다른 소장처) 연결": lambda o: any(t == "같은 기록(다른 소장처)" for t, _, _ in REL.get(o["key"], [])),
@@ -2516,7 +2523,7 @@ def write_quality(recs):
     snap["사건-날짜 대조(건)"] = dict(sorted(ev.items()))  # v3.17  # v3.12 사유 분류 축적(권리·기술·매체·원 기관 이미지 없음·미구축) — 기준 정보의 시계열
     p = os.path.join(D, "quality.json"); Qj = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {"note": "기록 항목별 채움률(%) 일별 시계열 — 지우지 않는다", "daily": {}}
     Qj["definitions"] = {"기관 IIIF": "iiif 필드가 있는 기록 — 원 기관 제공과 우리 브리지(원 기관 이미지로 구축)를 함께 센다(v2.75 이전부터의 시계열이라 이름 유지)",
-                         "IIIF(원 기관 제공)": "원 기관이 직접 공개한 IIIF 매니페스트", "IIIF(원 기관 이미지로 구축)": "KOREA ARCHIVE 브리지가 원 기관 이미지·메타로 만든 매니페스트",
+                         "IIIF(원 기관 제공)": "원 기관이 직접 공개한 IIIF 매니페스트", "IIIF(원 기관 영상·음성으로 구축)": "v3.63 브리지가 원 기관 mp4의 길이·화면 크기(moov/mvhd·tkhd)를 판독해 만든 IIIF AV 캔버스 — 판독 실패 영상은 rendering에만", "IIIF(원 기관 이미지로 구축)": "KOREA ARCHIVE 브리지가 원 기관 이미지·메타로 만든 매니페스트",
                          "IIIF(실물 이미지 — 제공+구축)": "위 둘의 합 — 나머지는 이미지 없는 기록 봉투", "IIIF(브리지 포함)": "기록 봉투까지 포함 — 모든 기록이 IIIF로 열림",
                          "관련 기록 연결": "relations.json에서 다른 기록과 하나 이상 이어진 기록(같은 기록·같은 날·같은 계열, v2.82)", "같은 기록(다른 소장처) 연결": "기관 sameAs·식별자 일치로 다른 소장처의 같은 기록과 이어진 기록", "날짜 교차 확인(일치)": "같은 기록의 다른 소장처가 적은 날짜와 이 기록의 날짜가 일치(v2.84 date_cross — 두 기관 이상이 증언)", "기록 봉투 사유 확정": "이미지 없는 기록 봉투 중 사유(권리·기술·매체·원 기관 이미지 없음)가 실측 근거로 확정된 비율 — 봉투가 아닌 기록은 충족으로 센다(v3.12)", "기록 봉투 사유(건)": "envelope_basis 유형별 건수(v3.9.2~)", "날짜 정규 형식(정규화 포함)": "기관 날짜 칸 값이 정규 형식(YYYY·YYYY-MM·YYYY-MM-DD·YYYY~YYYY)이거나 date_norm으로 정규화된 비율 — 날짜 없는 기록은 충족(v3.20). 시대·세기 표기는 날짜가 아니라 연대로", "사건-날짜 대조(일치)": "표제에 알려진 사건(EVENTS)이 있는 기록 중 기록 날짜가 사건 시기 안 — 비율은 전체 기록 기준(v3.17). 사건 이전 날짜는 표기 확인 필요로 따로 센다", "같은 날·같은 지명 연결": "같은 날 다른 기관 기록 중 표제·기관 장소 칸의 지명(지명 사전 PLACES — 다국어 표기 한 표준명)까지 같은 기록이 있는 비율(v3.13) — 같은 사건의 더 강한 단서", "원 소장처 계층(사본)": "사본 기록의 원 소장처·Record Group·식별자(origin_holder, v3.11)", "원 기관 IIIF(브라우저 열람)": "서버 확인 불가 기관의 공식 IIIF 규칙 주소(iiif_origin, v3.9)"}  # v2.75
     Qj["daily"][day] = snap; Qj["daily"] = dict(sorted(Qj["daily"].items())); Qj["latest"] = {"day": day, **snap}
