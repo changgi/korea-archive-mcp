@@ -2091,6 +2091,24 @@
    ],
    "level": "warn",
    "note": "v3.58 P0 — 국가기록원 API가 코드 04(HTTP_ERROR)를 주면 'HTTP 에러'만 보이던 것을 data.go.kr 코드 해설(기관 백엔드 장애·키 문제 아님)로 낸다. 채널이 복구되면 '총 N건'으로 통과"
+  },
+  {
+   "id": "foia-no-false-result",
+   "tool": "cross_search",
+   "args": {
+    "query": "존재하지않는키워드테스트12345",
+    "sources": "foia",
+    "max_per_source": 2
+   },
+   "must": [
+    "채널별 \\["
+   ],
+   "must_not": [
+    "기록관리시스템 구축 완료보고",
+    "sanction/14564648"
+   ],
+   "level": "warn",
+   "note": "v3.60 실측 결함 — 무의미 질의에 서울정보소통광장 0건 페이지의 고정 결재문서 링크(sanction/14564648)가 결과로 잡힘(2026-11-28). 결과 목록 영역 판독·0건 표지 실측 후 교정 — 그 전까지 경고로 감시"
   }
  ]
 }
