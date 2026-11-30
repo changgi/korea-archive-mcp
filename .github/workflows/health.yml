@@ -50,6 +50,7 @@ jobs:
           print(f'기지 외 🔴 없음(기지 {sorted(set(red) & KNOWN) or "해당 없음"})')
           EOF
       - name: 기지 차단 채널 복구 감지(foia) — 복구 시 0건 표지 실측 이슈
+        if: always()  # v3.60 앞 단계(다른 채널 장애)로 실패해도 복구 감지는 돈다 — 2026-11-29·30 archives 장애로 건너뛰어진 실측
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
