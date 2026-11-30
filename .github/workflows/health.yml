@@ -78,11 +78,14 @@ jobs:
           line = " · ".join(f"{q}={v[0]}" for q, v in res.items())
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f: f.write(f"## 기지 차단 채널 복구 감지\n- foia: {line}\n")
           print("foia:", line)
-          if any(v[0].isdigit() for v in res.values()):
+          # v3.61 기관에 닿았지만 0건 표지가 틀려 '판독 불가 · 표지 후보: …'로 끝난 응답도 복구로 본다 — 그 후보가 곧 실측 자료
+          cue = next((re.search(r"판독 불가[^\n]*", v[1])[0] for v in res.values() if "판독 불가" in v[1]), "")
+          if any(v[0].isdigit() for v in res.values()) or cue:
               title = "기지 차단 채널 복구 감지 — foia(서울정보소통광장): 0건 표지 실측 필요"
               have = subprocess.run(["gh", "issue", "list", "--repo", os.environ["GITHUB_REPOSITORY"], "--state", "open", "--search", title, "--json", "number", "-q", ".[0].number"], capture_output=True, text=True).stdout.strip()
               if not have:
-                  body = (f"헬스체크가 foia 응답을 판독했습니다({line}).\n\n"
+                  body = (f"헬스체크가 foia 응답을 판독했습니다({line}).\n\n" + (f"0건 판정 실패 응답(표지 후보 포함): {cue[:500]}\n\n" if cue else "")
+                          + 
                           "할 일: ① 무의미 질의(zqxjvwkpq) 응답 본문에서 0건 표지를 실측(조회 실패 메시지의 '본문:' 동봉 부분 또는 직접 열람) → "
                           "② route.js foia·server.py _c_foia의 zeroOr 표지를 실측값으로 확정 → ③ ledger_merge.py COVERAGE_STRICT에 foia 추가 → "
                           "④ 골든 must/must_not 추가. MAINTAINING.md '확정 0' 항목 참고.\n\n"
