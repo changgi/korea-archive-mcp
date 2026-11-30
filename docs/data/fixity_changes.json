@@ -1,7 +1,7 @@
 {
-"updated": "2026-11-30T22:21:25Z",
+"updated": "2026-11-30T22:40:49Z",
 "watched": 1021,
-"changed_records": 216,
+"changed_records": 218,
 "suspected_source_changes": 0,
 "note": "지문 = 원 기관 응답(우리 판독기 정규형, 판독 시각 등 변동 항목 제외)의 SHA-256-16. pv = 판독기(route.js·lib) 지문. 이력은 지우지 않는다.",
 "changes": [
@@ -443,6 +443,94 @@
 "at": "2026-11-30",
 "h": "1847b228c54b0351",
 "pv": "9f82eb3095fb",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 42219676",
+"title": "Korea",
+"url": "https://catalog.archives.gov/id/42219676",
+"history": [
+{
+"at": "2026-11-24",
+"h": "b5c11a49ad30de44",
+"pv": "d4726c38e7cc",
+"kind": "첫 지문"
+},
+{
+"at": "2026-11-25",
+"h": "00622d62d7256690",
+"pv": "fa6703da94c0",
+"kind": "판독기 변경 동반"
+},
+{
+"at": "2026-11-30",
+"h": "b9b1b6d864e366a5",
+"pv": "0a343df049bb",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 492062268",
+"title": "Korea",
+"url": "https://catalog.archives.gov/id/492062268",
+"history": [
+{
+"at": "2026-11-24",
+"h": "0027720beea8744c",
+"pv": "d4726c38e7cc",
+"kind": "첫 지문"
+},
+{
+"at": "2026-11-25",
+"h": "f6e1a33ef8ccb200",
+"pv": "fa6703da94c0",
+"kind": "판독기 변경 동반"
+},
+{
+"at": "2026-11-30",
+"h": "235d217822c7b0a2",
+"pv": "0a343df049bb",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "ktv:25917",
+"title": "[2040호] 대한뉴스의 변천사",
+"url": "https://www.ehistory.go.kr/view/movie?mediasrcgbn=KV&mediaid=11537&mediadtl=25917&mediagbn=DH",
+"history": [
+{
+"at": "2026-11-24",
+"h": "a9fb3e651cd77291",
+"pv": "d4726c38e7cc",
+"kind": "첫 지문"
+},
+{
+"at": "2026-11-30",
+"h": "a0c03aca259487c6",
+"pv": "0a343df049bb",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "ktv:267327",
+"title": "김석수 국무총리 제14회 부산아시안게임(AG) 폐회식 참석",
+"url": "https://www.ehistory.go.kr/view/photo?mediasrcgbn=PT&mediaid=34338&mediadtl=267327",
+"history": [
+{
+"at": "2026-11-24",
+"h": "f58f234ab1e9d01a",
+"pv": "d4726c38e7cc",
+"kind": "첫 지문"
+},
+{
+"at": "2026-11-30",
+"h": "43fb6cbe76261deb",
+"pv": "0a343df049bb",
 "kind": "판독기 변경 동반"
 }
 ]
@@ -1164,44 +1252,6 @@
 {
 "at": "2026-11-25",
 "h": "8bf3fc48b5290d1b",
-"pv": "fa6703da94c0",
-"kind": "판독기 변경 동반"
-}
-]
-},
-{
-"key": "nara:NAID 42219676",
-"title": "Korea",
-"url": "https://catalog.archives.gov/id/42219676",
-"history": [
-{
-"at": "2026-11-24",
-"h": "b5c11a49ad30de44",
-"pv": "d4726c38e7cc",
-"kind": "첫 지문"
-},
-{
-"at": "2026-11-25",
-"h": "00622d62d7256690",
-"pv": "fa6703da94c0",
-"kind": "판독기 변경 동반"
-}
-]
-},
-{
-"key": "nara:NAID 492062268",
-"title": "Korea",
-"url": "https://catalog.archives.gov/id/492062268",
-"history": [
-{
-"at": "2026-11-24",
-"h": "0027720beea8744c",
-"pv": "d4726c38e7cc",
-"kind": "첫 지문"
-},
-{
-"at": "2026-11-25",
-"h": "f6e1a33ef8ccb200",
 "pv": "fa6703da94c0",
 "kind": "판독기 변경 동반"
 }
