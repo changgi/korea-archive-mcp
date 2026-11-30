@@ -169,6 +169,12 @@ try:  # v3.62 결재문서(foia)는 수집 경로가 기관 분류 — 계층·�
     if [o for o in _fo if not o.get("partOf")]: bad.append("foia 결재문서 계층 누락(v3.62)")
     if [o for o in _fo if (o.get("envelope_basis") or {}).get("type") == "미구축"]: bad.append("foia 봉투 사유 미구축(v3.62)")
 except Exception as ex: bad.append(f"foia 계층 검사 실패 {ex}")
+try:  # v3.62.1 서울기록원 기록건 — 기관 '계층(상위 시리즈)'가 있으면 계층이 비지 않아야(SR/FI 수준 부호 반영)
+    _sm = [o for o in _L if o["key"].startswith("seoul:") and any(m and m[0] == "계층(상위 시리즈)" for m in (o.get("meta") or [])) and not o.get("partOf")]
+    if _sm: bad.append(f"서울기록원 상위 단위 계층 누락 {len(_sm)}건(v3.62.1)")
+    _fi = [o for o in _L if o["key"] == "seoul:1944006"]
+    if _fi and not str(_fi[0].get("partOf", "")).startswith("서울기록원 › 기록철 서대문형무소개보수공사"): bad.append(f"seoul:1944006 계층 수준 오판 {_fi[0].get('partOf')}")
+except Exception as ex: bad.append(f"서울기록원 계층 검사 실패 {ex}")
 reg = subprocess.run([sys.executable, os.path.join(tmp, "scripts", "records_register.py"), "--verify"], capture_output=True, text=True)
 if reg.returncode not in (0,): bad.append("등록부 검증 실패: " + (reg.stdout + reg.stderr)[-200:])
 if os.environ.get("KEEP"): print("사본:", tmp)
