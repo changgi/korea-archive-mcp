@@ -1965,7 +1965,7 @@ def tiff_preview_pass(led, today, budget=6):
         from PIL import Image
         Image.MAX_IMAGE_PIXELS = None
     except Exception:
-        return 0, 0, 0
+        Image = None  # Pillow 없음 — 색인·기존 파생본 연결·재판독은 하고 새 변환만 건너뛴다
     pd = os.path.join(D, "tiffprev"); os.makedirs(pd, exist_ok=True)
     ip = os.path.join(pd, "index.json")
     try: ix = json.load(open(ip, encoding="utf-8"))
@@ -1984,7 +1984,7 @@ def tiff_preview_pass(led, today, budget=6):
                     if r.status == 200 and "image/jpeg" in (r.headers.get("Content-Type") or ""): o["iiif_v"] = 0; rearm += 1
                 except Exception: pass
             continue
-        if made >= budget or tries >= budget * 2 or o.get("tiff_prev_fail", "") >= today: continue
+        if Image is None or made >= budget or tries >= budget * 2 or o.get("tiff_prev_fail", "") >= today: continue
         tries += 1
         try:
             import tempfile
