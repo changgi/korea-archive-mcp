@@ -2623,6 +2623,23 @@
    ],
    "level": "warn",
    "note": "v3.97 NAJ 0건 = hitnum 0 — 파라미터 오류 시 무의미 질의도 20건(전체 목록)이 되던 함정을 잡는다"
+  },
+  {
+   "id": "naj-ko-event-term",
+   "tool": "cross_search",
+   "args": {
+    "query": "한일병합",
+    "sources": "naj",
+    "max_per_source": 3
+   },
+   "must": [
+    "naj:[1-9]"
+   ],
+   "must_not": [
+    "naj:0[\\],]"
+   ],
+   "level": "warn",
+   "note": "v3.97.1 한글 사건어 → 일본어(韓国併合) 변환 — 옛 출력은 한글 그대로 보내 naj:0(2026-12-01 운영 실측)"
   }
  ]
 }
