@@ -2240,13 +2240,15 @@
    "must": [
     "\\[원장 nrich:ov:68018\\]",
     "축적된 권리 원문: .*제 ?4 ?유형",
-    "Class: [A-D]"
+    "Class: B",
+    "공공누리 제4유형"
    ],
    "must_not": [
-    "원장에 'nrich:ov:68018' 기록이 없습니다"
+    "원장에 'nrich:ov:68018' 기록이 없습니다",
+    "Class: D"
    ],
    "level": "error",
-   "note": "v3.75 judge_rights(record=원장 key) — 축적된 기관 권리 원문(공공누리 제4유형)으로 판정, NARA key는 NAID 실확인 경로"
+   "note": "v3.75 judge_rights(record=원장 key) — 축적된 기관 권리 원문(공공누리 제4유형)으로 판정, NARA key는 NAID 실확인 경로 · v3.75.1 '제 4유형 : \"출처표시+…\"'(공공누리 낱말 없음)를 판정기가 놓쳐 D로 내던 결함 — 조건 문구로 인식"
   }
  ]
 }
