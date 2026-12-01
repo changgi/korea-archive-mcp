@@ -1820,6 +1820,9 @@ async function ledgerRecord(raw) {
   for (const c of cands) { try { return { d: JSON.parse(await cachedText('qbr:' + c, 3600e3, () => gtext(LEDGER_B + 'r/' + createHash('sha1').update(c).digest('hex').slice(0, 12) + '.json'), '"key"')), key: c, cands }; } catch { /* 다음 후보 */ } }
   return { d: null, key: '', cands };
 }
+// v3.72 기관 상세 조회 실패 꼬리 — 원장 축적본이 있으면 '최근 확인 날짜 · 기관 원문 아님 · 인용 전 재확인'과 함께
+async function ledgerTail(key) { if (!key) return ''; const r = await ledgerRecord(key).catch(() => ({ d: null }));
+  return r.d ? `\n\n▼ 원장 축적본(최근 확인 ${String(r.d.last_seen || '').slice(0, 10)} · 기관 원문 아님 — 지금 기관 조회 실패로 이전 판독을 보여 줌, 인용 전 기관 원문 재확인):\n` + ledgerRecText(r.d, r.key) : `\n(원장에 ${key} 축적본 없음)`; }
 function ledgerRecText(d, key) {
         const L = [`원장 기록 [${d.key}] ${String(d.title || '').slice(0, 140)}`];
         L.push(`· 기관: ${(d.sources || []).join('·')} · 원문: ${d.url || '—'}`);
@@ -2609,9 +2612,7 @@ const JB_CROSS = `국내외 대조 절차 — 순서를 틀리면 헛수고한�
         } catch (e) { // v3.71 상세(ov·rep) 조회 실패 — 원장 축적본이 있으면 판독 시각과 함께 '축적본(기관 원문 아님)'으로
           const om_ = q.match(/mseq=(\d+)/) || q.trim().match(/^ov\s*[:#]\s*(\d+)$/), rm_ = q.match(/info_idx=(\d+)/) || q.trim().match(/^rep\s*[:#]\s*(\d+)$/);
           const lk = om_ ? `nrich:ov:${om_[1]}` : (rm_ ? `nrich:rep:${rm_[1]}` : '');
-          const lr = lk ? await ledgerRecord(lk) : { d: null };
-          return text(`국립문화유산연구원 조회 실패(${String(e.message || e).slice(0, 60)}) — 브라우저 대체 경로: ${NR_B}/kor/index.do`
-            + (lr.d ? `\n\n▼ 원장 축적본(최근 확인 ${String(lr.d.last_seen || '').slice(0, 10)} · 기관 원문 아님 — 지금 기관 조회 실패로 이전 판독을 보여 줌, 인용 전 기관 원문 재확인):\n` + ledgerRecText(lr.d, lr.key) : (lk ? `\n(원장에 ${lk} 축적본 없음)` : '')));
+          return text(`국립문화유산연구원 조회 실패(${String(e.message || e).slice(0, 60)}) — 브라우저 대체 경로: ${NR_B}/kor/index.do` + await ledgerTail(lk));
         }
       }
       if (mode === 'okchf') { // v2.11 국외소재문화유산재단 — 상세 URL/'relic:ID' 판독(소장국가·소장처·관리번호·소장경위·시대·재질·크기·출판정보·설명·이미지), 그 밖은 키워드 목록
@@ -3135,7 +3136,7 @@ const JB_CROSS = `국내외 대조 절차 — 순서를 틀리면 헛수고한�
           if (r.status === 'ok') return text(`[${q}] ${r.title || ''}\n${(r.meta || []).length ? r.meta.map(([kk, v]) => `${kk}: ${v}`).join(' · ') + '\n' : ''}${r.body}\n(${r.chars}자) ${jCite(q)}\n※ ${r.isLaw ? '한문 원문 제공 — 인용 가능(표점 DB 형태)' : r.era && r.era !== 'joseon' ? `원문 수록(${r.era === 'contemp' ? '현대' : r.era === 'modern' ? '근대' : '고대'} 자료) — 출전을 병기해 인용` : (r.meta || []).length ? '원문 수록(등록류 장계 등) — 출전·발신일 병기 인용' : '국역만 제공 — 역구성 한문은 학술 인용 불가'}. 조문이면 mode=sibling으로 형제 조 확인.`);
           if (r.status === 'image_only') return text(`[${q}] ${r.title}\n${(r.meta || []).map(([kk, v]) => `${kk}: ${v}`).join(' · ')}\n본문 텍스트 없음 — 원문 이미지(지면)로만 제공됩니다(미공개 아님). 원문 열람: ${jCite(q)}`);
           if (r.status === 'not_published') return text(`[${q}] ${r.title}\n본문이 공개되지 않았습니다 — 항목은 존재하고 URL도 유효하나 공개 범위 문제입니다. 재시도로 해결되지 않으며 국사편찬위원회 문의 대상. ${jCite(q)}`);
-          if (r.status === 'fetch_failed') return text(`[${q}] 조회 실패(기관 응답 끊김·지연: ${String(r.note || '').slice(0, 60)}) — 식별자 형식 문제가 아닌 일시 장애입니다(같은 주소가 다른 망에서는 열릴 수 있음). 잠시 후 재시도하거나 브라우저로 원문 열람: ${jItemUrl(q)} · 부재로 단정하지 마십시오.`); // v3.54
+          if (r.status === 'fetch_failed') return text(`[${q}] 조회 실패(기관 응답 끊김·지연: ${String(r.note || '').slice(0, 60)}) — 식별자 형식 문제가 아닌 일시 장애입니다(같은 주소가 다른 망에서는 열릴 수 있음). 잠시 후 재시도하거나 브라우저로 원문 열람: ${jItemUrl(q)} · 부재로 단정하지 마십시오.` + await ledgerTail(`nedb:${q}`)); // v3.54 · v3.72 원장 축적본
           return text(`[${q}] 조회 실패(${r.status}${r.note ? ': ' + r.note : ''}) — levelId와 경로(jlaw*=item/level.do)를 확인하십시오.`);
         }
         if (mode === 'sibling') {
@@ -3492,7 +3493,7 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
           + (rg ? `\n↔ NARA RG ${rg} — nara_search(record_group=${rg})로 시리즈 확장 검색` : '')
           + ((im) => (im.length ? `\n· 공개 이미지(상세 페이지): ${im.length}개 — ${im.slice(0, 3).join(' · ')}${im.length > 3 ? ' …' : ''} (게재 전 '열람 및 이용조건' 확인 · 출처 표기)` : '\n· 공개 이미지(상세 페이지): 없음'))(kwImages(b))
           + `\n${url}\n※ '열람 및 이용조건' 행을 judge_rights에 투입해 권리 초판 판정. 협약기관 — 출처 표기 필수.`);
-      } catch (e) { return text(agentBrowse('6·25전쟁 아카이브센터', ref0, url, `자동조회 실패(${e.message})`)); }
+      } catch (e) { return text(agentBrowse('6·25전쟁 아카이브센터', ref0, url, `자동조회 실패(${e.message})`) + await ledgerTail(`koreanwar:${ref0}`)); } // v3.72 원장 축적본
     });
 
   server.tool('foia_search',
