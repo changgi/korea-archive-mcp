@@ -2075,6 +2075,37 @@ def nlk_hier_pass(led, today, budget=10):
         time.sleep(0.6)
     return used, got
 
+def ia_copy_pass(led, today, budget=8):
+    """v3.65 같은 기록 역추적 — NARA 원본(로컬 식별자)의 사본이 IA에 같은 식별자(소문자)로 올라와 있으면 원장으로 들인다.
+    정확히 같은 식별자만(IA 메타데이터 API의 identifier가 일치) — 비슷한 제목은 받지 않는다. '응답은 왔으나 없음'은 30일 뒤, 조회 실패는 다음 실행에 다시.
+    같은 기록 간선은 build_relations의 'IA 식별자 = 기관 로컬 식별자' 규칙이 근거와 함께 만든다(2026-12-01 실측: 로컬 식별자 78개 중 IA 사본 32 — 원장 19·새로 13)."""
+    used = added = 0; td = today.isoformat() if hasattr(today, "isoformat") else str(today); now = td + "T00:00:00Z"
+    cut = ((today if hasattr(today, "isoformat") else dt.date.fromisoformat(td)) - dt.timedelta(days=30)).isoformat()
+    for o in sorted(led.values(), key=lambda x: x["key"]):
+        if used >= budget: break
+        if not o["key"].startswith("nara:"): continue
+        loc = next((str(m[1]).strip() for m in (o.get("meta") or []) if m and m[0] == "로컬 식별자"), "")
+        v = loc.lower()
+        if not re.match(r"^[0-9a-z][0-9a-z._-]{3,80}$", v) or f"ia:{v}" in led or o.get("ia_copy_tried", "") > cut: continue
+        used += 1
+        try:
+            j = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://archive.org/metadata/{urllib.parse.quote(v)}", headers={"User-Agent": UA}), timeout=40).read())
+        except Exception as ex:
+            print(f"IA 사본 역추적 실패 {v}: {str(ex)[:60]}"); time.sleep(0.6); continue
+        o["ia_copy_tried"] = td; time.sleep(0.6)
+        md = j.get("metadata") or {}
+        if str(md.get("identifier", "")).lower() != v: continue
+        vv = lambda x: "; ".join(x) if isinstance(x, list) else str(x or "")
+        rec = {"key": f"ia:{md['identifier']}", "sources": ["ia"], "title": vv(md.get("title"))[:300], "date": vv(md.get("date"))[:10] if re.match(r"^\d{4}(-\d{2}){0,2}$", vv(md.get("date"))[:10]) else "",
+               "id": md["identifier"], "url": f"https://archive.org/details/{md['identifier']}", "partOf": ("IA Collection › " + vv(md.get("collection")).split(";")[0]) if md.get("collection") else "",
+               "summary": re.sub(r"<[^>]+>", " ", vv(md.get("description")))[:1500],
+               "meta": [[k, vv(md[k])[:300]] for k in ("identifier", "collection", "creator", "date", "mediatype", "subject", "title") if md.get(k)],
+               "media": "", "first_seen": now, "last_seen": now, "seen": 0, "tools": ["archive.org metadata API"], "days": {}, "formats": {}, "days_total": 0, "max_cross": 1,
+               "drilled_from": o["key"], "found_via": f"같은 기록 역추적(v3.65) — NARA 로컬 식별자 '{loc}' = IA 식별자 '{md['identifier']}'(원본 {o['key']})", "sameAs": f"NARA {loc}"}
+        if not rec["title"] or rec["key"] in led: continue
+        led[rec["key"]] = rec; added += 1
+    return used, added
+
 def sameas_pass(led, today, budget=10):
     """v2.83 같은 기록 추적 — 기관이 같은 기록이라고 적은 상대가 원장에 없으면 그 기관에서 직접 찾아 원장 기록으로 들인다(발굴).
     정확히 같은 식별자만(NAID·로컬 식별자·참조코드·IA 식별자) — 비슷한 제목은 받지 않는다. 실패는 7일 뒤 재시도, 원래 기록에 sameas_tried."""
@@ -2822,6 +2853,8 @@ def main():
     ad_used, ad_added = aks_drill(led, today, int(os.environ.get("AKS_DRILL_MAX", "30")))
     sa_used, sa_added = sameas_pass(led, today, int(os.environ.get("SAMEAS_MAX", "12")))  # v2.83 같은 기록 추적 발굴
     print(f"같은 기록 추적 {sa_added}건 발굴(요청 {sa_used})")
+    ic_used, ic_added = ia_copy_pass(led, today, int(os.environ.get("IA_COPY_MAX", "8")))  # v3.65
+    print(f"같은 기록 역추적(NARA→IA 사본) {ic_added}건 발굴(요청 {ic_used})")
     tp_made, tp_rearm, tp_all = tiff_preview_pass(led, today, int(os.environ.get("TIFF_PREV_MAX", "6")))  # v3.64
     print(f"NARA TIFF 화면용 파생본: 새로 {tp_made} · 브리지 재판독 {tp_rearm} · 누적 {tp_all}")
     kh_used, kh_got = kw_hier_pass(led, today, int(os.environ.get("KW_HIER_MAX", "10")))  # v2.87
