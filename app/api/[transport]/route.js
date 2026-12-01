@@ -872,7 +872,7 @@ const ARCHIVE_META = {
   much: { n: '대한민국역사박물관', c: 'KR' }, indy: { n: '국가기록원 독립운동판결문', c: 'KR' },
   heritage: { n: '국가유산청 국가유산포털', c: 'KR' }, kyudb: { n: '서울대 규장각한국학연구원', c: 'KR' },
   jsg: { n: '한국학중앙연구원 장서각', c: 'KR' }, awm: { n: 'Australian War Memorial', c: 'AU' },
-  nlna: { n: 'Nationaal Archief (네덜란드)', c: 'NL' }, dnz: { n: 'DigitalNZ (뉴질랜드 집계)', c: 'NZ' },
+  loc: { n: '미국 의회도서관 사진·판화(LoC P&P)', c: 'US' }, nlna: { n: 'Nationaal Archief (네덜란드)', c: 'NL' }, dnz: { n: 'DigitalNZ (뉴질랜드 집계)', c: 'NZ' },
   nzarch: { n: 'Archives New Zealand Te Rua Mahara', c: 'NZ' }, commons: { n: 'Wikimedia Commons', c: 'INT' },
   un: { n: 'UN Digital Library', c: 'INT' }, ndl: { n: '일본 국립국회도서관 NDL', c: 'JP' },
   seoul: { n: '서울기록원', c: 'KR' }, foia: { n: '정보공개포털·서울소통광장', c: 'KR' },
@@ -939,6 +939,7 @@ const PART_OF = {
   kyudb: (it) => it.series && `소장 › ${it.series}`,
   ndl: (it) => it.series && `NDL › ${it.series}`,
   awm: (it) => it.series && `AWM 유형 › ${it.series}`,
+  loc: (it) => it.series && `LoC P&P › ${it.series}`, // v3.92 기관 청구번호(SSF - Korean War, 1950-1953 등)를 계열로
   nlna: (it) => it.series && `NA(NL) › ${it.series}`,
   earchive: (it) => it.series && `수집처 › ${it.series}`,
   commons: (it) => it.series && `Commons › ${it.series}`,
@@ -1197,6 +1198,14 @@ const COLLECT = {
     }), !!d.query || 'batchcomplete' in d, 'Commons');
   },
 
+  loc: async (q, n) => { // v3.92 미국 의회도서관 Prints & Photographs Online Catalog JSON(무키·정직 UA, 2026-12-01 실측 0.6s — 신형 /search JSON은 35~57s라 상한 초과). 0건 = search.hits 0(무의미 질의 실측)
+    const en = koToEn(q) || q;
+    const d = await jget(`https://www.loc.gov/pictures/search/?q=${encodeURIComponent(en)}&fo=json&c=${Math.min(n, 20)}`, { 'User-Agent': UA });
+    const out = (d.results || []).slice(0, n).map((r) => ({ title: norm(r.title || '').slice(0, 160), date: String(r.created_published_date || '').replace(/\.$/, '').trim(), id: r.pk ? `LC ${r.pk}` : '',
+      ...(r.call_number ? { series: norm(String(r.call_number).replace(/\s*\[(item|P&P)\]\s*/g, ' ')).slice(0, 100) } : {}),
+      url: (r.links && r.links.item) || '', ...((r.image && r.image.full && !/notdigitized/.test(r.image.full)) ? { media: r.image.full } : { note: '미디지털화(기관 표시) — 원본은 LoC 열람실' }) })); // 자리표시 이미지(500x500_notdigitized.png)는 매체가 아님 — 2026-12-01 실측
+    return countZero(out, d.search && d.search.hits === 0, 'LoC P&P');
+  },
   nlna: async (q, n) => { // 네덜란드 국립문서보관소 — 공개 JSON API 실측(2026-11-20, Playwright 역추적). 주한 대사관 문서군 등
     const en = koToEn(q) || q;
     const d = await jget(`https://zvt.nationaalarchief.nl/api/search/eads?page=1&rows=${Math.min(n, 10)}&q=${encodeURIComponent(en)}&sortBy=_score`);
@@ -3865,7 +3874,7 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
     async ({ institution }) => {
       const t = (institution || 'list').trim().toLowerCase();
       if (t === 'health') { // 30채널 일괄 헬스체크 — 발굴 우선 원칙의 전제: 깨짐을 스스로 발견한다
-        const GOLD = { tna: 'Korea', ia: 'Korea', gallica: 'Corée', europeana: 'Korea', nara: 'Korea',
+        const GOLD = { loc: 'Korea War', tna: 'Korea', ia: 'Korea', gallica: 'Corée', europeana: 'Korea', nara: 'Korea',
           archives: '한국전쟁', nlk: '한국전쟁', nedb: '한강', koreanwar: '장진호', jacar: 'Chosen', earchive: '제주도', i815: '안중근', gonghun: '안중근', ktv: '대한뉴스', oldnews: '의병', much: '판문점', indy: '유관순', heritage: '숭례문', kyudb: '절목', jsg: '의궤', awm: 'Kapyong', nlna: 'Korea', dnz: 'Korean War', nzarch: 'Korea', commons: 'Seoul 1950', un: 'Korea armistice', ndl: '조선총독부', seoul: '한강', foia: '회의', aks: '문중', gallery: '흥남', okchf: '불화', nrich: '미륵사' };
         const keys = { NARA_API_KEY: !!process.env.NARA_API_KEY, ARCHIVES_API_KEY: !!process.env.ARCHIVES_API_KEY,
           NLK_API_KEY: !!process.env.NLK_API_KEY, EUROPEANA_API_KEY: !!process.env.EUROPEANA_API_KEY,
