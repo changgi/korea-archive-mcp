@@ -2556,6 +2556,21 @@
    ],
    "level": "warn",
    "note": "v3.94 기관 측 접근 거부(403)는 ⛔로 고장(🔴)과 구분, 접근 제한 칸에 함께 표시, 안내 주소 잘림 없음 — 옛 출력은 '🔴 loc: … 브라우저: http'와 '접근 제한: 없음'이 모순 · v3.94.1 고장 행도 160자(foia 안내가 '제한 기간 2026.11.12'에서 잘리던 결함)"
+  },
+  {
+   "id": "dnz-iiif-bridge",
+   "tool": "cross_search",
+   "args": {
+    "query": "16th Field Regiment Korea",
+    "sources": "dnz",
+    "max_per_source": 5,
+    "format": "manifest"
+   },
+   "must": [
+    "\"iiif\":\"https://korea-archive-mcp\\.vercel\\.app/iiif/dnz/\\d+/manifest\\.json\""
+   ],
+   "level": "warn",
+   "note": "v3.95 NZ 국립도서관(터너불) 기록 → DigitalNZ 기관 이미지·권리 원문 IIIF 브리지. 옛 출력은 natlib 기록에 IIIF 없음(원장 봉투 '기술 — 집계 서비스')"
   }
  ]
 }
