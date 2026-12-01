@@ -224,10 +224,11 @@
     "원장 축적본",
     "↳ 원장: 같은 기록",
     "SAME_RECORD",
-    "36개 아카이브",
+    "37개 아카이브",
     "일본 국립공문서관",
     "웰컴 컬렉션",
-    "FRUS"
+    "FRUS",
+    "한국고전종합DB"
    ],
    "level": "error",
    "must_not": [
@@ -2784,6 +2785,43 @@
    ],
    "level": "warn",
    "note": "v4.1 FRUS 0건 = 'No results were found.' 실측"
+  },
+  {
+   "id": "itkc-channel",
+   "tool": "cross_search",
+   "args": {
+    "query": "임진왜란 이순신",
+    "sources": "itkc",
+    "max_per_source": 6
+   },
+   "must": [
+    "itkc:[1-9]",
+    "db\\.itkc\\.or\\.kr/inLink\\?DCI=ITKC_"
+   ],
+   "must_not": [
+    "itkc:0[\\],]",
+    "판독 불가"
+   ],
+   "level": "warn",
+   "note": "v4.2 한국고전종합DB 공식 OpenAPI 채널(6개 묶음) — 옛 출력엔 채널 없음"
+  },
+  {
+   "id": "itkc-true-zero",
+   "tool": "cross_search",
+   "args": {
+    "query": "zqxjvwkpq",
+    "sources": "itkc",
+    "max_per_source": 2
+   },
+   "must": [
+    "itkc:0"
+   ],
+   "must_not": [
+    "판독 불가",
+    "0건 단정 불가"
+   ],
+   "level": "warn",
+   "note": "v4.2 모든 묶음 totalCount 0일 때만 0건"
   }
  ]
 }
