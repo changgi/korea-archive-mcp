@@ -3870,6 +3870,8 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
             const chk = async (label, url, field, maxDays) => { try { const j = await jget(url + '?t=' + Math.floor(Date.now() / 3600e3)); const t = Date.parse(j[field]); const d = (Date.now() - t) / 86400e3;
               return `${d <= maxDays ? '🟢' : '🔴'} ${label}: ${String(j[field]).slice(0, 16)} (${d.toFixed(1)}일 전, 기준 ${maxDays}일)${j.warnings ? ' ⚠ 품질 경고 ' + j.warnings.length : ''}`; } catch (e) { return `🔴 ${label}: 확인 실패(${String(e.message || e).slice(0, 30)})`; } };
             const L = await Promise.all([chk('연구원 연구DB 색인(nrich-harvest, 주 1회)', PB + 'nrich_db_meta.json', 'harvested', 9), chk('발견 누적 원장(ledger, 매일)', PB + 'stats.json', 'updated', 2.5)]);
+            const vq = await jget(PB + 'verify.json?t=' + Math.floor(Date.now() / 3600e3)).then((v) => (v.items || []).length).catch(() => -1); // v3.88 검증 대기열 — 같은 기록 소장처 간 날짜 불일치(🟡=확인할 단서, 실패 아님)
+            L.push(vq < 0 ? '⚪ 검증 대기열(소장처 간 날짜 불일치): 확인 실패' : `${vq ? '🟡' : '🟢'} 검증 대기열(소장처 간 날짜 불일치): ${vq}건${vq ? " — query_bank(topic='verify')" : ''}`);
             return '\n\n자동 파이프라인 신선도:\n' + L.join('\n')
               + '\n\n접근 제한(정직 UA 거부 — 우회하지 않음):\n' + (Object.entries(UA_REFUSED).map(([k, r]) => `⛔ ${k} ${r.name}: ${r.how} (실측 ${r.since}) · 브라우저 ${r.browse}`).join('\n') || '없음 — 전 기관 정직 UA로 수집 중'); })()
           + '\n※ 🟡=연결 정상이나 0건(질의 특성 또는 파서 점검 필요) · 🔴=채널 실패(차단·타임아웃) · ms=채널 응답시간. nedb ✗=개방파일 인덱스 미설정.');
