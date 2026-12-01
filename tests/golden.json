@@ -2586,6 +2586,43 @@
    ],
    "level": "warn",
    "note": "v3.96 JACAR A참조코드(国立公文書館 소장) → 기관 IIIF(공식 매니페스트 캔버스·PDF 자료는 표지+원본 PDF). 옛 출력은 JACAR 기록에 IIIF 없음(원장 봉투 '기술 — IIIF 미제공')"
+  },
+  {
+   "id": "naj-channel",
+   "tool": "cross_search",
+   "args": {
+    "query": "朝鮮総督府",
+    "sources": "naj",
+    "max_per_source": 3
+   },
+   "must": [
+    "naj:[1-9]",
+    "digital\\.archives\\.go\\.jp/(item|toDetail)/\\d+"
+   ],
+   "must_not": [
+    "naj:0[\\],]",
+    "판독 불가"
+   ],
+   "level": "warn",
+   "note": "v3.97 일본 국립공문서관 공개 검색 JSON 채널(2026-12-01 실측 18,448건) — 옛 출력엔 채널 없음(JACAR 경유만). 파라미터는 q(keyword·kw는 무시되어 전체 429만 건 반환 — 실측)"
+  },
+  {
+   "id": "naj-true-zero",
+   "tool": "cross_search",
+   "args": {
+    "query": "zqxjvwkpq",
+    "sources": "naj",
+    "max_per_source": 2
+   },
+   "must": [
+    "naj:0"
+   ],
+   "must_not": [
+    "판독 불가",
+    "naj:20"
+   ],
+   "level": "warn",
+   "note": "v3.97 NAJ 0건 = hitnum 0 — 파라미터 오류 시 무의미 질의도 20건(전체 목록)이 되던 함정을 잡는다"
   }
  ]
 }
