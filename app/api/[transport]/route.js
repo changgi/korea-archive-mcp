@@ -27,6 +27,8 @@ const UA = 'KoreaArchiveMCP/2.36 (+https://github.com/changgi/korea-archive-mcp;
 const FETCH_TIMEOUT = 20000;
 // v2.36 정직 UA 거부 기관 — 우회하지 않고 표시(실측 기록). 기관이 허용하면 결과가 다시 나오므로 이 표는 안내용(차단 판정은 응답으로)
 const UA_REFUSED = {}; // v2.37 비움 — 규장각 403은 UA가 아니라 사이트 개편(POST CSRF)이었고 GET으로 복구, KTV는 e영상역사관 자체 목록 검색으로 복구(2026-11-24 실측). 새 거부가 확인되면 추가(위장하지 않음)
+// v3.99.2 길이 제한으로 자를 때 URL 한가운데서 자르지 않는다(대체 주소가 '%…'로 깨지던 결함 — dnz·loc 실측). URL이 걸치면 그 URL 끝까지 남김
+const cutKeepUrl = (s, n) => { s = String(s || ''); if (s.length <= n) return s; for (const m of s.matchAll(/https?:\/\/\S+/g)) { if (m.index < n && m.index + m[0].length > n) return s.slice(0, m.index + m[0].length) + (m.index + m[0].length < s.length ? ' …' : ''); } return s.slice(0, n) + '…'; };
 const BLOCKED_RX = /접근 차단|HTTP 40[13]\b|Forbidden/; // v3.94 health ⛔ 판정
 const uaRefusedNote = (k, q = '') => { const r = UA_REFUSED[k]; if (!r) return ''; return `접근 제한(정직 UA 거부) — ${r.name}: ${r.how} (실측 ${r.since}). 위장·우회하지 않습니다. 브라우저로 직접 열람: ${r.browse}${q ? ` (검색어 '${q}')` : ''} · 자동 수집 허용 문의: ${r.contact}`; };
 // v2.36 프록시 우회(FETCH_PROXY_PREFIX·allorigins·jina) 제거 — 접근 차단은 우회하지 않고 표시한다(CLAUDE.md).
@@ -1270,7 +1272,7 @@ const COLLECT = {
     try {
       d = await jget('https://api.digitalnz.org/v3/records.json?per_page=' + Math.min(n, 20)
         + '&fields=id,title,display_date,landing_url,content_partner,primary_collection&text=' + encodeURIComponent(en), dk ? { 'Authentication-Token': dk } : {});
-    } catch (e) { if (/403/.test(String(e))) throw new Error(`HTTP 403 — 서버 IP 익명 호출 차단${dk ? '(키 거부 — DNZ_API_KEY 확인)' : '(DNZ_API_KEY 미설정 — 등록 시 복구)'} · 대체: digitalnz.org/records?text=${encodeURIComponent(en)} 웹 검색`); throw e; }
+    } catch (e) { if (/403/.test(String(e))) throw new Error(`HTTP 403 — 서버 IP 익명 호출 차단${dk ? '(키 거부 — DNZ_API_KEY 확인)' : '(DNZ_API_KEY 미설정 — 등록 시 복구)'} · 대체: https://digitalnz.org/records?text=${encodeURIComponent(en)} 웹 검색`); throw e; }
     return countZero((((d || {}).search || {}).results || []).map((r) => ({
       title: `${norm(String(r.title || '(무제)'))} — ${((r.content_partner || [])[0] || '')}${(r.primary_collection || [])[0] ? '·' + (r.primary_collection || [])[0] : ''}`.slice(0, 115),
       date: String(r.display_date || ''), id: String(r.id || ''),
@@ -3711,7 +3713,7 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
       // v2.48 부재 단정 금지 — 조회 실패(—) 채널은 '그 기관에 없음'이 아니다. 0건(확정)과 구분해 명시
       const failedCh = [...new Set(stats.filter((x) => /^[a-z0-9_]+(?:·[^:]+)?:—/.test(x)).map((x) => x.split(':')[0].split('·')[0]))];
       const failNote = failedCh.length ? `\n※ 조회 실패 채널 ${failedCh.length}곳(${failedCh.join(', ')}) — 이번 응답에 없을 뿐 그 기관에 기록이 없다는 뜻이 아닙니다(시간 초과·차단·응답 끊김). 해당 수집처만 다시: sources='${failedCh.join(',')}'`
-        + [...new Map(failReasons.filter((r) => failedCh.includes(r.name.split('·')[0])).map((r) => [r.name, r.why])).entries()].slice(0, 6).map(([nm, why]) => `\n  · ${nm}: ${why.length > 110 ? why.slice(0, 110) + '…' : why}`).join('') : ''; // v3.58 실패 사유(예: 국가기록원 코드 04=기관 장애)를 그대로 보인다
+        + [...new Map(failReasons.filter((r) => failedCh.includes(r.name.split('·')[0])).map((r) => [r.name, r.why])).entries()].slice(0, 6).map(([nm, why]) => `\n  · ${nm}: ${cutKeepUrl(why, 110)}`).join('') : ''; // v3.58 실패 사유(예: 국가기록원 코드 04=기관 장애)를 그대로 보인다
       const zeroCh = [...new Set(stats.filter((x) => /^[a-z0-9_]+(?:·[^:]+)?:0(?!\d)/.test(x)).map((x) => x.split(':')[0].split('·')[0]))]; // v3.53 확정 0 채널
       const covNote = (failedCh.length || zeroCh.length) ? await Promise.race([coverageHint(query, failedCh, zeroCh, !!variants), sleep(3500).then(() => '')]).catch(() => '') : ''; // v3.52 실패 채널의 과거 관측 · v3.53 0건인데 과거 결과가 있던 채널(변화 신호)
       const keptNote = failNote + covNote + uaNote + ((kept || ledgerConf()) ? `\n※ 질의·회신·발견 기록은 원문 그대로 공개 누적 원장에 영구 축적됩니다(가공·삭제 없음 — 공개를 원치 않는 본인 정보는 질의에 넣지 마십시오) — ${LEDGER_PAGE}` : '');
