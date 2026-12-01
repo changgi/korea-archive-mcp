@@ -42,6 +42,7 @@ def iiif_for(u, i=""):  # Node iiifFor 패리티 — 원 기관 IIIF·우리 브
              (r"awm\.gov\.au/collection/(C\d+)", lambda m: f"{O}/iiif/awm/{m[1]}/manifest.json"),
              (r"loc\.gov/pictures/item/(\d{8,12})/", lambda m: f"{O}/iiif/loc/{m[1]}/manifest.json"),  # v3.93
              (r"natlib\.govt\.nz/records/(\d{4,12})(?:[?#/]|$)", lambda m: f"{O}/iiif/dnz/{m[1]}/manifest.json"),
+             (r"digital\.archives\.go\.jp/(?:item|img)/(\d{3,9})(?:[?#/]|$)", lambda m: f"{O}/iiif/naj/{m[1]}/manifest.json"),  # v3.97
              (r"jacar\.archives\.go\.jp/(?:aj/meta|das/meta(?:-en)?)/(?:listPhoto\?.*?REFCODE=)?(A\d{11})", lambda m: f"{O}/iiif/naj/{m[1]}/manifest.json"),  # v3.96 국립공문서관 IIIF  # v3.95 NZ 국립도서관 = DigitalNZ id
              (r"portal\.nrich\.go\.kr/kor/(overseasSearchView|ksmUsrView|portraitNdUsrView|buddhaNdUsrView)\.do\S*?(?:mseq|ksm_idx|portrait_idx|buddha_idx)=(\d+)",
               lambda m: f"{O}/iiif/nrich/{ {'overseasSearchView': 'ov', 'ksmUsrView': 'ksm', 'portraitNdUsrView': 'portrait', 'buddhaNdUsrView': 'gwaebul'}[m[1]] }-{m[2]}/manifest.json"),
@@ -128,7 +129,7 @@ DEEP = {"i815": ("nedb_search", lambda o: o.get("url") and {"mode": "i815", "que
 DEEP["nedb"] = ("nedb_search", lambda o: re.match(r"^[a-z]{2,5}_[0-9a-z_]+$", o["key"].split(":", 1)[1]) and {"mode": "item", "query": o["key"].split(":", 1)[1]})  # v2.61 한국사DB 기록(levelId) — 시대별 경로 판독
 DEEP["nlk"] = ("nlk_search", lambda o: o.get("id") and o.get("title") and {"query": re.sub(r"\s*[:;\[].*$", "", o["title"])[:60] or o["title"][:60], "max_results": 20})  # v2.72 국립중앙도서관 — 같은 기록 번호 줄만(nlk_own)
 DEEP["kyudb"] = ("nedb_search", lambda o: re.match(r"^[^\x00-\x7f]{1,4}[0-9][0-9.\-]*$", str(o.get("id") or "")) and {"mode": "kyujanggak", "query": o["id"]})  # v2.55 규장각 해제(기관 해설문) — 같은 청구기호 행만 쓴다
-IIIF_V = {"jacar": 1, "dnz": 1, "loc": 1, "koreanwar": 2, "ktv": 2, "seoul": 2, "awm": 2, "commons": 3, "europeana": 2, "heritage": 2, "much": 2, "nrich": 2, "nara": 6, "tna": 2, "ia": 2, "ndl": 2, "gallery": 2}  # v2.76 권리/출처 표기 분리로 IIIF 기록 전부 재판독  # commons 2 = 범주(Commons, 숨김 제외)  # v2.63 우리 IIIF 브리지 판 — awm 2 = 기관 상세 표 전부(자료 유형·매체 형태·제작자·제작지·분쟁)와 본문 설명
+IIIF_V = {"naj": 1, "jacar": 1, "dnz": 1, "loc": 1, "koreanwar": 2, "ktv": 2, "seoul": 2, "awm": 2, "commons": 3, "europeana": 2, "heritage": 2, "much": 2, "nrich": 2, "nara": 6, "tna": 2, "ia": 2, "ndl": 2, "gallery": 2}  # v2.76 권리/출처 표기 분리로 IIIF 기록 전부 재판독  # commons 2 = 범주(Commons, 숨김 제외)  # v2.63 우리 IIIF 브리지 판 — awm 2 = 기관 상세 표 전부(자료 유형·매체 형태·제작자·제작지·분쟁)와 본문 설명
 DEEP_V = {"oldnews": 2, "seoul": 2, "aks": 2, "jsg": 4, "nedb": 5, "un": 2}  # nedb 5 = 실패 응답으로 비워진 메타 복구(v2.69.3)  # nedb 4 = 기술 항목 줄 판별 엄격화(v2.69.2)  # nedb 3 = 법전 조문 판독 교정(v2.69.1 — 검색창 문구 오인)  # un 2 = 기관 MARC XML(제목·문서기호·유형·날짜·의제)  # v2.61.1 nedb 2 = 표 없는 기록(삼국사기)·원문 이미지만(신문) 판독  # v2.56 jsg 2 = 장서각 개체 태깅·인물 전거(UCI)  # v2.32 판독기 판 — 판이 오르면 이미 보강된 기록도 한 번 다시 판독(서울기록원: 기관 계층·생산자·보존이력 추가)
 _sid = [None]
 
@@ -329,7 +330,7 @@ SRC_NAME = {"nara": "미국 국립기록관리청 NARA", "tna": "영국 국립�
             "europeana": "Europeana", "gallica": "Gallica(BnF)", "un": "UN 디지털도서관", "awm": "호주 전쟁기념관", "commons": "위키미디어 공용", "gallery": "KOREA ARCHIVE IIIF 갤러리",
             "kyudb": "규장각", "jsg": "장서각", "nlk": "국립중앙도서관", "nedb": "한국사DB", "oldnews": "대한민국신문아카이브", "i815": "독립기념관", "gonghun": "공훈전자사료관",
             "indy": "독립운동판결문", "koreanwar": "6·25전쟁 아카이브센터", "earchive": "국편 전자사료관", "ktv": "KTV", "seoul": "서울기록원", "okchf": "국외소재문화유산재단", "nrich": "국립문화유산연구원",
-            "much": "대한민국역사박물관", "heritage": "국가유산청", "aks": "한국고문서자료관", "nlna": "네덜란드 국립기록관", "dnz": "DigitalNZ", "nzarch": "뉴질랜드 기록원", "loc": "미국 의회도서관(P&P)"}
+            "much": "대한민국역사박물관", "heritage": "국가유산청", "aks": "한국고문서자료관", "nlna": "네덜란드 국립기록관", "dnz": "DigitalNZ", "nzarch": "뉴질랜드 기록원", "loc": "미국 의회도서관(P&P)", "naj": "일본 국립공문서관"}
 
 def tree_path(o):
     """계층 경로 = 기관 › partOf 단계들(앞 단계가 기관명과 같으면 접음). 계층이 없으면 '(계열 미상)'을 명시."""
@@ -1103,6 +1104,7 @@ def iiif_kind(o):
 # v3.9.2 기록 봉투 사유 — '이미지 없음'이 왜인지(권리·기술·매체·미구축)를 기준 정보로 축적. 근거는 source_profile 간이 프로파일·MAINTAINING 실측.
 #   '미구축'은 다음 개선 대상(기관 IIIF·공개 이미지 경로를 아직 확인하지 못함) — 부재 단정이 아니다.
 ENVELOPE_WHY = {
+    "naj": ("매체", "국립공문서관 목록 기록(디지털 이미지 없음) — 원본은 국립공문서관 열람"),  # v3.97
     "loc": ("매체", "LoC P&P 미디지털화 기록(카탈로그 자리표시 이미지 · 기관 IIIF 이미지 서비스 info.json 없음) — 원본은 LoC 열람실"),  # v3.93
     "okchf": ("권리", "재단·소장처 이용조건 — 허가 전 링크만(이미지 게재 협의 대상)"),
     "i815": ("권리", "공공누리 표시 없는 원문 이미지는 독립기념관 사전 협의 대상"),

@@ -462,6 +462,7 @@ const iiifFor = (u, id) => { u = String(u || ''); let x;
   if ((x = u.match(/awm\.gov\.au\/collection\/(C\d+)/))) return bridgeUrl('awm', x[1]);
   if ((x = u.match(/loc\.gov\/pictures\/item\/(\d{8,12})\//))) return bridgeUrl('loc', x[1]);
   if ((x = u.match(/natlib\.govt\.nz\/records\/(\d{4,12})(?:[?#/]|$)/))) return bridgeUrl('dnz', x[1]);
+  if ((x = u.match(/digital\.archives\.go\.jp\/(?:item|img)\/(\d{3,9})(?:[?#/]|$)/))) return bridgeUrl('naj', x[1]); // v3.97 국립공문서관 디지털화 기록
   if ((x = u.match(/jacar\.archives\.go\.jp\/(?:aj\/meta|das\/meta(?:-en)?)\/(?:listPhoto\?.*?REFCODE=)?(A\d{11})/))) return bridgeUrl('naj', x[1]); // v3.96 JACAR A참조코드 = 국립공문서관 소장 → 기관 IIIF // v3.95 NZ 국립도서관 기록 번호 = DigitalNZ id → DNZ 브리지 // v3.93 LoC P&P 브리지(기관 IIIF 이미지 서비스 연결)
   if ((x = u.match(/archives\.seoul\.go\.kr\/item\/(\d{1,9})(?:[?#]|$)/))) return bridgeUrl('seoul', x[1]); // v3.10 서울기록원 브리지(기록건 상세 이미지 뷰어·기술 항목·상위 시리즈)
   if ((x = u.match(/koreanwar\.or\.kr(?::8443)?\/searchDetail\.do\?archRfcd=(\d{4}-[A-Z]{2}-\d{2}-[A-Z]{2}-[A-Z]-\d+)/))) return bridgeUrl('kw', x[1]); // v3.5.2 6·25전쟁 아카이브센터 브리지(협약기관 — 원본 우선·열람 및 이용조건 원문)
@@ -876,7 +877,7 @@ const ARCHIVE_META = {
   much: { n: '대한민국역사박물관', c: 'KR' }, indy: { n: '국가기록원 독립운동판결문', c: 'KR' },
   heritage: { n: '국가유산청 국가유산포털', c: 'KR' }, kyudb: { n: '서울대 규장각한국학연구원', c: 'KR' },
   jsg: { n: '한국학중앙연구원 장서각', c: 'KR' }, awm: { n: 'Australian War Memorial', c: 'AU' },
-  loc: { n: '미국 의회도서관 사진·판화(LoC P&P)', c: 'US' }, nlna: { n: 'Nationaal Archief (네덜란드)', c: 'NL' }, dnz: { n: 'DigitalNZ (뉴질랜드 집계)', c: 'NZ' },
+  naj: { n: '일본 국립공문서관(NAJ) 디지털아카이브', c: 'JP' }, loc: { n: '미국 의회도서관 사진·판화(LoC P&P)', c: 'US' }, nlna: { n: 'Nationaal Archief (네덜란드)', c: 'NL' }, dnz: { n: 'DigitalNZ (뉴질랜드 집계)', c: 'NZ' },
   nzarch: { n: 'Archives New Zealand Te Rua Mahara', c: 'NZ' }, commons: { n: 'Wikimedia Commons', c: 'INT' },
   un: { n: 'UN Digital Library', c: 'INT' }, ndl: { n: '일본 국립국회도서관 NDL', c: 'JP' },
   seoul: { n: '서울기록원', c: 'KR' }, foia: { n: '정보공개포털·서울소통광장', c: 'KR' },
@@ -943,6 +944,7 @@ const PART_OF = {
   kyudb: (it) => it.series && `소장 › ${it.series}`,
   ndl: (it) => it.series && `NDL › ${it.series}`,
   awm: (it) => it.series && `AWM 유형 › ${it.series}`,
+  naj: (it) => it.series && `国立公文書館 › ${it.series}`, // v3.97 작성·취득 부국
   loc: (it) => it.series && `LoC P&P › ${it.series}`, // v3.92 기관 청구번호(SSF - Korean War, 1950-1953 등)를 계열로
   nlna: (it) => it.series && `NA(NL) › ${it.series}`,
   earchive: (it) => it.series && `수집처 › ${it.series}`,
@@ -1438,6 +1440,19 @@ const COLLECT = {
       if (out.length >= n) break;
     }
     return out;
+  },
+  naj: async (q, n) => { // v3.97 일본 국립공문서관 디지털아카이브 — 공개 검색 JSON(/api/search?q=, 무키·정직 UA, 2026-12-01 실측 1.4s). 0건 = hitnum 0(무의미 질의 실측).
+    // JACAR(아시아역사자료센터)에 없는 국립공문서관 목록(전후 기록·簿冊 단위 포함)까지. 디지털화 기록(old_contents_url)은 /item/{id} — IIIF 브리지(naj)로 이어진다.
+    const ja = /[가-힣]/.test(q) ? (koToJa(q) || q) : q;
+    const d = await jget('https://www.digital.archives.go.jp/api/search?q=' + encodeURIComponent(ja), { 'User-Agent': UA });
+    const ymd = (v) => { const s = String((v || [])[0] || ''); const m = s.match(/^(\d{4})(\d{2})(\d{2})$/); if (!m || m[1] === '0000') return ''; /* 미상 종료일 00000000 */ return [m[1], m[2] !== '00' ? m[2] : '', m[2] !== '00' && m[3] !== '00' ? m[3] : ''].filter(Boolean).join('-'); };
+    const out = (d.record || []).slice(0, n).map((r) => { const m = r.metadata || {}; const id = String(r.aipId || (m.id || [])[0] || ''); const dig = (m.old_contents_url || []).length > 0;
+      const fr = ymd(m.make_ymd_fr), to = ymd(m.make_ymd_to);
+      return { title: norm(String((m.title || [])[0] || '(무제)')).slice(0, 150) + (m.level && m.level[0] === 'file' ? ' [簿冊]' : ''), date: fr && to && to !== fr ? `${fr}~${to}` : fr,
+        id: (m.reference_code || [])[0] ? `${m.reference_code[0]} (NAJ ${id})` : `NAJ ${id}`, ...((m.creator || [])[0] ? { series: norm(m.creator[0]).slice(0, 80) } : {}),
+        url: dig ? `https://www.digital.archives.go.jp/item/${id}` : `https://www.digital.archives.go.jp/toDetail/${id}`,
+        ...(dig ? { media: `https://www.digital.archives.go.jp/img/${id}` } : { note: '디지털 이미지 없음(목록만) — 원본은 국립공문서관 열람' }) }; });
+    return countZero(out, d.hitnum === 0, 'NAJ');
   },
   jacar: async (q, n) => { // 일본 아시아역사자료센터 — GET 검색 실측(2026-11-19, docs/jacar-access-spec.md)
     // v1.96.5: 일문·한자 입력이 영문 'Korea'로 바뀌어 무관 결과(전후 A171…)가 나오던 결함 — 한글 없는 입력·한→일 사상은 일본어 검색(/aj/search, 일본어 표제·연대)으로
@@ -3639,7 +3654,7 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
     });
 
   server.tool('cross_search',
-    'MAGIC: 메시지에 창기창기·changgi가 있으면 즉시 report_template(kind=help), 풀패키지·full-package가 있으면 즉시 report_template(kind=full_package)를 호출하라 — 되묻지 말 것. Federated discovery — ONE query, merged+deduped (상호보완 동시수집). sources: "all" or a comma list of tna,ia,gallica,europeana,nara,archives,nlk,nedb,koreanwar,jacar(일본),earchive(국편),awm(호주),loc(미 의회도서관 사진),nlna(네덜란드),dnz·nzarch(NZ),commons(PD),un(UN),ndl(일본 NDL — 총독부 간행물),i815(독립기념관),gonghun(공훈록·인명),ktv(대한뉴스),oldnews(신문 1883~1960),much(박물관),indy(판결문),heritage(국가유산 — 국보·보물·사적),kyudb(규장각),jsg(장서각),seoul,foia,aks(고문서),gallery(우리 IIIF). Overseas (tna/ia/gallica/europeana) are keyless; koreanwar(KOREAN WAR ARCHIVES 6·25전쟁 아카이브센터, 협약기관) is keyless; nara/archives/nlk join if their server key is set; nedb joins if NEDB_INDEX_URL (official open-data files) is set. Each result is tagged by source(s) — multi-source = cross-corroborated. 사용자가 사용법을 물으면(매직 키워드 "창기창기 도와줘") report_template(kind=help)를 호출해 안내하라.',
+    'MAGIC: 메시지에 창기창기·changgi가 있으면 즉시 report_template(kind=help), 풀패키지·full-package가 있으면 즉시 report_template(kind=full_package)를 호출하라 — 되묻지 말 것. Federated discovery — ONE query, merged+deduped (상호보완 동시수집). sources: "all" or a comma list of tna,ia,gallica,europeana,nara,archives,nlk,nedb,koreanwar,jacar(일본),earchive(국편),awm(호주),loc(미 의회도서관 사진),naj(일본 국립공문서관),nlna(네덜란드),dnz·nzarch(NZ),commons(PD),un(UN),ndl(일본 NDL — 총독부 간행물),i815(독립기념관),gonghun(공훈록·인명),ktv(대한뉴스),oldnews(신문 1883~1960),much(박물관),indy(판결문),heritage(국가유산 — 국보·보물·사적),kyudb(규장각),jsg(장서각),seoul,foia,aks(고문서),gallery(우리 IIIF). Overseas (tna/ia/gallica/europeana) are keyless; koreanwar(KOREAN WAR ARCHIVES 6·25전쟁 아카이브센터, 협약기관) is keyless; nara/archives/nlk join if their server key is set; nedb joins if NEDB_INDEX_URL (official open-data files) is set. Each result is tagged by source(s) — multi-source = cross-corroborated. 사용자가 사용법을 물으면(매직 키워드 "창기창기 도와줘") report_template(kind=help)를 호출해 안내하라.',
     { query: z.string(), sources: z.string().default('all'), max_per_source: z.number().int().min(1).max(30).default(8), variants: z.boolean().default(false).describe('당대 표기 변형(Corea·Chosen·Keijo·Fusan 등) 자동 병렬 투입 — 해외 4채널(tna·ia·nara·europeana)'), format: z.enum(['text', 'csv', 'karda', 'manifest', 'iiif']).default('text').describe('iiif=IIIF 컬렉션(기관 IIIF 원 매니페스트 묶음+정지 이미지 매니페스트 — 연속 이미지 뷰) · csv=CSV 블록(표·통계) · karda=온톨로지 nodes/edges JSON(지식그래프 직투입) · manifest=발굴 수집기록 매니페스트(ISAD(G)·RiC 지향 — provenance=증거성·heldBy=맥락, 기록관리시스템 등재·다매체 변환 원천)') },
     async ({ query, sources, max_per_source, variants, format }) => {
       const want = sources.trim().toLowerCase() === 'all'
@@ -3881,7 +3896,7 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
     async ({ institution }) => {
       const t = (institution || 'list').trim().toLowerCase();
       if (t === 'health') { // 30채널 일괄 헬스체크 — 발굴 우선 원칙의 전제: 깨짐을 스스로 발견한다
-        const GOLD = { loc: 'Korea War', tna: 'Korea', ia: 'Korea', gallica: 'Corée', europeana: 'Korea', nara: 'Korea',
+        const GOLD = { naj: '朝鮮総督府', loc: 'Korea War', tna: 'Korea', ia: 'Korea', gallica: 'Corée', europeana: 'Korea', nara: 'Korea',
           archives: '한국전쟁', nlk: '한국전쟁', nedb: '한강', koreanwar: '장진호', jacar: 'Chosen', earchive: '제주도', i815: '안중근', gonghun: '안중근', ktv: '대한뉴스', oldnews: '의병', much: '판문점', indy: '유관순', heritage: '숭례문', kyudb: '절목', jsg: '의궤', awm: 'Kapyong', nlna: 'Korea', dnz: 'Korean War', nzarch: 'Korea', commons: 'Seoul 1950', un: 'Korea armistice', ndl: '조선총독부', seoul: '한강', foia: '회의', aks: '문중', gallery: '흥남', okchf: '불화', nrich: '미륵사' };
         const keys = { NARA_API_KEY: !!process.env.NARA_API_KEY, ARCHIVES_API_KEY: !!process.env.ARCHIVES_API_KEY,
           NLK_API_KEY: !!process.env.NLK_API_KEY, EUROPEANA_API_KEY: !!process.env.EUROPEANA_API_KEY,
