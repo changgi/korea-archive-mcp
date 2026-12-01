@@ -20,7 +20,7 @@
    "@type": "dcat:Dataset",
    "dct:title": "KOREA ARCHIVE 통합검색 — 발견 누적 원장",
    "dct:description": "사용자들이 KOREA ARCHIVE 통합검색 도구로 국내외 아카이브에서 발굴한 한국 관련 기록 1176건의 재기술·계층·IIIF·권리 표시·발견 경로·질의 축적. 원 기관 표기 그대로, 파생 정보는 [파생] 표시, 축적 정보는 지우지 않는다.",
-   "dct:modified": "2026-12-01T16:09:24Z",
+   "dct:modified": "2026-12-01T16:42:54Z",
    "dct:publisher": {
     "@type": "foaf:Agent",
     "foaf:name": "KOREA ARCHIVE 통합검색"
@@ -91,11 +91,11 @@
       "@id": "https://changgi.github.io/korea-archive-mcp/data/discovered.csv"
      },
      "dcat:mediaType": "text/csv",
-     "dcat:byteSize": 2401479,
+     "dcat:byteSize": 2401815,
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "bc8e880dc9980f373fa3583964c4da5b5e88003f58e9b6de457436c59b60c5ec"
+      "spdx:checksumValue": "feb67a9500a5e9447731aec00ef2862b9ca1cde885c4fdbc5d89d01179d621c8"
      }
     },
     {
@@ -105,11 +105,11 @@
       "@id": "https://changgi.github.io/korea-archive-mcp/data/discovered.jsonl"
      },
      "dcat:mediaType": "application/jsonl",
-     "dcat:byteSize": 3286355,
+     "dcat:byteSize": 3286643,
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "8c2845da9f63abcf3095889e162aedcf4122e3a38b3998e6a7d551250cba024a"
+      "spdx:checksumValue": "d355b224573b7523b2c2272f128049dd51d6a6f75afb1d46597a3f9ddc83cb45"
      }
     },
     {
@@ -179,7 +179,7 @@
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "33c4cc5d70cb9bc46cba0c4114b4c5a48fbc0d9924e8bbacb4b397b7bbe95769"
+      "spdx:checksumValue": "a961a0d06f4c3a9517572adf91fcdc33a13138f87116eb969f16701e462f9886"
      }
     },
     {
@@ -193,7 +193,7 @@
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "9db7b3512c22072b56e4b0b84874991c08a5fb17ced886c0cd0f235d9818e22b"
+      "spdx:checksumValue": "34363f26562a581f1285e0c84b02cd3602c92de6903d09a99ffc2cd1d86c4706"
      }
     },
     {
@@ -221,7 +221,7 @@
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "24e73fe14297a2ad867bd26605cabe33c82802cd30f431a43551c37a58f095f6"
+      "spdx:checksumValue": "bb65ed48b59dd4abe1dc0167cf800c3b2ce4f97d9fed721929aaa0e401d2b040"
      }
     },
     {
@@ -249,7 +249,7 @@
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "66f3137325528fb0706d5ffd975ae63248997e3b28972898c39c6fb2c9134f64"
+      "spdx:checksumValue": "98bd7b934a96d93ee8dc044267b50d858f8244aecaec41e66ddcf5171cdb1a9c"
      }
     },
     {
@@ -263,7 +263,7 @@
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "be2114a6dfac8747eb9219430b055479ccb3856f932d368a2311761c46f8060b"
+      "spdx:checksumValue": "97bdf3fb5e461d6beb18de37457944ae491a5fc459386beedd55db44d286e429"
      }
     },
     {
@@ -291,7 +291,7 @@
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "fdaab0f6779f78fb4d00545813be5f091c1c18c01b33b6afd8d01a6098145a1b"
+      "spdx:checksumValue": "00aeac4385e216ae39f61a8bfc12051540d14f0ac032e91c1788e5152209bcbc"
      }
     },
     {
@@ -319,7 +319,7 @@
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "0ad8a91e35746a440e4ac886a1dcc4f4bb67fcb7bd2c05c2fdb677db671eb8bb"
+      "spdx:checksumValue": "83dcbc5d8d4d3d78b09fd85c7744020db019191f6e4a619947ac56d2295f1299"
      }
     },
     {
@@ -389,7 +389,7 @@
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "b1378ea8044fa299f2ca16127c5356c6b28839144cf692b891fe86dbd1f34c5c"
+      "spdx:checksumValue": "e51db90112fd73a707660a7cdf8911ca73f00dcd4ca9f62b51c0555c6ca1aedf"
      }
     },
     {
@@ -403,7 +403,7 @@
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "f1e7a3b96cca371c2ad3bbf046406cd1aece8d9b710ba09eeac7e8e97120a03f"
+      "spdx:checksumValue": "58781406e374cdadd5dc984b8858672033b8cb8967bc6e4ace3924155fad440c"
      }
     },
     {
@@ -431,7 +431,7 @@
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "6021aaede02aecd95ebdc27b1b277cce3970a64f46a0b72c2f15234e39e55b21"
+      "spdx:checksumValue": "7c8b9fa7a1a1949427511e14c7cb2029b506989b650f347fae5299bc73d61259"
      }
     },
     {
@@ -441,11 +441,11 @@
       "@id": "https://changgi.github.io/korea-archive-mcp/data/provenance.json"
      },
      "dcat:mediaType": "application/json",
-     "dcat:byteSize": 167127,
+     "dcat:byteSize": 168420,
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "a9a45faf0e5c41b8f23749e6fbad33edda049bb6444ae20a94a671e04aa62b56"
+      "spdx:checksumValue": "f59dd014bb7ba8cd25699ba885111591af738660908f324ef0cbc33c1a254857"
      }
     },
     {
@@ -459,7 +459,7 @@
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "f60f69ca50f8b05ec69e0f3e594d48d61deb2fd89581ef5210740fbe91d92b6a"
+      "spdx:checksumValue": "3d8dc60389a41b555ee0b3a678a9b3d81061d3b14b64e54f293b19970e552fda"
      }
     },
     {
@@ -497,11 +497,11 @@
       "@id": "https://changgi.github.io/korea-archive-mcp/data/fixity_changes.json"
      },
      "dcat:mediaType": "application/json",
-     "dcat:byteSize": 139563,
+     "dcat:byteSize": 140144,
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "8a992e55e4087576cb94ac220528ae920e67f6759cdf4d93bf7def1a7d107e4c"
+      "spdx:checksumValue": "fd3bbca1bfff0473223fb80cf566d4a889a12cc2dbab8a766f5bb93e83422c66"
      }
     },
     {
@@ -515,7 +515,7 @@
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "a91e6c1e18c55be06b38aa84f0d3e1f37b87633ffaed01e3677a62eefb6f7c54"
+      "spdx:checksumValue": "7ab3ae4304ec29736e925e686f62337813e9192a047b1e3fa020198b73f5859e"
      }
     },
     {
@@ -525,11 +525,11 @@
       "@id": "https://changgi.github.io/korea-archive-mcp/data/queries/index.json"
      },
      "dcat:mediaType": "application/json",
-     "dcat:byteSize": 106842,
+     "dcat:byteSize": 107838,
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "fc0d9472a887f2edfed684b78ef988fc9cad57fd809840387c2bec11f6e5f120"
+      "spdx:checksumValue": "8d4981c9cd773139d44732718f53c34bf58996c018464befb2fdf8750c077cda"
      }
     },
     {
@@ -539,11 +539,11 @@
       "@id": "https://changgi.github.io/korea-archive-mcp/data/queries/probe/index.json"
      },
      "dcat:mediaType": "application/json",
-     "dcat:byteSize": 2286199,
+     "dcat:byteSize": 2345952,
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "eaa4c77e68683c0d00e809632435dfa5fdb659ad87529fcd18ce08ec7fe0c2ea"
+      "spdx:checksumValue": "46a741dafc0fed412a32ab46e79f114e9a7c1846ab27014a63af2d30b9c9a2bd"
      }
     },
     {
@@ -553,11 +553,11 @@
       "@id": "https://changgi.github.io/korea-archive-mcp/data/records/index.json"
      },
      "dcat:mediaType": "application/json",
-     "dcat:byteSize": 24657,
+     "dcat:byteSize": 24783,
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "28ad298c8abf48cf27fb7b13b078a507bbc66295d95ea38023454a4d60d2c94f"
+      "spdx:checksumValue": "d82933bf3feb9fbeb760925249f89e06d97aa6e5def66e1b609c63951e1ff3c9"
      }
     },
     {
@@ -567,11 +567,11 @@
       "@id": "https://changgi.github.io/korea-archive-mcp/data/coverage.json"
      },
      "dcat:mediaType": "application/json",
-     "dcat:byteSize": 80734,
+     "dcat:byteSize": 80932,
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "4f756aac88a7967a402f29625b67243976e9b105c08f69fb5118a77424968477"
+      "spdx:checksumValue": "cd3bb5e6a1414d864345ebe9ebca51b97ca928d0ffd99161a76c1e7b8f23e112"
      }
     },
     {
@@ -581,11 +581,11 @@
       "@id": "https://changgi.github.io/korea-archive-mcp/data/coverage.csv"
      },
      "dcat:mediaType": "text/csv",
-     "dcat:byteSize": 32797,
+     "dcat:byteSize": 32898,
      "spdx:checksum": {
       "@type": "spdx:Checksum",
       "spdx:algorithm": "spdx:checksumAlgorithm_sha256",
-      "spdx:checksumValue": "720f09758a2fba8390364c5a919578413fadd08d6db6667eee62405721d2007a"
+      "spdx:checksumValue": "16a97a8f7e96aa75d3a94e689bff4117fa971581b378bcf09ba979582e87c08b"
      }
     }
    ],
