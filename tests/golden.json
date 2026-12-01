@@ -2640,6 +2640,20 @@
    ],
    "level": "warn",
    "note": "v3.97.1 한글 사건어 → 일본어(韓国併合) 변환 — 옛 출력은 한글 그대로 보내 naj:0(2026-12-01 운영 실측)"
+  },
+  {
+   "id": "profile-naj-loc",
+   "tool": "source_profile",
+   "args": {
+    "institution": "naj"
+   },
+   "must": [
+    "간이 프로파일",
+    "api/search\\?q=",
+    "/iiif/naj/"
+   ],
+   "level": "warn",
+   "note": "v3.97.2 새 채널(naj·loc) 간이 프로파일 — 옛 출력은 프로파일 없음"
   }
  ]
 }
