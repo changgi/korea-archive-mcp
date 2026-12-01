@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-01T03:57:59Z",
-"watched": 1029,
-"changed_records": 251,
+"updated": "2026-12-01T04:00:18Z",
+"watched": 1033,
+"changed_records": 253,
 "suspected_source_changes": 0,
 "note": "지문 = 원 기관 응답(우리 판독기 정규형, 판독 시각 등 변동 항목 제외)의 SHA-256-16. pv = 판독기(route.js·lib) 지문. 이력은 지우지 않는다.",
 "changes": [
@@ -952,6 +952,94 @@
 {
 "at": "2026-12-01",
 "h": "93ac0592174096de",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 20374",
+"title": "REFUGEES ARRIVING FROM THE RUSSIAN ZONE, BAIK CHUNG, KOREA ; REFUGEES ARRIVING FROM NORTHERN KOREA, KAESONG, KOREA",
+"url": "https://catalog.archives.gov/id/20374",
+"history": [
+{
+"at": "2026-11-24",
+"h": "3f0406c4851791b1",
+"pv": "cdac8033f9b5",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "37dcadfd6c9d91ed",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 22804",
+"title": "REFUGEES",
+"url": "https://catalog.archives.gov/id/22804",
+"history": [
+{
+"at": "2026-11-24",
+"h": "24993b59c5f577e5",
+"pv": "cdac8033f9b5",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "057d972d9cc98714",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 42219744",
+"title": "North Korea - Refugees [1]",
+"url": "https://catalog.archives.gov/id/42219744",
+"history": [
+{
+"at": "2026-11-24",
+"h": "f24be0ea13b280e4",
+"pv": "cdac8033f9b5",
+"kind": "첫 지문"
+},
+{
+"at": "2026-11-25",
+"h": "376cecbd36dfa75f",
+"pv": "4021b086f020",
+"kind": "판독기 변경 동반"
+},
+{
+"at": "2026-12-01",
+"h": "879bb5cd5555fe1c",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 42219745",
+"title": "North Korea - Refugees [2]",
+"url": "https://catalog.archives.gov/id/42219745",
+"history": [
+{
+"at": "2026-11-24",
+"h": "e9d7d9a91d953df1",
+"pv": "cdac8033f9b5",
+"kind": "첫 지문"
+},
+{
+"at": "2026-11-25",
+"h": "dc7719fe4a35a427",
+"pv": "4021b086f020",
+"kind": "판독기 변경 동반"
+},
+{
+"at": "2026-12-01",
+"h": "ee880feac8700877",
 "pv": "5f5c39c57638",
 "kind": "판독기 변경 동반"
 }
@@ -3800,44 +3888,6 @@
 {
 "at": "2026-11-25",
 "h": "388c4609dedabc0b",
-"pv": "4021b086f020",
-"kind": "판독기 변경 동반"
-}
-]
-},
-{
-"key": "nara:NAID 42219744",
-"title": "North Korea - Refugees [1]",
-"url": "https://catalog.archives.gov/id/42219744",
-"history": [
-{
-"at": "2026-11-24",
-"h": "f24be0ea13b280e4",
-"pv": "cdac8033f9b5",
-"kind": "첫 지문"
-},
-{
-"at": "2026-11-25",
-"h": "376cecbd36dfa75f",
-"pv": "4021b086f020",
-"kind": "판독기 변경 동반"
-}
-]
-},
-{
-"key": "nara:NAID 42219745",
-"title": "North Korea - Refugees [2]",
-"url": "https://catalog.archives.gov/id/42219745",
-"history": [
-{
-"at": "2026-11-24",
-"h": "e9d7d9a91d953df1",
-"pv": "cdac8033f9b5",
-"kind": "첫 지문"
-},
-{
-"at": "2026-11-25",
-"h": "dc7719fe4a35a427",
 "pv": "4021b086f020",
 "kind": "판독기 변경 동반"
 }
