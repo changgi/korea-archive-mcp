@@ -2466,6 +2466,24 @@
    ],
    "level": "warn",
    "note": "v3.87 검증 대기열(소장처 간 날짜 불일치) — verify.json 게시 후 동작(warn)"
+  },
+  {
+   "id": "qb-ledger-status",
+   "tool": "query_bank",
+   "args": {
+    "topic": "ledger"
+   },
+   "must": [
+    "원장 현황 — 기록 \\d+건",
+    "■ 품질 지표",
+    "기관 계층: [\\d.]+%",
+    "검증 대기열: \\d+건"
+   ],
+   "must_not": [
+    "조회 실패"
+   ],
+   "level": "error",
+   "note": "v3.90 원장 현황(stats·quality·verify)"
   }
  ]
 }
