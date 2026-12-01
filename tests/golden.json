@@ -2364,6 +2364,20 @@
    ],
    "level": "warn",
    "note": "v3.81.1 ia_search 원장 맥락('- id | 제목' 줄 형식)"
+  },
+  {
+   "id": "judge-rights-same-record",
+   "tool": "judge_rights",
+   "args": {
+    "record": "ia:111-adc-8579"
+   },
+   "must": [
+    "\\[원장 ia:111-adc-8579\\]",
+    "같은 기록\\(다른 소장처\\)의 권리 표기",
+    "nara:NAID 22344: "
+   ],
+   "level": "error",
+   "note": "v3.82 IA 사본 판정에 원본 NARA 기록 권리 표기를 참고로"
   }
  ]
 }
