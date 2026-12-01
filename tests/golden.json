@@ -2499,7 +2499,8 @@
    "must_not": [
     "loc:0[\\],]",
     "판독 불가",
-    "loc: Error: HTTP 403"
+    "loc: Error: HTTP 403",
+    "pictures/search/\\?q=[^ ]*&c=…"
    ],
    "level": "warn",
    "note": "v3.92 미국 의회도서관 P&P JSON 채널(2026-12-01 실측 Korean War 607건) — 옛 출력엔 LoC 채널 자체가 없음 · 운영 icn1 403은 차단 표시+브라우저 경로(v3.93) — 옛 출력은 'Error: HTTP 403'만"
