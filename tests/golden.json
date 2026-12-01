@@ -2320,8 +2320,36 @@
     "↳ 원장: 같은 기록 \\d+곳\\(다른 소장처\\)",
     "query_bank\\(topic='record:nara:NAID \\d+'\\)"
    ],
+   "level": "error",
+   "note": "v3.80 교차검색 결과 줄에 원장 맥락(같은 기록 N곳·날짜 교차·관련 수) — ctx.json(원장 산출). warn: Pages 게시 후 error 승격 · 2026-12-01 운영 게시 확인(Hungnam → 75390 같은 기록 2곳·날짜 교차 일치) → error 승격"
+  },
+  {
+   "id": "nara-ledger-context",
+   "tool": "nara_search",
+   "args": {
+    "query": "Hungnam",
+    "max_results": 8
+   },
+   "must": [
+    "↳ 원장: 같은 기록 \\d+곳\\(다른 소장처\\)",
+    "query_bank\\(topic='record:nara:NAID \\d+'\\)"
+   ],
+   "level": "error",
+   "note": "v3.81 단독 검색 도구에도 원장 맥락(textCtx)"
+  },
+  {
+   "id": "koreanwar-ledger-context",
+   "tool": "koreanwar_search",
+   "args": {
+    "query": "흥남철수",
+    "max_results": 10
+   },
+   "must": [
+    "↳ 원장: ",
+    "query_bank\\(topic='record:koreanwar:"
+   ],
    "level": "warn",
-   "note": "v3.80 교차검색 결과 줄에 원장 맥락(같은 기록 N곳·날짜 교차·관련 수) — ctx.json(원장 산출). warn: Pages 게시 후 error 승격"
+   "note": "v3.81 koreanwar_search 원장 맥락 — 원장에 같은 기록·날짜 교차가 있는 결과가 상위 10건에 있을 때만(warn)"
   }
  ]
 }
