@@ -3645,6 +3645,9 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
       if (format === 'iiif') { // v1.97: 연속 이미지 뷰 — 결과 중 기관 IIIF가 있는 기록의 원 매니페스트를 컬렉션으로, 위키미디어는 정지 이미지 매니페스트로
         const L3 = (t) => ({ ko: [String(t || '').slice(0, 200)] });
         const ext = []; const cm = []; const none = [];
+        // v3.85 원장 맥락 seeAlso — 원장에 같은 기록·날짜 교차·관련이 있는 기록의 매니페스트 참조에 원장 기록 JSON(r/<sha1(key)[:12]>.json)을 seeAlso로
+        const CTi = await Promise.race([cachedText('qb:ctx', 3600e3, () => gtext(LEDGER_B + 'ctx.json'), '"r"').then((t) => JSON.parse(t).r).catch(() => null), sleep(2000).then(() => null)]) || {};
+        const ledSee = (it, src) => { const k = it.id ? `${src}:${it.id}` : ''; const c = k && CTi[k]; return c ? [{ id: LEDGER_B + 'r/' + createHash('sha1').update(k).digest('hex').slice(0, 12) + '.json', type: 'Dataset', format: 'application/json', label: L3(`KOREA ARCHIVE 원장 맥락 — 같은 기록 ${c[0]}곳·관련 ${c[1]}건${c[2] === 1 ? '·날짜 교차 일치' : ''}`) }] : null; };
         for (const it of items) {
           const u = String(it.url || ''); const src = it.sources[0].split('·')[0]; let m = null;
           if (/archive\.org\/details\/([^/?#]+)/.test(u)) m = `https://iiif.archive.org/iiif/3/${u.match(/archive\.org\/details\/([^/?#]+)/)[1]}/manifest.json`;
@@ -3655,7 +3658,7 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
           else if (/dl\.ndl\.go\.jp\/pid\/(\d+)/.test(u)) m = `https://dl.ndl.go.jp/api/iiif/${u.match(/dl\.ndl\.go\.jp\/pid\/(\d+)/)[1]}/manifest.json`;
           if (!m && !/commons\.wikimedia\.org/.test(u)) m = iiifFor(u, it.id); // v1.99: 국가유산·역사박물관·AWM 브리지
           const gk = `${(ARCHIVE_META[src] || {}).n || src} › ${(PART_OF[src] && PART_OF[src](it)) || it.series || '(계열 미상)'}`.slice(0, 120); // v2.2: 결과 계층(기관 › 계열)
-          if (m) ext.push({ _g: gk, id: m, type: 'Manifest', label: L3(`[${src}] ${norm(it.title)}${it.date ? ' (' + it.date + ')' : ''}`), homepage: [{ id: u, type: 'Text', label: L3('원 기관 기록'), format: 'text/html' }] });
+          if (m) ext.push({ _g: gk, id: m, type: 'Manifest', label: L3(`[${src}] ${norm(it.title)}${it.date ? ' (' + it.date + ')' : ''}`), homepage: [{ id: u, type: 'Text', label: L3('원 기관 기록'), format: 'text/html' }], ...((ls_) => (ls_ ? { seeAlso: ls_ } : {}))(ledSee(it, src)) });
           else if (/commons\.wikimedia\.org\/wiki\/File/.test(u) && /\.(jpe?g|png|tiff?|gif)$/i.test(decodeURIComponent(u))) cm.push({ it, file: decodeURIComponent(u.split('/wiki/')[1]).replace(/_/g, ' ') });
           else { // v2.0: IIIF가 없는 기록 → 기록 봉투 IIIF로 구축(계층 구축·발견 증거·기록 카드 또는 원본 이미지)
             const tok = encodeEnv(envelopeOf({ ...it, title: norm(it.title).slice(0, 160) }, { query, inst: (ARCHIVE_META[src] || {}).n || src, part: (PART_OF[src] && PART_OF[src](it)) || it.series || '' }));

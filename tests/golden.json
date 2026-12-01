@@ -2415,6 +2415,22 @@
    ],
    "level": "error",
    "note": "v3.84 KARDA 그래프에 원장 같은 기록(다른 소장처) 간선(근거 포함)"
+  },
+  {
+   "id": "iiif-ledger-seealso",
+   "tool": "cross_search",
+   "args": {
+    "query": "Hungnam",
+    "sources": "nara",
+    "max_per_source": 6,
+    "format": "iiif"
+   },
+   "must": [
+    "\"seeAlso\":\\[\\{\"id\":\"https://changgi\\.github\\.io/korea-archive-mcp/data/r/[0-9a-f]{12}\\.json\"",
+    "KOREA ARCHIVE 원장 맥락"
+   ],
+   "level": "error",
+   "note": "v3.85 IIIF 컬렉션 매니페스트 참조에 원장 기록 JSON seeAlso"
   }
  ]
 }
