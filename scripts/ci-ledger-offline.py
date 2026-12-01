@@ -187,6 +187,12 @@ try:  # v3.64 TIFF 파생본 — 파일명 규칙(NAID-원본지문)이 브리�
     if g["tiff_prev_name"]("16845104", "https://x/a.tif") != "16845104-" + __import__("hashlib").sha256(b"https://x/a.tif").hexdigest()[:10] + ".jpg": bad.append("TIFF 파생본 파일명 규칙 불일치(v3.64)")
     if not os.path.exists(os.path.join(data, "tiffprev", "index.json")): bad.append("tiffprev/index.json 없음(v3.64)")
 except Exception as ex: bad.append(f"TIFF 파생본 검사 실패 {ex}")
+try:  # v3.65 같은 기록 역추적 — 역추적으로 들인 IA 사본은 원본 NARA와 '같은 기록' 간선이 있어야(식별자 일치 근거)
+    _rv = [o for o in _L if "같은 기록 역추적(v3.65)" in (o.get("found_via") or "")]
+    _ed = {(e["from"], e["to"]) for e in rj["edges"] if e["type"].startswith("같은 기록")}
+    _nl = [o["key"] for o in _rv if (o["key"], o.get("drilled_from")) not in _ed and (o.get("drilled_from"), o["key"]) not in _ed]
+    if _nl: bad.append(f"역추적 IA 사본의 같은 기록 간선 누락 {len(_nl)}건(v3.65)")
+except Exception as ex: bad.append(f"역추적 검사 실패 {ex}")
 reg = subprocess.run([sys.executable, os.path.join(tmp, "scripts", "records_register.py"), "--verify"], capture_output=True, text=True)
 if reg.returncode not in (0,): bad.append("등록부 검증 실패: " + (reg.stdout + reg.stderr)[-200:])
 if os.environ.get("KEEP"): print("사본:", tmp)
