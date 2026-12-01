@@ -1,6 +1,6 @@
 {
  "note": "KOREA ARCHIVE 지명 사전 — 다국어 변환표(TOPICS) 지명 대응 + 기관 로마자 변형을 표준명으로. 표제·기관 장소 칸에서만 매칭(요약 본문 제외). 기관 표기 장소는 subjects.json 그대로 — 이 사전은 그 위의 연결 층. 지우지 않음.",
- "updated": "2026-12-01T11:10:00Z",
+ "updated": "2026-12-01T12:08:28Z",
  "places": {
   "흥남": {
    "labels": [
@@ -147,6 +147,8 @@
     "Changjin"
    ],
    "records": [
+    "awm:LIB18940",
+    "awm:LIB32546",
     "commons:https://commons.wikimedia.org/wiki/File%3A1st_Marine_Division_at_Chosin_Reservoir_in_Korea%2C_December_1950.jpg",
     "commons:https://commons.wikimedia.org/wiki/File%3AChosin-Retreat.png",
     "commons:https://commons.wikimedia.org/wiki/File%3AChosin.jpg",
@@ -212,6 +214,7 @@
     "oldnews:CNTS-00133893433"
    ],
    "sources": [
+    "awm",
     "commons",
     "earchive",
     "foia",
@@ -387,6 +390,7 @@
     "indy:https://theme.archives.go.kr/next/indy/viewIndyDetail.do?IMSI_ARCHIVE_ID=0001352025&FK_ARCHIVE_EVNT_ID=0034970706&evntdowngbn=N&indpnId=0000003150&actionType=det&flag=1&search_region=",
     "indy:https://theme.archives.go.kr/next/indy/viewIndyDetail.do?IMSI_ARCHIVE_ID=0001352062&FK_ARCHIVE_EVNT_ID=0034971420&evntdowngbn=N&indpnId=0000003833&actionType=det&flag=1&search_region=",
     "jacar:A10112616400",
+    "jsg:ANC_G002+KSMC+KSM-XA.1395.1100-20101027.ECD00086",
     "jsg:K2-3556",
     "koreanwar:2022-KR-02-PF-D-00194",
     "koreanwar:2022-KR-02-PF-D-00214",
@@ -402,6 +406,7 @@
     "nara:NAID 22137",
     "nara:NAID 22228",
     "nara:NAID 87540",
+    "ndl:https://ndlsearch.ndl.go.jp/books/R000000004-I261050",
     "nlk:12434495",
     "okchf:relic_gls:94034",
     "okchf:relic_gls:94035",
@@ -427,6 +432,7 @@
     "koreanwar",
     "ktv",
     "nara",
+    "ndl",
     "nlk",
     "okchf",
     "oldnews",
@@ -647,10 +653,12 @@
     "awm:ART40313",
     "awm:HOBJ3143",
     "awm:HOBJ3144",
-    "awm:HOBJ3145"
+    "awm:HOBJ3145",
+    "jsg:K2-4201"
    ],
    "sources": [
-    "awm"
+    "awm",
+    "jsg"
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/place/kapyong.json"
   },

@@ -1,6 +1,6 @@
 {
  "note": "KOREA ARCHIVE 인물 사전 — 원장 실측 2건 이상 인물, 표제·인물/주제/색인어 칸 매칭. sameAs = 국립중앙도서관 LOD 전거와 그 외부 전거(authorities.json). 누적, 지우지 않음.",
- "updated": "2026-12-01T11:10:00Z",
+ "updated": "2026-12-01T12:08:28Z",
  "persons": {
   "맥아더": {
    "labels": [
@@ -93,6 +93,8 @@
    "uci": "G002+AKS-KHF_12C601C870FFFFB1694X0",
    "sameAs": [],
    "records": [
+    "jsg:JSG_K2-1131",
+    "jsg:JSG_K4-14",
     "jsg:K2-2841",
     "jsg:K2-3556",
     "jsg:K2-5210"
@@ -101,6 +103,97 @@
     "jsg"
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-246f5d7f.json"
+  },
+  "고종": {
+   "labels": [
+    "고종"
+   ],
+   "authority": "",
+   "uci": "G002+AKS-KHF_12ACE0C885FFFFB1852X0",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_12ACE0C885FFFFB1852X0 원장 2건(v3.31)",
+   "sameAs": [],
+   "records": [
+    "jsg:JSG_K4-14",
+    "jsg:K2-2751"
+   ],
+   "sources": [
+    "jsg"
+   ],
+   "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-392c91d0.json"
+  },
+  "익종": {
+   "labels": [
+    "孝明世子",
+    "익종",
+    "효명세자"
+   ],
+   "authority": "",
+   "uci": "G002+AKS-KHF_12C775C885FFFFB1809X0",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_12C775C885FFFFB1809X0 원장 2건(v3.31)",
+   "sameAs": [],
+   "records": [
+    "jsg:JSG_K4-14",
+    "jsg:K2-2859"
+   ],
+   "sources": [
+    "jsg"
+   ],
+   "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-6a8f429d.json"
+  },
+  "정조": {
+   "labels": [
+    "정조"
+   ],
+   "authority": "",
+   "uci": "G002+AKS-KHF_12C815C870FFFFB1752X0",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_12C815C870FFFFB1752X0 원장 3건(v3.31)",
+   "sameAs": [],
+   "records": [
+    "jsg:JSG_K2-1131",
+    "jsg:JSG_K4-14",
+    "jsg:K2-3556"
+   ],
+   "sources": [
+    "jsg"
+   ],
+   "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-4dc0fcbc.json"
+  },
+  "장종": {
+   "labels": [
+    "莊獻世子",
+    "사도세자",
+    "장종"
+   ],
+   "authority": "",
+   "uci": "G002+AKS-KHF_12C7A5C870FFFFB1735X0",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_12C7A5C870FFFFB1735X0 원장 2건(v3.31)",
+   "sameAs": [],
+   "records": [
+    "jsg:JSG_K4-14",
+    "jsg:K2-3556"
+   ],
+   "sources": [
+    "jsg"
+   ],
+   "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-7c958e19.json"
+  },
+  "태종": {
+   "labels": [
+    "태종",
+    "태종대왕"
+   ],
+   "authority": "",
+   "uci": "G002+AKS-KHF_12D0DCC885FFFFB1367X0",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_12D0DCC885FFFFB1367X0 원장 2건(v3.31)",
+   "sameAs": [],
+   "records": [
+    "jsg:JSG_K2-1131",
+    "jsg:JSG_K2-1135"
+   ],
+   "sources": [
+    "jsg"
+   ],
+   "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-57489399.json"
   }
  }
 }

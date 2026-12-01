@@ -149,7 +149,135 @@
 "rdfs:seeAlso": {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-246f5d7f.json"
 },
+"ka:records": 5
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EA%B3%A0%EC%A2%85",
+"@type": [
+"skos:Concept",
+"rico:Person"
+],
+"skos:inScheme": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld"
+},
+"skos:prefLabel": {
+"@value": "고종",
+"@language": "ko"
+},
+"skos:altLabel": [],
+"skos:notation": {
+"@value": "G002+AKS-KHF_12ACE0C885FFFFB1852X0",
+"@type": "ka:UCI"
+},
+"owl:sameAs": [],
+"rdfs:seeAlso": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-392c91d0.json"
+},
+"ka:records": 2
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EC%9D%B5%EC%A2%85",
+"@type": [
+"skos:Concept",
+"rico:Person"
+],
+"skos:inScheme": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld"
+},
+"skos:prefLabel": {
+"@value": "익종",
+"@language": "ko"
+},
+"skos:altLabel": [
+"孝明世子",
+"효명세자"
+],
+"skos:notation": {
+"@value": "G002+AKS-KHF_12C775C885FFFFB1809X0",
+"@type": "ka:UCI"
+},
+"owl:sameAs": [],
+"rdfs:seeAlso": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-6a8f429d.json"
+},
+"ka:records": 2
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EC%A0%95%EC%A1%B0",
+"@type": [
+"skos:Concept",
+"rico:Person"
+],
+"skos:inScheme": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld"
+},
+"skos:prefLabel": {
+"@value": "정조",
+"@language": "ko"
+},
+"skos:altLabel": [],
+"skos:notation": {
+"@value": "G002+AKS-KHF_12C815C870FFFFB1752X0",
+"@type": "ka:UCI"
+},
+"owl:sameAs": [],
+"rdfs:seeAlso": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-4dc0fcbc.json"
+},
 "ka:records": 3
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EC%9E%A5%EC%A2%85",
+"@type": [
+"skos:Concept",
+"rico:Person"
+],
+"skos:inScheme": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld"
+},
+"skos:prefLabel": {
+"@value": "장종",
+"@language": "ko"
+},
+"skos:altLabel": [
+"莊獻世子",
+"사도세자"
+],
+"skos:notation": {
+"@value": "G002+AKS-KHF_12C7A5C870FFFFB1735X0",
+"@type": "ka:UCI"
+},
+"owl:sameAs": [],
+"rdfs:seeAlso": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-7c958e19.json"
+},
+"ka:records": 2
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%ED%83%9C%EC%A2%85",
+"@type": [
+"skos:Concept",
+"rico:Person"
+],
+"skos:inScheme": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld"
+},
+"skos:prefLabel": {
+"@value": "태종",
+"@language": "ko"
+},
+"skos:altLabel": [
+"태종대왕"
+],
+"skos:notation": {
+"@value": "G002+AKS-KHF_12D0DCC885FFFFB1367X0",
+"@type": "ka:UCI"
+},
+"owl:sameAs": [],
+"rdfs:seeAlso": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-57489399.json"
+},
+"ka:records": 2
 }
 ]
 }
