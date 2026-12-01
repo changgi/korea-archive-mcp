@@ -1115,6 +1115,7 @@ ENVELOPE_WHY = {
 _md = lambda o: {m[0]: m[1] for m in (o.get("meta") or []) if m and len(m) > 1}
 ENVELOPE_RULES = {  # v3.11.1 2026-11-25 실측 근거
     "nrich": [lambda o: ("매체", "발간 보고서 — 원문은 기관 파일 다운로드(PDF, 스크립트 양식) · 공공누리 표기는 상세 페이지 원문") if o["key"].startswith("nrich:rep:") else None,
+              lambda o: ("원 기관 이미지 없음", "국외문화유산 상세 페이지에 기록 이미지 요소 없음 — 사이트 공통 아이콘만(2026-12-01 실측 ov:14331), 브리지는 기록 카드") if o["key"].startswith("nrich:ov:") and "card.svg" in (o.get("thumb") or "") else None,  # v3.67.1
               lambda o: ("매체", "한국고고학사전 항목 텍스트 — 상세 페이지 대표이미지(data-original-url) 없음(2026-11-25 실측 4건) · 공공누리 제4유형 표기") if o["key"].startswith("nrich:dict:") else None],
     "nlk": [lambda o: ("기술", "디지털화 원문은 국립중앙도서관 원문 뷰어(viewer.nl.go.kr — 스크립트 전용, robots 전체 Disallow 표시) — IIIF 미제공") if (o["key"].startswith("nlk:CNTS-") or _md(o).get("원문 뷰어")) else None,
             lambda o: ("매체", "소장 서지 — 디지털화 원문 미연결(기관 표기 '소장 정보(원문 열람은 기관 확인)')") if "소장 정보" in _md(o).get("원문 열람", "") else None],
