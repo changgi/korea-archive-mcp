@@ -11,7 +11,7 @@
   stats.json · index.html  집계·내려받기 페이지
 중복 처리 = 같은 기록이 다시 발견되면 새 줄 대신 활용 컬럼을 갱신(seen·days·formats·tools·max_cross).
 검색어·사용자 정보는 원장에 없다(서버가 애초에 적재하지 않음). 증거성 = 이 파일들의 git 커밋 이력."""
-import base64, csv, datetime as dt, io, json, os, re, sys, time, urllib.parse, urllib.request, zlib, html
+import base64, csv, hashlib, datetime as dt, io, json, os, re, sys, time, urllib.parse, urllib.request, zlib, html
 
 API = os.environ.get("LEDGER_API", "https://korea-archive-mcp.vercel.app/api/ledger/")
 ORIGIN = "https://korea-archive-mcp.vercel.app"
@@ -1065,7 +1065,8 @@ def iiif_kind(o):
     if not m: return "기록 봉투(이미지 없음 — 기록 정보만 담은 브리지)"
     if re.search(r"/iiif/(ktv|kw|seoul)/", m) and o.get("enrich_status") == "ok" and not o.get("thumb"): return "기록 봉투(브리지 — 원 기관 페이지에 이 기록의 공개 이미지 없음)"  # v3.5 이미지 없는 KTV 브리지는 봉투로
     if re.search(r"korea-archive-mcp\.vercel\.app/iiif/|changgi\.github\.io/korea-archive-mcp/", m):
-        if o.get("iiif_av"): return "원 기관 영상·음성으로 구축(KOREA ARCHIVE 브리지)"  # v3.63 mp4 판독 AV 캔버스
+        if o.get("iiif_av"): return "원 기관 영상·음성으로 구축(KOREA ARCHIVE 브리지)"
+        if "/tiffprev/" in (o.get("thumb") or ""): return "원 기관 이미지로 구축(TIFF 화면용 파생본 — KOREA ARCHIVE 브리지, 원본 TIFF는 rendering)"  # v3.64  # v3.63 mp4 판독 AV 캔버스
         if "card.svg" in (o.get("thumb") or ""): return "기록 봉투(브리지 — 원 기관 표시 이미지 없음, 기록 카드)"  # v3.63 카드만 담은 브리지를 실물 이미지로 세던 결함
         return "원 기관 이미지로 구축(KOREA ARCHIVE 브리지)"
     return "원 기관 제공 매니페스트"
@@ -1952,6 +1953,62 @@ def gallery_targets(o):
 def target_ids(kind, v):
     return {"kw": {f"koreanwar:{v}".lower(), v.lower()}, "nara_local": {v.lower()}, "naid": {f"naid {v}", f"nara:naid {v}"}, "ia": {f"ia:{v}".lower()}}[kind]
 
+def tiff_prev_name(naid, src):
+    """v3.64 TIFF 화면용 파생본 파일명 — NAID + 원본 URL 지문(브리지가 같은 규칙으로 찾는다: 원본과 파생본이 어긋나면 찾지 못해 기록 카드로 남는다)."""
+    return f"{naid}-{hashlib.sha256(src.encode()).hexdigest()[:10]}.jpg"
+
+def tiff_preview_pass(led, today, budget=6):
+    """v3.64 NARA 표시 이미지가 TIFF뿐인 기록(브라우저·IIIF 뷰어 표시 불가, 한 장 50~100MB) — 첫 TIFF를 받아 긴 변 2000px JPEG 화면용 파생본을 만들어
+    Pages(docs/data/tiffprev/)에 축적한다. 원본은 계속 NARA rendering(내려받기)이 최선 원본. 근거: 원본 URL·sha256·바이트·원본 화소·변환 시각을 index.json에.
+    권리: NoC-US(퍼블릭 도메인)만. 파생본이 Pages에 올라간 뒤(다음 실행) 기록 카드 브리지를 재판독시킨다. 지우지 않는다."""
+    try:
+        from PIL import Image
+        Image.MAX_IMAGE_PIXELS = None
+    except Exception:
+        Image = None  # Pillow 없음 — 색인·기존 파생본 연결·재판독은 하고 새 변환만 건너뛴다
+    pd = os.path.join(D, "tiffprev"); os.makedirs(pd, exist_ok=True)
+    ip = os.path.join(pd, "index.json")
+    try: ix = json.load(open(ip, encoding="utf-8"))
+    except Exception: ix = {"note": "NARA TIFF 화면용 파생본(첫 장, 긴 변 2000px JPEG) — 원본은 src(NARA). 지우지 않는다.", "items": {}}
+    used = made = rearm = tries = 0; today = today.isoformat() if hasattr(today, "isoformat") else str(today)
+    for o in led.values():
+        src = o.get("media") or ""; m_ = re.match(r"nara:NAID (\d+)$", o["key"])
+        if not m_ or not re.search(r"\.tiff?$", src, re.I) or "NoC-US" not in (o.get("rights") or ""): continue
+        fn = tiff_prev_name(m_[1], src); fp = os.path.join(pd, fn)
+        if os.path.exists(fp):
+            o["tiff_prev"] = ix["items"].get(fn) or o.get("tiff_prev") or {"path": "tiffprev/" + fn}
+            if "card.svg" in (o.get("thumb") or "") and o.get("iiif_v", 0) and used < budget * 3:  # 파생본이 Pages에 실렸으면 브리지 재판독
+                used += 1
+                try:
+                    r = urllib.request.urlopen(urllib.request.Request(PAGES + "tiffprev/" + fn, method="HEAD", headers={"User-Agent": UA}), timeout=15)
+                    if r.status == 200 and "image/jpeg" in (r.headers.get("Content-Type") or ""): o["iiif_v"] = 0; rearm += 1
+                except Exception: pass
+            continue
+        if Image is None or made >= budget or tries >= budget * 2 or o.get("tiff_prev_fail", "") >= today: continue
+        tries += 1
+        try:
+            import tempfile
+            h = hashlib.sha256(); n = 0
+            with tempfile.NamedTemporaryFile(suffix=".tif") as tf:
+                r = urllib.request.urlopen(urllib.request.Request(src, headers={"User-Agent": UA}), timeout=120)
+                while True:
+                    ch = r.read(1 << 20)
+                    if not ch: break
+                    n += len(ch); h.update(ch); tf.write(ch)
+                    if n > 400 * 1048576: raise ValueError("400MB 초과")
+                tf.flush()
+                im = Image.open(tf.name); W, H = im.size
+                if im.mode.startswith("I;16") or im.mode == "I": im = im.point(lambda v: v * (1 / 256)).convert("L")
+                elif im.mode not in ("RGB", "L"): im = im.convert("RGB")
+                im.thumbnail((2000, 2000)); im.save(fp, "JPEG", quality=85)
+            ix["items"][fn] = o["tiff_prev"] = {"path": "tiffprev/" + fn, "naid": m_[1], "src": src, "src_sha256": h.hexdigest(), "src_bytes": n, "src_px": [W, H],
+                                                "px": list(im.size), "made": today, "how": "Pillow 첫 장 → 긴 변 2000px JPEG q85(화면용 파생본 — 원본 아님)"}
+            o.pop("tiff_prev_fail", None); made += 1
+        except Exception as ex:
+            o["tiff_prev_fail"] = today; print(f"TIFF 파생본 실패 {o['key']}: {str(ex)[:80]}")
+    json.dump(ix, open(ip, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return made, rearm, len(ix["items"])
+
 def kw_hier_pass(led, today, budget=10):
     """v2.87 6·25전쟁 아카이브센터 기록 중 기관 계층이 없는 것 — koreanwar_search를 제목으로 불러 **같은 참조코드 카드**의 '계층'(기관 분류 경로)만 쓴다.
     다른 카드·형제 기록의 계층은 쓰지 않는다. 카드가 없으면 kw_hier_tried(7일 뒤 재시도)."""
@@ -2765,6 +2822,8 @@ def main():
     ad_used, ad_added = aks_drill(led, today, int(os.environ.get("AKS_DRILL_MAX", "30")))
     sa_used, sa_added = sameas_pass(led, today, int(os.environ.get("SAMEAS_MAX", "12")))  # v2.83 같은 기록 추적 발굴
     print(f"같은 기록 추적 {sa_added}건 발굴(요청 {sa_used})")
+    tp_made, tp_rearm, tp_all = tiff_preview_pass(led, today, int(os.environ.get("TIFF_PREV_MAX", "6")))  # v3.64
+    print(f"NARA TIFF 화면용 파생본: 새로 {tp_made} · 브리지 재판독 {tp_rearm} · 누적 {tp_all}")
     kh_used, kh_got = kw_hier_pass(led, today, int(os.environ.get("KW_HIER_MAX", "10")))  # v2.87
     th_used, th_got = tna_hier_pass(led, today, int(os.environ.get("TNA_HIER_MAX", "10")))  # v3.4
     if th_used: print(f"TNA 계층 보강: 조회 {th_used} · 세움 {th_got}")

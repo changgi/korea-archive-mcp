@@ -17,7 +17,9 @@ jobs:
       - uses: actions/setup-python@v7
         with: { python-version: '3.12' }
       - name: 병합
-        run: python3 scripts/ledger_merge.py
+        run: |
+          pip install -q pillow  # v3.64 NARA TIFF 화면용 파생본(없으면 해당 단계만 건너뜀)
+          python3 scripts/ledger_merge.py
       - name: 일일 기록물 등록(해시 사슬) · 검증
         run: |
           python3 scripts/records_register.py
