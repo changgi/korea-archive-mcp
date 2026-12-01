@@ -2296,8 +2296,13 @@ const JB_CROSS = `국내외 대조 절차 — 순서를 틀리면 헛수고한�
 
   server.tool('judge_rights',
     'First-pass copyright triage for a discovered record. A/B publishable · C permission needed · D unknown (do not publish). 공공누리(KOGL) 제1~4유형 자동 인식 — rg_series·title·archive 어디든 \"KOGL 2\"·\"공공누리 제1유형\" 표기를 넣으면 조건 판정. naid 지정 시 NARA 카탈로그의 Use Restriction 필드를 실제 조회해 자동판정(Unrestricted 실확인 → A 확정, Restricted → C). Final determination must be made by a human. 권리 등급 자동 초기판정 — 발굴 우선, 권리는 표시.',
-    { rg_series: z.string().default('').describe('e.g. "RG 242/242-MID" (naid 지정 시 생략 가능)'), title: z.string().default(''), archive: z.string().default(''), naid: z.coerce.number().int().optional().describe('NARA NAID — 카탈로그 Use Restriction 실확인 e.g. 22015') },
-    async ({ rg_series, title, archive, naid }) => {
+    { rg_series: z.string().default('').describe('e.g. "RG 242/242-MID" (naid 지정 시 생략 가능)'), title: z.string().default(''), archive: z.string().default(''), naid: z.coerce.number().int().optional().describe('NARA NAID — 카탈로그 Use Restriction 실확인 e.g. 22015'), record: z.string().default('').describe('원장 key(예 tna:DO 35/2839 · koreanwar:1990-US-01-PF-A-00046) — 원장에 축적된 기관 권리 원문으로 판정(v3.75)') },
+    async ({ rg_series, title, archive, naid, record }) => {
+      let lrec = null; // v3.75 원장 key — NARA면 NAID 실확인 경로로, 그 밖은 축적된 기관 권리 원문을 판정 입력으로
+      if (record && !naid) { const r = await ledgerRecord(record).catch(() => ({ d: null })); lrec = r.d;
+        if (!lrec) return text(`원장에 '${record}' 기록이 없습니다 — key 예: tna:DO 35/2839 · koreanwar:1990-US-01-PF-A-00046 · nara:NAID 22344 (원장 목록 ${LEDGER_B}index.html)`);
+        const nm = String(lrec.key).match(/^nara:NAID (\d+)$/); if (nm) naid = Number(nm[1]);
+        else { title = title || lrec.title || ''; archive = [archive, (lrec.sources || []).map((x) => (ARCHIVE_META[x] || {}).n || x).join(' '), lrec.rights || '', lrec.rights_view || ''].filter(Boolean).join(' · '); } }
       if (naid) { // NAID 실확인 자동판정 — "Unrestricted 확인 시 A 상향" 규칙의 자동화
         const key = process.env.NARA_API_KEY;
         if (!key) return text('NAID 실확인은 서버 NARA_API_KEY 필요 — rg_series 초판정을 사용하거나 catalog.archives.gov/id/' + naid + ' 의 Use Restriction을 직접 확인하십시오.');
@@ -2336,7 +2341,7 @@ const JB_CROSS = `국내외 대조 절차 — 순서를 틀리면 헛수고한�
         } catch (e) { return text(`[NAID ${naid}] 카탈로그 조회 실패(${String(e && e.message || e).slice(0, 60)}) — rg_series 초판정으로 폴백하십시오.`); }
       }
       const res = judgeRights(rg_series, title, archive);
-      return text(`Class: ${res[0]}\nBasis: ${res[1]}\n※ Automated first-pass — confirm manually before publishing. Class D must not be published.`);
+      return text((lrec ? `[원장 ${lrec.key}] ${String(lrec.title || '').slice(0, 90)}\n· 축적된 권리 원문: ${String(lrec.rights || lrec.rights_view || '미표기').slice(0, 200)}${lrec.rights_basis ? ` (근거: ${lrec.rights_basis})` : ''}\n· 원문: ${lrec.url || '—'} · 최근 확인 ${String(lrec.last_seen || '').slice(0, 10)}\n` : '') + `Class: ${res[0]}\nBasis: ${res[1]}\n※ Automated first-pass — confirm manually before publishing. Class D must not be published.` + (lrec ? '\n※ 원장 축적본 기준 — 기관이 권리 표기를 바꿨을 수 있으니 게재 전 원문 페이지에서 재확인.' : ''));
     });
 
   server.tool('report_template',

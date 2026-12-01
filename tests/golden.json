@@ -2230,6 +2230,23 @@
    ],
    "level": "error",
    "note": "v3.70 원장 기록 맥락을 웹·모바일 도구로 — NAID 숫자만으로 nara:NAID 키 해석, Pages r/<sha1(key)[:12]>.json"
+  },
+  {
+   "id": "judge-rights-record",
+   "tool": "judge_rights",
+   "args": {
+    "record": "nrich:ov:68018"
+   },
+   "must": [
+    "\\[원장 nrich:ov:68018\\]",
+    "축적된 권리 원문: .*제 ?4 ?유형",
+    "Class: [A-D]"
+   ],
+   "must_not": [
+    "원장에 'nrich:ov:68018' 기록이 없습니다"
+   ],
+   "level": "error",
+   "note": "v3.75 judge_rights(record=원장 key) — 축적된 기관 권리 원문(공공누리 제4유형)으로 판정, NARA key는 NAID 실확인 경로"
   }
  ]
 }
