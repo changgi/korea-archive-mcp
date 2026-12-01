@@ -2494,15 +2494,15 @@
     "max_per_source": 3
    },
    "must": [
-    "loc:[1-9]",
-    "loc\\.gov/pictures/item/"
+    "loc:[1-9]|LoC 접근 차단\\(HTTP 403"
    ],
    "must_not": [
     "loc:0[\\],]",
-    "판독 불가"
+    "판독 불가",
+    "loc: Error: HTTP 403"
    ],
    "level": "warn",
-   "note": "v3.92 미국 의회도서관 P&P JSON 채널(2026-12-01 실측 Korean War 607건) — 옛 출력엔 LoC 채널 자체가 없음"
+   "note": "v3.92 미국 의회도서관 P&P JSON 채널(2026-12-01 실측 Korean War 607건) — 옛 출력엔 LoC 채널 자체가 없음 · 운영 icn1 403은 차단 표시+브라우저 경로(v3.93) — 옛 출력은 'Error: HTTP 403'만"
   },
   {
    "id": "loc-true-zero",
@@ -2513,7 +2513,7 @@
     "max_per_source": 2
    },
    "must": [
-    "loc:0"
+    "loc:0|LoC 접근 차단"
    ],
    "must_not": [
     "판독 불가"
@@ -2531,7 +2531,7 @@
     "format": "manifest"
    },
    "must": [
-    "\"iiif\":\"https://korea-archive-mcp\\.vercel\\.app/iiif/loc/\\d{8,12}/manifest\\.json\""
+    "iiif/loc/\\d{8,12}/manifest\\.json|\"loc:—\""
    ],
    "must_not": [
     "500x500_notdigitized"
