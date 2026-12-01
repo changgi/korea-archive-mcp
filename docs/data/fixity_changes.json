@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-01T03:25:21Z",
+"updated": "2026-12-01T03:27:19Z",
 "watched": 1021,
-"changed_records": 226,
+"changed_records": 231,
 "suspected_source_changes": 0,
 "note": "지문 = 원 기관 응답(우리 판독기 정규형, 판독 시각 등 변동 항목 제외)의 SHA-256-16. pv = 판독기(route.js·lib) 지문. 이력은 지우지 않는다.",
 "changes": [
@@ -152,6 +152,126 @@
 {
 "at": "2026-12-01",
 "h": "3d97c4dba0601d7b",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 75390",
+"title": "EVACUATION OF HUNGNAM, KOREA",
+"url": "https://catalog.archives.gov/id/75390",
+"history": [
+{
+"at": "2026-11-24",
+"h": "e49a1784bb6f8530",
+"pv": "d4726c38e7cc",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "cd1da24915bbad89",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 75395",
+"title": "BOMBARDMENT OF HUNGNAM, KOREA",
+"url": "https://catalog.archives.gov/id/75395",
+"history": [
+{
+"at": "2026-11-24",
+"h": "21969ef626c88cf4",
+"pv": "d4726c38e7cc",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "25a77df60d3848ef",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 75408",
+"title": "ACTIVITIES IN HUNGNAM HARBOR",
+"url": "https://catalog.archives.gov/id/75408",
+"history": [
+{
+"at": "2026-11-24",
+"h": "4b52fcd97ab88385",
+"pv": "d4726c38e7cc",
+"kind": "첫 지문"
+},
+{
+"at": "2026-11-25",
+"h": "5e6304a2a7647504",
+"pv": "c4b099c69283",
+"kind": "판독기 변경 동반"
+},
+{
+"at": "2026-12-01",
+"h": "bff22909a2cd7159",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "koreanwar:2023-RU-02-BP-D-00101",
+"title": "크로코딜 잡지(1953. 12, 34호)",
+"url": "https://www.koreanwar.or.kr:8443/searchDetail.do?archRfcd=2023-RU-02-BP-D-00101",
+"history": [
+{
+"at": "2026-11-24",
+"h": "2327ab1f224d9d49",
+"pv": "d4726c38e7cc",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "934fb46c4d60f848",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "koreanwar:2024-FR-02-DC-D-01234",
+"title": "맥아더 장군의 비판에 대한 미 행정부의 대응에 대한 전보문(1951.05.08.)",
+"url": "https://www.koreanwar.or.kr:8443/searchDetail.do?archRfcd=2024-FR-02-DC-D-01234",
+"history": [
+{
+"at": "2026-11-24",
+"h": "833c90660075aa20",
+"pv": "d4726c38e7cc",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "1cf9f3982744ae2b",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "koreanwar:2024-KR-02-PF-D-01234",
+"title": "한동목과 동료들 사진(1953)",
+"url": "https://www.koreanwar.or.kr:8443/searchDetail.do?archRfcd=2024-KR-02-PF-D-01234",
+"history": [
+{
+"at": "2026-11-24",
+"h": "3613649b39d18899",
+"pv": "d4726c38e7cc",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "063d645d4ebe03ba",
 "pv": "5f5c39c57638",
 "kind": "판독기 변경 동반"
 }
@@ -1690,25 +1810,6 @@
 "at": "2026-11-25",
 "h": "cfcd47492dbb7f25",
 "pv": "fa6703da94c0",
-"kind": "판독기 변경 동반"
-}
-]
-},
-{
-"key": "nara:NAID 75408",
-"title": "ACTIVITIES IN HUNGNAM HARBOR",
-"url": "https://catalog.archives.gov/id/75408",
-"history": [
-{
-"at": "2026-11-24",
-"h": "4b52fcd97ab88385",
-"pv": "d4726c38e7cc",
-"kind": "첫 지문"
-},
-{
-"at": "2026-11-25",
-"h": "5e6304a2a7647504",
-"pv": "c4b099c69283",
 "kind": "판독기 변경 동반"
 }
 ]
