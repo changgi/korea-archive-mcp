@@ -19,6 +19,7 @@ jobs:
       - name: 병합
         run: |
           pip install -q pillow  # v3.64 NARA TIFF 화면용 파생본(없으면 해당 단계만 건너뜀)
+          command -v pdftoppm >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils) || true  # v3.74 PDF 첫 쪽 파생본(없으면 PDF만 건너뜀)
           python3 scripts/ledger_merge.py
       - name: 일일 기록물 등록(해시 사슬) · 검증
         run: |

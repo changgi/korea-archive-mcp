@@ -11,7 +11,7 @@
   stats.json · index.html  집계·내려받기 페이지
 중복 처리 = 같은 기록이 다시 발견되면 새 줄 대신 활용 컬럼을 갱신(seen·days·formats·tools·max_cross).
 검색어·사용자 정보는 원장에 없다(서버가 애초에 적재하지 않음). 증거성 = 이 파일들의 git 커밋 이력."""
-import base64, csv, hashlib, datetime as dt, io, json, os, re, sys, time, urllib.parse, urllib.request, zlib, html
+import base64, csv, hashlib, shutil, datetime as dt, io, json, os, re, sys, time, urllib.parse, urllib.request, zlib, html
 
 API = os.environ.get("LEDGER_API", "https://korea-archive-mcp.vercel.app/api/ledger/")
 ORIGIN = "https://korea-archive-mcp.vercel.app"
@@ -1079,7 +1079,7 @@ def iiif_kind(o):
     if re.search(r"/iiif/(ktv|kw|seoul)/", m) and o.get("enrich_status") == "ok" and not o.get("thumb"): return "기록 봉투(브리지 — 원 기관 페이지에 이 기록의 공개 이미지 없음)"  # v3.5 이미지 없는 KTV 브리지는 봉투로
     if re.search(r"korea-archive-mcp\.vercel\.app/iiif/|changgi\.github\.io/korea-archive-mcp/", m):
         if o.get("iiif_av"): return "원 기관 영상·음성으로 구축(KOREA ARCHIVE 브리지)"
-        if "/tiffprev/" in (o.get("thumb") or ""): return "원 기관 이미지로 구축(TIFF 화면용 파생본 — KOREA ARCHIVE 브리지, 원본 TIFF는 rendering)"  # v3.64  # v3.63 mp4 판독 AV 캔버스
+        if "/tiffprev/" in (o.get("thumb") or ""): return "원 기관 이미지로 구축(화면용 파생본 — KOREA ARCHIVE 브리지, 원본 TIFF·PDF는 rendering)"  # v3.64 · v3.74 PDF  # v3.63 mp4 판독 AV 캔버스
         if "card.svg" in (o.get("thumb") or ""): return "기록 봉투(브리지 — 원 기관 표시 이미지 없음, 기록 카드)"  # v3.63 카드만 담은 브리지를 실물 이미지로 세던 결함
         return "원 기관 이미지로 구축(KOREA ARCHIVE 브리지)"
     return "원 기관 제공 매니페스트"
@@ -1987,7 +1987,7 @@ def tiff_preview_pass(led, today, budget=6):
     used = made = rearm = tries = 0; today = today.isoformat() if hasattr(today, "isoformat") else str(today)
     for o in led.values():
         src = o.get("media") or ""; m_ = re.match(r"nara:NAID (\d+)$", o["key"])
-        if not m_ or not re.search(r"\.tiff?$", src, re.I) or "NoC-US" not in (o.get("rights") or ""): continue
+        if not m_ or not re.search(r"\.(tiff?|pdf)$", src, re.I) or "NoC-US" not in (o.get("rights") or ""): continue  # v3.74 PDF 첫 쪽도(촬영 목록 카드 등)
         fn = tiff_prev_name(m_[1], src); fp = os.path.join(pd, fn)
         if os.path.exists(fp):
             o["tiff_prev"] = ix["items"].get(fn) or o.get("tiff_prev") or {"path": "tiffprev/" + fn}
@@ -1998,7 +1998,8 @@ def tiff_preview_pass(led, today, budget=6):
                     if r.status == 200 and "image/jpeg" in (r.headers.get("Content-Type") or ""): o["iiif_v"] = 0; rearm += 1
                 except Exception: pass
             continue
-        if Image is None or made >= budget or tries >= budget * 2 or o.get("tiff_prev_fail", "") >= today: continue
+        is_pdf = src.lower().endswith(".pdf")
+        if (Image is None and not is_pdf) or (is_pdf and not shutil.which("pdftoppm")) or made >= budget or tries >= budget * 2 or o.get("tiff_prev_fail", "") >= today: continue
         tries += 1
         try:
             import tempfile
@@ -2011,6 +2012,21 @@ def tiff_preview_pass(led, today, budget=6):
                     n += len(ch); h.update(ch); tf.write(ch)
                     if n > 400 * 1048576: raise ValueError("400MB 초과")
                 tf.flush()
+                if is_pdf:  # v3.74 PDF 첫 쪽 → 긴 변 2000px JPEG(poppler pdftoppm)
+                    import subprocess
+                    pg = subprocess.run(["pdfinfo", tf.name], capture_output=True, text=True, timeout=60).stdout
+                    ps = re.search(r"Page size:\s*([\d.]+) x ([\d.]+)", pg); W, H = (round(float(ps[1])), round(float(ps[2]))) if ps else (0, 0)
+                    base = fp[:-4]
+                    subprocess.run(["pdftoppm", "-f", "1", "-l", "1", "-singlefile", "-jpeg", "-jpegopt", "quality=85", "-scale-to", "2000", tf.name, base], capture_output=True, timeout=120, check=True)
+                    if not os.path.exists(base + ".jpg"): raise ValueError("pdftoppm 출력 없음")
+                    if base + ".jpg" != fp: os.replace(base + ".jpg", fp)
+                    px = None
+                    if Image is not None:
+                        with Image.open(fp) as im2: px = list(im2.size)
+                    ix["items"][fn] = o["tiff_prev"] = {"path": "tiffprev/" + fn, "naid": m_[1], "src": src, "src_sha256": h.hexdigest(), "src_bytes": n, "src_pt": [W, H],
+                                                        "px": px, "made": today, "how": "poppler pdftoppm 첫 쪽 → 긴 변 2000px JPEG q85(화면용 파생본 — 원본 아님)", "pages": int((re.search(r"Pages:\s*(\d+)", pg) or [0, 0])[1])}
+                    o.pop("tiff_prev_fail", None); made += 1
+                    continue
                 im = Image.open(tf.name); W, H = im.size
                 if im.mode.startswith("I;16") or im.mode == "I": im = im.point(lambda v: v * (1 / 256)).convert("L")
                 elif im.mode not in ("RGB", "L"): im = im.convert("RGB")
