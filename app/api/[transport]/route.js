@@ -3887,7 +3887,7 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
         const timed = await Promise.all(Object.keys(GOLD).map(async (k) => {
           const s = Date.now();
           try { const v = await COLLECT[k](GOLD[k], 3); return { ok: true, n: v.length, ms: Date.now() - s }; }
-          catch (e) { const m = String(e && e.message || e); const blk = BLOCKED_RX.test(m); return { ok: false, blk, err: m.slice(0, blk ? 220 : 60), ms: Date.now() - s }; }
+          catch (e) { const m = String(e && e.message || e); const blk = BLOCKED_RX.test(m); return { ok: false, blk, err: m.slice(0, blk ? 220 : 160), ms: Date.now() - s }; }
         }));
         const blocked = Object.keys(GOLD).filter((k, i) => timed[i].blk); // v3.94 기관 측 접근 차단(403 등)은 고장(🔴)과 구분 — '접근 제한' 칸과 모순되지 않게
         const rows = Object.keys(GOLD).map((k, i) => {
