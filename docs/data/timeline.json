@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-01T13:26:41Z",
+"updated": "2026-12-01T13:33:35Z",
 "note": "구간 = 연대(4자리 연도·8자리 날짜·연호 연도 明治·大正·昭和·光武·隆熙·檀紀 환산) → 세기 → 왕조·시대명. 근거 순서 date → 제목 → 메타(생산·시대·출판). 세기·시대 구간은 시간축 근사 정렬",
 "timeline": [
 {
@@ -823,6 +823,24 @@
 }
 ],
 "derived": 2
+},
+{
+"decade": "1830년대",
+"records": 1,
+"by_source": {
+"jsg": 1
+},
+"by_kind": {
+"document": 1
+},
+"samples": [
+{
+"title": "二十三日 / 小宅日記 / D80203 / 장서각기록유산(TXT_JVJ) [원문텍스트]",
+"url": "https://jsg.aks.ac.kr/dir/view?dataId=JVJ_G002%2BJSG%2BKSM-XG.1834.4790-20181130.D80203-DES",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVsoqTleK1VEqUbJSerKr52lv45Mdnc-mL1XQV3i6of_pulYg-8WKGUCui4WBkYExkPFm3tI3LXNebWh8tWPD64Vz38xZ8KZpg0ZIREi8V5iXpkL0m9kTXq_Z8ba1903XkrddO2KVdJRSgKYDqUwgBVQT725gYKTtFeyu7R3sqxvhrmdoYWyiZ2JuaaBrZGBoYWhobKAHsU3XxTUYqK8UqC-jpKSg2EpfH-hevcTsYr3EZL3sIv2UzCL9sszUcvuUxJJEzxRbmOmqRk5A84EkkTYUAG14Onv2y-YVCo8adimgeQGoIA-oABRUOkq5EL8UAqnXG-a82rRG4XVHy5sFjSBNwKABSiWCAtPIwMhM19BI18AwxNDQytjIytRAqRYA/manifest.json"
+}
+],
+"derived": 1
 },
 {
 "decade": "1840년대",
@@ -1843,7 +1861,7 @@
 },
 {
 "decade": "연대 미상",
-"records": 116,
+"records": 115,
 "by_source": {
 "nara": 10,
 "seoul": 14,
@@ -1852,7 +1870,7 @@
 "jacar": 4,
 "nrich": 7,
 "earchive": 2,
-"jsg": 3,
+"jsg": 2,
 "kyudb": 1,
 "ndl": 4,
 "ia": 8,
@@ -1867,7 +1885,7 @@
 "awm": 1
 },
 "by_kind": {
-"document": 81,
+"document": 80,
 "graphic": 34,
 "motion_picture": 1
 },
