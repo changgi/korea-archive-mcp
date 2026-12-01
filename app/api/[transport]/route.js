@@ -1689,10 +1689,12 @@ async function jSibling(lid, span) {
 const NEDB_DBS = [['joseon', 'bb', '비변사등록', '조선'], ['joseon', 'ks', '각사등록', '조선'], ['modern', 'kd', '한국독립운동사자료', '근대'], ['modern', 'ij', '대한민국임시정부자료집', '근대'],
   ['modern', 'npda', '동아일보', '근대'], ['contemp', 'dh', '자료대한민국사', '현대'], ['contemp', 'pn', '휴전회담회의록', '현대'], ['ancient', 'sg', '삼국사기', '고대']];
 const nedbDate = (id) => { const m = String(id).match(/_(1[5-9]\d\d|20\d\d)_(\d\d)_(\d\d)/); return m ? `${m[1]}-${m[2]}-${m[3]}` : ''; };
+// v3.78 한국사DB 0건 표지 — 결과가 없으면 '총 0건' 대신 '검색결과 0건 … 에 해당하는 자료를 찾을 수 없습니다'(2026-12-01 실측). 옛 판정: 총 건수 표기 없음 = 응답 이상(-1) → 무의미 질의가 '주요 DB 전부 응답 이상'으로 실패
+const NEDB_ZERO = /검색결과\s*0\s*건|에\s*해당하는\s*자료를\s*찾을\s*수\s*없습니다/;
 async function nedbLive(q, per = 3) {
   const one = async ([site, iid, name, era]) => {
     const b = await cachedText(`nedbL:${iid}:${per}:${q}`, 6 * 3600e3, () => jdbPost(`${JDB}/${site}/search/searchResultList.do`, { ...J_SEARCH_BASE, searchItemId: iid, pageUnit: String(per), totalWord: q }), '총');
-    const tm0 = jStrip(b).match(/총\s*([\d,]+)\s*건/); const total = tm0 ? parseInt(tm0[1].replace(/,/g, ''), 10) : -1; // v2.47 표기 없음 = 확인 불가(-1)
+    const tm0 = jStrip(b).match(/총\s*([\d,]+)\s*건/); const total = tm0 ? parseInt(tm0[1].replace(/,/g, ''), 10) : (NEDB_ZERO.test(jStrip(b)) ? 0 : -1); // v2.47 표기 없음 = 확인 불가(-1) · v3.78 0건 표지('검색결과 0건'·'해당하는 자료를 찾을 수 없습니다')
     const seen = new Set(); const rows = []; const re = /fnGoItemLevel\('[^']*',\s*'(\w+)'[^)]*\);[^>]*>([\s\S]*?)<\/a>/g; let m;
     while ((m = re.exec(b)) && rows.length < per) { const t = jStrip(m[2]).replace(/\s+/g, ' ').trim(); if (t && !seen.has(m[1])) { seen.add(m[1]); rows.push({ id: m[1], title: t }); } }
     return { site, iid, name, era, total, rows };
@@ -1703,7 +1705,7 @@ async function nedbLive(q, per = 3) {
 async function jRecordSearch(query, n) {
   const b = await jdbPost(JDB + '/joseon/search/searchResultList.do',
     { ...J_SEARCH_BASE, searchItemId: 'bb', searchTarget: 'bb', pageUnit: String(Math.min(n, 200)), totalWord: query });
-  const tm0 = jStrip(b).match(/총\s*([\d,]+)\s*건/); const total = tm0 ? parseInt(tm0[1].replace(/,/g, ''), 10) : -1; // v2.47 표기 없음 = 확인 불가(-1)
+  const tm0 = jStrip(b).match(/총\s*([\d,]+)\s*건/); const total = tm0 ? parseInt(tm0[1].replace(/,/g, ''), 10) : (NEDB_ZERO.test(jStrip(b)) ? 0 : -1); // v2.47 표기 없음 = 확인 불가(-1) · v3.78 0건 표지('검색결과 0건'·'해당하는 자료를 찾을 수 없습니다')
   const seen = new Set(); const rows = [];
   const re = /fnGoItemLevel\('[^']*',\s*'(\w+)'[^)]*\);[^>]*>([\s\S]*?)<\/a>/g;
   let m;
