@@ -2376,7 +2376,7 @@ const JB_CROSS = `국내외 대조 절차 — 순서를 틀리면 헛수고한�
         const ds = await Promise.all(sk.map((r) => ledgerRecord(r.key).then((x) => x.d).catch(() => null)));
         const ls = sk.map((r, i) => ds[i] ? `  - ${r.key}: ${String(ds[i].rights || ds[i].rights_view || '미표기').slice(0, 120)}` : '').filter(Boolean);
         if (ls.length) sameR = `· 같은 기록(다른 소장처)의 권리 표기 — 참고(이 판정 등급은 이 기록 자체 표기 기준):\n${ls.join('\n')}\n`; }
-      return text((lrec ? `[원장 ${lrec.key}] ${String(lrec.title || '').slice(0, 90)}\n· 축적된 권리 원문: ${String(lrec.rights || lrec.rights_view || '미표기').slice(0, 200)}${lrec.rights_basis ? ` (근거: ${lrec.rights_basis})` : ''}\n· 원문: ${lrec.url || '—'} · 최근 확인 ${String(lrec.last_seen || '').slice(0, 10)}\n` + sameR : '') + `Class: ${res[0]}\nBasis: ${res[1]}\n※ Automated first-pass — confirm manually before publishing. Class D must not be published.` + (lrec ? '\n※ 원장 축적본 기준 — 기관이 권리 표기를 바꿨을 수 있으니 게재 전 원문 페이지에서 재확인.' : ''));
+      return text((lrec ? `[원장 ${lrec.key}] ${String(lrec.title || '').slice(0, 90)}\n· ${lrec.rights ? '축적된 권리 원문' : '기관 단위 이용 정책(이 기록 자체 권리 표기 없음)'}: ${String(lrec.rights || lrec.rights_view || '미표기').slice(0, 200)}${lrec.rights_basis ? ` (근거: ${lrec.rights_basis})` : ''}\n· 원문: ${lrec.url || '—'} · 최근 확인 ${String(lrec.last_seen || '').slice(0, 10)}\n` + sameR : '') + `Class: ${res[0]}\nBasis: ${res[1]}\n※ Automated first-pass — confirm manually before publishing. Class D must not be published.` + (lrec ? '\n※ 원장 축적본 기준 — 기관이 권리 표기를 바꿨을 수 있으니 게재 전 원문 페이지에서 재확인.' : ''));
     });
 
   server.tool('report_template',
