@@ -359,8 +359,11 @@ def date_derived(o):
     if m: return spv(m), "기관 메타 — 포괄 기간(이 기록, NARA coverage·inclusive" + (", 같은 달 범위면 첫 날짜)" if m[3] else ")")
     m = re.match("^" + SPN + r" — (\w+ NAID \d+)", md.get("포괄 기간(상위 계층)", ""))
     if m and int(m[4] or m[2]) - int(m[2]) <= 10: return spv(m), f"상위 계층 포괄 기간({m[5]}) — 이 기록 자체 날짜 아님, 범위 10년 이하만"
-    m = re.match(r"^\s*(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), (1[89]\d\d|20\d\d)\b", md.get("date", ""))  # v2.84 IA 영문 날짜 'October 24, 1950–…'(첫 날짜)
-    if m: return f"{m[3]}-{MONTHS.index(m[1]) + 1:02d}-{int(m[2]):02d}", "기관 메타 — date(영문 표기, 범위면 첫 날짜)"
+    ds_ = re.findall(r"(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), (1[89]\d\d|20\d\d)\b", md.get("date", ""))  # v2.84 IA 영문 날짜 'October 24, 1950–…'
+    if ds_ and re.match(r"^\s*(January|February|March|April|May|June|July|August|September|October|November|December) ", md.get("date", "")):
+        iso_ = sorted(f"{y}-{MONTHS.index(mo) + 1:02d}-{int(d):02d}" for mo, d, y in ds_)
+        # v3.87.1 범위는 '가장 이른 날짜' — 릴을 합친 기록은 범위가 거꾸로 적힌다('October 21, 1950–October 8, 1950', 111-ADC-8417 실측) — 첫 날짜를 쓰면 원본(10-08)과 거짓 불일치
+        return iso_[0], "기관 메타 — date(영문 표기" + (f", 범위면 가장 이른 날짜 — 원문 범위 {md.get('date', '')[:60]})" if len(iso_) > 1 else ")")
     for k_ in ("생산일", "생산시기", "발행일", "발신일", "발행년월일", "제작연도", "생산연도", "발행년도", "일자", "날짜", "Publication Date", "시대"):  # v3.5.4 생산시기(6·25전쟁 아카이브센터 'YYYY-MM-00 ~ …')·날짜  # v3.0.2 라벨 붙은 기관 날짜 칸(생산일 Date made·발행일·발신일) — 읽지 않던 공백
         dv_, q_ = meta_date(md.get(k_, ""), era=(k_ == "시대"))
         if dv_: return dv_, f"기관 메타 — {k_}" + (f"({q_})" if q_ else "") + (" · 위키미디어 공용 업로더 기재(2차 정보)" if o["key"].startswith("commons:") else "")

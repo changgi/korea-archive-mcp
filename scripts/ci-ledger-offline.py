@@ -203,6 +203,11 @@ try:  # v3.67 서울기록원 일자 '[생산] …' 구분 표지
         r_ = g["date_derived"]({"key": "seoul:1", "meta": [["일자", v_]]})[0]
         if r_ != w_: bad.append(f"서울기록원 일자 {v_!r} → {r_!r}(기대 {w_!r}, v3.67)")
 except Exception as ex: bad.append(f"서울기록원 일자 검사 실패 {ex}")
+try:  # v3.87.1 IA 영문 범위 — 가장 이른 날짜(거꾸로 적힌 범위)
+    for v_, w_ in (("October 21, 1950–October 8, 1950", "1950-10-08"), ("Produced: December 11, 1950", ""), ("December 8, 1950–December 10, 1950", "1950-12-08"), ("October 24, 1950", "1950-10-24")):
+        r_ = g["date_derived"]({"key": "ia:x", "meta": [["date", v_]]})[0]
+        if r_ != w_: bad.append(f"IA 영문 날짜 {v_!r} → {r_!r}(기대 {w_!r}, v3.87.1)")
+except Exception as ex: bad.append(f"IA 영문 날짜 검사 실패 {ex}")
 reg = subprocess.run([sys.executable, os.path.join(tmp, "scripts", "records_register.py"), "--verify"], capture_output=True, text=True)
 if reg.returncode not in (0,): bad.append("등록부 검증 실패: " + (reg.stdout + reg.stderr)[-200:])
 if os.environ.get("KEEP"): print("사본:", tmp)
