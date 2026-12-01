@@ -213,6 +213,11 @@ try:  # v3.89 원문 변경 의심 기록은 검증 대기열에 있어야
     _sus = [o["key"] for o in _L if any(h.get("kind") == "원문 변경 의심" for h in (o.get("fixity") or []))]
     if [k for k in _sus if k not in _vq]: bad.append(f"원문 변경 의심 {len(_sus)}건 중 대기열 누락(v3.89)")
 except Exception as ex: bad.append(f"원문 변경 의심 대기열 검사 실패 {ex}")
+try:  # v3.91 장서각 dataId 상세 판독 호출·청구기호 줄 판독
+    if "dir/view?dataId=JVJ_" not in g["DEEP"]["jsg"][1]({"id": "JVJ_G002+JSG+X-DES"})["query"]: bad.append("장서각 dataId 상세 URL 변환 누락(v3.91)")
+    _pm = dict(g["parse_deep"]("장서각 서지·해제 판독 — X\n청구기호 D80203 · MF MF35-1 · 고문서/일기\n")[1])
+    if _pm.get("청구기호") != "D80203": bad.append(f"장서각 청구기호 줄 판독 실패 {_pm}(v3.91)")
+except Exception as ex: bad.append(f"장서각 판독 검사 실패 {ex}")
 reg = subprocess.run([sys.executable, os.path.join(tmp, "scripts", "records_register.py"), "--verify"], capture_output=True, text=True)
 if reg.returncode not in (0,): bad.append("등록부 검증 실패: " + (reg.stdout + reg.stderr)[-200:])
 if os.environ.get("KEEP"): print("사본:", tmp)
