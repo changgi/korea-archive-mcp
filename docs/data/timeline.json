@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-01T04:09:15Z",
+"updated": "2026-12-01T04:26:19Z",
 "note": "구간 = 연대(4자리 연도·8자리 날짜·연호 연도 明治·大正·昭和·光武·隆熙·檀紀 환산) → 세기 → 왕조·시대명. 근거 순서 date → 제목 → 메타(생산·시대·출판). 세기·시대 구간은 시간축 근사 정렬",
 "timeline": [
 {
@@ -71,6 +71,23 @@
 "title": "[초상화(국가지정)] 이제현 초상 (Portrait of Yi Je-hyeon)",
 "url": "https://portal.nrich.go.kr/kor/portraitNdUsrView.do?menuIdx=1258&portrait_idx=1",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/nrich/portrait-1/manifest.json"
+}
+]
+},
+{
+"decade": "1150년대",
+"records": 1,
+"by_source": {
+"nara": 1
+},
+"by_kind": {
+"graphic": 1
+},
+"samples": [
+{
+"title": "Numerical File: 1155-1166/300",
+"url": "https://catalog.archives.gov/id/19219213",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/nara/19219213/manifest.json"
 }
 ]
 },
@@ -1042,7 +1059,7 @@
 },
 {
 "decade": "1900년대",
-"records": 35,
+"records": 31,
 "by_source": {
 "jacar": 5,
 "heritage": 1,
@@ -1050,13 +1067,12 @@
 "oldnews": 8,
 "nlna": 1,
 "tna": 8,
-"nara": 4,
 "nedb": 1,
 "i815": 5
 },
 "by_kind": {
 "document": 30,
-"graphic": 5
+"graphic": 1
 },
 "samples": [
 {
@@ -1085,7 +1101,7 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/TVCxTsMwFPyVJy8saeM4adp4pBJICDa2qoPTuK3b1A62y4KQQGJgZAchFoZKHSomxNo_YaT9CF6ASEx379073eldEUf4gExEWaqRIMOAeMLJ6YGxSmoPpVHaC6WBQ3-qtAygb-x2hXhm9MSUCtmJqIwOQC0qK51TRjuQHpxZXkqtrINCgtuuZmZp6z1OHqlyCwmD499Y2D8-7NbvQxKQAtOjjMZIFVJh5zyMWJT0wlEe04x2Ke2NUFyiOPW-cjwM_8q3cz1uj234z5NXPp13EpayrDNDV4WuJvPz5gMO9dEPFsI3drzSeNU8JCALnBAuEHabp6-3Nezu7_Yvt3Xp_fMrSqJ-GaMsbUVRi8XnUcwTypMuuf4G/manifest.json"
 }
 ],
-"derived": 10
+"derived": 6
 },
 {
 "decade": "근대",
@@ -1540,10 +1556,10 @@
 },
 {
 "decade": "1980년대",
-"records": 31,
+"records": 29,
 "by_source": {
 "ktv": 8,
-"nara": 9,
+"nara": 7,
 "nzarch": 1,
 "europeana": 1,
 "gallica": 2,
@@ -1554,7 +1570,7 @@
 "earchive": 1
 },
 "by_kind": {
-"document": 23,
+"document": 21,
 "motion_picture": 1,
 "map": 1,
 "graphic": 6
@@ -1586,7 +1602,7 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/TZA9S8RAEIb_yjCNTe72NhsuyZYK2gg2dscVmy9dbt2Lm00lgoKFpb0iNiLCFWIl194_sTT5Ec6pAat3hnee-brABuUMT5QxOlc4D9CjxEMFe0u3eS2h9GB2jvJcF6X1IKHQVdU2emmhKMEoyFvjW1dC5ZTdvCjdEGIHeHbw2xb6-7tu9THHAAvqztMkplBTqNxCMh7yKGF5JqI0FmnIBZktmafe141k7G-5cWarceXYPyar_XQhRBLzVNRE1UQNMz-v1rBr93-0UH7AqcpS1XBwgGeUkZyTdG8PX-8r6G5v-qfr7dL94zNZavuScBJOR5yPQnHMhYwmMorx8hs/manifest.json"
 }
 ],
-"derived": 10
+"derived": 8
 },
 {
 "decade": "1990년대",
@@ -1792,9 +1808,9 @@
 },
 {
 "decade": "연대 미상",
-"records": 108,
+"records": 113,
 "by_source": {
-"nara": 10,
+"nara": 15,
 "seoul": 12,
 "europeana": 13,
 "i815": 6,
@@ -1815,8 +1831,8 @@
 "foia": 17
 },
 "by_kind": {
-"document": 73,
-"graphic": 34,
+"document": 75,
+"graphic": 37,
 "motion_picture": 1
 },
 "samples": [
