@@ -2655,6 +2655,41 @@
    ],
    "level": "warn",
    "note": "v3.97.2 새 채널(naj·loc) 간이 프로파일 — 옛 출력은 프로파일 없음"
+  },
+  {
+   "id": "wellcome-channel",
+   "tool": "cross_search",
+   "args": {
+    "query": "Korea Field Ambulance 1952",
+    "sources": "wellcome",
+    "max_per_source": 3,
+    "format": "manifest"
+   },
+   "must": [
+    "iiif\\.wellcomecollection\\.org/presentation/v3/b\\d+"
+   ],
+   "must_not": [
+    "판독 불가"
+   ],
+   "level": "warn",
+   "note": "v3.99 웰컴 컬렉션 채널 — 기관 IIIF(Presentation 3)를 수집기가 직접 넘김. 옛 출력엔 채널 없음"
+  },
+  {
+   "id": "wellcome-true-zero",
+   "tool": "cross_search",
+   "args": {
+    "query": "zqxjvwkpq",
+    "sources": "wellcome",
+    "max_per_source": 2
+   },
+   "must": [
+    "wellcome:0"
+   ],
+   "must_not": [
+    "판독 불가"
+   ],
+   "level": "warn",
+   "note": "v3.99 Wellcome 0건 = totalResults 0 실측"
   }
  ]
 }
