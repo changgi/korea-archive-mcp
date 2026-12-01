@@ -1,10 +1,136 @@
 {
-"updated": "2026-12-01T04:43:08Z",
+"updated": "2026-12-01T05:49:32Z",
 "watched": 1035,
-"changed_records": 324,
+"changed_records": 328,
 "suspected_source_changes": 0,
 "note": "지문 = 원 기관 응답(우리 판독기 정규형, 판독 시각 등 변동 항목 제외)의 SHA-256-16. pv = 판독기(route.js·lib) 지문. 이력은 지우지 않는다.",
 "changes": [
+{
+"key": "nara:NAID 22344",
+"title": "Withdrawal of 1st Marine, Hamhung, Korea ; Withdrawal of 1st Marines, Hagaru-re to Hamhung, North Korea, withdrawal from Chosin Reservoir Area",
+"url": "https://catalog.archives.gov/id/22344",
+"history": [
+{
+"at": "2026-11-24",
+"h": "6d147c7d75a6f189",
+"pv": "5a97e7d08483",
+"kind": "첫 지문"
+},
+{
+"at": "2026-11-26",
+"h": "39c60974a1e09349",
+"pv": "ea6e76c6334f",
+"kind": "판독기 변경 동반"
+},
+{
+"at": "2026-12-01",
+"h": "8534c46157cade2d",
+"pv": "7e150af81f46",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 22345",
+"title": "WITHDRAWAL FIRST MARINES, 1ST MARINE DIV. FROM CHOSIN RESERVOIR AREA, KOTO-RI, KOREA",
+"url": "https://catalog.archives.gov/id/22345",
+"history": [
+{
+"at": "2026-11-24",
+"h": "cbcbcbc865db1ca5",
+"pv": "5a97e7d08483",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "570a05f7565f7af0",
+"pv": "7e150af81f46",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 23203",
+"title": "REMNANTS OF THE 5TH AND 7TH REGIMENTS OF THE FIRST MARINE DIVISION ABOARD TRANSPORTS, AFTER FIGHTING THEIR WAY FROM CHOSIN RESERVOIR",
+"url": "https://catalog.archives.gov/id/23203",
+"history": [
+{
+"at": "2026-11-24",
+"h": "50327b48b4cf8965",
+"pv": "5a97e7d08483",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "3a981fc2a41f7433",
+"pv": "7e150af81f46",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 23204",
+"title": "EVACUATION",
+"url": "https://catalog.archives.gov/id/23204",
+"history": [
+{
+"at": "2026-11-24",
+"h": "b3680d72715a27cf",
+"pv": "5a97e7d08483",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "2b85b152413526d6",
+"pv": "7e150af81f46",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 24033",
+"title": "MARINE RETREAT IN KOREA",
+"url": "https://catalog.archives.gov/id/24033",
+"history": [
+{
+"at": "2026-11-24",
+"h": "819ad5a936a2619b",
+"pv": "5a97e7d08483",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "65b7bc3a9268be8f",
+"pv": "7e150af81f46",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 22397",
+"title": "EVACUATION, HUNGNAM, KOREA",
+"url": "https://catalog.archives.gov/id/22397",
+"history": [
+{
+"at": "2026-11-24",
+"h": "b67b850941e3ad79",
+"pv": "5a97e7d08483",
+"kind": "첫 지문"
+},
+{
+"at": "2026-11-26",
+"h": "edf992abb212e2a4",
+"pv": "ea6e76c6334f",
+"kind": "판독기 변경 동반"
+},
+{
+"at": "2026-12-01",
+"h": "0039e406ea805d59",
+"pv": "7e150af81f46",
+"kind": "판독기 변경 동반"
+}
+]
+},
 {
 "key": "ktv:29584",
 "title": "[1954호] 4.19 33주년 기념 행사",
@@ -3463,25 +3589,6 @@
 ]
 },
 {
-"key": "nara:NAID 22344",
-"title": "Withdrawal of 1st Marine, Hamhung, Korea ; Withdrawal of 1st Marines, Hagaru-re to Hamhung, North Korea, withdrawal from Chosin Reservoir Area",
-"url": "https://catalog.archives.gov/id/22344",
-"history": [
-{
-"at": "2026-11-24",
-"h": "6d147c7d75a6f189",
-"pv": "5a97e7d08483",
-"kind": "첫 지문"
-},
-{
-"at": "2026-11-26",
-"h": "39c60974a1e09349",
-"pv": "ea6e76c6334f",
-"kind": "판독기 변경 동반"
-}
-]
-},
-{
 "key": "nara:NAID 22348",
 "title": "B-26 BOMB MISSION, KOREA",
 "url": "https://catalog.archives.gov/id/22348",
@@ -3533,25 +3640,6 @@
 {
 "at": "2026-11-26",
 "h": "39a1d005dba1e89d",
-"pv": "ea6e76c6334f",
-"kind": "판독기 변경 동반"
-}
-]
-},
-{
-"key": "nara:NAID 22397",
-"title": "EVACUATION, HUNGNAM, KOREA",
-"url": "https://catalog.archives.gov/id/22397",
-"history": [
-{
-"at": "2026-11-24",
-"h": "b67b850941e3ad79",
-"pv": "5a97e7d08483",
-"kind": "첫 지문"
-},
-{
-"at": "2026-11-26",
-"h": "edf992abb212e2a4",
 "pv": "ea6e76c6334f",
 "kind": "판독기 변경 동반"
 }
