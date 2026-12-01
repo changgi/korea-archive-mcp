@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-01T03:35:23Z",
+"updated": "2026-12-01T03:39:42Z",
 "watched": 1022,
-"changed_records": 243,
+"changed_records": 247,
 "suspected_source_changes": 0,
 "note": "지문 = 원 기관 응답(우리 판독기 정규형, 판독 시각 등 변동 항목 제외)의 SHA-256-16. pv = 판독기(route.js·lib) 지문. 이력은 지우지 않는다.",
 "changes": [
@@ -675,6 +675,132 @@
 {
 "at": "2026-12-01",
 "h": "47ab5b05d318428c",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 22021",
+"title": "ARMY 9TH REGT CP, NAKTONG RIVER, KOREA",
+"url": "https://catalog.archives.gov/id/22021",
+"history": [
+{
+"at": "2026-11-24",
+"h": "4377970a4003b0f0",
+"pv": "5e1db1fb9360",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "324c0e0ea2c716d9",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 22101",
+"title": "KOREAN WAR, NAKTONG RIVER",
+"url": "https://catalog.archives.gov/id/22101",
+"history": [
+{
+"at": "2026-11-24",
+"h": "8e7ad5b9b363047c",
+"pv": "5e1db1fb9360",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "4c906a829fdbad34",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 271813600",
+"title": "1st Cavalry Division",
+"url": "https://catalog.archives.gov/id/271813600",
+"history": [
+{
+"at": "2026-11-24",
+"h": "1029f4ed01238045",
+"pv": "5e1db1fb9360",
+"kind": "첫 지문"
+},
+{
+"at": "2026-11-25",
+"h": "d4e3a6febe812287",
+"pv": "5d62ee717cd0",
+"kind": "판독기 변경 동반"
+},
+{
+"at": "2026-12-01",
+"h": "e54631c5f59c7834",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 354633292",
+"title": "Department of State Chronology of Principal Events Relating to the Korean Conflict, August 1950",
+"url": "https://catalog.archives.gov/id/354633292",
+"history": [
+{
+"at": "2026-11-24",
+"h": "c2be1e580289bb46",
+"pv": "5e1db1fb9360",
+"kind": "첫 지문"
+},
+{
+"at": "2026-11-25",
+"h": "c427893ecf996745",
+"pv": "5d62ee717cd0",
+"kind": "판독기 변경 동반"
+},
+{
+"at": "2026-12-01",
+"h": "a48cccac74257164",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 371199942",
+"title": "Korea Bulletin",
+"url": "https://catalog.archives.gov/id/371199942",
+"history": [
+{
+"at": "2026-11-24",
+"h": "c3c46483a4ea98a9",
+"pv": "5e1db1fb9360",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "8f6ee497b683ba26",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 371200057",
+"title": "Korea Bulletin",
+"url": "https://catalog.archives.gov/id/371200057",
+"history": [
+{
+"at": "2026-11-24",
+"h": "ae75dbd1ec81784e",
+"pv": "5e1db1fb9360",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "d965f47a04561385",
 "pv": "5f5c39c57638",
 "kind": "판독기 변경 동반"
 }
@@ -3143,44 +3269,6 @@
 {
 "at": "2026-11-25",
 "h": "804ae60d7af6d58c",
-"pv": "5d62ee717cd0",
-"kind": "판독기 변경 동반"
-}
-]
-},
-{
-"key": "nara:NAID 271813600",
-"title": "1st Cavalry Division",
-"url": "https://catalog.archives.gov/id/271813600",
-"history": [
-{
-"at": "2026-11-24",
-"h": "1029f4ed01238045",
-"pv": "5e1db1fb9360",
-"kind": "첫 지문"
-},
-{
-"at": "2026-11-25",
-"h": "d4e3a6febe812287",
-"pv": "5d62ee717cd0",
-"kind": "판독기 변경 동반"
-}
-]
-},
-{
-"key": "nara:NAID 354633292",
-"title": "Department of State Chronology of Principal Events Relating to the Korean Conflict, August 1950",
-"url": "https://catalog.archives.gov/id/354633292",
-"history": [
-{
-"at": "2026-11-24",
-"h": "c2be1e580289bb46",
-"pv": "5e1db1fb9360",
-"kind": "첫 지문"
-},
-{
-"at": "2026-11-25",
-"h": "c427893ecf996745",
 "pv": "5d62ee717cd0",
 "kind": "판독기 변경 동반"
 }
