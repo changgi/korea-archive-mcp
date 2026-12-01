@@ -2484,6 +2484,42 @@
    ],
    "level": "error",
    "note": "v3.90 원장 현황(stats·quality·verify)"
+  },
+  {
+   "id": "loc-channel",
+   "tool": "cross_search",
+   "args": {
+    "query": "한국전쟁",
+    "sources": "loc",
+    "max_per_source": 3
+   },
+   "must": [
+    "loc:[1-9]",
+    "loc\\.gov/pictures/item/"
+   ],
+   "must_not": [
+    "loc:0[\\],]",
+    "판독 불가"
+   ],
+   "level": "warn",
+   "note": "v3.92 미국 의회도서관 P&P JSON 채널(2026-12-01 실측 Korean War 607건) — 옛 출력엔 LoC 채널 자체가 없음"
+  },
+  {
+   "id": "loc-true-zero",
+   "tool": "cross_search",
+   "args": {
+    "query": "zqxjvwkpq",
+    "sources": "loc",
+    "max_per_source": 2
+   },
+   "must": [
+    "loc:0"
+   ],
+   "must_not": [
+    "판독 불가"
+   ],
+   "level": "warn",
+   "note": "v3.92 LoC 0건 = search.hits 0 실측 — 무의미 질의를 오류로 만들지 않는지"
   }
  ]
 }
