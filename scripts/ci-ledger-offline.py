@@ -198,6 +198,11 @@ try:  # v3.66.1 NARA 포괄 기간 월·일 — 같은 달 범위만 첫 날짜,
     for v_, w_ in (("1950-12-08~1950-12-10", "1950-12-08"), ("1950", "1950"), ("1947~1964", "1947~1964"), ("1950-06-25~1953-07-27", "1950~1953"), ("1951-01-02~1951-11-30", "1951")):
         if _dd(v_) != w_: bad.append(f"포괄 기간 파생 {v_!r} → {_dd(v_)!r}(기대 {w_!r}, v3.66.1)")
 except Exception as ex: bad.append(f"포괄 기간 파생 검사 실패 {ex}")
+try:  # v3.67 서울기록원 일자 '[생산] …' 구분 표지
+    for v_, w_ in (("[생산] 1975-01-09 ~ 1975-01-09", "1975-01-09"), ("[생산] 2004-04-13", "2004-04-13"), ("[생산] ~", ""), ("[생산] 1996-03-01 ~ 1998-12-31", "1996~1998")):
+        r_ = g["date_derived"]({"key": "seoul:1", "meta": [["일자", v_]]})[0]
+        if r_ != w_: bad.append(f"서울기록원 일자 {v_!r} → {r_!r}(기대 {w_!r}, v3.67)")
+except Exception as ex: bad.append(f"서울기록원 일자 검사 실패 {ex}")
 reg = subprocess.run([sys.executable, os.path.join(tmp, "scripts", "records_register.py"), "--verify"], capture_output=True, text=True)
 if reg.returncode not in (0,): bad.append("등록부 검증 실패: " + (reg.stdout + reg.stderr)[-200:])
 if os.environ.get("KEEP"): print("사본:", tmp)
