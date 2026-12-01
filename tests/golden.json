@@ -2690,6 +2690,23 @@
    ],
    "level": "warn",
    "note": "v3.99 Wellcome 0건 = totalResults 0 실측"
+  },
+  {
+   "id": "fail-note-url-intact",
+   "tool": "cross_search",
+   "args": {
+    "query": "Korean War Seoul photograph",
+    "sources": "loc",
+    "max_per_source": 2
+   },
+   "must": [
+    "loc"
+   ],
+   "must_not": [
+    "https?://\\S*…"
+   ],
+   "level": "warn",
+   "note": "v3.99.2 실패 사유의 대체 주소가 110자 자르기로 '%…'처럼 깨지던 결함(dnz·loc 운영 실측) — URL은 끝까지 보존"
   }
  ]
 }
