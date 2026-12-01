@@ -2160,10 +2160,34 @@ const JB_CROSS = `국내외 대조 절차 — 순서를 틀리면 헛수고한�
 미기술 자료를 만나면: 기증이 어려우면 사본수집(공공기록물법 46조 — 국가기록원)·국립중앙도서관 책다모아(02-590-0700). 판단은 기관이 한다, 소장자는 연락만 하면 된다.`;
 
   server.tool('query_bank',
-    'Browse validated discovery keywords (Song 2026). topic: "dict" (기준 사전 — 지명·인물·사건·기관 전거), "coverage:질의" (조회 범위 — 확정 0·조회 실패), "list" for groups, a group id (G-01..G-22, N-01..N-07), "RG" for NARA Record Group cross-map, "TNA" for the 14 strategy layers, "domestic" for the 5 domestic archives, or a domestic key (nedb/archives/nlk/warmemo/seoul) / domestic group id (e.g. NAK-L1). 전략 지식: "walls"=열한 겹의 벽(실패 원인 11층+대응), "identifiers"=식별자 해독(번호 규칙·옆 훑기), "persons"=인명 열쇠(표기 변형·색인 함정), "crosscheck"=국내외 대조 절차, "world"=6개국+ 서고 지도, "cities"=도시명 계보 대조(Keijo·Fusan·1914 경계), "allies"=한국전 참전·지원 22개국 발굴 지도(보유 소스 매핑·부대 고유명 열쇠), "recipes"=주제 유형별 발굴→판독→권리 완주 레시피 6종(인물·전투·조선·일제강점기·도시·이미지 소싱). 검증 쿼리 뱅크+조사 전략.',
+    'Browse validated discovery keywords (Song 2026). topic: "record:키" (원장 기록 맥락 — 계층·같은 기록·날짜 교차·IIIF·인용, 예 record:nara:NAID 22344), "dict" (기준 사전 — 지명·인물·사건·기관 전거), "coverage:질의" (조회 범위 — 확정 0·조회 실패), "list" for groups, a group id (G-01..G-22, N-01..N-07), "RG" for NARA Record Group cross-map, "TNA" for the 14 strategy layers, "domestic" for the 5 domestic archives, or a domestic key (nedb/archives/nlk/warmemo/seoul) / domestic group id (e.g. NAK-L1). 전략 지식: "walls"=열한 겹의 벽(실패 원인 11층+대응), "identifiers"=식별자 해독(번호 규칙·옆 훑기), "persons"=인명 열쇠(표기 변형·색인 함정), "crosscheck"=국내외 대조 절차, "world"=6개국+ 서고 지도, "cities"=도시명 계보 대조(Keijo·Fusan·1914 경계), "allies"=한국전 참전·지원 22개국 발굴 지도(보유 소스 매핑·부대 고유명 열쇠), "recipes"=주제 유형별 발굴→판독→권리 완주 레시피 6종(인물·전투·조선·일제강점기·도시·이미지 소싱). 검증 쿼리 뱅크+조사 전략.',
     { topic: z.string().default('list') },
     async ({ topic }) => {
       const t = topic.trim();
+      const rk = t.match(/^(?:record|기록)\s*:\s*(.+)$/i);
+      if (rk) { // v3.70 원장 기록 맥락 — 계층·같은 기록(다른 소장처)·날짜 교차·IIIF 종류와 봉투 사유·발견 경로·고정성 이력·인용을 웹·모바일에(정본 = Pages r/<sha1(key)[:12]>.json)
+        const raw = rk[1].trim(); const B = 'https://changgi.github.io/korea-archive-mcp/data/';
+        const cands = [...new Set([raw, /^\d+$/.test(raw) ? `nara:NAID ${raw}` : '', /^NAID\s*\d+$/i.test(raw) ? `nara:${raw.replace(/^naid\s*/i, 'NAID ')}` : '',
+          ...(raw.includes(':') ? [] : ['ia:', 'tna:', 'koreanwar:', 'nlk:', 'seoul:'].map((p) => p + raw))].filter(Boolean))];
+        let d = null, key = '';
+        for (const c of cands) { try { d = JSON.parse(await cachedText('qbr:' + c, 3600e3, () => gtext(B + 'r/' + createHash('sha1').update(c).digest('hex').slice(0, 12) + '.json'), '"key"')); key = c; break; } catch { /* 다음 후보 */ } }
+        if (!d) return text(`원장에 '${raw}' 기록이 없습니다(시도한 key: ${cands.join(' · ')}). key 형식 예: nara:NAID 22344 · ia:111-adc-8579 · tna:DO 35/2839 · koreanwar:1990-US-01-PF-A-00046 — 원장 목록: ${B}index.html`);
+        const L = [`원장 기록 [${d.key}] ${String(d.title || '').slice(0, 140)}`];
+        L.push(`· 기관: ${(d.sources || []).join('·')} · 원문: ${d.url || '—'}`);
+        L.push(`· 날짜: ${d.date || (d.date_derived ? `${d.date_derived} [파생 — ${d.date_basis || ''}]` : '미상')}`);
+        L.push(`· 계층: ${d.partOf ? d.partOf + (d.partOf_src ? ` (근거: ${d.partOf_src})` : '') : (d.partOf_derived || '(계열 미상)')}`);
+        if (d.origin_holder) L.push(`· 원 소장처(사본): ${d.origin_holder.institution} — ${d.origin_holder.partOf || ''} (근거: ${String(d.origin_holder.basis || '').slice(0, 120)})`);
+        L.push(`· IIIF: ${d.iiif_kind || '—'}${d.iiif ? ' · ' + d.iiif : ''}${d.envelope_basis ? ` · 이미지 없음 사유 [${d.envelope_basis.type}] ${String(d.envelope_basis.why || '').slice(0, 140)}` : ''}`);
+        L.push(`· 권리: ${String(d.rights || d.rights_view || '미표기').slice(0, 160)}${d.rights_basis ? ` (근거: ${d.rights_basis})` : ''}`);
+        const rel = (d.related || []).slice(0, 12);
+        if (rel.length) L.push(`· 관련 기록 ${(d.related || []).length}건:\n` + rel.map((r) => `  - [${r.type}] ${r.key} — ${String(r.basis || '').slice(0, 90)}`).join('\n'));
+        if (d.date_cross) L.push(`· 날짜 교차 확인: ${d.date_cross.verdict} — 이 기록 ${d.date_cross.mine}(${d.date_cross.mine_basis}) · ` + d.date_cross.others.map((o) => `${o.inst} ${o.date}${o.agree ? '✓' : '✗'}`).join(' · '));
+        L.push(`· 발견: ${d.found_via || d.found_by_derived || (d.tools || []).join(', ') || '—'} · 최초 ${String(d.first_seen || '').slice(0, 10)} · 최근 ${String(d.last_seen || '').slice(0, 10)}`);
+        if ((d.fixity || []).length) L.push(`· 원문 고정성(지문 이력 ${d.fixity.length}회): ` + d.fixity.slice(-3).map((f) => `${f.at} ${f.h} ${f.kind}`).join(' · '));
+        if (d.cite && d.cite.ko) L.push(`· 인용: ${String(d.cite.ko).slice(0, 400)}`);
+        L.push(`· 기록 페이지: ${d.page || B + 'r/' + createHash('sha1').update(key).digest('hex').slice(0, 12) + '.html'}`);
+        return text(L.join('\n'));
+      }
       if (/^(dict|사전|기준)$/i.test(t)) { // v3.26 기준 사전(지명·인물·사건·기관 전거) — 원장 실측으로 쌓은 연결 기준을 웹·모바일에도(정본 = Pages JSON)
         try {
           const B = 'https://changgi.github.io/korea-archive-mcp/data/';
