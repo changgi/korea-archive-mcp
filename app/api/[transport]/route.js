@@ -1203,7 +1203,7 @@ const COLLECT = {
     const d = await jget(`https://www.loc.gov/pictures/search/?q=${encodeURIComponent(en)}&fo=json&c=${Math.min(n, 20)}`, { 'User-Agent': UA });
     const out = (d.results || []).slice(0, n).map((r) => ({ title: norm(r.title || '').slice(0, 160), date: String(r.created_published_date || '').replace(/\.$/, '').trim(), id: r.pk ? `LC ${r.pk}` : '',
       ...(r.call_number ? { series: norm(String(r.call_number).replace(/\s*\[(item|P&P)\]\s*/g, ' ')).slice(0, 100) } : {}),
-      url: (r.links && r.links.item) || '', ...((r.image && r.image.full) ? { media: r.image.full } : {}) }));
+      url: (r.links && r.links.item) || '', ...((r.image && r.image.full && !/notdigitized/.test(r.image.full)) ? { media: r.image.full } : { note: '미디지털화(기관 표시) — 원본은 LoC 열람실' }) })); // 자리표시 이미지(500x500_notdigitized.png)는 매체가 아님 — 2026-12-01 실측
     return countZero(out, d.search && d.search.hits === 0, 'LoC P&P');
   },
   nlna: async (q, n) => { // 네덜란드 국립문서보관소 — 공개 JSON API 실측(2026-11-20, Playwright 역추적). 주한 대사관 문서군 등
