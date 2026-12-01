@@ -2136,7 +2136,23 @@ def ea_preview_pass(led, today, budget=8):
             o["ea_prev"] = {"status": "ok", "pages": len(pages), "total": tot}; o.pop("ea_prev_fail", None); made += 1
             if o.get("iiif_v"): o["iiif_v"] = 0  # 브리지 재판독
         except Exception as ex:
-            o["ea_prev_fail"] = today; print(f"전자사료관 파생본 실패 {o['key']}: {str(ex)[:80]}")
+            got = None
+            if Image is not None:  # v4.0.6 러너 직접 조회가 빈 응답이면 — 운영 브리지(서울 리전)의 원본 JPEG 쪽 이미지(/iiif/ea/{id}/p/{n}.jpg)에서 앞 6쪽 축소본
+                try:
+                    import io as _io
+                    pages = []
+                    for n_ in range(1, EA_PREV_PAGES + 1):
+                        try: raw_ = urllib.request.urlopen(urllib.request.Request(f"{ORIGIN}/iiif/ea/{urllib.parse.quote(cid)}/p/{n_}.jpg", headers={"User-Agent": UA}), timeout=60).read()
+                        except Exception: break
+                        im = Image.open(_io.BytesIO(raw_)); im = im.convert("RGB") if im.mode not in ("RGB", "L") else im; im.thumbnail((1600, 1600))
+                        fn_ = f"{cid}-{n_}.jpg"; im.save(os.path.join(pd, fn_), "JPEG", quality=82); pages.append({"f": "eaprev/" + fn_, "px": list(im.size)})
+                    if pages:
+                        ix["items"][cid] = {"total": None, "pages": pages, "made": today, "via": f"{ORIGIN}/iiif/ea/{cid}/p/N.jpg",
+                                            "how": f"브리지 원본 JPEG(기관 PDF 속 이미지 그대로) {len(pages)}쪽 → 긴 변 1600px JPEG q82(화면용 파생본 — 원본 아님)"}
+                        o["ea_prev"] = {"status": "ok", "pages": len(pages), "via": "bridge"}; o.pop("ea_prev_fail", None); made += 1; got = True
+                        if o.get("iiif_v"): o["iiif_v"] = 0
+                except Exception: got = None
+            if not got: o["ea_prev_fail"] = today; print(f"전자사료관 파생본 실패 {o['key']}: {str(ex)[:80]}")
     json.dump(ix, open(ip, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     return made, len(ix["items"])
 
