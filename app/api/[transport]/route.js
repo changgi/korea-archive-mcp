@@ -1856,6 +1856,18 @@ async function ledgerRecord(raw) {
 // v3.72 기관 상세 조회 실패 꼬리 — 원장 축적본이 있으면 '최근 확인 날짜 · 기관 원문 아님 · 인용 전 재확인'과 함께
 async function ledgerTail(key) { if (!key) return ''; const r = await ledgerRecord(key).catch(() => ({ d: null }));
   return r.d ? `\n\n▼ 원장 축적본(최근 확인 ${String(r.d.last_seen || '').slice(0, 10)} · 기관 원문 아님 — 지금 기관 조회 실패로 이전 판독을 보여 줌, 인용 전 기관 원문 재확인):\n` + ledgerRecText(r.d, r.key) : `\n(원장에 ${key} 축적본 없음)`; }
+// v3.81 단독 검색 도구 결과에도 원장 맥락 — 응답의 '- [식별자] …' 줄 아래 '↳ 원장: …'(ctx.json, 최대 8줄, 2s 상한). key = 기관 접두 + 식별자
+async function textCtx(src, s) {
+  try {
+    const CTX = await Promise.race([cachedText('qb:ctx', 3600e3, () => gtext(LEDGER_B + 'ctx.json'), '"r"').then((t) => JSON.parse(t).r), sleep(2000).then(() => null)]);
+    if (!CTX) return text(s);
+    let n = 0;
+    const out = String(s).split('\n').flatMap((ln) => { const m = ln.match(/^- \[([^\]]{2,80})\]/); if (!m || n >= 8) return [ln];
+      const k = `${src}:${m[1]}`; const c = CTX[k]; if (!c || (!c[0] && c[2] < 0)) return [ln]; n++;
+      return [ln, `  ↳ 원장: ${c[0] ? `같은 기록 ${c[0]}곳(다른 소장처)` : ''}${c[0] && c[2] >= 0 ? ' · ' : ''}${c[2] === 1 ? '날짜 교차 일치' : c[2] === 0 ? '날짜 교차 불일치(소장처 표기 다름)' : ''} · 관련 ${c[1]}건 — query_bank(topic='record:${k}')`]; });
+    return text(out.join('\n'));
+  } catch { return text(s); }
+}
 function ledgerRecText(d, key) {
         const L = [`원장 기록 [${d.key}] ${String(d.title || '').slice(0, 140)}`];
         L.push(`· 기관: ${(d.sources || []).join('·')} · 원문: ${d.url || '—'}`);
@@ -1981,7 +1993,7 @@ const handler = createMcpHandler((server) => {
         for (const r of (x.value.records || [])) if (!seenR.has(r.id) && recs.length < max_results + Math.ceil(max_results / 2)) { seenR.add(r.id); recs.push({ ...r, _v: vs[i + 1] }); } });
       const tags = [year_from || year_to ? `연대 ${year_from || ''}~${year_to || ''}` : '', page > 1 ? `p.${page}` : ''].filter(Boolean);
       const hint = (year_from || year_to) && !recs.length ? '\n※ 연대 필터는 연대 미상(Date unknown) 기록을 제외합니다 — 무필터로 재시도해 비교하십시오.' : '';
-      return text(`TNA '${query}'${en ? ` → 영문 자동 변환 '${eff}'` : ''}${tags.length ? ` [${tags.join(' · ')}]` : ''} — total ${d.count ?? '?'}:\n` + (recs.map((r) => tnaLine(r) + (r._v ? ` ⟨변형 '${r._v}'⟩` : '')).join('\n') || '(0 results)') + hint
+      return textCtx('tna', `TNA '${query}'${en ? ` → 영문 자동 변환 '${eff}'` : ''}${tags.length ? ` [${tags.join(' · ')}]` : ''} — total ${d.count ?? '?'}:\n` + (recs.map((r) => tnaLine(r) + (r._v ? ` ⟨변형 '${r._v}'⟩` : '')).join('\n') || '(0 results)') + hint
         + (recs[0] && recs[0].id ? `\n※ 계층·IIIF(v2.1): 기록마다 https://korea-archive-mcp.vercel.app/iiif/tna/<C-id>/manifest.json(실제 계보 부서›시리즈›피스) · 상위·하위는 /collection.json — 예: ${tnaUrls(recs[0].id).manifest} · 시리즈 펼쳐 보기: ${tnaUrls(recs[0].parentId || recs[0].id).collection}` : '')
         + (vinfo.length ? `\n※ 표기 변형 병행(TNA는 단어 그대로 전부 일치): ${vinfo.join(' · ')} — ⟨변형⟩ 표시 행이 원 질의에서 빠졌던 기록. 더 보려면 그 변형으로 재검색.` : ''));
     });
@@ -2057,7 +2069,7 @@ const handler = createMcpHandler((server) => {
       });
       const total = typeof hits.total === 'object' ? hits.total.value : hits.total;
       const rline = record_group ? (() => { const r = judgeRights(`RG ${record_group}`, '', 'NARA'); return `\n권리 초판정(RG ${record_group}): ${r[0]} — ${r[1]}\n※ 건별 실확인: judge_rights(naid=<NAID>) — 카탈로그 Use Restriction 실조회로 A/C 확정`; })() : '';
-      return text(`NARA '${query}'${en ? ` → 영문 자동 변환 '${eff}'` : ''}${record_group ? ` (RG ${record_group})` : ''} — total ${total}:\n` + (rows.join('\n') || '(0 results)') + rline + preWarHint(eff || query));
+      return textCtx('nara', `NARA '${query}'${en ? ` → 영문 자동 변환 '${eff}'` : ''}${record_group ? ` (RG ${record_group})` : ''} — total ${total}:\n` + (rows.join('\n') || '(0 results)') + rline + preWarHint(eff || query));
     });
 
   server.tool('ia_search',
@@ -3481,7 +3493,7 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
         } else {
           out += '\n※ OpenAPI(공식 메타·KOGL 권리정보 채널)는 토큰 승인 후 KOREANWAR_API_TOKEN 설정 시 자동 병행 활성 (현재 신청·승인 대기 상태여도 이 검색은 정상 동작).';
         }
-        return text(out + `\n협약기관 — 출처 표기 필수: KOREAN WAR ARCHIVES 6·25전쟁 아카이브센터(전쟁기념관재단). 건별 메타·인접 채굴: koreanwar_item.`
+        return textCtx('koreanwar', out + `\n협약기관 — 출처 표기 필수: KOREAN WAR ARCHIVES 6·25전쟁 아카이브센터(전쟁기념관재단). 건별 메타·인접 채굴: koreanwar_item.`
           + `\n도서자료 포함 전체·상세검색폼(계층 depth·자료유형·입수처 등 추가 필터는 브라우저에서): ${KW_BASE}/search.do?detailYn=Y&keyword=${encodeURIComponent(query)}`);
       } catch (e) { return text(agentBrowse('6·25전쟁 아카이브센터', query, `${KW_BASE}/search.do?keyword=${encodeURIComponent(query)}`, `자동조회 실패(${e.message})`)); }
     });
