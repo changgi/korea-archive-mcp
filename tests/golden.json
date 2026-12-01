@@ -2520,6 +2520,24 @@
    ],
    "level": "warn",
    "note": "v3.92 LoC 0건 = search.hits 0 실측 — 무의미 질의를 오류로 만들지 않는지"
+  },
+  {
+   "id": "loc-iiif-bridge",
+   "tool": "cross_search",
+   "args": {
+    "query": "Korean War Seoul",
+    "sources": "loc",
+    "max_per_source": 3,
+    "format": "manifest"
+   },
+   "must": [
+    "\"iiif\":\"https://korea-archive-mcp\\.vercel\\.app/iiif/loc/\\d{8,12}/manifest\\.json\""
+   ],
+   "must_not": [
+    "500x500_notdigitized"
+   ],
+   "level": "warn",
+   "note": "v3.93 LoC P&P 기록 → IIIF 브리지(기관 tile.loc.gov 이미지 서비스 연결). 옛 출력은 LoC 기록에 IIIF 없음 + 미디지털화 자리표시 이미지를 매체로 표시"
   }
  ]
 }

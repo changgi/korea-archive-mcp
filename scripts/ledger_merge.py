@@ -40,6 +40,7 @@ def iiif_for(u, i=""):  # Node iiifFor 패리티 — 원 기관 IIIF·우리 브
              (r"discovery\.nationalarchives\.gov\.uk/details/r/([A-Za-z0-9]{2,20})", lambda m: f"{O}/iiif/tna/{m[1]}/manifest.json"),
              (r"much\.go\.kr/.*idnbr=([A-Z]{2}[\w-]+)", lambda m: f"{O}/iiif/much/{m[1]}/manifest.json"),
              (r"awm\.gov\.au/collection/(C\d+)", lambda m: f"{O}/iiif/awm/{m[1]}/manifest.json"),
+             (r"loc\.gov/pictures/item/(\d{8,12})/", lambda m: f"{O}/iiif/loc/{m[1]}/manifest.json"),  # v3.93
              (r"portal\.nrich\.go\.kr/kor/(overseasSearchView|ksmUsrView|portraitNdUsrView|buddhaNdUsrView)\.do\S*?(?:mseq|ksm_idx|portrait_idx|buddha_idx)=(\d+)",
               lambda m: f"{O}/iiif/nrich/{ {'overseasSearchView': 'ov', 'ksmUsrView': 'ksm', 'portraitNdUsrView': 'portrait', 'buddhaNdUsrView': 'gwaebul'}[m[1]] }-{m[2]}/manifest.json"),
              (r"commons\.wikimedia\.org/wiki/(File(?:%3A|:)[^?#]+)", lambda m: f"{O}/iiif/commons/{urllib.parse.quote(urllib.parse.unquote(m[1]).replace('_', ' '), safe='')}/manifest.json"),
@@ -125,7 +126,7 @@ DEEP = {"i815": ("nedb_search", lambda o: o.get("url") and {"mode": "i815", "que
 DEEP["nedb"] = ("nedb_search", lambda o: re.match(r"^[a-z]{2,5}_[0-9a-z_]+$", o["key"].split(":", 1)[1]) and {"mode": "item", "query": o["key"].split(":", 1)[1]})  # v2.61 한국사DB 기록(levelId) — 시대별 경로 판독
 DEEP["nlk"] = ("nlk_search", lambda o: o.get("id") and o.get("title") and {"query": re.sub(r"\s*[:;\[].*$", "", o["title"])[:60] or o["title"][:60], "max_results": 20})  # v2.72 국립중앙도서관 — 같은 기록 번호 줄만(nlk_own)
 DEEP["kyudb"] = ("nedb_search", lambda o: re.match(r"^[^\x00-\x7f]{1,4}[0-9][0-9.\-]*$", str(o.get("id") or "")) and {"mode": "kyujanggak", "query": o["id"]})  # v2.55 규장각 해제(기관 해설문) — 같은 청구기호 행만 쓴다
-IIIF_V = {"koreanwar": 2, "ktv": 2, "seoul": 2, "awm": 2, "commons": 3, "europeana": 2, "heritage": 2, "much": 2, "nrich": 2, "nara": 6, "tna": 2, "ia": 2, "ndl": 2, "gallery": 2}  # v2.76 권리/출처 표기 분리로 IIIF 기록 전부 재판독  # commons 2 = 범주(Commons, 숨김 제외)  # v2.63 우리 IIIF 브리지 판 — awm 2 = 기관 상세 표 전부(자료 유형·매체 형태·제작자·제작지·분쟁)와 본문 설명
+IIIF_V = {"loc": 1, "koreanwar": 2, "ktv": 2, "seoul": 2, "awm": 2, "commons": 3, "europeana": 2, "heritage": 2, "much": 2, "nrich": 2, "nara": 6, "tna": 2, "ia": 2, "ndl": 2, "gallery": 2}  # v2.76 권리/출처 표기 분리로 IIIF 기록 전부 재판독  # commons 2 = 범주(Commons, 숨김 제외)  # v2.63 우리 IIIF 브리지 판 — awm 2 = 기관 상세 표 전부(자료 유형·매체 형태·제작자·제작지·분쟁)와 본문 설명
 DEEP_V = {"oldnews": 2, "seoul": 2, "aks": 2, "jsg": 4, "nedb": 5, "un": 2}  # nedb 5 = 실패 응답으로 비워진 메타 복구(v2.69.3)  # nedb 4 = 기술 항목 줄 판별 엄격화(v2.69.2)  # nedb 3 = 법전 조문 판독 교정(v2.69.1 — 검색창 문구 오인)  # un 2 = 기관 MARC XML(제목·문서기호·유형·날짜·의제)  # v2.61.1 nedb 2 = 표 없는 기록(삼국사기)·원문 이미지만(신문) 판독  # v2.56 jsg 2 = 장서각 개체 태깅·인물 전거(UCI)  # v2.32 판독기 판 — 판이 오르면 이미 보강된 기록도 한 번 다시 판독(서울기록원: 기관 계층·생산자·보존이력 추가)
 _sid = [None]
 
@@ -326,7 +327,7 @@ SRC_NAME = {"nara": "미국 국립기록관리청 NARA", "tna": "영국 국립�
             "europeana": "Europeana", "gallica": "Gallica(BnF)", "un": "UN 디지털도서관", "awm": "호주 전쟁기념관", "commons": "위키미디어 공용", "gallery": "KOREA ARCHIVE IIIF 갤러리",
             "kyudb": "규장각", "jsg": "장서각", "nlk": "국립중앙도서관", "nedb": "한국사DB", "oldnews": "대한민국신문아카이브", "i815": "독립기념관", "gonghun": "공훈전자사료관",
             "indy": "독립운동판결문", "koreanwar": "6·25전쟁 아카이브센터", "earchive": "국편 전자사료관", "ktv": "KTV", "seoul": "서울기록원", "okchf": "국외소재문화유산재단", "nrich": "국립문화유산연구원",
-            "much": "대한민국역사박물관", "heritage": "국가유산청", "aks": "한국고문서자료관", "nlna": "네덜란드 국립기록관", "dnz": "DigitalNZ", "nzarch": "뉴질랜드 기록원"}
+            "much": "대한민국역사박물관", "heritage": "국가유산청", "aks": "한국고문서자료관", "nlna": "네덜란드 국립기록관", "dnz": "DigitalNZ", "nzarch": "뉴질랜드 기록원", "loc": "미국 의회도서관(P&P)"}
 
 def tree_path(o):
     """계층 경로 = 기관 › partOf 단계들(앞 단계가 기관명과 같으면 접음). 계층이 없으면 '(계열 미상)'을 명시."""
@@ -1100,6 +1101,7 @@ def iiif_kind(o):
 # v3.9.2 기록 봉투 사유 — '이미지 없음'이 왜인지(권리·기술·매체·미구축)를 기준 정보로 축적. 근거는 source_profile 간이 프로파일·MAINTAINING 실측.
 #   '미구축'은 다음 개선 대상(기관 IIIF·공개 이미지 경로를 아직 확인하지 못함) — 부재 단정이 아니다.
 ENVELOPE_WHY = {
+    "loc": ("매체", "LoC P&P 미디지털화 기록(카탈로그 자리표시 이미지 · 기관 IIIF 이미지 서비스 info.json 없음) — 원본은 LoC 열람실"),  # v3.93
     "okchf": ("권리", "재단·소장처 이용조건 — 허가 전 링크만(이미지 게재 협의 대상)"),
     "i815": ("권리", "공공누리 표시 없는 원문 이미지는 독립기념관 사전 협의 대상"),
     "jsg": ("권리", "장서각 이미지 게재는 공문 신청·허가 대상"),
@@ -2511,13 +2513,13 @@ def rights_view(o):
 
 # v3.41 기관별 '확정 0' 시행 시각(main 머지 + 배포 여유 3분, UTC) — 이 시각 이후의 cross_search '0'만 기관이 0건을 명시한 확정 0.
 # 그 전, 또는 아직 감사하지 않은 기관의 '0'은 오류도 0으로 보고될 수 있었으므로 zero_legacy(부재 근거로 쓰지 않음). 새 기관을 감사하면 여기에 더한다.
-_ZS = {"v3.32": "2026-11-25T11:27:00Z", "v3.33": "2026-11-25T11:39:00Z", "v3.34": "2026-11-25T11:53:00Z", "v3.35": "2026-11-25T12:03:00Z",
+_ZS = {"v3.92": "2026-12-01T13:52:00Z", "v3.32": "2026-11-25T11:27:00Z", "v3.33": "2026-11-25T11:39:00Z", "v3.34": "2026-11-25T11:53:00Z", "v3.35": "2026-11-25T12:03:00Z",
        "v3.36": "2026-11-25T12:22:00Z", "v3.37": "2026-11-25T12:34:00Z", "v3.38": "2026-11-25T12:50:00Z", "v3.42": "2026-11-25T14:50:00Z", "v3.43": "2026-11-25T15:15:00Z", "v3.45": "2026-11-25T14:43:00Z"}  # v3.45 heritage — 운영 배포 READY 14:40:22Z(실측) + 여유  # v3.42는 머지 전 기입 — 배포보다 늦게(보수적)
 COVERAGE_STRICT = {**{k: _ZS["v3.32"] for k in ("archives",)}, **{k: _ZS["v3.33"] for k in ("nara", "nlk", "nedb", "kyudb", "earchive")},
                    **{k: _ZS["v3.34"] for k in ("koreanwar", "okchf", "nrich")}, **{k: _ZS["v3.35"] for k in ("much", "i815")},
                    **{k: _ZS["v3.36"] for k in ("un", "indy", "jsg", "gonghun", "jacar", "seoul")}, **{k: _ZS["v3.37"] for k in ("ktv", "awm")},
                    **{k: _ZS["v3.38"] for k in ("tna", "ia", "europeana", "oldnews", "dnz", "commons", "nlna")},
-                   **{k: _ZS["v3.42"] for k in ("ndl", "nzarch")}, "gallica": _ZS["v3.43"], "heritage": _ZS["v3.45"]}
+                   **{k: _ZS["v3.42"] for k in ("ndl", "nzarch")}, "gallica": _ZS["v3.43"], "heritage": _ZS["v3.45"], "loc": _ZS["v3.92"]}
 
 
 def build_coverage():
