@@ -3039,6 +3039,15 @@ def main():
     ndp = date_from_same(recs)  # v2.84 날짜 없는 기록 ← 같은 기록의 다른 소장처 날짜([파생]·근거)
     if ndp: print(f"같은 기록의 다른 소장처 날짜로 연대 파생 {ndp}건")
     relations_page([o for o in recs if o.get("entry_type", "기록") == "기록"])  # v2.86 날짜 파생·교차 확인 뒤에
+    ctx = {}  # v3.80 기록별 맥락 요약 색인 — cross_search가 결과 줄에 '원장: 같은 기록 N곳·날짜 교차'를 붙이도록(파일 하나, 1h 캐시)
+    for o in recs:
+        if o.get("entry_type", "기록") != "기록": continue
+        rl = REL.get(o["key"], []); same = sum(1 for t, _, _ in rl if t == "같은 기록(다른 소장처)")
+        dc = (o.get("date_cross") or {}).get("verdict"); cx = 1 if dc == "일치" else (0 if dc else -1)
+        if same or rl or cx >= 0: ctx[o["key"]] = [same, len(rl), cx]
+    json.dump({"updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "note": "key → [같은 기록(다른 소장처) 수, 관련 기록 수, 날짜 교차(1 일치·0 불일치·-1 없음)] — 원장 파생, 상세는 r/<sha1(key)[:12]>.json", "r": ctx},
+              open(os.path.join(D, "ctx.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"맥락 요약 색인 {len(ctx)}건 — ctx.json")
     with open(lp, "w", encoding="utf-8") as f:
         for o in recs: f.write(json.dumps(o, ensure_ascii=False, separators=(",", ":")) + "\n")
     cols = ["key", "entry_type", "found_by_basis", "summary_composed", "rights_view", "rights_basis", "fixity", "defect_note", "link_note", "sources", "title", "date", "date_derived", "date_basis", "id", "url", "partOf", "partOf_derived", "media", "sameAs", "iiif", "iiif_status", "iiif_built", "iiif_kind", "found_by", "found_by_derived", "first_seen", "last_seen", "seen", "seen_7d", "seen_30d", "days_total", "formats", "tools", "max_cross", "trend", "rank", "score", "summary", "summary_basis", "rights", "attribution", "thumb", "meta", "meta_basis", "authority", "key_aliases", "merge_note", "recovered", "harvested", "meta_restored", "found_via", "drilled_from", "date_cross", "date_moved", "iiif_same", "tool_notes", "same_day"]
