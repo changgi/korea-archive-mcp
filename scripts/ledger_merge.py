@@ -1585,6 +1585,8 @@ def _loc_ids(o):
     for k, v in (o.get("meta") or []):
         if k in ("로컬 식별자", "NAID", "identifier", "식별자"): out.add(str(v).strip().lower())
     if o["key"].startswith("nara:NAID "): out.add("naid " + o["key"].split(" ", 1)[1].lower())
+    nj = re.search(r"\(NAJ (\d+)\)$", o["key"]) if o["key"].startswith("naj:") else None  # v3.98 국립공문서관 번호
+    if nj: out.add("naj " + nj[1])
     return {x for x in out if x}
 
 ISO_D = re.compile(r"^(1[0-9]\d\d|20\d\d)(-(0[1-9]|1[0-2]))?(-([0-3]\d))?$")
@@ -1965,6 +1967,10 @@ def same_targets(o):
     if m: out.append(("naid", m[1], f"기관 sameAs 표기 '{sa}'"))
     m = re.match(r"^ia:(\S+)$", sa)
     if m: out.append(("ia", m[1], f"기관 sameAs 표기 '{sa}'"))
+    if o["key"].startswith("jacar:A"):  # v3.98 JACAR A참조코드 = 国立公文書館 소장 — 기관 목록(JACAR→국립공문서관 /img/번호)이 잇는 같은 기록
+        for k, v in (o.get("meta") or []):
+            mm = re.search(r"国立公文書館 (\d{3,9}) · JACAR A\d{11}", str(v)) if k == "기관 식별자" else None
+            if mm: out.append(("naj", mm[1], "JACAR 목록의 国立公文書館 디지털아카이브 링크(/img/번호) — IIIF 브리지 판독"))
     if not o["key"].startswith("nara:"):
         for k, v in (o.get("meta") or []):
             mm = NARA_LINK.search(str(v)) if k in ("입수처 링크", "source", "description") else None
@@ -1973,7 +1979,7 @@ def same_targets(o):
         if mm: out.append(("naid", mm[1], "IA 기술(description)의 NARA 카탈로그 링크"))
     seen = set(); return [t for t in out if not (t[:2] in seen or seen.add(t[:2]))]
 
-TARGET_INST = {"kw": "koreanwar:", "nara_local": "nara:", "naid": "nara:", "ia": "ia:"}  # 상대 기록의 소장처 — IA 식별자가 NARA 로컬 식별자와 같아 자기 자신에 걸리지 않게
+TARGET_INST = {"kw": "koreanwar:", "nara_local": "nara:", "naid": "nara:", "ia": "ia:", "naj": "naj:"}  # 상대 기록의 소장처 — IA 식별자가 NARA 로컬 식별자와 같아 자기 자신에 걸리지 않게
 
 def gallery_targets(o):
     """v3.7.4 갤러리 카드의 '원 기록' 표기(NAID·archive.org 식별자) — 카드는 여러 기록을 엮은 이야기 카드라 '같은 기록'이 아니라 '갤러리 재게시(원본 포함)'
@@ -1986,7 +1992,7 @@ def gallery_targets(o):
     return out
 
 def target_ids(kind, v):
-    return {"kw": {f"koreanwar:{v}".lower(), v.lower()}, "nara_local": {v.lower()}, "naid": {f"naid {v}", f"nara:naid {v}"}, "ia": {f"ia:{v}".lower()}}[kind]
+    return {"kw": {f"koreanwar:{v}".lower(), v.lower()}, "nara_local": {v.lower()}, "naid": {f"naid {v}", f"nara:naid {v}"}, "ia": {f"ia:{v}".lower()}, "naj": {f"naj {v}"}}[kind]
 
 def tiff_prev_name(naid, src):
     """v3.64 TIFF 화면용 파생본 파일명 — NAID + 원본 URL 지문(브리지가 같은 규칙으로 찾는다: 원본과 파생본이 어긋나면 찾지 못해 기록 카드로 남는다)."""
