@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-01T13:38:34Z",
+"updated": "2026-12-01T15:49:49Z",
 "note": "구간 = 연대(4자리 연도·8자리 날짜·연호 연도 明治·大正·昭和·光武·隆熙·檀紀 환산) → 세기 → 왕조·시대명. 근거 순서 date → 제목 → 메타(생산·시대·출판). 세기·시대 구간은 시간축 근사 정렬",
 "timeline": [
 {
@@ -532,13 +532,14 @@
 },
 {
 "decade": "1700년대",
-"records": 2,
+"records": 3,
 "by_source": {
 "aks": 1,
-"tna": 1
+"tna": 1,
+"nedb": 1
 },
 "by_kind": {
-"document": 2
+"document": 3
 },
 "samples": [
 {
@@ -550,9 +551,14 @@
 "title": "RECORDS OF THE ROYAL SUSSEX REGIMENT",
 "url": "https://discovery.nationalarchives.gov.uk/details/r/c8e387ee-6864-480e-a39f-5713b2d71cbc",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/tna/c8e387ee/manifest.json"
+},
+{
+"title": "左議政 李世白이 입시하여 牙兵과 더불어 壯抄軍의 番을 정지하는 문제에 대해 논의함/將領點閱, 嘉善官員",
+"url": "https://db.history.go.kr/id/bb_052r_001_10_0190",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/bZBdS8JQGMe_yuFcqztbKLTL6CN0FzEai5TITNdFRGAxSS1D0M1Jm0yiF2LWTC1Lo-8SHd_O43foZLdd_R-e3_ODh_8RzmB5HSe3NBVvhLCOZUxfbyetYFT9RCP38rtvjesf4HYRNHJw7sxNG2o-GhfqNNebdYaIlarsJQ9WF9Hrp1HRmAxK4NpobD6AayDwTLjLcokVq4j5ffAcqJURu-C7LmK5Ib-dm_cCDc6mnj0dNKZWO4SoXaCWQR9tWmniENb4UzwSPFRVIVEprRAiKiJRiLhMODngJK7rqYwsCJoaiScy-l76MLK9F9lJCwlN-N9KcWtuOrNeC0791RX0lX1H0AzA8BYjezNYJ8sRq7RZ0-VCkguLokJ49--lfR4scGbPPmJ5A7wTBFdlaNxwtPlbpUSkWFiUwkRcE6OyJMlLMXz8Aw/manifest.json"
 }
 ],
-"derived": 1
+"derived": 2
 },
 {
 "decade": "1710년대",
@@ -900,15 +906,16 @@
 },
 {
 "decade": "1850년대",
-"records": 3,
+"records": 4,
 "by_source": {
 "okchf": 1,
 "tna": 1,
-"jsg": 1
+"jsg": 1,
+"nedb": 1
 },
 "by_kind": {
 "graphic": 1,
-"document": 2
+"document": 3
 },
 "samples": [
 {
@@ -925,9 +932,14 @@
 "title": "同治 五 四 年五月 日 / 함경감영계록(咸鏡監營啓錄v3) / K2-3674 / 디지털아카이브(TXT_ARC_AA) [원문텍스트]",
 "url": "https://jsg.aks.ac.kr/dir/view?dataId=JSG_K2-3674",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVsoqTleK1VEqUbJSejqh59mm3QpPdk1ReDp7tsLTnVuAzGdzOhSeTV-qoK_wduqKV5v2vtow4c2MxlebW14vnKvxdNKOl_0Ln89e_Lx9_tOpk98v2V9mrAlU6m2ka2xmbgJkvZ4y5c3yhrctO95MbXmzc8ubuVte7-jRCIkIiXcMco53dNRUiH4ze8LrNTvetva-6VrytmtHrJKOUgrQNUAqE0h5BbvHQ40DipQCRTJKSgqKrfT1gS7XS8wu1ktM1ssu0k_JLNIvy0wtt09JLEn0TLFF1VcA8t7s2S-bVyg8atilgGYlUEEeUAEoKHSUciF2FwKp1xvmvNq0RuF1R8ubBY0gTW_mLQVKJYICy8jAyEzX0EjXwDDE0NDK2MjK1FipFgA/manifest.json"
+},
+{
+"title": "戊午五月初三日",
+"url": "https://db.history.go.kr/id/ks_032_0040_0570",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVspLTUlSitVRKlGyUnrW0fW0t-PJrinP5nQ87Zj7ZEfns-lLlXSUUoByQCoTSGUXxxsYG8UbGJgYxBuYmhsAhUuBwhklJQXFVvr6KUl6GZnFJflFlXrp-XrZRfqZKfpYtBQAtbydOufV1rVvmta4OCk8atil8GbhhjctC8DMVxsageKvJ298vXAuUHUeUDXYmTpKuRCXFAKp1xvmvNq0RuF1R8ubBY0Kb2ZPeDMP5NZEkEeMDIzMdA2NdA0MQwxNrYyMrIzNlGoB/manifest.json"
 }
 ],
-"derived": 1
+"derived": 2
 },
 {
 "decade": "1860년대",
@@ -1131,17 +1143,17 @@
 {
 "title": "韓国併合ニ関スル閣議決定書・其三",
 "url": "https://www.jacar.archives.go.jp/das/meta/A03023677700",
-"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVspKTE4sUorVUSpRslJ6OX_y09l7n-zd-nRCx-Pm7pfTFj1u2vm4efXLaYtfrN3wbOOup-tmPZu943Hz7qet257s6FTSUUoBans2o-_Zpt3v90x5v2fS051b3u-dhyQyGSgCVJcJVOdoYGxgZGxmbm5uYAAUKgUKZZSUFBRb6euXl5frgZ2il1iUnJFZllqsl56vl1Wgn5JYrJ-bWpKoj6a5AKjZy9HZMUjhUcMuhVdb175etvfV5q2v1-x40zLn1ZYGoJI8oBKI93SUcoFsIFUIpF5vmPNq0xqF1x0tbxY0KryZPeHNvKVAqURQABgZGJnpGhrqGhmHGBhbGRhYGZsr1QIA/manifest.json"
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/naj/A03023677700/manifest.json"
 },
 {
 "title": "韓国京城駐在白耳義国総領事レオン、ヴアンカー叙勲ノ件",
 "url": "https://www.jacar.archives.go.jp/das/meta/A10112616400",
-"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVspKTE4sUorVUSpRslJ6OX_y09l7n-xa83R-38vlE57OWfF85t4XDZuf71sJFH--vf_lghlPdnU_bl7zuGnV4-bNjxsaHzdvedy0CMRuWv24ec_T_plPuzc9bu57snubko5SCtDQZzP6nm3a_X7P5Pd7Zj7duQUomgkUdTQ0MDQ0MjM0MzEwAAqVAoUySkoKiq309cvLy_XAztJLLErOyCxLLdZLz9fLKtBPSSzWz00tSdRH01wA1Ozl6OwYpPCoYZfCq61rXy_b-2rz1tdrdrxpmfNqSwNQSR5QCcSrOkq5QDaQKgRSrzfMebVpjcLrjpY3CxoV3sye8GbeUqBUIigwjAyMzHQNDXWNjEMMjK0MDKyMzZVqAQ/manifest.json"
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/naj/A10112616400/manifest.json"
 },
 {
 "title": "統監秘書官従五位勲六等古谷久綱外一名",
 "url": "https://www.jacar.archives.go.jp/das/meta/A10112642200",
-"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVspKTE4sUorVUSpRslJ6vnXj89mLny-f8Wz2jqfrZjzdN_nJrilP9vY-7d70tHXt87WdT_uXvNiw_cnO1ufbNj5dMu3JjoanE3qVdJRSgJqfzeh7tmn3-z1T3u-Z-HTnFqBoJlDU0dDA0NDIzMTIyMAAKFQKFMooKSkottLXLy8v1wNbr5dYlJyRWZZarJeer5dVoJ-SWKyfm1qSqI-muQCo2cvR2TFI4VHDLoVXW9e-Xrb31eatr9fseNMy59WWBqCSPKASiJd0lHKBbCBVCKReb5jzatMahdcdLW8WNCq8mT3hzbylQKlEkKeNDIzMdA0NdY2MQwyMrQwMrIzNlWoB/manifest.json"
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/naj/A10112642200/manifest.json"
 },
 {
 "title": "안양암 감로도(安養庵 甘露圖) [시도유형문화유산] — 서울 종로구",
@@ -1195,13 +1207,13 @@
 },
 {
 "decade": "1910년대",
-"records": 35,
+"records": 36,
 "by_source": {
 "ndl": 8,
 "indy": 4,
 "okchf": 3,
 "heritage": 1,
-"jacar": 5,
+"jacar": 6,
 "oldnews": 3,
 "i815": 1,
 "jsg": 2,
@@ -1210,7 +1222,7 @@
 "gallery": 1
 },
 "by_kind": {
-"document": 24,
+"document": 25,
 "graphic": 11
 },
 "samples": [
@@ -1244,7 +1256,7 @@
 },
 {
 "decade": "1920년대",
-"records": 14,
+"records": 15,
 "by_source": {
 "nedb": 2,
 "tna": 1,
@@ -1252,10 +1264,11 @@
 "nlna": 1,
 "ndl": 3,
 "i815": 1,
-"dnz": 2
+"dnz": 2,
+"naj": 1
 },
 "by_kind": {
-"document": 14
+"document": 15
 },
 "samples": [
 {
@@ -1316,7 +1329,7 @@
 {
 "title": "제주도지사 공문 및 재오사카오조청년회 공문",
 "url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000000291552",
-"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/TVDLSsNQEP2Vy12nyc2jhQTEhbrQtbgRKSEJTdCamkSliFJLlC4q1V3QWio-uokQYwUVv8Zl7_gPTmwVZ3PmzBkOc-aAhtRYp44ZWK6359ANgUbUoDDsw-0H78UwakE7JZPnF56-Ep71CAxSSO5wCG_jornJIH_kJ_HXZXe2RgVqo4esqxo5QuIhWVxZYkytMr3K2AJjTEZUUNtFzY2iRmhI0uwG0fXCyA-aYs0XNwMpcCw_sCXLjMwtv_aLa56zL9r-fNgMI6e-bM-xn1J0uVwufBtFiE4CowvIE_LZeifTSP9biJ-gncH1GZnm4A8pxuLpGE67aLGNFn9_EWgdKcIOAs_6kzwlvBPD8JjA1TkM7lEyi88pTKmUZLmkqKuyamjM0Cr08Bs/manifest.json"
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/ea/DJE003_09_00C0001_002/manifest.json"
 },
 {
 "title": "アハノハイイロメイガの研究 . ムネアカコメツキモドキの研究 . ダイコンサルハムシの研究 [図書·紙] — 朝鮮総督府農事試験場,江口, 貢,中山, 昌之介,田端, 育男,正木, 十二郎,[江口貢著] . [中山昌之介, 田端育男著] .",
@@ -1333,7 +1346,7 @@
 },
 {
 "decade": "1940년대",
-"records": 61,
+"records": 65,
 "by_source": {
 "nara": 25,
 "archives": 4,
@@ -1345,11 +1358,13 @@
 "koreanwar": 2,
 "oldnews": 11,
 "indy": 1,
-"earchive": 1
+"earchive": 1,
+"naj": 2,
+"jacar": 2
 },
 "by_kind": {
 "graphic": 15,
-"document": 35,
+"document": 39,
 "motion_picture": 11
 },
 "samples": [
@@ -1383,7 +1398,7 @@
 },
 {
 "decade": "1950년대",
-"records": 369,
+"records": 371,
 "by_source": {
 "nara": 69,
 "europeana": 13,
@@ -1404,12 +1419,13 @@
 "jacar": 1,
 "i815": 2,
 "dnz": 7,
-"nedb": 1
+"nedb": 1,
+"wellcome": 2
 },
 "by_kind": {
 "motion_picture": 53,
 "graphic": 90,
-"document": 226
+"document": 228
 },
 "samples": [
 {
@@ -1587,7 +1603,7 @@
 {
 "title": "[제주도정중요시책]",
 "url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000001273580",
-"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkpNLErOyCxLVYrVUSpRslKKfrNgzpvFe173t7xZMPXNkolvZk150z3nzcbWWCUdpRSgAiCVCaRcnJ0MTA3iDY3iDQycDQ1NzYDipUDxjJKSgmIrfX2osXoZmcUl-UWVeun5etlF-kWpyflFKfrJiSWJOfnpMDosM7VcLyXfvriyuCQ11zPF1gAEDI3MjU0tDIDmFgDNfdMx483yiW82zVB41LBL4c22la-3NYKZr7aufdO05m3fjjcb1ryZ0_Jm9oS3s3qAmvKAmuCe01HKhTi9EEi93jDn1aY1Cq87gF5sVABqeDNvKVAqEeR9IwMjM11DQ10j4xBDYysTAysTM6VaAA/manifest.json"
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/ea/DCB050_12_00C1156/manifest.json"
 },
 {
 "title": "Documents On The Struggle For Democracy In Korea",
@@ -1708,7 +1724,7 @@
 },
 {
 "decade": "2000년대",
-"records": 57,
+"records": 59,
 "by_source": {
 "archives": 4,
 "ktv": 6,
@@ -1724,10 +1740,11 @@
 "awm": 1,
 "gallica": 1,
 "seoul": 2,
-"earchive": 3
+"earchive": 3,
+"wellcome": 2
 },
 "by_kind": {
-"document": 34,
+"document": 36,
 "graphic": 23
 },
 "samples": [
@@ -1761,7 +1778,7 @@
 },
 {
 "decade": "2010년대",
-"records": 49,
+"records": 50,
 "by_source": {
 "ia": 10,
 "un": 5,
@@ -1776,10 +1793,11 @@
 "ndl": 1,
 "koreanwar": 3,
 "earchive": 3,
-"gallica": 1
+"gallica": 1,
+"wellcome": 1
 },
 "by_kind": {
-"document": 30,
+"document": 31,
 "graphic": 19
 },
 "samples": [

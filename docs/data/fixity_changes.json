@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-01T13:38:33Z",
-"watched": 1052,
-"changed_records": 334,
+"updated": "2026-12-01T15:49:48Z",
+"watched": 1058,
+"changed_records": 335,
 "suspected_source_changes": 0,
 "note": "지문 = 원 기관 응답(우리 판독기 정규형, 판독 시각 등 변동 항목 제외)의 SHA-256-16. pv = 판독기(route.js·lib) 지문. 이력은 지우지 않는다.",
 "changes": [
@@ -165,6 +165,25 @@
 "at": "2026-12-01",
 "h": "b51e555649fa2f32",
 "pv": "e7be01a0c860",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "earchive:AUS005_06_02V0000_712",
+"title": "Troops of ROK Capital Div Mass on the Hungnam Beach for Evacuation[국군 수도사단의 흥남 철수 장면]",
+"url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000000903173",
+"history": [
+{
+"at": "2026-11-24",
+"h": "331471307dc9656c",
+"pv": "1033444958fe",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "bf6d0bedc42df90e",
+"pv": "141d22c29e6a",
 "kind": "판독기 변경 동반"
 }
 ]
