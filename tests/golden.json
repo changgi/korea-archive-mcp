@@ -224,7 +224,7 @@
     "원장 축적본",
     "↳ 원장: 같은 기록",
     "SAME_RECORD",
-    "41개 아카이브",
+    "43개 아카이브",
     "일본 국립공문서관",
     "웰컴 컬렉션",
     "FRUS",
@@ -2916,6 +2916,42 @@
    ],
    "level": "warn",
    "note": "v4.4 신문·ANP 모두 numberOfRecords 0일 때만 0"
+  },
+  {
+   "id": "smithsonian-channel",
+   "tool": "cross_search",
+   "args": {
+    "query": "Korean War Chosin",
+    "sources": "smithsonian",
+    "max_per_source": 3
+   },
+   "must": [
+    "smithsonian:[1-9]|SI_API_KEY 미설정"
+   ],
+   "must_not": [
+    "smithsonian:0[\\],]",
+    "판독 불가"
+   ],
+   "level": "warn",
+   "note": "v4.5 스미스소니언 Open Access(키 SI_API_KEY — 미설정이면 안내)"
+  },
+  {
+   "id": "dpla-channel",
+   "tool": "cross_search",
+   "args": {
+    "query": "Korean War Chosin",
+    "sources": "dpla",
+    "max_per_source": 3
+   },
+   "must": [
+    "dpla:[1-9]|DPLA_API_KEY 미설정"
+   ],
+   "must_not": [
+    "dpla:0[\\],]",
+    "판독 불가"
+   ],
+   "level": "warn",
+   "note": "v4.5 DPLA(키 DPLA_API_KEY — 미설정이면 안내)"
   }
  ]
 }
