@@ -2708,6 +2708,21 @@
    ],
    "level": "warn",
    "note": "v3.99.2 실패 사유의 대체 주소가 110자 자르기로 '%…'처럼 깨지던 결함(dnz·loc 운영 실측) — URL은 끝까지 보존"
+  },
+  {
+   "id": "ea-iiif-bridge",
+   "tool": "cross_search",
+   "args": {
+    "query": "흥남 철수",
+    "sources": "earchive",
+    "max_per_source": 4,
+    "format": "manifest"
+   },
+   "must": [
+    "\"iiif\":\"https://korea-archive-mcp\\.vercel\\.app/iiif/ea/[A-Z]{2,4}\\d{3}_[0-9A-Za-z_]+/manifest\\.json\""
+   ],
+   "level": "warn",
+   "note": "v4.0 국편 전자사료관 원문 → IIIF 브리지(원문 PDF·화면용 파생본). 옛 출력은 기록 봉투(원문 이미지 없음)"
   }
  ]
 }

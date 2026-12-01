@@ -464,7 +464,8 @@ const iiifFor = (u, id) => { u = String(u || ''); let x;
   if ((x = u.match(/awm\.gov\.au\/collection\/(C\d+)/))) return bridgeUrl('awm', x[1]);
   if ((x = u.match(/loc\.gov\/pictures\/item\/(\d{8,12})\//))) return bridgeUrl('loc', x[1]);
   if ((x = u.match(/natlib\.govt\.nz\/records\/(\d{4,12})(?:[?#/]|$)/))) return bridgeUrl('dnz', x[1]);
-  if ((x = u.match(/digital\.archives\.go\.jp\/(?:item|img)\/(\d{3,9})(?:[?#/]|$)/))) return bridgeUrl('naj', x[1]); // v3.97 국립공문서관 디지털화 기록
+  if ((x = u.match(/digital\.archives\.go\.jp\/(?:item|img)\/(\d{3,9})(?:[?#/]|$)/))) return bridgeUrl('naj', x[1]);
+  if (/archive\.history\.go\.kr\//.test(u) && /^[A-Z]{2,4}\d{3}_[0-9A-Za-z_]+$/.test(String(id || ''))) return bridgeUrl('ea', String(id)); // v4.0 국편 전자사료관 원문(사용자 승인) // v3.97 국립공문서관 디지털화 기록
   if ((x = u.match(/jacar\.archives\.go\.jp\/(?:aj\/meta|das\/meta(?:-en)?)\/(?:listPhoto\?.*?REFCODE=)?(A\d{11})/))) return bridgeUrl('naj', x[1]); // v3.96 JACAR A참조코드 = 국립공문서관 소장 → 기관 IIIF // v3.95 NZ 국립도서관 기록 번호 = DigitalNZ id → DNZ 브리지 // v3.93 LoC P&P 브리지(기관 IIIF 이미지 서비스 연결)
   if ((x = u.match(/archives\.seoul\.go\.kr\/item\/(\d{1,9})(?:[?#]|$)/))) return bridgeUrl('seoul', x[1]); // v3.10 서울기록원 브리지(기록건 상세 이미지 뷰어·기술 항목·상위 시리즈)
   if ((x = u.match(/koreanwar\.or\.kr(?::8443)?\/searchDetail\.do\?archRfcd=(\d{4}-[A-Z]{2}-\d{2}-[A-Z]{2}-[A-Z]-\d+)/))) return bridgeUrl('kw', x[1]); // v3.5.2 6·25전쟁 아카이브센터 브리지(협약기관 — 원본 우선·열람 및 이용조건 원문)

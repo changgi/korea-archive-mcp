@@ -14,8 +14,10 @@ g = {"__name__": "ci", "__file__": os.path.join(tmp, "scripts", "ledger_merge.py
 exec(compile(open(g["__file__"], encoding="utf-8").read(), g["__file__"], "exec"), g)
 g["get"] = lambda u: {"day": "x", "len": 0, "start": 0, "items": []} if "/api/ledger/" in u else (_ for _ in ()).throw(OSError("offline"))
 g["mcp_call"] = lambda t, a: (_ for _ in ()).throw(OSError("offline"))
+g["_curl"] = lambda u, timeout=60: (_ for _ in ()).throw(OSError("offline"))  # v4.0 curl 하위 프로세스도 차단
 def _no(*a, **k): raise OSError("offline")
 urllib.request.urlopen = _no
+os.environ["EA_PREV_MAX"] = "0"  # v4.0 전자사료관 파생본은 curl 하위 프로세스(urlopen 차단 밖) — 오프라인 시험에선 끈다
 # v2.83 같은 기록 추적 — IA 식별자 = NARA 로컬 식별자인 기록이 자기 자신을 '이미 있음'으로 보지 않는지(실측 결함)
 _ia = {"key": "ia:111-adc-1", "id": "111-adc-1", "sameAs": "NARA 111-ADC-1", "meta": [["identifier", "111-adc-1"]], "summary": "https://catalog.archives.gov/id/99"}
 _t = g["same_targets"](_ia)

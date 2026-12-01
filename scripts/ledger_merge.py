@@ -61,6 +61,8 @@ def iiif_for(u, i=""):  # Node iiifFor 패리티 — 원 기관 IIIF·우리 브
     if mi: return f"{O}/iiif/nrich/{mi.group(1)}-{mi.group(2)}/manifest.json"  # v2.18 연구DB 이미지 데이터셋
     if "heritage.go.kr" in u and re.match(r"^\d{2}-[0-9A-Za-z]+-\d{2}$", str(i or "")):
         return f"{O}/iiif/heritage/{i}/manifest.json"
+    if "archive.history.go.kr/" in u and re.match(r"^[A-Z]{2,4}\d{3}_[0-9A-Za-z_]+$", str(i or "")):  # v4.0 국편 전자사료관 원문 브리지
+        return f"{O}/iiif/ea/{i}/manifest.json"
     for rx, f in rules:
         m = re.search(rx, u)
         if m: return f(m)
@@ -129,7 +131,7 @@ DEEP = {"i815": ("nedb_search", lambda o: o.get("url") and {"mode": "i815", "que
 DEEP["nedb"] = ("nedb_search", lambda o: re.match(r"^[a-z]{2,5}_[0-9a-z_]+$", o["key"].split(":", 1)[1]) and {"mode": "item", "query": o["key"].split(":", 1)[1]})  # v2.61 한국사DB 기록(levelId) — 시대별 경로 판독
 DEEP["nlk"] = ("nlk_search", lambda o: o.get("id") and o.get("title") and {"query": re.sub(r"\s*[:;\[].*$", "", o["title"])[:60] or o["title"][:60], "max_results": 20})  # v2.72 국립중앙도서관 — 같은 기록 번호 줄만(nlk_own)
 DEEP["kyudb"] = ("nedb_search", lambda o: re.match(r"^[^\x00-\x7f]{1,4}[0-9][0-9.\-]*$", str(o.get("id") or "")) and {"mode": "kyujanggak", "query": o["id"]})  # v2.55 규장각 해제(기관 해설문) — 같은 청구기호 행만 쓴다
-IIIF_V = {"naj": 1, "jacar": 1, "dnz": 1, "loc": 1, "koreanwar": 2, "ktv": 2, "seoul": 2, "awm": 2, "commons": 3, "europeana": 2, "heritage": 2, "much": 2, "nrich": 2, "nara": 6, "tna": 2, "ia": 2, "ndl": 2, "gallery": 2}  # v2.76 권리/출처 표기 분리로 IIIF 기록 전부 재판독  # commons 2 = 범주(Commons, 숨김 제외)  # v2.63 우리 IIIF 브리지 판 — awm 2 = 기관 상세 표 전부(자료 유형·매체 형태·제작자·제작지·분쟁)와 본문 설명
+IIIF_V = {"earchive": 2, "naj": 1, "jacar": 1, "dnz": 1, "loc": 1, "koreanwar": 2, "ktv": 2, "seoul": 2, "awm": 2, "commons": 3, "europeana": 2, "heritage": 2, "much": 2, "nrich": 2, "nara": 6, "tna": 2, "ia": 2, "ndl": 2, "gallery": 2}  # v2.76 권리/출처 표기 분리로 IIIF 기록 전부 재판독  # commons 2 = 범주(Commons, 숨김 제외)  # v2.63 우리 IIIF 브리지 판 — awm 2 = 기관 상세 표 전부(자료 유형·매체 형태·제작자·제작지·분쟁)와 본문 설명
 DEEP_V = {"oldnews": 2, "seoul": 2, "aks": 2, "jsg": 4, "nedb": 5, "un": 2}  # nedb 5 = 실패 응답으로 비워진 메타 복구(v2.69.3)  # nedb 4 = 기술 항목 줄 판별 엄격화(v2.69.2)  # nedb 3 = 법전 조문 판독 교정(v2.69.1 — 검색창 문구 오인)  # un 2 = 기관 MARC XML(제목·문서기호·유형·날짜·의제)  # v2.61.1 nedb 2 = 표 없는 기록(삼국사기)·원문 이미지만(신문) 판독  # v2.56 jsg 2 = 장서각 개체 태깅·인물 전거(UCI)  # v2.32 판독기 판 — 판이 오르면 이미 보강된 기록도 한 번 다시 판독(서울기록원: 기관 계층·생산자·보존이력 추가)
 _sid = [None]
 
@@ -1132,7 +1134,7 @@ ENVELOPE_WHY = {
     "dnz": ("기술", "집계 서비스 — 이미지는 각 제공기관 페이지(usage·rights 확인)"),
     "nlna": ("매체", "문서군(inventaris) 기술 — 사진은 Europeana dataset 경로"),
     "seoul": ("매체", "집합 기술(aggregation·컬렉션) — 이미지는 하위 기록건(item)에, 기록건은 /iiif/seoul 브리지"),
-    "earchive": ("기술", "원문은 기관 PDF 뷰어(/image/viewer.do?catalogId=… — 공개 GET 열람 가능) 전용 · 뷰어 내부 PDF 경로(/proxy/pdf/…)는 공개 API가 아니고 robots 전체 Disallow라 자동 수집하지 않음(2026-12-01 실측, 이용 승인 대기) · 이용조건 원문은 기관 표기(예: 제한적 이용 가능 — 출처·비상업·원 소장처 권리 확인). 사본이면 origin_holder(원 소장처 계층) 참조"),
+    "earchive": ("매체", "원문 PDF 없는 기록(기관 뷰어 목록 응답 없음 — ea_prev none) 또는 화면용 파생본 미구축(다음 원장 실행) — v4.0 원문 PDF 경로로 IIIF 구축(사용자 승인). 사본이면 origin_holder(원 소장처 계층) 참조"),
     "foia": ("기술", "서울정보소통광장 결재문서 — 수집기는 결재문서 목록(/sanction/list)의 제목·링크만 판독, 상세·첨부 미판독: 기관 사이트가 해외망 차단·운영망(icn1)에서도 간헐 시간 초과(2026-11-30 health 실측 6.1s) — 우회하지 않음, 기관 페이지에서 열람"),  # v3.62
     "nara": ("매체", "NARA 표시 이미지 없음 — 디지털 사본이 없거나(원본은 NARA 열람 청구·소장단위) 원본 매체(TIFF·PDF·영상 길이 판독 실패)는 매니페스트 rendering(내려받기)으로(브리지 기록 카드 표기)"),  # v3.63
     "tna": ("매체", "TNA 미디지털화 문서 — 원본은 Kew 열람실(브리지 기록 카드 표기 '원본은 Kew에서 열람')"),  # v3.63
@@ -2074,6 +2076,69 @@ def tiff_preview_pass(led, today, budget=6):
     json.dump(ix, open(ip, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     return made, rearm, len(ix["items"])
 
+EA_B = "https://archive.history.go.kr"
+EA_PREV_PAGES = 6  # 화면용 파생본은 앞 6쪽까지(전체는 원본 PDF rendering)
+
+def _curl(u, timeout=60):
+    """v4.0 전자사료관 — 일부 망에서 Python TLS 연결이 끊김(실측, curl은 정상). 정직 UA로 curl 호출(위장 없음)."""
+    import subprocess
+    r = subprocess.run(["curl", "-sS", "-f", "-m", str(timeout), "-A", UA, u], capture_output=True, timeout=timeout + 10)
+    if r.returncode: raise ValueError(f"curl {r.returncode}: {r.stderr.decode('utf-8', 'replace')[:80]}")
+    return r.stdout
+
+def ea_preview_pass(led, today, budget=8):
+    """v4.0 국편 전자사료관 원문(PDF) — 원문 뷰어(/image/viewer.do)가 쓰는 PDF 경로(/proxy/pdf/list.do·get.do — 공개 API 아님, robots 전체 Disallow.
+    2026-12-01 사용자 승인: 수집·발굴 최우선)를 정직 UA로 읽어 앞 6쪽을 긴 변 1600px JPEG 화면용 파생본으로 Pages(docs/data/eaprev/)에 축적한다.
+    원본 PDF는 기관 주소 그대로 rendering. 근거: 원본 주소·sha256·바이트·전체 쪽수·기관 접근/복제 조건 코드·변환 시각을 index.json에. 지우지 않는다.
+    원문 PDF가 없는 기록(목록 응답이 JSON이 아님)은 ea_prev={'status':'none'}으로 표시(7일 뒤 재확인)."""
+    pd = os.path.join(D, "eaprev"); os.makedirs(pd, exist_ok=True); ip = os.path.join(pd, "index.json")
+    try: ix = json.load(open(ip, encoding="utf-8"))
+    except Exception: ix = {"note": "국편 전자사료관 원문 PDF 화면용 파생본(앞 6쪽, 긴 변 1600px JPEG) — 원본은 pdf(기관). 지우지 않는다.", "items": {}}
+    today = today.isoformat() if hasattr(today, "isoformat") else str(today)
+    if not shutil.which("pdftoppm") or budget <= 0: return 0, len(ix["items"])  # 예산 0(오프라인 시험) — 네트워크 안 씀
+    made = tries = 0
+    try: from PIL import Image
+    except Exception: Image = None
+    import subprocess, tempfile
+    for o in led.values():
+        m_ = re.match(r"earchive:([A-Z]{2,4}\d{3}_[0-9A-Za-z_]+)$", o["key"])
+        if not m_: continue
+        cid = m_[1]
+        if cid in ix["items"]: o["ea_prev"] = {"status": "ok", "pages": len(ix["items"][cid].get("pages") or []), "total": ix["items"][cid].get("total")}; continue
+        ep = o.get("ea_prev") or {}
+        if ep.get("status") == "none" and ep.get("checked", "") > (dt.date.fromisoformat(today) - dt.timedelta(days=7)).isoformat(): continue
+        if o.get("ea_prev_fail", "") >= today or made >= budget or tries >= budget * 2: continue
+        tries += 1
+        try:
+            raw = _curl(f"{EA_B}/proxy/pdf/list.do?catalogId={urllib.parse.quote(cid)}", 30).decode("utf-8", "replace")
+            try: b = (json.loads(raw).get("body") or {})
+            except Exception: b = {}
+            if not b.get("totalPages"): o["ea_prev"] = {"status": "none", "checked": today}; continue
+            tot = int(b["totalPages"]); np_ = min(tot, EA_PREV_PAGES); ch = (b.get("chunk") or ["001"])[0]
+            pdf_u = f"{EA_B}/proxy/pdf/get.do?vol={urllib.parse.quote(str(b.get('vol')))}&catalogId={urllib.parse.quote(cid)}&chunk={ch}&pageNo=1&size={np_}"
+            data = _curl(pdf_u, 120)
+            if not data.startswith(b"%PDF"): raise ValueError("PDF 아님")
+            with tempfile.NamedTemporaryFile(suffix=".pdf") as tf:
+                tf.write(data); tf.flush()
+                subprocess.run(["pdftoppm", "-f", "1", "-l", str(np_), "-jpeg", "-jpegopt", "quality=82", "-scale-to", "1600", tf.name, os.path.join(pd, cid)], capture_output=True, timeout=180, check=True)
+            pages = []
+            for f in sorted(x for x in os.listdir(pd) if x.startswith(cid + "-") and x.endswith(".jpg")):
+                px = None
+                if Image is not None:
+                    with Image.open(os.path.join(pd, f)) as im: px = list(im.size)
+                pages.append({"f": "eaprev/" + f, "px": px})
+            if not pages: raise ValueError("pdftoppm 출력 없음")
+            ix["items"][cid] = {"title": b.get("catalogTitle"), "total": tot, "vol": b.get("vol"), "chunk": ch, "access": b.get("accessConditon"), "copy": b.get("copyCondition"),
+                                "level": b.get("catalogLevel"), "pdf_first": pdf_u, "pdf_full": f"{EA_B}/proxy/pdf/down.do?catalogId={urllib.parse.quote(cid)}",
+                                "src_sha256": hashlib.sha256(data).hexdigest(), "src_bytes": len(data), "pages": pages, "made": today,
+                                "how": f"poppler pdftoppm 앞 {np_}쪽 → 긴 변 1600px JPEG q82(화면용 파생본 — 원본 아님)"}
+            o["ea_prev"] = {"status": "ok", "pages": len(pages), "total": tot}; o.pop("ea_prev_fail", None); made += 1
+            if o.get("iiif_v"): o["iiif_v"] = 0  # 브리지 재판독
+        except Exception as ex:
+            o["ea_prev_fail"] = today; print(f"전자사료관 파생본 실패 {o['key']}: {str(ex)[:80]}")
+    json.dump(ix, open(ip, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return made, len(ix["items"])
+
 def kw_hier_pass(led, today, budget=10):
     """v2.87 6·25전쟁 아카이브센터 기록 중 기관 계층이 없는 것 — koreanwar_search를 제목으로 불러 **같은 참조코드 카드**의 '계층'(기관 분류 경로)만 쓴다.
     다른 카드·형제 기록의 계층은 쓰지 않는다. 카드가 없으면 kw_hier_tried(7일 뒤 재시도)."""
@@ -2922,6 +2987,8 @@ def main():
     print(f"같은 기록 역추적(NARA→IA 사본) {ic_added}건 발굴(요청 {ic_used})")
     tp_made, tp_rearm, tp_all = tiff_preview_pass(led, today, int(os.environ.get("TIFF_PREV_MAX", "6")))  # v3.64
     print(f"NARA TIFF 화면용 파생본: 새로 {tp_made} · 브리지 재판독 {tp_rearm} · 누적 {tp_all}")
+    ea_made, ea_all = ea_preview_pass(led, today, int(os.environ.get("EA_PREV_MAX", "8")))  # v4.0 국편 전자사료관 원문
+    print(f"전자사료관 원문 화면용 파생본: 새로 {ea_made} · 누적 {ea_all}")
     kh_used, kh_got = kw_hier_pass(led, today, int(os.environ.get("KW_HIER_MAX", "10")))  # v2.87
     th_used, th_got = tna_hier_pass(led, today, int(os.environ.get("TNA_HIER_MAX", "10")))  # v3.4
     if th_used: print(f"TNA 계층 보강: 조회 {th_used} · 세움 {th_got}")
