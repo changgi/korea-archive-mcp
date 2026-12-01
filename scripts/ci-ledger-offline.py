@@ -208,6 +208,11 @@ try:  # v3.87.1 IA 영문 범위 — 가장 이른 날짜(거꾸로 적힌 범�
         r_ = g["date_derived"]({"key": "ia:x", "meta": [["date", v_]]})[0]
         if r_ != w_: bad.append(f"IA 영문 날짜 {v_!r} → {r_!r}(기대 {w_!r}, v3.87.1)")
 except Exception as ex: bad.append(f"IA 영문 날짜 검사 실패 {ex}")
+try:  # v3.89 원문 변경 의심 기록은 검증 대기열에 있어야
+    _vq = {v["key"] for v in json.load(open(os.path.join(data, "verify.json"), encoding="utf-8"))["items"] if v.get("kind") == "원문 변경 의심"}
+    _sus = [o["key"] for o in _L if any(h.get("kind") == "원문 변경 의심" for h in (o.get("fixity") or []))]
+    if [k for k in _sus if k not in _vq]: bad.append(f"원문 변경 의심 {len(_sus)}건 중 대기열 누락(v3.89)")
+except Exception as ex: bad.append(f"원문 변경 의심 대기열 검사 실패 {ex}")
 reg = subprocess.run([sys.executable, os.path.join(tmp, "scripts", "records_register.py"), "--verify"], capture_output=True, text=True)
 if reg.returncode not in (0,): bad.append("등록부 검증 실패: " + (reg.stdout + reg.stderr)[-200:])
 if os.environ.get("KEEP"): print("사본:", tmp)
