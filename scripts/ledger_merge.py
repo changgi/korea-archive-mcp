@@ -3058,7 +3058,13 @@ def main():
             vq.append({"key": o["key"], "title": str(o.get("title") or "")[:140], "kind": "날짜 불일치", "mine": dc.get("mine"), "mine_basis": dc.get("mine_basis"),
                        "others": [{"key": x.get("key"), "inst": x.get("inst"), "date": x.get("date"), "basis": x.get("basis"), "agree": x.get("agree")} for x in dc.get("others") or []],
                        "page": f"{PAGES}r/{rec_slug(o['key'])}.html"})
-    json.dump({"updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "note": "검증 대기열 — 같은 기록(다른 소장처)인데 기관 날짜가 서로 다른 기록. 어느 쪽이 맞는지 원 기관 원문·필름 슬레이트로 확인할 단서(부재·오류 단정 아님)", "items": vq},
+    for o in recs:  # v3.89 원문 변경 의심 — 판독기는 그대로인데 기관 응답 지문이 바뀐 기록(기관이 기술을 개정했을 수 있음 — 개정 전후 확인 단서). 최근 이력만
+        fx = o.get("fixity") or []
+        sus = [h for h in fx if h.get("kind") == "원문 변경 의심"]
+        if sus:
+            vq.append({"key": o["key"], "title": str(o.get("title") or "")[:140], "kind": "원문 변경 의심", "at": sus[-1].get("at"), "fixity": [{"at": h.get("at"), "h": h.get("h"), "kind": h.get("kind")} for h in fx[-4:]],
+                       "page": f"{PAGES}r/{rec_slug(o['key'])}.html", "url": o.get("url")})
+    json.dump({"updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "note": "검증 대기열 — ① 날짜 불일치: 같은 기록(다른 소장처)인데 기관 날짜가 서로 다른 기록 ② 원문 변경 의심(v3.89): 판독기는 그대로인데 기관 응답 지문이 바뀐 기록. 둘 다 원 기관 원문으로 확인할 단서(오류·개정 단정 아님)", "items": vq},
               open(os.path.join(D, "verify.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"검증 대기열 {len(vq)}건 — verify.json")
     with open(lp, "w", encoding="utf-8") as f:
