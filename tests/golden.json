@@ -2253,6 +2253,43 @@
    ],
    "level": "error",
    "note": "v3.75 judge_rights(record=원장 key) — 축적된 기관 권리 원문(공공누리 제4유형)으로 판정, NARA key는 NAID 실확인 경로 · v3.75.1 '제 4유형 : \"출처표시+…\"'(공공누리 낱말 없음)를 판정기가 놓쳐 D로 내던 결함 — 조건 문구로 인식"
+  },
+  {
+   "id": "awm-nongroup-results",
+   "tool": "cross_search",
+   "args": {
+    "query": "장진호",
+    "sources": "awm",
+    "max_per_source": 3
+   },
+   "must": [
+    "awm:[1-9]",
+    "\\[Library\\]"
+   ],
+   "must_not": [
+    "AWM 결과 판독 불가"
+   ],
+   "level": "error",
+   "note": "v3.77 AWM 소장품(C) 없이 다른 그룹만 있는 질의 — 옛 출력 '결과 판독 불가(0건 표지 없음)'(18회 누적 실패, 2026-12-01 실측 Chosin Reservoir → Library 3건)"
+  },
+  {
+   "id": "jsg-fulltext-group",
+   "tool": "cross_search",
+   "args": {
+    "query": "유관순",
+    "sources": "jsg",
+    "max_per_source": 5
+   },
+   "must": [
+    "jsg:[1-9]",
+    "\\[원문텍스트\\]",
+    "dir/view\\?dataId="
+   ],
+   "must_not": [
+    "장서각 결과 판독 불가"
+   ],
+   "level": "error",
+   "note": "v3.77 장서각 원문텍스트 그룹(data-rec-id·JS 열람) — 옛 출력 '판독 불가'(누적 실패), 실측 총 4건(소택일기·함경감영계록 등)"
   }
  ]
 }

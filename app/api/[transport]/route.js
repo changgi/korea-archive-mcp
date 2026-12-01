@@ -1261,7 +1261,15 @@ const COLLECT = {
     const en = koToEn(q) || q;
     const b = await gtext('https://www.awm.gov.au/advanced-search?query=' + encodeURIComponent(en));
     const ids = [...new Set([...b.matchAll(/href="\/collection\/(C\d+)"/g)].map((m) => m[1]))].slice(0, Math.min(n, 10)); // v1.96.3: 5→10(상세 병렬 조회 상한)
-    if (!ids.length) return zeroOr([], b, /Sorry no results found/, 'AWM'); // v3.37 0건은 'Sorry no results found' 명시일 때만(2026-11-25 실측)
+    if (!ids.length) { // v3.77 소장품(C) 없이 다른 그룹(도서관·인물·부대·지명·기사 등)만 있는 질의 — 그룹 이름과 함께 결과로(옛: 결과도 0건 표지도 없다며 조회 실패, 2026-12-01 실측 'Chosin Reservoir' → Library 3건)
+      const grp = []; let gname = '';
+      for (const m of b.matchAll(/<span>\s*([A-Za-z &]+?)\s*\((\d+)\)<\/span>|class="document-title" href="\/?(collection\/[A-Z]+\d+|people\/[^"]+|[a-z-]+\/[^"]+)"\s*title="([^"]+)"/g)) {
+        if (m[1]) { gname = m[1].trim(); continue; }
+        if (grp.length < Math.min(n, 10)) grp.push({ title: norm(m[4]).slice(0, 140) + (gname ? ` [${gname}]` : ''), date: '', id: m[3].split('/').pop(), ...(gname ? { series: gname } : {}), url: 'https://www.awm.gov.au/' + m[3] });
+      }
+      if (grp.length) return grp;
+      return zeroOr([], b, /Sorry no results found/, 'AWM'); // v3.37 0건은 'Sorry no results found' 명시일 때만(2026-11-25 실측)
+    }
     const out = await Promise.all(ids.map(async (cid) => {
       try {
         const d = await cachedText('awm:' + cid, 24 * 3600e3, () => gtext('https://www.awm.gov.au/collection/' + cid), '<h1');
@@ -1287,6 +1295,14 @@ const COLLECT = {
       const sb = { K1: '經部(K1)', K2: '史部(K2)', K3: '子部(K3)', K4: '集部(K4)' }[jid.split('-')[0]];
       out.push({ title: t.slice(0, 95), date: '', id: jid, ...(sb ? { series: sb } : {}), url: 'https://jsg.aks.ac.kr/dir/view?dataId=' + encodeURIComponent(m[1]) });
       if (out.length >= n) break;
+    }
+    if (out.length < n) { // v3.77 원문텍스트 그룹(장서각기록유산 일기 등) — 결과 행은 data-rec-id·JS 열람뿐이라 서지 링크 파서가 놓쳐 '판독 불가'로 실패(2026-12-01 실측 '유관순' 총 4건). 상세 = goOrgDataView 둘째 인자(서지 ID)
+      for (const m of b.matchAll(/<tr data-solr-id="[^"]*"[^>]*data-sec-id="TXT"[\s\S]*?<a data-rec-type="([^"]+)"[^>]*>([\s\S]*?)<\/a>([\s\S]*?)goOrgDataView\('[^']*','([^']+)'\)/g)) {
+        const did = m[4]; if (seen.has(did)) continue; seen.add(did);
+        const tail = norm(m[3].split('<span')[0].replace(/<[^>]+>/g, ' ')).split('/').map((x) => x.trim()).filter(Boolean).slice(0, 2).join(' / ');
+        out.push({ title: `${norm(m[2])}${tail ? ' / ' + tail : ''}`.slice(0, 110) + ' [원문텍스트]', date: '', id: did, series: '원문텍스트', url: 'https://jsg.aks.ac.kr/dir/view?dataId=' + encodeURIComponent(did) });
+        if (out.length >= n) break;
+      }
     }
     return zeroOr(out, b, /총\s*0\s*건/, '장서각');
   },
