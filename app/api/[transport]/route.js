@@ -3784,7 +3784,12 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
         const fits = dl.length <= 12000 && Buffer.byteLength(head + csvBody + tail + dl, 'utf8') + 300 <= 24000;
         return text(head + csvBody + tail + keptNote + (fits ? `\n📥 CSV 파일 내려받기(엑셀 한글 BOM 포함): ${dl}` : '\n📥 파일 링크 생략(크기 상한) — 위 본문을 .csv로 저장하거나 max_per_source를 줄여 다시 실행'));
       }
-      const lines = items.slice(0, 45).map((it) => `- [${it.sources.join('+')}] ${titleCut(it.title)}${it.date ? ` (${it.date})` : ''}${it.url ? ' ' + it.url : ''}${it.altTitle ? `\n  ↔ 동일 기록: ${it.altTitle.slice(0, 80)} (${it.sameAs})` : (it.sameAs ? `\n  ↔ ${it.sources.length > 1 ? '함께 묶인 기록' : '원본'}: ${it.sameAs}` : '')}${it.note ? `\n  ※ ${it.note}` : ''}`);
+      // v3.80 원장 맥락 — 결과가 원장에 이미 있으면 '같은 기록 N곳(다른 소장처)·날짜 교차'를 그 줄 아래에(ctx.json 1h 캐시, 2s 상한, 최대 8줄)
+      const CTX = await Promise.race([cachedText('qb:ctx', 3600e3, () => gtext(LEDGER_B + 'ctx.json'), '"r"').then((t) => JSON.parse(t).r).catch(() => null), sleep(2000).then(() => null)]);
+      let ctxN = 0;
+      const ctxNote = (it) => { if (!CTX || !it.id || ctxN >= 8) return ''; const k = `${it.sources[0].split('·')[0]}:${it.id}`; const c = CTX[k]; if (!c || (!c[0] && c[2] < 0)) return '';
+        ctxN++; return `\n  ↳ 원장: ${c[0] ? `같은 기록 ${c[0]}곳(다른 소장처)` : ''}${c[0] && c[2] >= 0 ? ' · ' : ''}${c[2] === 1 ? '날짜 교차 일치' : c[2] === 0 ? '날짜 교차 불일치(소장처 표기 다름)' : ''} · 관련 ${c[1]}건 — query_bank(topic='record:${k}')`; };
+      const lines = items.slice(0, 45).map((it) => `- [${it.sources.join('+')}] ${titleCut(it.title)}${it.date ? ` (${it.date})` : ''}${it.url ? ' ' + it.url : ''}${it.altTitle ? `\n  ↔ 동일 기록: ${it.altTitle.slice(0, 80)} (${it.sameAs})` : (it.sameAs ? `\n  ↔ ${it.sources.length > 1 ? '함께 묶인 기록' : '원본'}: ${it.sameAs}` : '')}${it.note ? `\n  ※ ${it.note}` : ''}` + ctxNote(it));
       return text(`교차수집 '${query}' — 채널별 [${stats.join(' · ')}] → 병합 ${items.length}건 (복수출처 우선 정렬):\n` + (lines.join('\n') || '(0)')
         + '\n※ [출처] 복수 표기 = 교차확인된 record. 국내(nara·archives·nlk)는 서버 키, nedb는 NEDB_INDEX_URL(공식 개방파일) 설정 시 포함. open.go.kr 본체(브라우저 전용)는 foia_search 전용 도구로.\n※ 발굴 우선 — 권리는 표시: 게재 전 judge_rights(참조코드·KOGL·naid)로 초판정. variants=true로 당대 표기(Corea·Chosen·Keijo…) 자동 팬아웃.'
         + keptNote + '\n※ 심층 판독 이어가기: [i815]→nedb_search(mode=i815, 상세URL) · [gonghun]→mode=gonghun(mngNo) · [ktv]→mode=ktv(view URL) · [earchive]→mode=earchive(\'키워드|순번\') · [jacar]→mode=jacar(레퍼런스코드) · [seoul]→seoul_archives_search(상세URL) · [koreanwar]→koreanwar_item(ref_code) · [okchf]→mode=okchf(상세URL·\'보고서:\') · [nrich]→mode=nrich(ov:·rep:·\'보고서:\') · [nara]→judge_rights(naid).');

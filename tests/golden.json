@@ -2307,6 +2307,21 @@
    ],
    "level": "error",
    "note": "v3.78 한국사DB 0건 표지 '검색결과 0건 … 에 해당하는 자료를 찾을 수 없습니다'(2026-12-01 실측) — 옛 출력은 무의미 질의를 '주요 DB 전부 응답 이상'(조회 실패)로 5회 누적"
+  },
+  {
+   "id": "cross-ledger-context",
+   "tool": "cross_search",
+   "args": {
+    "query": "Hungnam",
+    "sources": "nara",
+    "max_per_source": 8
+   },
+   "must": [
+    "↳ 원장: 같은 기록 \\d+곳\\(다른 소장처\\)",
+    "query_bank\\(topic='record:nara:NAID \\d+'\\)"
+   ],
+   "level": "warn",
+   "note": "v3.80 교차검색 결과 줄에 원장 맥락(같은 기록 N곳·날짜 교차·관련 수) — ctx.json(원장 산출). warn: Pages 게시 후 error 승격"
   }
  ]
 }
