@@ -224,11 +224,12 @@
     "원장 축적본",
     "↳ 원장: 같은 기록",
     "SAME_RECORD",
-    "40개 아카이브",
+    "41개 아카이브",
     "일본 국립공문서관",
     "웰컴 컬렉션",
     "FRUS",
-    "한국고전종합DB"
+    "한국고전종합DB",
+    "Delpher"
    ],
    "level": "error",
    "must_not": [
@@ -2878,6 +2879,43 @@
    ],
    "level": "warn",
    "note": "v4.3.1 한국 미술 용어 → 영문 색인어(청자→Korean celadon Goryeo). 옛 출력은 'Korea'로만 바뀌어 담배 카드(Allen & Ginter)가 섞임"
+  },
+  {
+   "id": "delpher-channel",
+   "tool": "cross_search",
+   "args": {
+    "query": "Korea Van Heutsz",
+    "sources": "delpher",
+    "max_per_source": 4
+   },
+   "must": [
+    "delpher:[1-9]",
+    "delpher\\.nl/nl/(kranten|radiobulletins)/view\\?identifier="
+   ],
+   "must_not": [
+    "delpher:0[\\],]",
+    "판독 불가"
+   ],
+   "level": "warn",
+   "note": "v4.4 Delpher 신문·ANP — 단어를 CQL and로 결합(옛 시험 구현은 'Korea Van Heutsz'를 구절로 보내 0건)"
+  },
+  {
+   "id": "delpher-true-zero",
+   "tool": "cross_search",
+   "args": {
+    "query": "zqxjvwkpq",
+    "sources": "delpher",
+    "max_per_source": 2
+   },
+   "must": [
+    "delpher:0"
+   ],
+   "must_not": [
+    "판독 불가",
+    "0건 단정 불가"
+   ],
+   "level": "warn",
+   "note": "v4.4 신문·ANP 모두 numberOfRecords 0일 때만 0"
   }
  ]
 }
