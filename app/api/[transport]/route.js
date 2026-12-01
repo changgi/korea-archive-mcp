@@ -3709,6 +3709,10 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
         const recs = items.slice(0, 30);
         const now = new Date().toISOString();
         const rid2 = (it, i) => 'rec:' + (it.id ? `${it.sources[0].split('·')[0]}:${it.id}` : `m${i}`); // karda 그래프와 동일 키 — 상호 참조
+        // v3.86 원장 대조 — 이번 결과가 원장에 이미 있던 기록(재확인)인지 처음 나온 기록(신규)인지 + 맥락 수(r/index.json 전체 key·ctx.json, 각 1h 캐시·2s 상한)
+        const [RIX, CTm] = await Promise.race([Promise.all([cachedText('qb:ridx', 3600e3, () => gtext(LEDGER_B + 'r/index.json'), '"pages"').then((t) => JSON.parse(t).pages).catch(() => null), cachedText('qb:ctx', 3600e3, () => gtext(LEDGER_B + 'ctx.json'), '"r"').then((t) => JSON.parse(t).r).catch(() => null)]), sleep(2000).then(() => [null, null])]);
+        const ledOf = (it) => { if (!RIX || !it.id) return null; const k = `${it.sources[0].split('·')[0]}:${it.id}`; const pg = RIX[k]; if (!pg) return { status: '원장 신규 — 이번 발견이 다음 원장 실행에 축적' };
+          const c = (CTm || {})[k]; return { status: '원장 재확인(이전 발견)', record: LEDGER_B + pg.replace(/\.html$/, '.json'), ...(c ? { sameRecords: c[0], related: c[1], ...(c[2] >= 0 ? { dateCross: c[2] === 1 ? '일치' : '불일치' } : {}) } : {}) }; };
         const mkRec = (it, i) => { // v3.58: 기록 한 건 → rico:Record(바이트 예산 패킹에서 한 건씩 부른다 — 문자열 절단 대신 건수를 덜어낸다)
           const hb = [...new Set(it.sources.map((s) => s.split('·')[0]))];
           const dr = DEEP_READ[hb[0]] && DEEP_READ[hb[0]](it);
@@ -3721,7 +3725,7 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
             iiif: iiifFor(it.url, it.id) || recUrls(encodeEnv(envelopeOf({ ...it, title: norm(it.title).slice(0, 160) }, { query, inst: (ARCHIVE_META[hb[0]] || {}).n || hb[0], part: (PART_OF[hb[0]] && PART_OF[hb[0]](it)) || it.series || '' }))).manifest, // v2.0: 모든 기록에 IIIF — 기관 IIIF·브리지, 없으면 기록 봉투
             ...(it.sameAs ? { sameAs: it.sameAs } : {}), ...(it.altTitle ? { altTitle: it.altTitle } : {}), // 맥락·증거성 — 기관 간 동일 기록(재수집본↔원본)
             ...((PART_OF[hb[0]] && PART_OF[hb[0]](it)) ? { partOf: PART_OF[hb[0]](it) } : {}), // 맥락 — 상위 계층
-            ...(dr ? { deepRead: dr } : {}) }; // 증거성 — 판독 재현 호출문
+            ...(dr ? { deepRead: dr } : {}), ...((l_) => (l_ ? { ledger: l_ } : {}))(ledOf(it)) }; // 증거성 — 판독 재현 호출문 · v3.86 원장 대조
         };
         const man = {
           '@context': { dcterms: 'http://purl.org/dc/terms/', rico: 'https://www.ica.org/standards/RiC/ontology#',
@@ -3734,7 +3738,8 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
             query, sources: want.join(','), variants, collectedAt: now,
             tool: 'KOREA ARCHIVE 통합검색 cross_search (Vercel icn1)',
             reproduce: `cross_search(query=${JSON.stringify(query)}, sources=${JSON.stringify(sources)}, format='manifest')`,
-            channelStats: stats },
+            channelStats: stats,
+            ...(RIX ? { ledgerMatch: ((ls) => ({ known: ls.filter((x) => x && x.status.startsWith('원장 재확인')).length, new: ls.filter((x) => x && x.status.startsWith('원장 신규')).length, note: '원장 대조(v3.86) — 재확인=이전에 발견돼 원장에 축적된 기록 · 신규=다음 원장 실행에 축적' }))(recs.map(ledOf)) } : {}) },
           recordsTotal: recs.length, // v3.58: 전체 후보 건수 — records 길이와 다르면 24KB 한도로 뒤쪽을 덜어낸 것(recordsRightOmitted)
           records: [],
         };

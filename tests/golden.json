@@ -2431,6 +2431,23 @@
    ],
    "level": "error",
    "note": "v3.85 IIIF 컬렉션 매니페스트 참조에 원장 기록 JSON seeAlso"
+  },
+  {
+   "id": "manifest-ledger-match",
+   "tool": "cross_search",
+   "args": {
+    "query": "Hungnam",
+    "sources": "nara",
+    "max_per_source": 6,
+    "format": "manifest"
+   },
+   "must": [
+    "\"ledgerMatch\":\\{\"known\":\\d+,\"new\":\\d+",
+    "원장 재확인\\(이전 발견\\)",
+    "\"record\":\"https://changgi\\.github\\.io/korea-archive-mcp/data/r/[0-9a-f]{12}\\.json\""
+   ],
+   "level": "error",
+   "note": "v3.86 발굴 매니페스트 원장 대조(재확인/신규·맥락 수)"
   }
  ]
 }
