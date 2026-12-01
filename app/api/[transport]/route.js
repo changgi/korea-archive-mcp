@@ -145,7 +145,7 @@ const xtag = (block, t) => { const m = block.match(new RegExp(`<${t}>(?:<!\\[CDA
 // v3.58 data.go.kr 게이트웨이 코드 → 원인·조치 안내. 코드 04(HTTP_ERROR)는 **기관 백엔드 응답 실패**로, 게이트웨이(GET 정상·무키 호출은 코드 30)와 우리 서버 키는 정상이다 — 서비스키 재발급으로 풀리지 않는 기관 측 장애임을 응답에 명시한다(2026-11-28 실측: archives 채널 🔴 코드 04)
 const DATA_GO_KR = {
   '01': 'APPLICATION_ERROR — 요청 파라미터 오류(기관 측)', '02': 'DB_ERROR — 기관 DB 오류',
-  '03': 'NODATA_ERROR — 기관에 해당 데이터 없음', '04': 'HTTP_ERROR — 기관 백엔드 응답 실패(게이트웨이·서버 키 정상, 기관 OpenAPI 측 장애)',
+  '03': 'NODATA_ERROR — 기관에 해당 데이터 없음', '04': 'HTTP_ERROR — 허용되지 않은 HTTP 요청이거나 기관 API 응답 처리 실패(data.go.kr 공식 정의 · 인증 통과 이후 단계 — 키 오류는 20·30)',
   '05': 'SERVICETIMEOUT_ERROR — 기관 응답 시간 초과',
   '10': 'INVALID_REQUEST_PARAMETER_ERROR — 요청 파라미터 형식 오류', '11': 'NO_MANDATORY_REQUEST_PARAMETERS_ERROR — 필수 파라미터 누락',
   '12': 'NO_OPENAPI_SERVICE_ERROR — 폐기된 OpenAPI',
@@ -187,7 +187,11 @@ const archivesPortalState = async (url) => {
   archivesPortalCache.set(url, { t: Date.now(), v });
   return v;
 };
-const archivesUnavailable = (query, why, state, portal) => {
+// v3.68 국가기록포털 점검 중 부분 대체 — 같은 기관의 다른 공식 경로(독립운동판결문 테마관, GET 정상 2026-12-01 실측) 결과를 '부분 대체'로 명시해 붙인다(통합검색을 대신하지 않음).
+const archivesAlt = async (query) => { try { const r = await COLLECT.indy(query, 5);
+  return r.length ? `· 부분 대체(같은 기관 · 독립운동판결문 테마관 — 통합검색 아님, 판결문만):\n` + r.map((x) => `  - ${x.title} (${x.date || '연대 미상'}) ${x.url}`).join('\n') : `· 부분 대체(독립운동판결문 테마관): 0건 — 통합검색 결과가 아니므로 '국가기록원 0건'으로 보지 마십시오.`; }
+  catch (e) { return `· 부분 대체(독립운동판결문 테마관)도 조회 실패(${String(e && e.message || e).slice(0, 40)})`; } };
+const archivesUnavailable = (query, why, state, portal, alt = '') => { // v3.68 alt = 같은 기관 다른 공식 경로의 부분 대체 결과
   const stateLine = state === 'maintenance'
     ? '국가기록원 국가기록포털이 「시스템 점검 중」(Service Failure) 안내를 내고 있습니다 — 외부 기관 사정으로 지금은 조회할 수 없습니다(방금 포털 직접 확인).'
     : (state === 'up'
@@ -196,13 +200,14 @@ const archivesUnavailable = (query, why, state, portal) => {
   const rec = process.env.ARCHIVES_API_KEY ? '' : '\n· 참고: 서버에 ARCHIVES_API_KEY가 없어 자동 조회가 꺼져 있습니다.';
   return `국가기록원 '${query}' — 일시 조회 불가(외부 기관 점검)\n`
     + `· 상태: ${stateLine}\n`
-    + `· 원인: ${why} — data.go.kr 게이트웨이와 우리 서버 설정은 정상입니다. 서비스키 재발급·호출방식 변경으로는 풀리지 않고 기관 복구에 달려 있습니다.${rec}\n`
+    + `· 원인: ${why} — 호출은 GW 명세(data.go.kr 15158780 searcharc) 그대로이고 키 인증은 통과했습니다(코드 04는 인증 이후 단계). 포털이 점검 중이면 기관 복구에 달려 있습니다.${rec}\n`
     + `· 의미: '0건'이 아닙니다 — 이 기관에 기록이 없다는 뜻이 아닙니다(확정 0건과 구분해 표시).\n`
     + `· 지금 할 수 있는 것:\n`
     + `  ① 기관 복구 후 같은 질의로 재호출: archives_search(query='${query}')\n`
     + `  ② 같은 주제를 다른 채널로 교차 검색(권장): cross_search(query='${query}', sources='nara,koreanwar,nlk') — 미국 원본·6·25전쟁 아카이브센터·국립중앙도서관(신문)으로 같은 사건을 확인\n`
     + `  ③ 포털 직접 열람(점검 중에는 같은 안내가 표시됩니다): ${portal}\n`
-    + `· 기관 문의: 국가기록포털 031-750-2026`;
+    + `· 기관 문의: 국가기록포털 031-750-2026`
+    + (alt ? `\n${alt}` : '');
 };
 
 function koreaScore(t) {
@@ -1006,7 +1011,7 @@ const COLLECT = {
   archives: async (q, n) => {
     const key = process.env.ARCHIVES_API_KEY; if (!key) throw new Error('ARCHIVES_API_KEY 미설정 — 0건이 아니라 조회 불가'); // v3.33
     const sk = /%[0-9A-Fa-f]{2}/.test(key) ? key : encodeURIComponent(key);
-    const xml = await gtext(`https://apis.data.go.kr/1741050/openapi/searcharc?serviceKey=${sk}&query=${encodeURIComponent(q)}&start=1&limit=${n}&pageNo=1&display=${n}`); // v3.58: 공식 오퍼레이션 인자(pageNo·display)를 함께 보낸다 — 기관이 start/limit를 무시하는 개편에 대비(중복 인자는 무해)
+    const xml = await gtext(`https://apis.data.go.kr/1741050/openapi/searcharc?serviceKey=${sk}&query=${encodeURIComponent(q)}&pageNo=1&display=${n}`); // v3.68 GW 명세(15158780 searcharc: serviceKey·query·pageNo·display·rc_type) 그대로 — 옛 사양 start/limit 제거. v3.58: 공식 오퍼레이션 인자(pageNo·display)를 함께 보낸다 — 기관이 start/limit를 무시하는 개편에 대비(중복 인자는 무해)
     if (!xml.includes('<item>')) { // v3.32 부재는 '확정 0'일 때만(v2.47 archives_search와 같은 판별) — 오류·장애 응답을 0건으로 보고하던 결함(cross_search 'archives:0')
       if (!xml.includes('searchError') && /<total>\s*0\s*<\/total>/.test(xml)) return [];
       // v3.59: 첫 절을 '일시 조회 불가(외부 기관 점검)'로 — health 60자·연합 실패 목록에서 잘려도 원인이 읽히게. '04 HTTP_ERROR'만 남기던 v3.58 문구를 대체
@@ -3189,28 +3194,28 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
     });
 
   server.tool('archives_search',
-    "Search 국가기록원 국가기록포털 (archives.go.kr) via official OpenAPI (RSS). Set a free data.go.kr key '나라기록물정보 서비스'(15000153) as ARCHIVES_API_KEY and the server auto-searches; otherwise returns the portal URL. 공공누리 확인 후 이용.",
+    "Search 국가기록원 국가기록포털 (archives.go.kr) via official OpenAPI (RSS). Set a free data.go.kr key '국가기록원_나라기록물정보 서비스_GW'(15158780) as ARCHIVES_API_KEY and the server auto-searches; otherwise returns the portal URL. 공공누리 확인 후 이용.",
     { query: z.string(), max_results: z.number().int().min(1).max(50).default(10), year_from: z.number().int().optional().describe('생산연도 시작(후처리 필터) e.g. 1950'), year_to: z.number().int().optional().describe('생산연도 끝 e.g. 1960') },
     async ({ query, max_results, year_from, year_to }) => {
       const key = process.env.ARCHIVES_API_KEY;
       const portal = 'https://www.archives.go.kr/next/newsearch/listSubjectDescription.do?query=' + encodeURIComponent(query);
-      if (!key) return text(agentBrowse('국가기록원', query, portal, "OpenAPI 키(ARCHIVES_API_KEY, data.go.kr 15000153) 미설정"));
+      if (!key) return text(agentBrowse('국가기록원', query, portal, "OpenAPI 키(ARCHIVES_API_KEY, data.go.kr 15158780 나라기록물정보 서비스_GW) 미설정"));
       const sk = /%[0-9A-Fa-f]{2}/.test(key) ? key : encodeURIComponent(key);
       const yf = year_from || 0, yt = year_to || 9999, filt = !!(year_from || year_to);
-      const api = `https://apis.data.go.kr/1741050/openapi/searcharc?serviceKey=${sk}&query=${encodeURIComponent(query)}&start=1&limit=${filt ? 50 : Math.min(max_results, 50)}&pageNo=1&display=${filt ? 50 : Math.min(max_results, 50)}`; // v3.58 pageNo·display 병기(공식 오퍼레이션 인자 — 기관이 start/limit를 무시해도 동작)
+      const api = `https://apis.data.go.kr/1741050/openapi/searcharc?serviceKey=${sk}&query=${encodeURIComponent(query)}&pageNo=1&display=${filt ? 50 : Math.min(max_results, 50)}`; // v3.58 pageNo·display 병기(공식 오퍼레이션 인자 — 기관이 start/limit를 무시해도 동작)
       try {
         const xml = await gtext(api);
         if (!xml.includes('searchError') && !xml.includes('<item>') && /<total>\s*0\s*<\/total>/.test(xml)) return text(`국가기록원 '${query}' — 0건(API 정상 응답). 띄어쓰기·다른 표기(예: '한일협정 조인', '한일회담')로 재검색하거나 포털: ${portal}`); // v1.96.4: 0건을 API 오류로 표기하던 문제
         if (xml.includes('searchError') || !xml.includes('<item>')) { // v3.59: 불명확한 'API 오류(코드 04)' 대신 구조화 안내 — 기관 포털이 '시스템 점검' 안내를 내는지 1회 확인해 상태·의미(0건 아님)·대체 경로를 함께 준다
           const why = dataGoKrWhy(String(xml).split(key).join('***').split(sk).join('***')).split(' · ')[0]; // v2.99.5 인증키는 ***로 가림 · v3.59.1 코드·원인만 취하고 조치 문장은 아래 안내에서 한 번만 쓴다(중복 제거)
-          return text(archivesUnavailable(query, why, await archivesPortalState(portal), portal));
+          return text(archivesUnavailable(query, why, await archivesPortalState(portal), portal, await archivesAlt(query)));
         }
         const tot = xtag(xml, 'total') || '?';
         let items = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
         if (filt) items = items.filter((i) => { const y = parseInt((xtag(i, 'prod_year').match(/\d{4}/) || [])[0], 10); return y && y >= yf && y <= yt; });
         const lines = items.slice(0, max_results).map((i) => `- ${xtag(i, 'title').slice(0, 90)} (${xtag(i, 'prod_year')}) · ${xtag(i, 'prod_name').slice(0, 20)} [${xtag(i, 'is_open') === '1' ? '공개' : '비공개'}] ${archLink(xtag(i, 'link'))}`);
         return text(`국가기록원 '${query}'${filt ? ` [생산 ${year_from || ''}~${year_to || ''} · 상위 50건 내 후처리·연대 미상 제외]` : ''} — 총 ${tot}건${filt ? ` 중 연대 일치 ${items.length}건` : ''}:\n` + (lines.join('\n') || '(0건)') + '\n공공누리(KOGL) 유형 확인 후 이용. 비공개 항목은 정보공개청구 대상.');
-      } catch (e) { return text(archivesUnavailable(query, `요청 실패(${e.message})`, await archivesPortalState(portal), portal)); }
+      } catch (e) { return text(archivesUnavailable(query, `요청 실패(${e.message})`, await archivesPortalState(portal), portal, await archivesAlt(query))); }
     });
 
   server.tool('nlk_search',
