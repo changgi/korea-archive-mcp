@@ -39,7 +39,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: 체크아웃
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Node 24 설정 (package.json engines와 동일)
         uses: actions/setup-node@v7
