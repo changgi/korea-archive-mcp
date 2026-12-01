@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-01T05:49:32Z",
-"watched": 1035,
-"changed_records": 328,
+"updated": "2026-12-01T11:04:07Z",
+"watched": 1041,
+"changed_records": 330,
 "suspected_source_changes": 0,
 "note": "지문 = 원 기관 응답(우리 판독기 정규형, 판독 시각 등 변동 항목 제외)의 SHA-256-16. pv = 판독기(route.js·lib) 지문. 이력은 지우지 않는다.",
 "changes": [
@@ -127,6 +127,44 @@
 "at": "2026-12-01",
 "h": "0039e406ea805d59",
 "pv": "7e150af81f46",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 75392",
+"title": "EVACUATION OF HUNGNAM, KOREA",
+"url": "https://catalog.archives.gov/id/75392",
+"history": [
+{
+"at": "2026-11-24",
+"h": "38a96043e8ef22a6",
+"pv": "1033444958fe",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "332dbff9190d3612",
+"pv": "e7be01a0c860",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 75393",
+"title": "EVACUATION OF HUNGNAM KOREA",
+"url": "https://catalog.archives.gov/id/75393",
+"history": [
+{
+"at": "2026-11-24",
+"h": "90a16fe49a644cb2",
+"pv": "1033444958fe",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "b51e555649fa2f32",
+"pv": "e7be01a0c860",
 "kind": "판독기 변경 동반"
 }
 ]

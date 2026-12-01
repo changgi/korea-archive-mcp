@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-01T05:49:32Z",
- "records": 1138,
- "new_records": 0,
- "new_batches": 0,
+ "updated": "2026-12-01T11:04:07Z",
+ "records": 1144,
+ "new_records": 6,
+ "new_batches": 4,
  "by_source": {
   "nara": 166,
   "ia": 133,
@@ -11,7 +11,7 @@
   "nedb": 57,
   "commons": 57,
   "awm": 56,
-  "nrich": 43,
+  "nrich": 46,
   "archives": 40,
   "i815": 36,
   "oldnews": 35,
@@ -23,7 +23,7 @@
   "foia": 23,
   "ndl": 22,
   "nlk": 22,
-  "seoul": 16,
+  "seoul": 19,
   "jacar": 15,
   "gallica": 14,
   "dnz": 13,
@@ -40,36 +40,36 @@
  },
  "first": "2026-11-23T03:00:15Z",
  "formats": {
-  "text": 149,
+  "text": 153,
   "csv": 61,
   "iiif": 4,
   "manifest": 20,
   "karda": 2
  },
  "queries": {
-  "added": 0,
-  "total": 253,
-  "calls": 405,
+  "added": 12,
+  "total": 265,
+  "calls": 419,
   "by_tool": {
-   "cross_search": 187,
-   "nedb_search": 97,
+   "cross_search": 191,
+   "nedb_search": 100,
    "source_profile": 24,
-   "archives_search": 20,
+   "archives_search": 22,
    "nara_search": 18,
    "judge_rights": 18,
    "koreanwar_search": 8,
    "tna_search": 8,
    "seoul_archives_search": 7,
+   "foia_search": 7,
    "koreanwar_item": 6,
-   "foia_search": 5,
-   "query_bank": 3,
+   "query_bank": 6,
    "nlk_search": 2,
    "report_template": 2
   }
  },
- "repeat_records": 339,
+ "repeat_records": 342,
  "entry_types": {
-  "기록": 1111,
+  "기록": 1117,
   "소장처(컬렉션)": 5,
   "검색 안내": 15,
   "결함 출력": 7
@@ -99,15 +99,15 @@
   },
   {
    "rank": 4,
-   "seen": 75,
-   "days": 5,
+   "seen": 76,
+   "days": 6,
    "title": "Fifth Marine Regiment Gets Into Hills and Cold Weather Around Chosin Reservoir",
    "url": "https://catalog.archives.gov/id/276537577"
   },
   {
    "rank": 5,
-   "seen": 75,
-   "days": 5,
+   "seen": 76,
+   "days": 6,
    "title": "FICHE_156",
    "url": "https://catalog.archives.gov/id/373960610"
   },
