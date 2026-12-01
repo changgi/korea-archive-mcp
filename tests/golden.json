@@ -2539,6 +2539,22 @@
    ],
    "level": "warn",
    "note": "v3.93 LoC P&P 기록 → IIIF 브리지(기관 tile.loc.gov 이미지 서비스 연결). 옛 출력은 LoC 기록에 IIIF 없음 + 미디지털화 자리표시 이미지를 매체로 표시"
+  },
+  {
+   "id": "health-blocked-distinct",
+   "tool": "source_profile",
+   "args": {
+    "institution": "health"
+   },
+   "must": [
+    "(⛔|🟢|🟡) loc:"
+   ],
+   "must_not": [
+    "🔴 loc: LoC 접근 차단",
+    "브라우저: http · "
+   ],
+   "level": "warn",
+   "note": "v3.94 기관 측 접근 거부(403)는 ⛔로 고장(🔴)과 구분, 접근 제한 칸에 함께 표시, 안내 주소 잘림 없음 — 옛 출력은 '🔴 loc: … 브라우저: http'와 '접근 제한: 없음'이 모순"
   }
  ]
 }

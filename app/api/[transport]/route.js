@@ -27,6 +27,7 @@ const UA = 'KoreaArchiveMCP/2.36 (+https://github.com/changgi/korea-archive-mcp;
 const FETCH_TIMEOUT = 20000;
 // v2.36 정직 UA 거부 기관 — 우회하지 않고 표시(실측 기록). 기관이 허용하면 결과가 다시 나오므로 이 표는 안내용(차단 판정은 응답으로)
 const UA_REFUSED = {}; // v2.37 비움 — 규장각 403은 UA가 아니라 사이트 개편(POST CSRF)이었고 GET으로 복구, KTV는 e영상역사관 자체 목록 검색으로 복구(2026-11-24 실측). 새 거부가 확인되면 추가(위장하지 않음)
+const BLOCKED_RX = /접근 차단|HTTP 40[13]\b|Forbidden/; // v3.94 health ⛔ 판정
 const uaRefusedNote = (k, q = '') => { const r = UA_REFUSED[k]; if (!r) return ''; return `접근 제한(정직 UA 거부) — ${r.name}: ${r.how} (실측 ${r.since}). 위장·우회하지 않습니다. 브라우저로 직접 열람: ${r.browse}${q ? ` (검색어 '${q}')` : ''} · 자동 수집 허용 문의: ${r.contact}`; };
 // v2.36 프록시 우회(FETCH_PROXY_PREFIX·allorigins·jina) 제거 — 접근 차단은 우회하지 않고 표시한다(CLAUDE.md).
 
@@ -3886,12 +3887,13 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
         const timed = await Promise.all(Object.keys(GOLD).map(async (k) => {
           const s = Date.now();
           try { const v = await COLLECT[k](GOLD[k], 3); return { ok: true, n: v.length, ms: Date.now() - s }; }
-          catch (e) { return { ok: false, err: String(e && e.message || e).slice(0, 60), ms: Date.now() - s }; }
+          catch (e) { const m = String(e && e.message || e); const blk = BLOCKED_RX.test(m); return { ok: false, blk, err: m.slice(0, blk ? 220 : 60), ms: Date.now() - s }; }
         }));
+        const blocked = Object.keys(GOLD).filter((k, i) => timed[i].blk); // v3.94 기관 측 접근 차단(403 등)은 고장(🔴)과 구분 — '접근 제한' 칸과 모순되지 않게
         const rows = Object.keys(GOLD).map((k, i) => {
           const r = timed[i];
           if (r.ok) return `${r.n ? '🟢' : '🟡'} ${k}: ${r.n}건 · ${r.ms}ms (질의 '${GOLD[k]}')${r.n ? '' : ' — 연결 정상·결과/파싱 0'}`;
-          return `🔴 ${k}: ${r.err} · ${r.ms}ms`;
+          return `${r.blk ? '⛔' : '🔴'} ${k}: ${r.err} · ${r.ms}ms`;
         });
         return text('30채널 헬스체크 (골든 질의 실측):\n' + rows.join('\n')
           + '\n\n서버 키·설정: ' + Object.entries(keys).map(([k, v]) => `${k}=${v ? '✓' : '✗'}`).join(' · ')
@@ -3903,8 +3905,9 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
             const vq = await jget(PB + 'verify.json?t=' + Math.floor(Date.now() / 3600e3)).then((v) => (v.items || []).length).catch(() => -1); // v3.88 검증 대기열 — 같은 기록 소장처 간 날짜 불일치(🟡=확인할 단서, 실패 아님)
             L.push(vq < 0 ? '⚪ 검증 대기열(날짜 불일치·원문 변경 의심): 확인 실패' : `${vq ? '🟡' : '🟢'} 검증 대기열(날짜 불일치·원문 변경 의심): ${vq}건${vq ? " — query_bank(topic='verify')" : ''}`);
             return '\n\n자동 파이프라인 신선도:\n' + L.join('\n')
-              + '\n\n접근 제한(정직 UA 거부 — 우회하지 않음):\n' + (Object.entries(UA_REFUSED).map(([k, r]) => `⛔ ${k} ${r.name}: ${r.how} (실측 ${r.since}) · 브라우저 ${r.browse}`).join('\n') || '없음 — 전 기관 정직 UA로 수집 중'); })()
-          + '\n※ 🟡=연결 정상이나 0건(질의 특성 또는 파서 점검 필요) · 🔴=채널 실패(차단·타임아웃) · ms=채널 응답시간. nedb ✗=개방파일 인덱스 미설정.');
+              + '\n\n접근 제한(정직 UA 거부·기관 망 차단 — 우회하지 않음):\n' + ([...Object.entries(UA_REFUSED).map(([k, r]) => `⛔ ${k} ${r.name}: ${r.how} (실측 ${r.since}) · 브라우저 ${r.browse}`),
+                ...blocked.map((k) => `⛔ ${k} ${(ARCHIVE_META[k] || {}).n || k}: 이번 점검에서 기관이 이 서버 망의 요청을 거부(위 행의 브라우저 주소로 열람)`)].join('\n') || '없음 — 전 기관 정직 UA로 수집 중'); })()
+          + '\n※ 🟡=연결 정상이나 0건(질의 특성 또는 파서 점검 필요) · ⛔=기관 측 접근 거부(403 등 — 우회하지 않음, 고장 아님) · 🔴=채널 실패(타임아웃·점검·파싱) · ms=채널 응답시간. nedb ✗=개방파일 인덱스 미설정.');
       }
       if (t !== 'list' && !PROFILES[t] && QUICK_PROFILES[t]) { const [nm, sr, dt, rt] = QUICK_PROFILES[t]; return text(`[${t}] ${nm} — 간이 프로파일\n· 검색: ${sr}\n· 상세 판독: ${dt}\n· 권리: ${rt}\n※ 상세 프로파일(자료·이용·활용구조) 미작성 기관 — 위 경로로 발굴하고 judge_rights로 초판정.`); }
       if (t === 'list' || !PROFILES[t]) {
