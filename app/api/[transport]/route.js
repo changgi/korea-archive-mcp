@@ -960,14 +960,29 @@ function covEntry(C, q) {
   return out;
 }
 // v3.52 조회 범위 등록부(coverage.json) — 조회 실패 채널이 같은 질의로 과거에 결과를 낸 적이 있으면 그 관측을 함께(실패 ≠ 부재의 증거). 1시간 캐시
+// v3.73 실패 채널의 '같은 질의 원장 축적 기록' — provenance.json(질의→기록)에서 그 기관 기록을 최대 3건, 원장 축적본 제목·링크와 함께(기관 원문 아님 표기)
+async function provHint(q, chans) {
+  if (!chans.length) return '';
+  const P = JSON.parse(await cachedText('qb:prov', 3600e3, () => gtext(LEDGER_B + 'provenance.json'), '"provenance"'));
+  const nq = covNorm(q); const recs = new Set();
+  for (const e of P.provenance || []) if (covNorm((e.args || {}).query || '') === nq) for (const r of e.records || []) recs.add(r);
+  const out = [];
+  for (const c of chans.slice(0, 3)) {
+    const ks = [...recs].filter((k) => k.split(':')[0] === c).slice(0, 3); if (!ks.length) continue;
+    const ds = await Promise.all(ks.map((k) => ledgerRecord(k).then((r) => r.d).catch(() => null)));
+    out.push(`  · ${c}: ` + ks.map((k, i) => `${ds[i] ? String(ds[i].title || '').slice(0, 60) : k} — ${(ds[i] && ds[i].page) || LEDGER_B + 'r/' + createHash('sha1').update(k).digest('hex').slice(0, 12) + '.html'}`).join(' | '));
+  }
+  return out.length ? `\n※ 같은 질의로 이전에 찾은 기록(원장 축적본 — 이번 응답의 기관 원문 아님, 인용 전 기관 재확인):\n${out.join('\n')}` : '';
+}
 async function coverageHint(q, chans, zeros = [], variants = false) {
+  const ph = await provHint(q, chans).catch(() => '');
   const C = JSON.parse(await cachedText('qb:cov', 3600e3, () => gtext('https://changgi.github.io/korea-archive-mcp/data/coverage.json'), '"by_source"'));
-  const S = covEntry(C, q); if (!S) return '';
+  const S = covEntry(C, q); if (!S) return ph;
   const hit = chans.filter((c) => S[c] && S[c].hit > 0).map((c) => `${c} 결과 최대 ${S[c].max}건(마지막 결과 ${String(S[c].last_hit || '').slice(0, 10)})`);
   const hp = (c) => (variants ? S[c].hit : S[c].hit_plain) > 0; // v3.53 이번 조회가 표기 변형 없이면 변형 없이 얻은 과거 결과와만 비교(같은 조건)
   const chg = zeros.filter((c) => S[c] && hp(c)).map((c) => `${c} 과거 결과 최대 ${variants ? S[c].max : S[c].max_plain}건(마지막 결과 ${String((variants ? S[c].last_hit : S[c].last_hit_plain) || '').slice(0, 10)})`);
   return (hit.length ? `\n※ 같은 질의의 과거 관측(조회 범위 등록부): ${hit.join(' · ')} — 이번 실패는 기록 부재가 아닌 일시 조회 실패일 가능성이 큽니다.` : '')
-    + (chg.length ? `\n※ 변화 신호(조회 범위 등록부): 이번 0건인데 같은 질의로 ${chg.join(' · ')} — 기관의 기록 이동·비공개 전환·검색 개편 가능성. 부재로 단정하지 말고 원 기관에서 확인하십시오.` : '');
+    + (chg.length ? `\n※ 변화 신호(조회 범위 등록부): 이번 0건인데 같은 질의로 ${chg.join(' · ')} — 기관의 기록 이동·비공개 전환·검색 개편 가능성. 부재로 단정하지 말고 원 기관에서 확인하십시오.` : '') + ph;
 }
 const zeroOr = (out, body, rx, name, raw = false) => { if (!out.length && !rx.test(raw ? String(body) : String(body).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '))) { const plain = String(body).replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim(); const head = plain.slice(0, 70); const cues = [...new Set([...(plain.match(/[가-힣A-Za-z()]{0,8}\s*[\d,]+\s*건/g) || []), ...(plain.match(/[^.。!?]{0,24}(?:없습니다|없음|없어요|존재하지 않|No results|not found)[^.。!?]{0,8}/gi) || [])].map((x) => x.trim()))].slice(0, 4).join(' | ').slice(0, 160); throw new Error(`${name} 결과 판독 불가(0건 표지 없음 — 차단·개편 가능${head ? ` · 본문: ${head}` : ''}${cues ? ` · 표지 후보: ${cues}` : ''})`); } return out; }; // v3.45 본문 앞부분 동봉 · v3.60 건수·'없음' 문구 후보 동봉 — 표지 미실측 기관(foia)의 0건 표지를 운영 응답으로 확보
 // v3.38 JSON API 확정 0 — 결과가 비면 기관이 돌려준 건수 필드가 명시적 0일 때만 0건(오류 본문·키 누락·개편은 조회 실패). 0건 필드는 2026-11-25 무의미 질의 실측.
@@ -3585,7 +3600,7 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
       const failNote = failedCh.length ? `\n※ 조회 실패 채널 ${failedCh.length}곳(${failedCh.join(', ')}) — 이번 응답에 없을 뿐 그 기관에 기록이 없다는 뜻이 아닙니다(시간 초과·차단·응답 끊김). 해당 수집처만 다시: sources='${failedCh.join(',')}'`
         + [...new Map(failReasons.filter((r) => failedCh.includes(r.name.split('·')[0])).map((r) => [r.name, r.why])).entries()].slice(0, 6).map(([nm, why]) => `\n  · ${nm}: ${why.length > 110 ? why.slice(0, 110) + '…' : why}`).join('') : ''; // v3.58 실패 사유(예: 국가기록원 코드 04=기관 장애)를 그대로 보인다
       const zeroCh = [...new Set(stats.filter((x) => /^[a-z0-9_]+(?:·[^:]+)?:0(?!\d)/.test(x)).map((x) => x.split(':')[0].split('·')[0]))]; // v3.53 확정 0 채널
-      const covNote = (failedCh.length || zeroCh.length) ? await Promise.race([coverageHint(query, failedCh, zeroCh, !!variants), sleep(2500).then(() => '')]).catch(() => '') : ''; // v3.52 실패 채널의 과거 관측 · v3.53 0건인데 과거 결과가 있던 채널(변화 신호)
+      const covNote = (failedCh.length || zeroCh.length) ? await Promise.race([coverageHint(query, failedCh, zeroCh, !!variants), sleep(3500).then(() => '')]).catch(() => '') : ''; // v3.52 실패 채널의 과거 관측 · v3.53 0건인데 과거 결과가 있던 채널(변화 신호)
       const keptNote = failNote + covNote + uaNote + ((kept || ledgerConf()) ? `\n※ 질의·회신·발견 기록은 원문 그대로 공개 누적 원장에 영구 축적됩니다(가공·삭제 없음 — 공개를 원치 않는 본인 정보는 질의에 넣지 마십시오) — ${LEDGER_PAGE}` : '');
       if (format === 'iiif') { // v1.97: 연속 이미지 뷰 — 결과 중 기관 IIIF가 있는 기록의 원 매니페스트를 컬렉션으로, 위키미디어는 정지 이미지 매니페스트로
         const L3 = (t) => ({ ko: [String(t || '').slice(0, 200)] });
