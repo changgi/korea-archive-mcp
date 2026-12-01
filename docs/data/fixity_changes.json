@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-01T03:33:17Z",
+"updated": "2026-12-01T03:35:23Z",
 "watched": 1022,
-"changed_records": 240,
+"changed_records": 243,
 "suspected_source_changes": 0,
 "note": "지문 = 원 기관 응답(우리 판독기 정규형, 판독 시각 등 변동 항목 제외)의 SHA-256-16. pv = 판독기(route.js·lib) 지문. 이력은 지우지 않는다.",
 "changes": [
@@ -593,6 +593,88 @@
 {
 "at": "2026-12-01",
 "h": "8adbc4d32b4a7ade",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 22374",
+"title": "EVACUATION OF HUNGNAM, KOREA",
+"url": "https://catalog.archives.gov/id/22374",
+"history": [
+{
+"at": "2026-11-24",
+"h": "51d25a564a0e437b",
+"pv": "37a207116194",
+"kind": "첫 지문"
+},
+{
+"at": "2026-11-25",
+"h": "78fba41ec8cd9257",
+"pv": "9da76e192de2",
+"kind": "판독기 변경 동반"
+},
+{
+"at": "2026-12-01",
+"h": "47bdbc25742ac30d",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 22376",
+"title": "EVACUATION OF HUNGNAM, KOREA",
+"url": "https://catalog.archives.gov/id/22376",
+"history": [
+{
+"at": "2026-11-24",
+"h": "391b4386918290bc",
+"pv": "37a207116194",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "42cf54c7c22bb82a",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 22383",
+"title": "EVACUATION OF HUNGNAM, KOREA",
+"url": "https://catalog.archives.gov/id/22383",
+"history": [
+{
+"at": "2026-11-24",
+"h": "cee9206cc7f5331c",
+"pv": "37a207116194",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "60d79047bec8f98d",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 75389",
+"title": "EVACUATION ACTIVITIES AT HUNGNAM, KOREA",
+"url": "https://catalog.archives.gov/id/75389",
+"history": [
+{
+"at": "2026-11-24",
+"h": "8d2578bd87cb5d61",
+"pv": "37a207116194",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "47ab5b05d318428c",
 "pv": "5f5c39c57638",
 "kind": "판독기 변경 동반"
 }
@@ -2871,25 +2953,6 @@
 {
 "at": "2026-11-25",
 "h": "fb006afd421a778c",
-"pv": "9da76e192de2",
-"kind": "판독기 변경 동반"
-}
-]
-},
-{
-"key": "nara:NAID 22374",
-"title": "EVACUATION OF HUNGNAM, KOREA",
-"url": "https://catalog.archives.gov/id/22374",
-"history": [
-{
-"at": "2026-11-24",
-"h": "51d25a564a0e437b",
-"pv": "37a207116194",
-"kind": "첫 지문"
-},
-{
-"at": "2026-11-25",
-"h": "78fba41ec8cd9257",
 "pv": "9da76e192de2",
 "kind": "판독기 변경 동반"
 }
