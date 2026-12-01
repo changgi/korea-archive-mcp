@@ -3792,8 +3792,11 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
       if (format === 'csv') { // 분석 투입용 구조화 출력 — "자료로써 분석할 수 있게". node=karda·manifest와 동일 조인 키(v1.71)
         const esc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
         const ridc = (it, i) => 'rec:' + (it.id ? `${it.sources[0].split('·')[0]}:${it.id}` : `m${i}`);
-        const rows = items.slice(0, 45).map((it, i) => { const hb0 = it.sources[0].split('·')[0]; const po = (PART_OF[hb0] && PART_OF[hb0](it)) || ''; return [ridc(it, i), it.sources.join('+'), it.title, it.date, it.id, it.url, po, it.media || '', it.sameAs || ''].map(esc).join(','); });
-        const csvBody = 'node,sources,title,date,id,url,partOf,media,sameAs\n' + rows.join('\n');
+        // v3.83 원장 맥락 열(데이터화) — ledger_same(같은 기록 다른 소장처 수)·ledger_related(관련 기록 수)·ledger_date_cross(일치/불일치/빈칸). 원장에 없으면 빈칸. 기존 열 뒤에만 덧붙임(기존 사용처 호환)
+        const CTXc = await Promise.race([cachedText('qb:ctx', 3600e3, () => gtext(LEDGER_B + 'ctx.json'), '"r"').then((t) => JSON.parse(t).r).catch(() => null), sleep(2000).then(() => null)]) || {};
+        const rows = items.slice(0, 45).map((it, i) => { const hb0 = it.sources[0].split('·')[0]; const po = (PART_OF[hb0] && PART_OF[hb0](it)) || ''; const cx = it.id ? CTXc[`${hb0}:${it.id}`] : null;
+          return [ridc(it, i), it.sources.join('+'), it.title, it.date, it.id, it.url, po, it.media || '', it.sameAs || '', cx ? cx[0] : '', cx ? cx[1] : '', cx ? (cx[2] === 1 ? '일치' : cx[2] === 0 ? '불일치' : '') : ''].map(esc).join(','); });
+        const csvBody = 'node,sources,title,date,id,url,partOf,media,sameAs,ledger_same,ledger_related,ledger_date_cross\n' + rows.join('\n');
         const head = `교차수집 '${query}' CSV — 채널별 [${stats.join(' · ')}] → 병합 ${items.length}건 (45건 상한):\n`;
         const tail = '\n※ 그대로 스프레드시트·KARDA 온톨로지(nodes/edges)·통계 분석에 투입 가능. 권리 초판정: judge_rights.';
         // v2.4: 파일로 받기 — 링크 안에 CSV를 압축 봉인(서버 저장 없음). 응답 24KB·URL 12,000자 넘으면 링크 생략
