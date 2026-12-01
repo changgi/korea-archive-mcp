@@ -349,10 +349,16 @@ def date_derived(o):
     if m: return "-".join(x for x in m.groups() if x), "기관 메타 — 생산기간(시작)"
     m = re.match(r"^\s*(1[0-9]\d\d|20\d\d)\s*년?\s*$", md.get("발간연도", ""))
     if m: return m[1], "기관 메타 — 발간연도"
-    m = re.match(r"^((?:ca\. )?(1[0-9]\d\d|20\d\d)(?:~(?:ca\. )?(1[0-9]\d\d|20\d\d))?)$", md.get("포괄 기간(이 기록)", ""))  # v3.0 NARA coverage/inclusive(파일단위·영상 아이템 — productionDates 없음)
-    if m: return m[1], "기관 메타 — 포괄 기간(이 기록, NARA coverage·inclusive)"
-    m = re.match(r"^((?:ca\. )?(1[0-9]\d\d|20\d\d)(?:~(?:ca\. )?(1[0-9]\d\d|20\d\d))?) — (\w+ NAID \d+)", md.get("포괄 기간(상위 계층)", ""))
-    if m and int(m[3] or m[2]) - int(m[2]) <= 10: return m[1], f"상위 계층 포괄 기간({m[4]}) — 이 기록 자체 날짜 아님, 범위 10년 이하만"
+    SPN = r"((?:ca\. )?(1[0-9]\d\d|20\d\d)(-\d\d(?:-\d\d)?)?(?:~(?:ca\. )?(1[0-9]\d\d|20\d\d)(?:-\d\d(?:-\d\d)?)?)?)"  # v3.66.1 브리지가 월·일을 보존(v3.66) — 'YYYY-MM-DD~YYYY-MM-DD'도
+    def spv(m):  # 범위를 하루로 둔갑시키지 않는다 — 같은 달 안이면 첫 날짜, 같은 해면 연도, 해를 넘기면 '연도~연도'(종전과 같음)
+        a_, *e_ = m[1].replace("ca. ", "").split("~"); e_ = e_[0] if e_ else a_
+        if m[1].startswith("ca."): return m[1] if not m[3] else "ca. " + m[2]
+        if a_[:7] == e_[:7] and len(a_) >= 7: return a_
+        return m[2] if a_[:4] == e_[:4] else f"{a_[:4]}~{e_[:4]}"
+    m = re.match("^" + SPN + "$", md.get("포괄 기간(이 기록)", ""))  # v3.0 NARA coverage/inclusive(파일단위·영상 아이템 — productionDates 없음)
+    if m: return spv(m), "기관 메타 — 포괄 기간(이 기록, NARA coverage·inclusive" + (", 같은 달 범위면 첫 날짜)" if m[3] else ")")
+    m = re.match("^" + SPN + r" — (\w+ NAID \d+)", md.get("포괄 기간(상위 계층)", ""))
+    if m and int(m[4] or m[2]) - int(m[2]) <= 10: return spv(m), f"상위 계층 포괄 기간({m[5]}) — 이 기록 자체 날짜 아님, 범위 10년 이하만"
     m = re.match(r"^\s*(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), (1[89]\d\d|20\d\d)\b", md.get("date", ""))  # v2.84 IA 영문 날짜 'October 24, 1950–…'(첫 날짜)
     if m: return f"{m[3]}-{MONTHS.index(m[1]) + 1:02d}-{int(m[2]):02d}", "기관 메타 — date(영문 표기, 범위면 첫 날짜)"
     for k_ in ("생산일", "생산시기", "발행일", "발신일", "발행년월일", "제작연도", "생산연도", "발행년도", "일자", "날짜", "Publication Date", "시대"):  # v3.5.4 생산시기(6·25전쟁 아카이브센터 'YYYY-MM-00 ~ …')·날짜  # v3.0.2 라벨 붙은 기관 날짜 칸(생산일 Date made·발행일·발신일) — 읽지 않던 공백
