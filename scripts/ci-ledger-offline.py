@@ -227,6 +227,7 @@ if reg.returncode not in (0,): bad.append("등록부 검증 실패: " + (reg.std
 # v3.98 JACAR A참조코드 ↔ 국립공문서관(naj) 같은 기록 — 브리지 메타 '기관 식별자'의 국립공문서관 번호로만 잇는다(다른 번호에는 걸리지 않음)
 try:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import ledger_merge as _LM
+    _LM.D = tempfile.mkdtemp()  # v4.0.1 build_relations가 relations.json을 쓴다 — 실제 저장소 docs/data를 덮어쓰던 결함(v3.98 시험)
     _b = {"title": "t", "date": "", "url": "", "sources": [], "summary": ""}
     _j = {**_b, "key": "jacar:A10112616400", "id": "A10112616400", "meta": [["기관 식별자", "国立公文書館 2848930 · JACAR A10112616400"]]}
     _n = {**_b, "key": "naj:勲00168100-06700 (NAJ 2848930)", "id": "勲00168100-06700 (NAJ 2848930)", "meta": []}

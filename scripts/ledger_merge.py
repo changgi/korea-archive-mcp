@@ -2108,6 +2108,7 @@ def ea_preview_pass(led, today, budget=8):
         ep = o.get("ea_prev") or {}
         if ep.get("status") == "none" and ep.get("checked", "") > (dt.date.fromisoformat(today) - dt.timedelta(days=7)).isoformat(): continue
         if o.get("ea_prev_fail", "") >= today or made >= budget or tries >= budget * 2: continue
+        if tries: time.sleep(3)  # v4.0.1 기관 서버 예의 — 연속 요청에 빈 응답(curl 52)이 잇따름(2026-12-01 원장 실측 8/15)
         tries += 1
         try:
             raw = _curl(f"{EA_B}/proxy/pdf/list.do?catalogId={urllib.parse.quote(cid)}", 30).decode("utf-8", "replace")
