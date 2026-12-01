@@ -2860,6 +2860,24 @@
    ],
    "level": "warn",
    "note": "v4.3 3곳 모두 0건(AIC는 관련성 점수 1 이상·한국 관련 없음)일 때만 0"
+  },
+  {
+   "id": "artmus-ko-art-term",
+   "tool": "cross_search",
+   "args": {
+    "query": "고려청자",
+    "sources": "artmus",
+    "max_per_source": 6
+   },
+   "must": [
+    "artmus:[1-9]",
+    "(?i)celadon|Goryeo"
+   ],
+   "must_not": [
+    "Allen & Ginter"
+   ],
+   "level": "warn",
+   "note": "v4.3.1 한국 미술 용어 → 영문 색인어(청자→Korean celadon Goryeo). 옛 출력은 'Korea'로만 바뀌어 담배 카드(Allen & Ginter)가 섞임"
   }
  ]
 }

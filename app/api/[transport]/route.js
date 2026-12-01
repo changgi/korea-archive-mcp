@@ -236,6 +236,12 @@ const TOPICS = [
   { p: '독립\\s?협회', en: 'Independence Club Korea' },
   { p: '독립\\s?신문', en: 'The Independent newspaper Seoul 1896' },
   { p: '만민\\s?공동회', en: 'Independence Club mass meeting Seoul 1898' },
+  { p: '고려\\s?청자|청자|靑瓷|青瓷', en: 'Korean celadon Goryeo', fr: 'céladon coréen Goryeo' }, // v4.3.1 미술 용어(미술관 채널)
+  { p: '달\\s?항아리', en: 'Korean moon jar', fr: 'jarre lune coréenne' }, // v4.3.1 미술 용어(미술관 채널)
+  { p: '백자|白磁', en: 'Korean white porcelain Joseon', fr: 'porcelaine blanche coréenne' }, // v4.3.1 미술 용어(미술관 채널)
+  { p: '분청\\s?사기|분청|粉靑', en: 'buncheong ware Korea', fr: 'céramique buncheong Corée' }, // v4.3.1 미술 용어(미술관 채널)
+  { p: '고려\\s?불화|불화|佛畫', en: 'Korean Buddhist painting', fr: 'peinture bouddhique coréenne' }, // v4.3.1 미술 용어(미술관 채널)
+  { p: '민화|民畫', en: 'Korean folk painting minhwa', fr: 'peinture populaire coréenne minhwa' }, // v4.3.1 미술 용어(미술관 채널)
   { p: '경술\\s?국치|한일\\s?병합|한일\\s?합병|韓國倂合|韓国併合', en: 'Japan annexation of Korea 1910', fr: 'annexion de la Corée 1910' },
   { p: '토지\\s?조사\\s?사업', en: 'land survey Chosen 1910s' },
   { p: '제주\\s?4[·.]3|4[·.]3\\s?사건', en: 'Cheju-do 1948' }, // v2.96 일반 '제주'보다 먼저(옛 순서 결함: '제주 4·3'→'Cheju Quelpart 4·3')
