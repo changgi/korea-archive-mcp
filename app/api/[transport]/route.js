@@ -1203,7 +1203,7 @@ const COLLECT = {
     const en = koToEn(q) || q;
     const su = `https://www.loc.gov/pictures/search/?q=${encodeURIComponent(en)}&fo=json&c=${Math.min(n, 20)}`;
     const d = await jget(su, { 'User-Agent': UA }).catch((e) => { // v3.93 운영(Vercel icn1)에서 HTTP 403(2026-12-01 실측, 같은 요청이 다른 망에선 200) — 데이터센터 IP 차단으로 보고 우회하지 않음
-      if (/\b403\b/.test(String(e && e.message))) throw new Error(`LoC 접근 차단(HTTP 403 — 이 서버 망에 기관 보안 확인, 우회하지 않음) · 브라우저: ${su.replace('&fo=json', '')} · 로컬 플러그인(marketplace)은 사용자 망에서 직접 조회`);
+      if (/\b403\b/.test(String(e && e.message))) throw new Error(`LoC 접근 차단(HTTP 403 — 이 서버 망에 기관 보안 확인, 우회하지 않음) · 브라우저: https://www.loc.gov/pictures/search/?q=${encodeURIComponent(en)} · 로컬 플러그인은 사용자 망에서 직접 조회`); // v3.93.1 출력이 잘려 주소 끝이 '…'가 되던 결함 — 짧은 주소
       throw e; });
     const out = (d.results || []).slice(0, n).map((r) => ({ title: norm(r.title || '').slice(0, 160), date: String(r.created_published_date || '').replace(/\.$/, '').trim(), id: r.pk ? `LC ${r.pk}` : '',
       ...(r.call_number ? { series: norm(String(r.call_number).replace(/\s*\[(item|P&P)\]\s*/g, ' ')).slice(0, 100) } : {}),
