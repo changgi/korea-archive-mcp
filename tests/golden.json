@@ -2398,6 +2398,23 @@
    ],
    "level": "error",
    "note": "v3.83 CSV에 원장 맥락 열 3개(기존 열 뒤) — 데이터화"
+  },
+  {
+   "id": "karda-same-record",
+   "tool": "cross_search",
+   "args": {
+    "query": "Hungnam",
+    "sources": "nara",
+    "max_per_source": 8,
+    "format": "karda"
+   },
+   "must": [
+    "\"rel\":\"SAME_RECORD\"",
+    "\"basis\":\"",
+    "\"type\":\"ledger_record\""
+   ],
+   "level": "error",
+   "note": "v3.84 KARDA 그래프에 원장 같은 기록(다른 소장처) 간선(근거 포함)"
   }
  ]
 }

@@ -3759,6 +3759,14 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
       if (format === 'karda') { // 온톨로지 직출력 — 로컬 스킬 전용이던 KARDA 노드·엣지 지식의 서버화(웹·모바일 동등성)
         const all = items.slice(0, 30);
         const rid = (it, i) => 'rec:' + (it.id ? `${it.sources[0].split('·')[0]}:${it.id}` : `m${i}`);
+        // v3.84 원장 '같은 기록(다른 소장처)' 관계를 SAME_RECORD 간선으로(근거 basis 포함) — ctx.json에서 같은 기록이 있는 결과 최대 8건만 축적본 조회(2.5s 상한)
+        const LS = {};
+        try {
+          const CT = await Promise.race([cachedText('qb:ctx', 3600e3, () => gtext(LEDGER_B + 'ctx.json'), '"r"').then((t) => JSON.parse(t).r), sleep(2000).then(() => null)]);
+          const ks = CT ? all.map((it) => (it.id ? `${it.sources[0].split('·')[0]}:${it.id}` : '')).filter((k) => k && CT[k] && CT[k][0] > 0).slice(0, 8) : [];
+          const ds = await Promise.race([Promise.all(ks.map((k) => ledgerRecord(k).then((r) => r.d).catch(() => null))), sleep(2500).then(() => [])]);
+          ks.forEach((k, i) => { const d = ds[i]; if (d) LS['rec:' + k] = (d.related || []).filter((r) => r.type === '같은 기록(다른 소장처)').slice(0, 4).map((r) => ({ key: r.key, basis: String(r.basis || '').slice(0, 120) })); });
+        } catch { /* 원장 맥락은 보조 — 실패해도 그래프는 그대로 */ }
         const build = (recs) => { // v3.58: 기록 묶음 → 노드·엣지(바이트 예산에 맞춰 기록을 덜어낼 때 다시 부른다)
           const srcs = [...new Set(recs.flatMap((it) => it.sources.map((s) => s.split('·')[0])))];
           const nodes = [{ id: 'topic:' + query, type: 'topic', label: query }]
@@ -3777,6 +3785,7 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
               edges.push({ from: rid(it, i), to: sid, rel: 'PART_OF' });
             }
             [...new Set(it.sources.map((s) => s.split('·')[0]))].forEach((s) => edges.push({ from: rid(it, i), to: 'archive:' + s, rel: 'HELD_BY' }));
+            (LS[rid(it, i)] || []).forEach((r) => { const t = 'rec:' + r.key; if (!serSeen.has(t) && !recs.some((x, j) => rid(x, j) === t)) { serSeen.add(t); nodes.push({ id: t, type: 'ledger_record', label: r.key, source: 'KOREA ARCHIVE 원장' }); } edges.push({ from: rid(it, i), to: t, rel: 'SAME_RECORD', basis: r.basis }); });
             if (it.sameAs) { const sa = 'ext:' + it.sameAs; if (!serSeen.has(sa)) { serSeen.add(sa); nodes.push({ id: sa, type: 'identifier', label: it.sameAs }); } edges.push({ from: rid(it, i), to: sa, rel: 'SAME_AS' }); } // v1.86 기관 간 동일 기록
           });
           return { nodes, edges };
