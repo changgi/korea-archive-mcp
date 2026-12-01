@@ -1074,7 +1074,7 @@ const COLLECT = {
     const ndlq = (f) => cachedText(`ndl:${f}:${ja}:${Math.min(n, 10)}`, 6 * 3600e3, () => gtext(`https://ndlsearch.ndl.go.jp/api/opensearch?${f}=${encodeURIComponent(ja)}&cnt=${Math.min(n, 10)}`, NUA), 'totalResults'); // v3.79 6h 캐시(정상 응답만 — totalResults 표지) — 실측 응답 3~34s 편차로 title→any 2회 호출이 12s 상한을 넘기던 실패 완화
     // v1.96: 수천 건 일치 시 표제 가나순이라 무관 자료 상위 — 당대 자료(until=1945)를 병행 조회하고, 검색어(신·구자체)를 표제에 포함한 것부터
     // 순차 — NDL 동시접속 429 실측. v1.96.5: 두 질의 합이 소스 타임박스(12s)를 넘던 문제 — 당대 질의 5s 상한, 당대 결과가 충분하면 일반 질의 생략
-    const bc = await Promise.race([gtext(`https://ndlsearch.ndl.go.jp/api/opensearch?title=${encodeURIComponent(ja)}&until=1945&cnt=${Math.min(n * 2, 20)}`, NUA).catch(() => ''), sleep(5000).then(() => '')]);
+    const bc = await Promise.race([cachedText(`ndl:c1945:${ja}:${Math.min(n * 2, 20)}`, 6 * 3600e3, () => gtext(`https://ndlsearch.ndl.go.jp/api/opensearch?title=${encodeURIComponent(ja)}&until=1945&cnt=${Math.min(n * 2, 20)}`, NUA), 'totalResults').catch(() => ''), sleep(5000).then(() => '')]); // v3.79.1 당대 보조 조회도 6h 캐시
     const enough = (bc.match(/<item>/g) || []).length >= n;
     const ba = enough ? '' : await Promise.race([ndlq('title').catch(() => ''), sleep(6000).then(() => '')]);
     let b = (bc.includes('<item>') ? bc.replace(/<\/channel>[\s\S]*$/, '') : '') + ba;
