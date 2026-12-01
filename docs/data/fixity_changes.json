@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-01T12:08:28Z",
-"watched": 1049,
-"changed_records": 330,
+"updated": "2026-12-01T13:03:15Z",
+"watched": 1052,
+"changed_records": 331,
 "suspected_source_changes": 0,
 "note": "지문 = 원 기관 응답(우리 판독기 정규형, 판독 시각 등 변동 항목 제외)의 SHA-256-16. pv = 판독기(route.js·lib) 지문. 이력은 지우지 않는다.",
 "changes": [
@@ -3054,6 +3054,25 @@
 "at": "2026-12-01",
 "h": "27caf81e19070c08",
 "pv": "7e150af81f46",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 42219763",
+"title": "North Korea - Food Assistance, 1996-97 [5]",
+"url": "https://catalog.archives.gov/id/42219763",
+"history": [
+{
+"at": "2026-11-27",
+"h": "218a920adc043526",
+"pv": "6de40a088c29",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "4f0f305cba53e64c",
+"pv": "099848f95870",
 "kind": "판독기 변경 동반"
 }
 ]

@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-01T12:08:28Z",
- "records": 1162,
- "new_records": 18,
- "new_batches": 10,
+ "updated": "2026-12-01T13:03:15Z",
+ "records": 1163,
+ "new_records": 1,
+ "new_batches": 5,
  "by_source": {
-  "nara": 166,
+  "nara": 167,
   "ia": 133,
   "koreanwar": 88,
   "tna": 65,
@@ -40,36 +40,37 @@
  },
  "first": "2026-11-23T03:00:15Z",
  "formats": {
-  "text": 163,
-  "csv": 61,
-  "iiif": 4,
-  "manifest": 20,
-  "karda": 2
+  "text": 164,
+  "csv": 62,
+  "iiif": 5,
+  "manifest": 21,
+  "karda": 3
  },
  "queries": {
-  "added": 24,
-  "total": 289,
-  "calls": 447,
+  "added": 15,
+  "total": 304,
+  "calls": 462,
   "by_tool": {
-   "cross_search": 206,
+   "cross_search": 211,
    "nedb_search": 100,
    "source_profile": 26,
+   "judge_rights": 23,
    "archives_search": 23,
-   "judge_rights": 21,
-   "nara_search": 19,
+   "nara_search": 21,
+   "koreanwar_search": 11,
+   "tna_search": 10,
    "koreanwar_item": 9,
-   "koreanwar_search": 9,
-   "tna_search": 8,
    "foia_search": 8,
    "seoul_archives_search": 7,
    "query_bank": 6,
    "report_template": 3,
-   "nlk_search": 2
+   "nlk_search": 2,
+   "ia_search": 2
   }
  },
- "repeat_records": 345,
+ "repeat_records": 349,
  "entry_types": {
-  "기록": 1135,
+  "기록": 1136,
   "소장처(컬렉션)": 5,
   "검색 안내": 15,
   "결함 출력": 7
