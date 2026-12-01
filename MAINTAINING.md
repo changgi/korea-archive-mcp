@@ -114,6 +114,7 @@
 - 한국고전번역원 한국고전종합DB(v4.2) — 공식 OpenAPI `db.itkc.or.kr/openapi/search?secId=&keyword=&start=&rows=`(무키 XML). 묶음 secId: BT_AA 고전번역서·MO_AA 한국문집총간·JT_AA 조선왕조실록·ST_AA 승정원일기·IT_AA 일성록·GO_AA 고전원문 — 6개 동시 조회, 묶음 고르게 섞음. 0건 = 모든 묶음 totalCount 0(일부 실패면 '0건 단정 불가'). 기사 고정 링크 `/inLink?DCI=`. `간행년`은 번역·간행 연도라 date로 쓰지 않음. robots 전체 Disallow이나 공식 OpenAPI. 골든 `itkc-channel`·`itkc-true-zero`.
 - 미국 미술관 3곳 `artmus`(v4.3) — 메트로폴리탄(검색 v1.1 — 옛 v1 검색은 2026-10-01 폐지·410, 상세는 v1 objects), 시카고미술관 AIC(검색 결과가 무의미 질의에도 전체 목록을 저점수로 반환 — 관련성 점수 ≥1만, 기관 IIIF 매니페스트 Presentation 2), 클리블랜드(CC0, has_image). 세 곳 모두 기관 메타에 한국 표지(Korea·Joseon·Goryeo·Silla 등)가 있는 작품만 — 'dynasty'로 이집트 유물이 섞이던 실측. 권리 원문(isPublicDomain·is_public_domain·share_license_status). 골든 `artmus-channel`·`artmus-true-zero`.
 - 네덜란드 왕립도서관 Delpher `delpher`(v4.4) — 공식 SRU `jsru.kb.nl/sru/sru?…&recordSchema=ddd&x-collection={DDD_artikel|ANP}`(무키 XML). CQL은 띄어 쓴 단어를 구절로 봐서(실측 'Korea Van Heutsz' 0) 단어를 `and`로 잇고 영어 일반어는 네덜란드어로(battalion→bataljon 등). 신문명·발행지·면·OCR 원문(resolver ':ocr'), 지면 이미지는 JP2라 media 없음. 0건 = 두 묶음 모두 0. robots 전체 Disallow이나 기관 공식 SRU. 골든 `delpher-channel`·`delpher-true-zero`.
+- 스미스소니언 `smithsonian`·DPLA `dpla`(v4.5, 키 필요 — 6절) — 0건 = rowCount 0·count 0. 골든 `smithsonian-channel`·`dpla-channel`(키 미설정이면 안내 문구를 통과로 봄).
 - NDL — 동시·연속 요청 429. 순차·타임박스 유지, 재조회 최소화(디지털 PID는 검색 결과에서 바로).
 - 한국고문서자료관(AKS) — 일반 요청 WAF 차단(브라우저 세션에서만). 규장각 — 일부 네트워크에서 연결 불가(서버는 정상).
 - 위키미디어 — 연속 요청 429. imageinfo는 한 번에 묶어 조회.
@@ -154,6 +155,8 @@ python3 scripts/golden.py          # 프로덕션 골든 회귀
 ```
 
 ## 6. 서버 설정(값은 Vercel 프로젝트 환경변수 — 저장소에 넣지 않는다)
+- `SI_API_KEY`(v4.5): 스미스소니언 Open Access — api.data.gov 무료 키. 없으면 smithsonian 채널이 '미설정'과 대체 검색 주소를 표시.
+- `DPLA_API_KEY`(v4.5): 미국 디지털공공도서관 — 무료 키. 없으면 dpla 채널이 '미설정'과 대체 주소를 표시. NARA 기록은 sameAs(NAID)로 nara 결과와 병합.
 
 `NARA_API_KEY` · `ARCHIVES_API_KEY`(국가기록원) · `NLK_API_KEY` · `EUROPEANA_API_KEY` · `KOREANWAR_API_TOKEN`(협약기관) · `KOREANWAR_API_PAGES` · `DNZ_API_KEY`(선택) · `NEDB_INDEX_URL`(한국사DB 공식 개방파일 인덱스, 선택) · `FETCH_PROXY_PREFIX`(선택) · `KV_REST_API_URL`·`KV_REST_API_TOKEN`(발견 누적 원장 — Vercel Storage의 Upstash Redis 연결 시 자동 주입, 결제 수단 등록 금지: 무료 리소스가 유료로 전환됨).
 키가 없으면 해당 채널은 결과에 "키 미설정"으로 표시되고 나머지는 계속 동작한다. `source_profile('health')` 맨 아래에 설정 상태가 나온다.

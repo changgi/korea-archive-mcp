@@ -340,7 +340,7 @@ SRC_NAME = {"nara": "미국 국립기록관리청 NARA", "tna": "영국 국립�
             "europeana": "Europeana", "gallica": "Gallica(BnF)", "un": "UN 디지털도서관", "awm": "호주 전쟁기념관", "commons": "위키미디어 공용", "gallery": "KOREA ARCHIVE IIIF 갤러리",
             "kyudb": "규장각", "jsg": "장서각", "nlk": "국립중앙도서관", "nedb": "한국사DB", "oldnews": "대한민국신문아카이브", "i815": "독립기념관", "gonghun": "공훈전자사료관",
             "indy": "독립운동판결문", "koreanwar": "6·25전쟁 아카이브센터", "earchive": "국편 전자사료관", "ktv": "KTV", "seoul": "서울기록원", "okchf": "국외소재문화유산재단", "nrich": "국립문화유산연구원",
-            "much": "대한민국역사박물관", "heritage": "국가유산청", "aks": "한국고문서자료관", "nlna": "네덜란드 국립기록관", "dnz": "DigitalNZ", "nzarch": "뉴질랜드 기록원", "loc": "미국 의회도서관(P&P)", "naj": "일본 국립공문서관", "wellcome": "웰컴 컬렉션(영국)", "frus": "미 국무부 외교문서(FRUS)", "itkc": "한국고전종합DB", "artmus": "미국 미술관 3곳", "delpher": "네덜란드 왕립도서관 Delpher"}
+            "much": "대한민국역사박물관", "heritage": "국가유산청", "aks": "한국고문서자료관", "nlna": "네덜란드 국립기록관", "dnz": "DigitalNZ", "nzarch": "뉴질랜드 기록원", "loc": "미국 의회도서관(P&P)", "naj": "일본 국립공문서관", "wellcome": "웰컴 컬렉션(영국)", "frus": "미 국무부 외교문서(FRUS)", "itkc": "한국고전종합DB", "artmus": "미국 미술관 3곳", "delpher": "네덜란드 왕립도서관 Delpher", "smithsonian": "스미스소니언", "dpla": "미국 디지털공공도서관(DPLA)"}
 
 def tree_path(o):
     """계층 경로 = 기관 › partOf 단계들(앞 단계가 기관명과 같으면 접음). 계층이 없으면 '(계열 미상)'을 명시."""
@@ -2618,13 +2618,13 @@ def rights_view(o):
 
 # v3.41 기관별 '확정 0' 시행 시각(main 머지 + 배포 여유 3분, UTC) — 이 시각 이후의 cross_search '0'만 기관이 0건을 명시한 확정 0.
 # 그 전, 또는 아직 감사하지 않은 기관의 '0'은 오류도 0으로 보고될 수 있었으므로 zero_legacy(부재 근거로 쓰지 않음). 새 기관을 감사하면 여기에 더한다.
-_ZS = {"v4.4": "2026-12-01T23:23:00Z", "v4.3": "2026-12-01T23:07:00Z", "v4.2": "2026-12-01T23:01:00Z", "v4.1": "2026-12-01T22:14:00Z", "v3.92": "2026-12-01T13:52:00Z", "v3.32": "2026-11-25T11:27:00Z", "v3.33": "2026-11-25T11:39:00Z", "v3.34": "2026-11-25T11:53:00Z", "v3.35": "2026-11-25T12:03:00Z",
+_ZS = {"v4.5": "2026-12-01T23:31:00Z", "v4.4": "2026-12-01T23:23:00Z", "v4.3": "2026-12-01T23:07:00Z", "v4.2": "2026-12-01T23:01:00Z", "v4.1": "2026-12-01T22:14:00Z", "v3.92": "2026-12-01T13:52:00Z", "v3.32": "2026-11-25T11:27:00Z", "v3.33": "2026-11-25T11:39:00Z", "v3.34": "2026-11-25T11:53:00Z", "v3.35": "2026-11-25T12:03:00Z",
        "v3.36": "2026-11-25T12:22:00Z", "v3.37": "2026-11-25T12:34:00Z", "v3.38": "2026-11-25T12:50:00Z", "v3.42": "2026-11-25T14:50:00Z", "v3.43": "2026-11-25T15:15:00Z", "v3.45": "2026-11-25T14:43:00Z"}  # v3.45 heritage — 운영 배포 READY 14:40:22Z(실측) + 여유  # v3.42는 머지 전 기입 — 배포보다 늦게(보수적)
 COVERAGE_STRICT = {**{k: _ZS["v3.32"] for k in ("archives",)}, **{k: _ZS["v3.33"] for k in ("nara", "nlk", "nedb", "kyudb", "earchive")},
                    **{k: _ZS["v3.34"] for k in ("koreanwar", "okchf", "nrich")}, **{k: _ZS["v3.35"] for k in ("much", "i815")},
                    **{k: _ZS["v3.36"] for k in ("un", "indy", "jsg", "gonghun", "jacar", "seoul")}, **{k: _ZS["v3.37"] for k in ("ktv", "awm")},
                    **{k: _ZS["v3.38"] for k in ("tna", "ia", "europeana", "oldnews", "dnz", "commons", "nlna")},
-                   **{k: _ZS["v3.42"] for k in ("ndl", "nzarch")}, "gallica": _ZS["v3.43"], "heritage": _ZS["v3.45"], "loc": _ZS["v3.92"], "frus": _ZS["v4.1"], "itkc": _ZS["v4.2"], "artmus": _ZS["v4.3"], "delpher": _ZS["v4.4"]}
+                   **{k: _ZS["v3.42"] for k in ("ndl", "nzarch")}, "gallica": _ZS["v3.43"], "heritage": _ZS["v3.45"], "loc": _ZS["v3.92"], "frus": _ZS["v4.1"], "itkc": _ZS["v4.2"], "artmus": _ZS["v4.3"], "delpher": _ZS["v4.4"], "smithsonian": _ZS["v4.5"], "dpla": _ZS["v4.5"]}
 
 
 def build_coverage():
