@@ -2144,6 +2144,25 @@
    ],
    "level": "error",
    "note": "v3.63.1 빈 mdat(8B) 뒤 실제 mdat·moov 끝배치(428-NPC-43612, 2026-11-30 실측 673.27s·720×480) — 옛 판독기는 첫 mdat 끝에서 멈춰 기록 카드로 남김"
+  },
+  {
+   "id": "nara-iiif-tiff-derivative",
+   "tool": "nara_search",
+   "args": {
+    "naid": 271813600,
+    "output": "iiif"
+   },
+   "must": [
+    "화면용 파생본",
+    "tiffprev/271813600-dfe08ed6db\\.jpg",
+    "원본\\(최선 원본\\)",
+    "111-SCA-6425-001_001\\.tif"
+   ],
+   "must_not": [
+    "기록 카드\\(기술 메타데이터 — 디지털 이미지 없음\\)"
+   ],
+   "level": "warn",
+   "note": "v3.64 TIFF뿐인 NARA 기록(111-SCA-6425, 원본 99.8MB·6956×4780) → 원장이 만든 화면용 파생본(2000×1374 JPEG) 캔버스. warn: 파생본은 원장 실행 후 Pages에 실린 뒤 나타난다(실린 것 확인 후 error로 올린다)"
   }
  ]
 }

@@ -183,6 +183,10 @@ try:  # v3.63 기록 카드만 담은 브리지는 실물 이미지가 아니다
     _nb = [o for o in _L if o["key"].startswith(("nara:", "tna:")) and str(o.get("iiif_kind", "")).startswith("기록 봉투") and (o.get("envelope_basis") or {}).get("type") in (None, "미구축")]
     if _nb: bad.append(f"NARA·TNA 카드 봉투 사유 미구축 {len(_nb)}건(v3.63)")
 except Exception as ex: bad.append(f"카드·AV 분류 검사 실패 {ex}")
+try:  # v3.64 TIFF 파생본 — 파일명 규칙(NAID-원본지문)이 브리지와 같아야, 오프라인에서도 원장이 멈추지 않아야
+    if g["tiff_prev_name"]("16845104", "https://x/a.tif") != "16845104-" + __import__("hashlib").sha256(b"https://x/a.tif").hexdigest()[:10] + ".jpg": bad.append("TIFF 파생본 파일명 규칙 불일치(v3.64)")
+    if not os.path.exists(os.path.join(data, "tiffprev", "index.json")): bad.append("tiffprev/index.json 없음(v3.64)")
+except Exception as ex: bad.append(f"TIFF 파생본 검사 실패 {ex}")
 reg = subprocess.run([sys.executable, os.path.join(tmp, "scripts", "records_register.py"), "--verify"], capture_output=True, text=True)
 if reg.returncode not in (0,): bad.append("등록부 검증 실패: " + (reg.stdout + reg.stderr)[-200:])
 if os.environ.get("KEEP"): print("사본:", tmp)
