@@ -2729,6 +2729,24 @@
    ],
    "level": "warn",
    "note": "v4.0 국편 전자사료관 원문 → IIIF 브리지(원문 PDF·화면용 파생본). 옛 출력은 기록 봉투(원문 이미지 없음)"
+  },
+  {
+   "id": "naj-media-not-html",
+   "tool": "cross_search",
+   "args": {
+    "query": "叙勲 韓国",
+    "sources": "naj",
+    "max_per_source": 5,
+    "format": "manifest"
+   },
+   "must": [
+    "naj"
+   ],
+   "must_not": [
+    "\"media\":\"https://www\\.digital\\.archives\\.go\\.jp/img/"
+   ],
+   "level": "warn",
+   "note": "v4.0.7 /img/{번호}는 HTML 뷰어 — media(원본 매체 직링크)로 내보내던 결함"
   }
  ]
 }
