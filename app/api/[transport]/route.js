@@ -1811,6 +1811,32 @@ const KW_ANCHORS = [
 ];
 // 느리게 변하는 조회의 인메모리 TTL 캐시(웜 인스턴스 혜택 — 콜드스타트 시 자연 소멸)
 const _ttlCache = new Map();
+// v3.71 원장 축적본 — 기록 하나의 맥락(Pages r/<sha1(key)[:12]>.json). query_bank(record:키)와, 기관 상세 조회가 실패할 때의 '축적본' 대체가 함께 쓴다.
+const LEDGER_B = 'https://changgi.github.io/korea-archive-mcp/data/';
+async function ledgerRecord(raw) {
+  raw = String(raw || '').trim();
+  const cands = [...new Set([raw, /^\d+$/.test(raw) ? `nara:NAID ${raw}` : '', /^NAID\s*\d+$/i.test(raw) ? `nara:${raw.replace(/^naid\s*/i, 'NAID ')}` : '',
+    ...(raw.includes(':') ? [] : ['ia:', 'tna:', 'koreanwar:', 'nlk:', 'seoul:'].map((p) => p + raw))].filter(Boolean))];
+  for (const c of cands) { try { return { d: JSON.parse(await cachedText('qbr:' + c, 3600e3, () => gtext(LEDGER_B + 'r/' + createHash('sha1').update(c).digest('hex').slice(0, 12) + '.json'), '"key"')), key: c, cands }; } catch { /* 다음 후보 */ } }
+  return { d: null, key: '', cands };
+}
+function ledgerRecText(d, key) {
+        const L = [`원장 기록 [${d.key}] ${String(d.title || '').slice(0, 140)}`];
+        L.push(`· 기관: ${(d.sources || []).join('·')} · 원문: ${d.url || '—'}`);
+        L.push(`· 날짜: ${d.date || (d.date_derived ? `${d.date_derived} [파생 — ${d.date_basis || ''}]` : '미상')}`);
+        L.push(`· 계층: ${d.partOf ? d.partOf + (d.partOf_src ? ` (근거: ${d.partOf_src})` : '') : (d.partOf_derived || '(계열 미상)')}`);
+        if (d.origin_holder) L.push(`· 원 소장처(사본): ${d.origin_holder.institution} — ${d.origin_holder.partOf || ''} (근거: ${String(d.origin_holder.basis || '').slice(0, 120)})`);
+        L.push(`· IIIF: ${d.iiif_kind || '—'}${d.iiif ? ' · ' + d.iiif : ''}${d.envelope_basis ? ` · 이미지 없음 사유 [${d.envelope_basis.type}] ${String(d.envelope_basis.why || '').slice(0, 140)}` : ''}`);
+        L.push(`· 권리: ${String(d.rights || d.rights_view || '미표기').slice(0, 160)}${d.rights_basis ? ` (근거: ${d.rights_basis})` : ''}`);
+        const rel = (d.related || []).slice(0, 12);
+        if (rel.length) L.push(`· 관련 기록 ${(d.related || []).length}건:\n` + rel.map((r) => `  - [${r.type}] ${r.key} — ${String(r.basis || '').slice(0, 90)}`).join('\n'));
+        if (d.date_cross) L.push(`· 날짜 교차 확인: ${d.date_cross.verdict} — 이 기록 ${d.date_cross.mine}(${d.date_cross.mine_basis}) · ` + d.date_cross.others.map((o) => `${o.inst} ${o.date}${o.agree ? '✓' : '✗'}`).join(' · '));
+        L.push(`· 발견: ${d.found_via || d.found_by_derived || (d.tools || []).join(', ') || '—'} · 최초 ${String(d.first_seen || '').slice(0, 10)} · 최근 ${String(d.last_seen || '').slice(0, 10)}`);
+        if ((d.fixity || []).length) L.push(`· 원문 고정성(지문 이력 ${d.fixity.length}회): ` + d.fixity.slice(-3).map((f) => `${f.at} ${f.h} ${f.kind}`).join(' · '));
+        if (d.cite && d.cite.ko) L.push(`· 인용: ${String(d.cite.ko).slice(0, 400)}`);
+        L.push(`· 기록 페이지: ${d.page || LEDGER_B + 'r/' + createHash('sha1').update(key).digest('hex').slice(0, 12) + '.html'}`);
+        return L.join('\n');
+}
 async function cachedText(key, ttlMs, fn, marker) {
   const hit = _ttlCache.get(key);
   if (hit && Date.now() - hit.t < ttlMs) return hit.v;
@@ -2165,28 +2191,10 @@ const JB_CROSS = `국내외 대조 절차 — 순서를 틀리면 헛수고한�
     async ({ topic }) => {
       const t = topic.trim();
       const rk = t.match(/^(?:record|기록)\s*:\s*(.+)$/i);
-      if (rk) { // v3.70 원장 기록 맥락 — 계층·같은 기록(다른 소장처)·날짜 교차·IIIF 종류와 봉투 사유·발견 경로·고정성 이력·인용을 웹·모바일에(정본 = Pages r/<sha1(key)[:12]>.json)
-        const raw = rk[1].trim(); const B = 'https://changgi.github.io/korea-archive-mcp/data/';
-        const cands = [...new Set([raw, /^\d+$/.test(raw) ? `nara:NAID ${raw}` : '', /^NAID\s*\d+$/i.test(raw) ? `nara:${raw.replace(/^naid\s*/i, 'NAID ')}` : '',
-          ...(raw.includes(':') ? [] : ['ia:', 'tna:', 'koreanwar:', 'nlk:', 'seoul:'].map((p) => p + raw))].filter(Boolean))];
-        let d = null, key = '';
-        for (const c of cands) { try { d = JSON.parse(await cachedText('qbr:' + c, 3600e3, () => gtext(B + 'r/' + createHash('sha1').update(c).digest('hex').slice(0, 12) + '.json'), '"key"')); key = c; break; } catch { /* 다음 후보 */ } }
-        if (!d) return text(`원장에 '${raw}' 기록이 없습니다(시도한 key: ${cands.join(' · ')}). key 형식 예: nara:NAID 22344 · ia:111-adc-8579 · tna:DO 35/2839 · koreanwar:1990-US-01-PF-A-00046 — 원장 목록: ${B}index.html`);
-        const L = [`원장 기록 [${d.key}] ${String(d.title || '').slice(0, 140)}`];
-        L.push(`· 기관: ${(d.sources || []).join('·')} · 원문: ${d.url || '—'}`);
-        L.push(`· 날짜: ${d.date || (d.date_derived ? `${d.date_derived} [파생 — ${d.date_basis || ''}]` : '미상')}`);
-        L.push(`· 계층: ${d.partOf ? d.partOf + (d.partOf_src ? ` (근거: ${d.partOf_src})` : '') : (d.partOf_derived || '(계열 미상)')}`);
-        if (d.origin_holder) L.push(`· 원 소장처(사본): ${d.origin_holder.institution} — ${d.origin_holder.partOf || ''} (근거: ${String(d.origin_holder.basis || '').slice(0, 120)})`);
-        L.push(`· IIIF: ${d.iiif_kind || '—'}${d.iiif ? ' · ' + d.iiif : ''}${d.envelope_basis ? ` · 이미지 없음 사유 [${d.envelope_basis.type}] ${String(d.envelope_basis.why || '').slice(0, 140)}` : ''}`);
-        L.push(`· 권리: ${String(d.rights || d.rights_view || '미표기').slice(0, 160)}${d.rights_basis ? ` (근거: ${d.rights_basis})` : ''}`);
-        const rel = (d.related || []).slice(0, 12);
-        if (rel.length) L.push(`· 관련 기록 ${(d.related || []).length}건:\n` + rel.map((r) => `  - [${r.type}] ${r.key} — ${String(r.basis || '').slice(0, 90)}`).join('\n'));
-        if (d.date_cross) L.push(`· 날짜 교차 확인: ${d.date_cross.verdict} — 이 기록 ${d.date_cross.mine}(${d.date_cross.mine_basis}) · ` + d.date_cross.others.map((o) => `${o.inst} ${o.date}${o.agree ? '✓' : '✗'}`).join(' · '));
-        L.push(`· 발견: ${d.found_via || d.found_by_derived || (d.tools || []).join(', ') || '—'} · 최초 ${String(d.first_seen || '').slice(0, 10)} · 최근 ${String(d.last_seen || '').slice(0, 10)}`);
-        if ((d.fixity || []).length) L.push(`· 원문 고정성(지문 이력 ${d.fixity.length}회): ` + d.fixity.slice(-3).map((f) => `${f.at} ${f.h} ${f.kind}`).join(' · '));
-        if (d.cite && d.cite.ko) L.push(`· 인용: ${String(d.cite.ko).slice(0, 400)}`);
-        L.push(`· 기록 페이지: ${d.page || B + 'r/' + createHash('sha1').update(key).digest('hex').slice(0, 12) + '.html'}`);
-        return text(L.join('\n'));
+      if (rk) { // v3.70 원장 기록 맥락 — 정본 = Pages r/<sha1(key)[:12]>.json (v3.71 공용 함수 ledgerRecord·ledgerRecText)
+        const raw = rk[1].trim(); const { d, key, cands } = await ledgerRecord(raw);
+        if (!d) return text(`원장에 '${raw}' 기록이 없습니다(시도한 key: ${cands.join(' · ')}). key 형식 예: nara:NAID 22344 · ia:111-adc-8579 · tna:DO 35/2839 · koreanwar:1990-US-01-PF-A-00046 — 원장 목록: ${LEDGER_B}index.html`);
+        return text(ledgerRecText(d, key));
       }
       if (/^(dict|사전|기준)$/i.test(t)) { // v3.26 기준 사전(지명·인물·사건·기관 전거) — 원장 실측으로 쌓은 연결 기준을 웹·모바일에도(정본 = Pages JSON)
         try {
@@ -2598,7 +2606,13 @@ const JB_CROSS = `국내외 대조 절차 — 순서를 틀리면 헛수고한�
             + ov.slice(0, max_results).map((r) => `- [국외문화유산] ${r.title} — ${r.nation} · ${r.holder} (${r.era}) ${r.url}`).join('\n')
             + await (async () => { if (qm) return ''; const db = await nrDbSearch(q, max_results).catch(() => []); return db.length ? `\n연구DB ${db.length}건:\n` + db.map((o) => `- [${o.dn}] ${o.t}${o.a ? ' (' + o.a + ')' : ''}${o.d ? ' · ' + o.d : ''}${o.p ? ' · ' + o.p : ''} → ${o.id}`).join('\n') : ''; })()
             + `\n※ 상세: nedb_search(mode='nrich', query=<상세 URL 또는 ov:번호·rep:번호·연구DB id(ksm:3 등)·'인물:이름'>) · 보고서만: query='보고서:키워드' · 포털 통합검색(브라우저): ${NR_B}/search.do · 국외소재문화유산 조사 현황: https://www.nrich.go.kr/kor/page.do?menuIdx=336`);
-        } catch (e) { return text(`국립문화유산연구원 조회 실패(${String(e.message || e).slice(0, 60)}) — 브라우저 대체 경로: ${NR_B}/kor/index.do`); }
+        } catch (e) { // v3.71 상세(ov·rep) 조회 실패 — 원장 축적본이 있으면 판독 시각과 함께 '축적본(기관 원문 아님)'으로
+          const om_ = q.match(/mseq=(\d+)/) || q.trim().match(/^ov\s*[:#]\s*(\d+)$/), rm_ = q.match(/info_idx=(\d+)/) || q.trim().match(/^rep\s*[:#]\s*(\d+)$/);
+          const lk = om_ ? `nrich:ov:${om_[1]}` : (rm_ ? `nrich:rep:${rm_[1]}` : '');
+          const lr = lk ? await ledgerRecord(lk) : { d: null };
+          return text(`국립문화유산연구원 조회 실패(${String(e.message || e).slice(0, 60)}) — 브라우저 대체 경로: ${NR_B}/kor/index.do`
+            + (lr.d ? `\n\n▼ 원장 축적본(최근 확인 ${String(lr.d.last_seen || '').slice(0, 10)} · 기관 원문 아님 — 지금 기관 조회 실패로 이전 판독을 보여 줌, 인용 전 기관 원문 재확인):\n` + ledgerRecText(lr.d, lr.key) : (lk ? `\n(원장에 ${lk} 축적본 없음)` : '')));
+        }
       }
       if (mode === 'okchf') { // v2.11 국외소재문화유산재단 — 상세 URL/'relic:ID' 판독(소장국가·소장처·관리번호·소장경위·시대·재질·크기·출판정보·설명·이미지), 그 밖은 키워드 목록
         try {
