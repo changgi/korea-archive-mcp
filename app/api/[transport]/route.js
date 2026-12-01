@@ -3470,7 +3470,12 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
           while ((m = re.exec(b))) { const t = dclean(m[2]).replace(/^제목\s*:\s*/, ''); if (t && !seen.has(m[1])) { seen.add(m[1]); uniq.push([m[1], t]); } }
           if (uniq.length) return text(`서울정보소통광장 '${query}' — 결재문서 ${uniq.length}건:\n` + uniq.slice(0, 15).map(([h, t]) => `- ${t}\n  https://opengov.seoul.go.kr${h}`).join('\n'));
           return text(agentBrowse('서울정보소통광장', query, url, '결재문서 미검출'));
-        } catch (e) { return text(agentBrowse('서울정보소통광장', query, url, `자동조회 실패(${e.message})`)); }
+        } catch (e) { // v3.69 결재문서 사이트 시간 초과 동안 — 같은 서울시의 서울기록원(이관 기록) 결과를 '부분 대체(결재문서 아님)'로 붙인다
+          let alt = '';
+          try { const r = await COLLECT.seoul(query, 5); alt = r.length ? `\n· 부분 대체(같은 서울시 · 서울기록원 이관 기록 — 결재문서 아님, 생산 후 이관된 기록물):\n` + r.map((x) => `  - ${x.title} ${x.url}`).join('\n') : `\n· 부분 대체(서울기록원): 0건 — 결재문서 검색이 아니므로 '서울시 결재문서 0건'으로 보지 마십시오.`; }
+          catch (e2) { alt = `\n· 부분 대체(서울기록원)도 조회 실패(${String(e2 && e2.message || e2).slice(0, 40)})`; }
+          return text(agentBrowse('서울정보소통광장', query, url, `자동조회 실패(${e.message})`) + alt);
+        }
       }
       if (source === 'sen') return text(agentBrowse('서울시교육청 정보공개(열린 서울교육)', query, 'https://open.sen.go.kr/'));
       if (source === 'gyeongnam') return text(agentBrowse('경상남도기록원', query, 'https://archives.gyeongnam.go.kr/main.web'));

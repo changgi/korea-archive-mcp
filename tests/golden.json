@@ -2198,6 +2198,19 @@
    ],
    "level": "error",
    "note": "v3.68 data.go.kr 데이터셋이 15000153 → 15158780(나라기록물정보 서비스_GW, 2026-05-28)로 전환 — 명세 인자(serviceKey·query·pageNo·display)만 호출. 포털 점검 중이면 같은 기관 독립운동판결문 테마관 '부분 대체'(통합검색 아님)를 붙인다"
+  },
+  {
+   "id": "foia-seoul-or-alt",
+   "tool": "foia_search",
+   "args": {
+    "query": "청계천",
+    "source": "seoul_opengov"
+   },
+   "must": [
+    "(?:결재문서 \\d+건|부분 대체)"
+   ],
+   "level": "error",
+   "note": "v3.69 서울정보소통광장 시간 초과(2026-11~12 상시) 동안 서울기록원 이관 기록을 '부분 대체(결재문서 아님)'로 — 옛 출력은 브라우저 안내뿐"
   }
  ]
 }
