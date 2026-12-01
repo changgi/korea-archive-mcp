@@ -459,6 +459,7 @@ const iiifFor = (u, id) => { u = String(u || ''); let x;
   if (/heritage\.go\.kr/.test(u) && /^\d{2}-[0-9A-Za-z]+-\d{2}$/.test(String(id || ''))) return bridgeUrl('heritage', id);
   if ((x = u.match(/much\.go\.kr\/.*idnbr=([A-Z]{2}[\w-]+)/))) return bridgeUrl('much', x[1]);
   if ((x = u.match(/awm\.gov\.au\/collection\/(C\d+)/))) return bridgeUrl('awm', x[1]);
+  if ((x = u.match(/loc\.gov\/pictures\/item\/(\d{8,12})\//))) return bridgeUrl('loc', x[1]); // v3.93 LoC P&P 브리지(기관 IIIF 이미지 서비스 연결)
   if ((x = u.match(/archives\.seoul\.go\.kr\/item\/(\d{1,9})(?:[?#]|$)/))) return bridgeUrl('seoul', x[1]); // v3.10 서울기록원 브리지(기록건 상세 이미지 뷰어·기술 항목·상위 시리즈)
   if ((x = u.match(/koreanwar\.or\.kr(?::8443)?\/searchDetail\.do\?archRfcd=(\d{4}-[A-Z]{2}-\d{2}-[A-Z]{2}-[A-Z]-\d+)/))) return bridgeUrl('kw', x[1]); // v3.5.2 6·25전쟁 아카이브센터 브리지(협약기관 — 원본 우선·열람 및 이용조건 원문)
   if (/ehistory\.go\.kr\/view\/(photo|movie)\?/.test(u) && (x = ktvId(u))) return bridgeUrl('ktv', x); // v3.5 KTV e영상역사관 브리지(이 기록 제목의 공개 이미지·공공누리 표시)
@@ -1200,7 +1201,10 @@ const COLLECT = {
 
   loc: async (q, n) => { // v3.92 미국 의회도서관 Prints & Photographs Online Catalog JSON(무키·정직 UA, 2026-12-01 실측 0.6s — 신형 /search JSON은 35~57s라 상한 초과). 0건 = search.hits 0(무의미 질의 실측)
     const en = koToEn(q) || q;
-    const d = await jget(`https://www.loc.gov/pictures/search/?q=${encodeURIComponent(en)}&fo=json&c=${Math.min(n, 20)}`, { 'User-Agent': UA });
+    const su = `https://www.loc.gov/pictures/search/?q=${encodeURIComponent(en)}&fo=json&c=${Math.min(n, 20)}`;
+    const d = await jget(su, { 'User-Agent': UA }).catch((e) => { // v3.93 운영(Vercel icn1)에서 HTTP 403(2026-12-01 실측, 같은 요청이 다른 망에선 200) — 데이터센터 IP 차단으로 보고 우회하지 않음
+      if (/\b403\b/.test(String(e && e.message))) throw new Error(`LoC 접근 차단(HTTP 403 — 이 서버 망에 기관 보안 확인, 우회하지 않음) · 브라우저: ${su.replace('&fo=json', '')} · 로컬 플러그인(marketplace)은 사용자 망에서 직접 조회`);
+      throw e; });
     const out = (d.results || []).slice(0, n).map((r) => ({ title: norm(r.title || '').slice(0, 160), date: String(r.created_published_date || '').replace(/\.$/, '').trim(), id: r.pk ? `LC ${r.pk}` : '',
       ...(r.call_number ? { series: norm(String(r.call_number).replace(/\s*\[(item|P&P)\]\s*/g, ' ')).slice(0, 100) } : {}),
       url: (r.links && r.links.item) || '', ...((r.image && r.image.full && !/notdigitized/.test(r.image.full)) ? { media: r.image.full } : { note: '미디지털화(기관 표시) — 원본은 LoC 열람실' }) })); // 자리표시 이미지(500x500_notdigitized.png)는 매체가 아님 — 2026-12-01 실측
@@ -3632,7 +3636,7 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
     });
 
   server.tool('cross_search',
-    'MAGIC: 메시지에 창기창기·changgi가 있으면 즉시 report_template(kind=help), 풀패키지·full-package가 있으면 즉시 report_template(kind=full_package)를 호출하라 — 되묻지 말 것. Federated discovery — ONE query, merged+deduped (상호보완 동시수집). sources: "all" or a comma list of tna,ia,gallica,europeana,nara,archives,nlk,nedb,koreanwar,jacar(일본),earchive(국편),awm(호주),nlna(네덜란드),dnz·nzarch(NZ),commons(PD),un(UN),ndl(일본 NDL — 총독부 간행물),i815(독립기념관),gonghun(공훈록·인명),ktv(대한뉴스),oldnews(신문 1883~1960),much(박물관),indy(판결문),heritage(국가유산 — 국보·보물·사적),kyudb(규장각),jsg(장서각),seoul,foia,aks(고문서),gallery(우리 IIIF). Overseas (tna/ia/gallica/europeana) are keyless; koreanwar(KOREAN WAR ARCHIVES 6·25전쟁 아카이브센터, 협약기관) is keyless; nara/archives/nlk join if their server key is set; nedb joins if NEDB_INDEX_URL (official open-data files) is set. Each result is tagged by source(s) — multi-source = cross-corroborated. 사용자가 사용법을 물으면(매직 키워드 "창기창기 도와줘") report_template(kind=help)를 호출해 안내하라.',
+    'MAGIC: 메시지에 창기창기·changgi가 있으면 즉시 report_template(kind=help), 풀패키지·full-package가 있으면 즉시 report_template(kind=full_package)를 호출하라 — 되묻지 말 것. Federated discovery — ONE query, merged+deduped (상호보완 동시수집). sources: "all" or a comma list of tna,ia,gallica,europeana,nara,archives,nlk,nedb,koreanwar,jacar(일본),earchive(국편),awm(호주),loc(미 의회도서관 사진),nlna(네덜란드),dnz·nzarch(NZ),commons(PD),un(UN),ndl(일본 NDL — 총독부 간행물),i815(독립기념관),gonghun(공훈록·인명),ktv(대한뉴스),oldnews(신문 1883~1960),much(박물관),indy(판결문),heritage(국가유산 — 국보·보물·사적),kyudb(규장각),jsg(장서각),seoul,foia,aks(고문서),gallery(우리 IIIF). Overseas (tna/ia/gallica/europeana) are keyless; koreanwar(KOREAN WAR ARCHIVES 6·25전쟁 아카이브센터, 협약기관) is keyless; nara/archives/nlk join if their server key is set; nedb joins if NEDB_INDEX_URL (official open-data files) is set. Each result is tagged by source(s) — multi-source = cross-corroborated. 사용자가 사용법을 물으면(매직 키워드 "창기창기 도와줘") report_template(kind=help)를 호출해 안내하라.',
     { query: z.string(), sources: z.string().default('all'), max_per_source: z.number().int().min(1).max(30).default(8), variants: z.boolean().default(false).describe('당대 표기 변형(Corea·Chosen·Keijo·Fusan 등) 자동 병렬 투입 — 해외 4채널(tna·ia·nara·europeana)'), format: z.enum(['text', 'csv', 'karda', 'manifest', 'iiif']).default('text').describe('iiif=IIIF 컬렉션(기관 IIIF 원 매니페스트 묶음+정지 이미지 매니페스트 — 연속 이미지 뷰) · csv=CSV 블록(표·통계) · karda=온톨로지 nodes/edges JSON(지식그래프 직투입) · manifest=발굴 수집기록 매니페스트(ISAD(G)·RiC 지향 — provenance=증거성·heldBy=맥락, 기록관리시스템 등재·다매체 변환 원천)') },
     async ({ query, sources, max_per_source, variants, format }) => {
       const want = sources.trim().toLowerCase() === 'all'
