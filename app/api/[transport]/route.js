@@ -1857,12 +1857,12 @@ async function ledgerRecord(raw) {
 async function ledgerTail(key) { if (!key) return ''; const r = await ledgerRecord(key).catch(() => ({ d: null }));
   return r.d ? `\n\n▼ 원장 축적본(최근 확인 ${String(r.d.last_seen || '').slice(0, 10)} · 기관 원문 아님 — 지금 기관 조회 실패로 이전 판독을 보여 줌, 인용 전 기관 원문 재확인):\n` + ledgerRecText(r.d, r.key) : `\n(원장에 ${key} 축적본 없음)`; }
 // v3.81 단독 검색 도구 결과에도 원장 맥락 — 응답의 '- [식별자] …' 줄 아래 '↳ 원장: …'(ctx.json, 최대 8줄, 2s 상한). key = 기관 접두 + 식별자
-async function textCtx(src, s) {
+async function textCtx(src, s, rx = /^- \[([^\]]{2,80})\]/) { // v3.81.1 rx = 결과 줄의 식별자 형식(IA는 '- id | 제목')
   try {
     const CTX = await Promise.race([cachedText('qb:ctx', 3600e3, () => gtext(LEDGER_B + 'ctx.json'), '"r"').then((t) => JSON.parse(t).r), sleep(2000).then(() => null)]);
     if (!CTX) return text(s);
     let n = 0;
-    const out = String(s).split('\n').flatMap((ln) => { const m = ln.match(/^- \[([^\]]{2,80})\]/); if (!m || n >= 8) return [ln];
+    const out = String(s).split('\n').flatMap((ln) => { const m = ln.match(rx); if (!m || n >= 8) return [ln];
       const k = `${src}:${m[1]}`; const c = CTX[k]; if (!c || (!c[0] && c[2] < 0)) return [ln]; n++;
       return [ln, `  ↳ 원장: ${c[0] ? `같은 기록 ${c[0]}곳(다른 소장처)` : ''}${c[0] && c[2] >= 0 ? ' · ' : ''}${c[2] === 1 ? '날짜 교차 일치' : c[2] === 0 ? '날짜 교차 불일치(소장처 표기 다름)' : ''} · 관련 ${c[1]}건 — query_bank(topic='record:${k}')`]; });
     return text(out.join('\n'));
@@ -2121,7 +2121,7 @@ const handler = createMcpHandler((server) => {
       const docs = ((d.response || {}).docs) || [];
       const lshort = (lu) => { const m = String(lu || '').match(/(publicdomain\/(?:mark|zero)|licenses\/[a-z-]+)/); return m ? m[1].replace('licenses/', 'CC ') : ''; };
       const tags = [year_from || year_to ? `연대 ${year_from || ''}~${year_to || ''}` : '', page > 1 ? `p.${page}` : ''].filter(Boolean);
-      return text(`archive.org '${query}'${en ? ` → 영문 자동 변환 '${en}'` : ''}${tags.length ? ` [${tags.join(' · ')}]` : ''} — total ${(d.response || {}).numFound}:\n` + (docs.map((x) => { const rt = lshort(x.licenseurl); return `- ${x.identifier} | ${String(x.title).slice(0, 90)} (${String(x.date || '').slice(0, 10)})${rt ? ` | 권리:${rt}` : ''} | https://archive.org/details/${x.identifier}`; }).join('\n') || '(0)') + '\n※ 권리 미표기 건은 judge_rights 초판정 — 발굴 우선, 권리는 표시.' + preWarHint(en || query));
+      return textCtx('ia', `archive.org '${query}'${en ? ` → 영문 자동 변환 '${en}'` : ''}${tags.length ? ` [${tags.join(' · ')}]` : ''} — total ${(d.response || {}).numFound}:\n` + (docs.map((x) => { const rt = lshort(x.licenseurl); return `- ${x.identifier} | ${String(x.title).slice(0, 90)} (${String(x.date || '').slice(0, 10)})${rt ? ` | 권리:${rt}` : ''} | https://archive.org/details/${x.identifier}`; }).join('\n') || '(0)') + '\n※ 권리 미표기 건은 judge_rights 초판정 — 발굴 우선, 권리는 표시.' + preWarHint(en || query), /^- ([A-Za-z0-9._-]{3,80}) \|/);
     });
 
   server.tool('gallica_search',
