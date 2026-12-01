@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-01T03:55:47Z",
-"watched": 1023,
-"changed_records": 250,
+"updated": "2026-12-01T03:57:59Z",
+"watched": 1029,
+"changed_records": 251,
 "suspected_source_changes": 0,
 "note": "지문 = 원 기관 응답(우리 판독기 정규형, 판독 시각 등 변동 항목 제외)의 SHA-256-16. pv = 판독기(route.js·lib) 지문. 이력은 지우지 않는다.",
 "changes": [
@@ -933,6 +933,25 @@
 {
 "at": "2026-12-01",
 "h": "5e11e7a8d4a61db8",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 20315",
+"title": "REFUGEE CAMP, KAESONG, KOREA ; 38TH PARALLEL, KOREA",
+"url": "https://catalog.archives.gov/id/20315",
+"history": [
+{
+"at": "2026-11-24",
+"h": "1b5e0cd5ffc318b8",
+"pv": "cdac8033f9b5",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "93ac0592174096de",
 "pv": "5f5c39c57638",
 "kind": "판독기 변경 동반"
 }

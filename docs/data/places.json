@@ -1,6 +1,6 @@
 {
  "note": "KOREA ARCHIVE 지명 사전 — 다국어 변환표(TOPICS) 지명 대응 + 기관 로마자 변형을 표준명으로. 표제·기관 장소 칸에서만 매칭(요약 본문 제외). 기관 표기 장소는 subjects.json 그대로 — 이 사전은 그 위의 연결 층. 지우지 않음.",
- "updated": "2026-12-01T03:55:48Z",
+ "updated": "2026-12-01T03:57:59Z",
  "places": {
   "흥남": {
    "labels": [
@@ -42,8 +42,11 @@
     "gallery:s29/1",
     "ia:111-adc-10380",
     "ia:111-adc-8608",
+    "ia:111-adc-8609",
     "ia:111-adc-8610",
+    "ia:111-adc-8611",
     "ia:111-adc-8630",
+    "ia:111-adc-8632",
     "ia:111-adc-8634",
     "ia:428-npc-168",
     "ia:428-npc-170",
@@ -114,6 +117,7 @@
    ],
    "records": [
     "earchive:AUS001_36_01V0000_767",
+    "ia:111-adc-8579",
     "koreanwar:2022-US-02-AV-D-00215",
     "koreanwar:2022-US-02-AV-D-00315",
     "nara:NAID 22344",
@@ -124,6 +128,7 @@
    ],
    "sources": [
     "earchive",
+    "ia",
     "koreanwar",
     "nara",
     "nedb",
@@ -154,6 +159,8 @@
     "earchive:DDG048_03_00K0012_002",
     "foia:https://opengov.seoul.go.kr/sanction/26187871",
     "foia:https://opengov.seoul.go.kr/sanction/34542200",
+    "ia:111-adc-8579",
+    "ia:111-adc-8580",
     "ia:81594-us-navy-with-the-marines-chosin-to-hungnam-vwr",
     "ia:ADC-10271",
     "ia:ADC-9438",
@@ -221,10 +228,12 @@
     "Hagaru"
    ],
    "records": [
+    "ia:111-adc-8579",
     "koreanwar:2022-US-02-AV-D-00215",
     "nara:NAID 22344"
    ],
    "sources": [
+    "ia",
     "koreanwar",
     "nara"
    ],
@@ -237,11 +246,13 @@
    ],
    "records": [
     "gallery:s02/1",
+    "ia:111-adc-8580",
     "koreanwar:2022-US-02-AV-D-00207",
     "nara:NAID 22345"
    ],
    "sources": [
     "gallery",
+    "ia",
     "koreanwar",
     "nara"
    ],
