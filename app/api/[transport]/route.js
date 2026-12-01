@@ -1952,7 +1952,7 @@ const handler = createMcpHandler((server) => {
         try {
           const man = await buildNaraManifest(naid, 40);
           if (!man) return text(`[NAID ${naid}] 카탈로그에 없음 — NAID를 확인하십시오.`);
-          const U = naraUrls(naid); const lite = { ...man, items: man.items.slice(0, 12) };
+          const U = naraUrls(naid); const lite = { ...man, items: man.items.slice(0, 12), ...(man.rendering ? { rendering: man.rendering.slice(0, 10) } : {}) }; // v3.64.1 rendering 수백 건(TIFF 170점)이 응답을 채워 캔버스가 잘리던 결함 — 전체는 공개 매니페스트 URL
           let js = JSON.stringify(lite); if (js.length > 15000) js = JSON.stringify({ ...lite, items: lite.items.slice(0, 4), summary: undefined });
           return text(`NARA→IIIF [NAID ${naid}] ${String(man.label.en[0]).slice(0, 90)}\n캔버스 ${man.items.length}장 · 원본 매체(rendering) ${(man.rendering || []).length}건 · 계보 ${man.partOf ? '있음(partOf → 상위 컬렉션)' : '없음'} · navDate ${man.navDate || '—'}\n`
             + `■ 공개 매니페스트(누구나·어느 IIIF 뷰어든): ${U.manifest}\n■ KV로 보기: ${U.kv}\n■ 상위 계층 컬렉션: ${man.partOf ? man.partOf[0].id : '—'} · 이 기록의 하위 컬렉션: ${U.collection}\n■ RiC-O JSON-LD(지식그래프·기록관리 등재): ${U.ric}\n`
