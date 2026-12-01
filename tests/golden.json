@@ -1671,10 +1671,11 @@
     "provenance\\.json"
    ],
    "must_not": [
-    "조회 실패"
+    "조회 실패",
+    "원장 현황 — 기록 \\d+건"
    ],
    "level": "warn",
-   "note": "v3.8 축적된 실제 질의를 발굴 성과순으로 — 질의 축적을 다시 발굴로"
+   "note": "v3.8 축적된 실제 질의를 발굴 성과순으로 — 질의 축적을 다시 발굴로 · v3.99.4 v3.90이 ledger를 현황으로 가로채 이 출력이 사라졌던 회귀를 잡음"
   },
   {
    "id": "topics-ito-hirobumi",
@@ -2471,7 +2472,7 @@
    "id": "qb-ledger-status",
    "tool": "query_bank",
    "args": {
-    "topic": "ledger"
+    "topic": "현황"
    },
    "must": [
     "원장 현황 — 기록 \\d+건",
@@ -2483,7 +2484,7 @@
     "조회 실패"
    ],
    "level": "error",
-   "note": "v3.90 원장 현황(stats·quality·verify)"
+   "note": "v3.90 원장 현황(stats·quality·verify) · v3.99.4 topic='현황'(ledger는 v3.8 실측 질의로 복원)"
   },
   {
    "id": "loc-channel",

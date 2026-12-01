@@ -2283,11 +2283,11 @@ const JB_CROSS = `국내외 대조 절차 — 순서를 틀리면 헛수고한�
 미기술 자료를 만나면: 기증이 어려우면 사본수집(공공기록물법 46조 — 국가기록원)·국립중앙도서관 책다모아(02-590-0700). 판단은 기관이 한다, 소장자는 연락만 하면 된다.`;
 
   server.tool('query_bank',
-    'Browse validated discovery keywords (Song 2026). topic: "ledger" (원장 현황 — 품질 지표·기관별), "verify" (검증 대기열 — 소장처 간 날짜 불일치·원문 변경 의심), "record:키" (원장 기록 맥락 — 계층·같은 기록·날짜 교차·IIIF·인용, 예 record:nara:NAID 22344), "dict" (기준 사전 — 지명·인물·사건·기관 전거), "coverage:질의" (조회 범위 — 확정 0·조회 실패), "list" for groups, a group id (G-01..G-22, N-01..N-07), "RG" for NARA Record Group cross-map, "TNA" for the 14 strategy layers, "domestic" for the 5 domestic archives, or a domestic key (nedb/archives/nlk/warmemo/seoul) / domestic group id (e.g. NAK-L1). 전략 지식: "walls"=열한 겹의 벽(실패 원인 11층+대응), "identifiers"=식별자 해독(번호 규칙·옆 훑기), "persons"=인명 열쇠(표기 변형·색인 함정), "crosscheck"=국내외 대조 절차, "world"=6개국+ 서고 지도, "cities"=도시명 계보 대조(Keijo·Fusan·1914 경계), "allies"=한국전 참전·지원 22개국 발굴 지도(보유 소스 매핑·부대 고유명 열쇠), "recipes"=주제 유형별 발굴→판독→권리 완주 레시피 6종(인물·전투·조선·일제강점기·도시·이미지 소싱). 검증 쿼리 뱅크+조사 전략.',
+    'Browse validated discovery keywords (Song 2026). topic: "현황" (원장 현황 — 품질 지표·기관별), "ledger" (원장 실측 질의 — 기록을 발굴한 질의 성과순), "verify" (검증 대기열 — 소장처 간 날짜 불일치·원문 변경 의심), "record:키" (원장 기록 맥락 — 계층·같은 기록·날짜 교차·IIIF·인용, 예 record:nara:NAID 22344), "dict" (기준 사전 — 지명·인물·사건·기관 전거), "coverage:질의" (조회 범위 — 확정 0·조회 실패), "list" for groups, a group id (G-01..G-22, N-01..N-07), "RG" for NARA Record Group cross-map, "TNA" for the 14 strategy layers, "domestic" for the 5 domestic archives, or a domestic key (nedb/archives/nlk/warmemo/seoul) / domestic group id (e.g. NAK-L1). 전략 지식: "walls"=열한 겹의 벽(실패 원인 11층+대응), "identifiers"=식별자 해독(번호 규칙·옆 훑기), "persons"=인명 열쇠(표기 변형·색인 함정), "crosscheck"=국내외 대조 절차, "world"=6개국+ 서고 지도, "cities"=도시명 계보 대조(Keijo·Fusan·1914 경계), "allies"=한국전 참전·지원 22개국 발굴 지도(보유 소스 매핑·부대 고유명 열쇠), "recipes"=주제 유형별 발굴→판독→권리 완주 레시피 6종(인물·전투·조선·일제강점기·도시·이미지 소싱). 검증 쿼리 뱅크+조사 전략.',
     { topic: z.string().default('list') },
     async ({ topic }) => {
       const t = topic.trim();
-      if (/^(ledger|원장|현황|status)$/i.test(t)) { // v3.90 원장 현황 — 기록 수·기관별·품질 지표(직전 날짜 대비)·검증 대기열(stats.json·quality.json·verify.json, 각 1h 캐시)
+      if (/^(현황|status|원장\s?현황|ledger[-_ ]?status)$/i.test(t)) { // v3.90 원장 현황(v3.99.4 — 'ledger'·'원장'은 v3.8 실측 질의로 되돌림: v3.90이 가로채 회귀) — 기록 수·기관별·품질 지표(직전 날짜 대비)·검증 대기열(stats.json·quality.json·verify.json, 각 1h 캐시)
         try {
           const J = async (f, m) => JSON.parse(await cachedText('qb:' + f, 3600e3, () => gtext(LEDGER_B + f), m));
           const [ST, QJ, VQ] = await Promise.all([J('stats.json', '"records"'), J('quality.json', '"daily"'), J('verify.json', '"items"').catch(() => null)]);
