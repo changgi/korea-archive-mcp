@@ -221,6 +221,13 @@ def parse_deep(txt):
 def enrich(o, budget):
     """IIIF 매니페스트 1회 판독 → 주요 내용(summary)·메타정보·썸네일·권리. 실패는 다음 날 재시도. 반환: 사용한 요청 수."""
     m = o.get("iiif") or iiif_for(o.get("url"), o.get("id"))
+    if not m and o["key"].startswith("wellcome:") and not o.get("wellcome_checked") and budget > 0:  # v3.99.1 웰컴 — 공식 API의 iiif-presentation 위치(Presentation 3)
+        o["wellcome_checked"] = dt.date.today().isoformat()
+        try:
+            j = get(f"https://api.wellcomecollection.org/catalogue/v2/works/{urllib.parse.quote(o['key'].split(':', 1)[1])}?include=items")
+            m = next((l.get("url") for it in (j.get("items") or []) for l in (it.get("locations") or []) if (l.get("locationType") or {}).get("id") == "iiif-presentation"), "") or ""
+            m = m.replace("/presentation/v2/", "/presentation/v3/")
+        except Exception: m = ""
     if m: o["iiif"] = m
     today = dt.date.today().isoformat()
     src0 = o["key"].split(":")[0]
@@ -330,7 +337,7 @@ SRC_NAME = {"nara": "미국 국립기록관리청 NARA", "tna": "영국 국립�
             "europeana": "Europeana", "gallica": "Gallica(BnF)", "un": "UN 디지털도서관", "awm": "호주 전쟁기념관", "commons": "위키미디어 공용", "gallery": "KOREA ARCHIVE IIIF 갤러리",
             "kyudb": "규장각", "jsg": "장서각", "nlk": "국립중앙도서관", "nedb": "한국사DB", "oldnews": "대한민국신문아카이브", "i815": "독립기념관", "gonghun": "공훈전자사료관",
             "indy": "독립운동판결문", "koreanwar": "6·25전쟁 아카이브센터", "earchive": "국편 전자사료관", "ktv": "KTV", "seoul": "서울기록원", "okchf": "국외소재문화유산재단", "nrich": "국립문화유산연구원",
-            "much": "대한민국역사박물관", "heritage": "국가유산청", "aks": "한국고문서자료관", "nlna": "네덜란드 국립기록관", "dnz": "DigitalNZ", "nzarch": "뉴질랜드 기록원", "loc": "미국 의회도서관(P&P)", "naj": "일본 국립공문서관"}
+            "much": "대한민국역사박물관", "heritage": "국가유산청", "aks": "한국고문서자료관", "nlna": "네덜란드 국립기록관", "dnz": "DigitalNZ", "nzarch": "뉴질랜드 기록원", "loc": "미국 의회도서관(P&P)", "naj": "일본 국립공문서관", "wellcome": "웰컴 컬렉션(영국)"}
 
 def tree_path(o):
     """계층 경로 = 기관 › partOf 단계들(앞 단계가 기관명과 같으면 접음). 계층이 없으면 '(계열 미상)'을 명시."""
@@ -1105,6 +1112,7 @@ def iiif_kind(o):
 #   '미구축'은 다음 개선 대상(기관 IIIF·공개 이미지 경로를 아직 확인하지 못함) — 부재 단정이 아니다.
 ENVELOPE_WHY = {
     "naj": ("매체", "국립공문서관 목록 기록(디지털 이미지 없음) — 원본은 국립공문서관 열람"),  # v3.97
+    "wellcome": ("매체", "웰컴 도서관 소장 자료(책·디지털 사본 없는 문서) — 공식 API에 IIIF 위치 없음, 원본은 웰컴 도서관 열람"),  # v3.99.1
     "loc": ("매체", "LoC P&P 미디지털화 기록(카탈로그 자리표시 이미지 · 기관 IIIF 이미지 서비스 info.json 없음) — 원본은 LoC 열람실"),  # v3.93
     "okchf": ("권리", "재단·소장처 이용조건 — 허가 전 링크만(이미지 게재 협의 대상)"),
     "i815": ("권리", "공공누리 표시 없는 원문 이미지는 독립기념관 사전 협의 대상"),
