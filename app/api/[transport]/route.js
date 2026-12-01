@@ -1469,7 +1469,7 @@ const COLLECT = {
       return { title: norm(String((m.title || [])[0] || '(무제)')).slice(0, 150) + (m.level && m.level[0] === 'file' ? ' [簿冊]' : ''), date: fr && to && to !== fr ? `${fr}~${to}` : fr,
         id: (m.reference_code || [])[0] ? `${m.reference_code[0]} (NAJ ${id})` : `NAJ ${id}`, ...((m.creator || [])[0] ? { series: norm(m.creator[0]).slice(0, 80) } : {}),
         url: dig ? `https://www.digital.archives.go.jp/item/${id}` : `https://www.digital.archives.go.jp/toDetail/${id}`,
-        ...(dig ? { media: `https://www.digital.archives.go.jp/img/${id}` } : { note: '디지털 이미지 없음(목록만) — 원본은 국립공문서관 열람' }) }; });
+        note: dig ? '디지털 사본 있음 — 이미지는 IIIF(manifest·iiif 형식) 또는 기관 뷰어 /img/' + id : '디지털 이미지 없음(목록만) — 원본은 국립공문서관 열람' }; }); // v4.0.7 /img/는 HTML 뷰어라 media(원본 매체 직링크)에 넣지 않음
     return countZero(out, d.hitnum === 0, 'NAJ');
   },
   jacar: async (q, n) => { // 일본 아시아역사자료센터 — GET 검색 실측(2026-11-19, docs/jacar-access-spec.md)
