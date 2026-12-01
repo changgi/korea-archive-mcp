@@ -3048,6 +3048,16 @@ def main():
     json.dump({"updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "note": "key → [같은 기록(다른 소장처) 수, 관련 기록 수, 날짜 교차(1 일치·0 불일치·-1 없음)] — 원장 파생, 상세는 r/<sha1(key)[:12]>.json", "r": ctx},
               open(os.path.join(D, "ctx.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"맥락 요약 색인 {len(ctx)}건 — ctx.json")
+    vq = []  # v3.87 검증 대기열 — 같은 기록인데 소장처마다 날짜가 다른 기록(연구자 확인 단서). 원장 값에서 매 실행 재계산
+    for o in recs:
+        dc = o.get("date_cross") or {}
+        if str(dc.get("verdict", "")).startswith("불일치"):
+            vq.append({"key": o["key"], "title": str(o.get("title") or "")[:140], "kind": "날짜 불일치", "mine": dc.get("mine"), "mine_basis": dc.get("mine_basis"),
+                       "others": [{"key": x.get("key"), "inst": x.get("inst"), "date": x.get("date"), "basis": x.get("basis"), "agree": x.get("agree")} for x in dc.get("others") or []],
+                       "page": f"{PAGES}r/{rec_slug(o['key'])}.html"})
+    json.dump({"updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "note": "검증 대기열 — 같은 기록(다른 소장처)인데 기관 날짜가 서로 다른 기록. 어느 쪽이 맞는지 원 기관 원문·필름 슬레이트로 확인할 단서(부재·오류 단정 아님)", "items": vq},
+              open(os.path.join(D, "verify.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"검증 대기열 {len(vq)}건 — verify.json")
     with open(lp, "w", encoding="utf-8") as f:
         for o in recs: f.write(json.dumps(o, ensure_ascii=False, separators=(",", ":")) + "\n")
     cols = ["key", "entry_type", "found_by_basis", "summary_composed", "rights_view", "rights_basis", "fixity", "defect_note", "link_note", "sources", "title", "date", "date_derived", "date_basis", "id", "url", "partOf", "partOf_derived", "media", "sameAs", "iiif", "iiif_status", "iiif_built", "iiif_kind", "found_by", "found_by_derived", "first_seen", "last_seen", "seen", "seen_7d", "seen_30d", "days_total", "formats", "tools", "max_cross", "trend", "rank", "score", "summary", "summary_basis", "rights", "attribution", "thumb", "meta", "meta_basis", "authority", "key_aliases", "merge_note", "recovered", "harvested", "meta_restored", "found_via", "drilled_from", "date_cross", "date_moved", "iiif_same", "tool_notes", "same_day"]

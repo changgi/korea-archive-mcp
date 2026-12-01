@@ -2234,10 +2234,20 @@ const JB_CROSS = `국내외 대조 절차 — 순서를 틀리면 헛수고한�
 미기술 자료를 만나면: 기증이 어려우면 사본수집(공공기록물법 46조 — 국가기록원)·국립중앙도서관 책다모아(02-590-0700). 판단은 기관이 한다, 소장자는 연락만 하면 된다.`;
 
   server.tool('query_bank',
-    'Browse validated discovery keywords (Song 2026). topic: "record:키" (원장 기록 맥락 — 계층·같은 기록·날짜 교차·IIIF·인용, 예 record:nara:NAID 22344), "dict" (기준 사전 — 지명·인물·사건·기관 전거), "coverage:질의" (조회 범위 — 확정 0·조회 실패), "list" for groups, a group id (G-01..G-22, N-01..N-07), "RG" for NARA Record Group cross-map, "TNA" for the 14 strategy layers, "domestic" for the 5 domestic archives, or a domestic key (nedb/archives/nlk/warmemo/seoul) / domestic group id (e.g. NAK-L1). 전략 지식: "walls"=열한 겹의 벽(실패 원인 11층+대응), "identifiers"=식별자 해독(번호 규칙·옆 훑기), "persons"=인명 열쇠(표기 변형·색인 함정), "crosscheck"=국내외 대조 절차, "world"=6개국+ 서고 지도, "cities"=도시명 계보 대조(Keijo·Fusan·1914 경계), "allies"=한국전 참전·지원 22개국 발굴 지도(보유 소스 매핑·부대 고유명 열쇠), "recipes"=주제 유형별 발굴→판독→권리 완주 레시피 6종(인물·전투·조선·일제강점기·도시·이미지 소싱). 검증 쿼리 뱅크+조사 전략.',
+    'Browse validated discovery keywords (Song 2026). topic: "verify" (검증 대기열 — 소장처 간 날짜 불일치), "record:키" (원장 기록 맥락 — 계층·같은 기록·날짜 교차·IIIF·인용, 예 record:nara:NAID 22344), "dict" (기준 사전 — 지명·인물·사건·기관 전거), "coverage:질의" (조회 범위 — 확정 0·조회 실패), "list" for groups, a group id (G-01..G-22, N-01..N-07), "RG" for NARA Record Group cross-map, "TNA" for the 14 strategy layers, "domestic" for the 5 domestic archives, or a domestic key (nedb/archives/nlk/warmemo/seoul) / domestic group id (e.g. NAK-L1). 전략 지식: "walls"=열한 겹의 벽(실패 원인 11층+대응), "identifiers"=식별자 해독(번호 규칙·옆 훑기), "persons"=인명 열쇠(표기 변형·색인 함정), "crosscheck"=국내외 대조 절차, "world"=6개국+ 서고 지도, "cities"=도시명 계보 대조(Keijo·Fusan·1914 경계), "allies"=한국전 참전·지원 22개국 발굴 지도(보유 소스 매핑·부대 고유명 열쇠), "recipes"=주제 유형별 발굴→판독→권리 완주 레시피 6종(인물·전투·조선·일제강점기·도시·이미지 소싱). 검증 쿼리 뱅크+조사 전략.',
     { topic: z.string().default('list') },
     async ({ topic }) => {
       const t = topic.trim();
+      if (/^(verify|검증)$/i.test(t)) { // v3.87 검증 대기열 — 같은 기록인데 소장처마다 날짜가 다른 기록(연구자 확인 단서, 원장 verify.json)
+        try {
+          const V = JSON.parse(await cachedText('qb:verify', 3600e3, () => gtext(LEDGER_B + 'verify.json'), '"items"'));
+          const its = V.items || [];
+          if (!its.length) return text(`검증 대기열 0건 — 원장에서 같은 기록(다른 소장처)의 날짜가 서로 다른 경우가 없습니다(갱신 ${String(V.updated || '').slice(0, 16)}).`);
+          return text(`검증 대기열 ${its.length}건 — 같은 기록(다른 소장처)인데 기관 날짜가 서로 다릅니다. 어느 쪽이 맞는지 원 기관 원문·필름 슬레이트로 확인할 단서입니다(오류 단정 아님). 갱신 ${String(V.updated || '').slice(0, 16)}\n`
+            + its.slice(0, 20).map((v) => `- [${v.key}] ${String(v.title || '').slice(0, 90)}\n  이 기록 ${v.mine} (${String(v.mine_basis || '').slice(0, 60)})\n` + (v.others || []).map((o) => `  ${o.agree ? '✓' : '✗'} ${o.inst} ${o.date} — ${o.key} (${String(o.basis || '').slice(0, 60)})`).join('\n') + `\n  원장: ${v.page}`).join('\n')
+            + `\n※ 각 기록 맥락: query_bank(topic='record:키') · 영상 슬레이트 판독은 archival-discovery-pipeline(로컬) 또는 원 기관 뷰어.`);
+        } catch (e) { return text(`검증 대기열 조회 실패(${String(e.message || e).slice(0, 60)}) — ${LEDGER_B}verify.json`); }
+      }
       const rk = t.match(/^(?:record|기록)\s*:\s*(.+)$/i);
       if (rk) { // v3.70 원장 기록 맥락 — 정본 = Pages r/<sha1(key)[:12]>.json (v3.71 공용 함수 ledgerRecord·ledgerRecText)
         const raw = rk[1].trim(); const { d, key, cands } = await ledgerRecord(raw);
