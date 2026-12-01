@@ -2181,6 +2181,23 @@
    ],
    "level": "error",
    "note": "v3.66 NARA 포괄 기간을 연도로 자르던 손실 — 월·일 필드가 있으면 YYYY-MM-DD(IA 사본 기술 'Covers: December 8, 1950–December 10, 1950'과 대조). warn: 원응답 구조 실측 후 error 승격 · 2026-12-01 운영 실측 22344 '1950-12-08~1950-12-10'(NARA 날짜 객체에 month·day 필드 확인) → error 승격"
+  },
+  {
+   "id": "archives-gw-or-alt",
+   "tool": "archives_search",
+   "args": {
+    "query": "유관순",
+    "max_results": 5
+   },
+   "must": [
+    "(?:총 \\d+건|부분 대체)"
+   ],
+   "must_not": [
+    "ARCHIVES_API_KEY 미설정",
+    "15000153"
+   ],
+   "level": "error",
+   "note": "v3.68 data.go.kr 데이터셋이 15000153 → 15158780(나라기록물정보 서비스_GW, 2026-05-28)로 전환 — 명세 인자(serviceKey·query·pageNo·display)만 호출. 포털 점검 중이면 같은 기관 독립운동판결문 테마관 '부분 대체'(통합검색 아님)를 붙인다"
   }
  ]
 }
