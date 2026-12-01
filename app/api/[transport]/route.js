@@ -1933,9 +1933,10 @@ function ledgerRecText(d, key) {
         L.push(`· 기록 페이지: ${d.page || LEDGER_B + 'r/' + createHash('sha1').update(key).digest('hex').slice(0, 12) + '.html'}`);
         return L.join('\n');
 }
+let _cacheBypass = 0; // v3.99.3 헬스체크 동안은 캐시를 읽지 않는다(6시간 캐시된 골든 응답이 기관 장애를 🟢로 가리던 결함 — 한국사DB 2026-12-01 실측). 새 응답은 캐시에 갱신
 async function cachedText(key, ttlMs, fn, marker) {
   const hit = _ttlCache.get(key);
-  if (hit && Date.now() - hit.t < ttlMs) return hit.v;
+  if (!_cacheBypass && hit && Date.now() - hit.t < ttlMs) return hit.v;
   const v = await fn();
   // 마커(기대 구조)가 있는 정상 응답만 캐시 — 차단·점검 페이지의 6시간 오염 방지
   if (v && v.length > 100 && (!marker || v.includes(marker))) _ttlCache.set(key, { t: Date.now(), v });
@@ -3918,11 +3919,11 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
         const keys = { NARA_API_KEY: !!process.env.NARA_API_KEY, ARCHIVES_API_KEY: !!process.env.ARCHIVES_API_KEY,
           NLK_API_KEY: !!process.env.NLK_API_KEY, EUROPEANA_API_KEY: !!process.env.EUROPEANA_API_KEY,
           KOREANWAR_API_TOKEN: !!process.env.KOREANWAR_API_TOKEN, NEDB_INDEX_URL: !!process.env.NEDB_INDEX_URL, LEDGER_REDIS: !!ledgerConf() };
-        const timed = await Promise.all(Object.keys(GOLD).map(async (k) => {
+        _cacheBypass++; let timed; try { timed = await Promise.all(Object.keys(GOLD).map(async (k) => {
           const s = Date.now();
           try { const v = await COLLECT[k](GOLD[k], 3); return { ok: true, n: v.length, ms: Date.now() - s }; }
           catch (e) { const m = String(e && e.message || e); const blk = BLOCKED_RX.test(m); return { ok: false, blk, err: m.slice(0, blk ? 220 : 160), ms: Date.now() - s }; }
-        }));
+        })); } finally { _cacheBypass--; }
         const blocked = Object.keys(GOLD).filter((k, i) => timed[i].blk); // v3.94 기관 측 접근 차단(403 등)은 고장(🔴)과 구분 — '접근 제한' 칸과 모순되지 않게
         const rows = Object.keys(GOLD).map((k, i) => {
           const r = timed[i];
