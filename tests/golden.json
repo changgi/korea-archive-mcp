@@ -2382,6 +2382,22 @@
    "must_not": [
     "축적된 권리 원문: item별 상이"
    ]
+  },
+  {
+   "id": "csv-ledger-columns",
+   "tool": "cross_search",
+   "args": {
+    "query": "Hungnam",
+    "sources": "nara",
+    "max_per_source": 8,
+    "format": "csv"
+   },
+   "must": [
+    "node,sources,title,date,id,url,partOf,media,sameAs,ledger_same,ledger_related,ledger_date_cross",
+    "\"[1-9]\",\"\\d+\",\"(일치|불일치|)\""
+   ],
+   "level": "error",
+   "note": "v3.83 CSV에 원장 맥락 열 3개(기존 열 뒤) — 데이터화"
   }
  ]
 }
