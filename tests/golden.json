@@ -2450,6 +2450,22 @@
    ],
    "level": "error",
    "note": "v3.86 발굴 매니페스트 원장 대조(재확인/신규·맥락 수)"
+  },
+  {
+   "id": "qb-verify-queue",
+   "tool": "query_bank",
+   "args": {
+    "topic": "verify"
+   },
+   "must": [
+    "검증 대기열 \\d+건",
+    "(✗|0건)"
+   ],
+   "must_not": [
+    "조회 실패"
+   ],
+   "level": "warn",
+   "note": "v3.87 검증 대기열(소장처 간 날짜 불일치) — verify.json 게시 후 동작(warn)"
   }
  ]
 }
