@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-01T03:29:04Z",
-"watched": 1021,
-"changed_records": 237,
+"updated": "2026-12-01T03:31:03Z",
+"watched": 1022,
+"changed_records": 238,
 "suspected_source_changes": 0,
 "note": "지문 = 원 기관 응답(우리 판독기 정규형, 판독 시각 등 변동 항목 제외)의 SHA-256-16. pv = 판독기(route.js·lib) 지문. 이력은 지우지 않는다.",
 "changes": [
@@ -536,6 +536,25 @@
 {
 "at": "2026-12-01",
 "h": "c3b5d60bb4af8c39",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nara:NAID 24142",
+"title": "THE HUNGNAM STORY",
+"url": "https://catalog.archives.gov/id/24142",
+"history": [
+{
+"at": "2026-11-24",
+"h": "c3407ef8819d3a21",
+"pv": "abdeaf098d6a",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "9dbe60f413f927c3",
 "pv": "5f5c39c57638",
 "kind": "판독기 변경 동반"
 }
