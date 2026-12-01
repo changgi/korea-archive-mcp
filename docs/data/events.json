@@ -1,6 +1,6 @@
 {
  "note": "KOREA ARCHIVE 사건 사전 — 표제의 사건명 ↔ 기록 날짜 대조 기준(EVENTS)과 원장 판정 분포. '사건 이전 연도'만 표기 확인 필요.",
- "updated": "2026-12-01T04:26:18Z",
+ "updated": "2026-12-01T04:30:40Z",
  "events": {
   "흥남 철수": {
    "period": [
@@ -9,7 +9,7 @@
    ],
    "pattern": "흥남\\s?철수|Hungnam evacuation|EVACUATION[^;]{0,30}HUNGNAM|HUNGNAM[^;]{0,20}EVACUATION",
    "verdicts": {
-    "일치": 40,
+    "일치": 39,
     "사건 이후": 14,
     "사건 이전 연도": 1,
     "사건 직전": 2
@@ -22,7 +22,7 @@
    ],
    "pattern": "인천\\s?상륙|Inchon landing|LANDING[^;]{0,30}INCHON|INCHON[^;]{0,20}LANDING|仁川上陸",
    "verdicts": {
-    "일치": 8,
+    "일치": 7,
     "사건 이후": 11,
     "사건 직전": 2
    }
@@ -112,7 +112,7 @@
    ],
    "pattern": "한국전쟁|6[·.]25\\s?전쟁|Korean War|朝鮮戦争",
    "verdicts": {
-    "일치": 40,
+    "일치": 37,
     "사건 이후": 22,
     "사건 이전 연도": 4,
     "사건 직전": 1
