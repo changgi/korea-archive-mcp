@@ -2350,6 +2350,20 @@
    ],
    "level": "warn",
    "note": "v3.81 koreanwar_search 원장 맥락 — 원장에 같은 기록·날짜 교차가 있는 결과가 상위 10건에 있을 때만(warn)"
+  },
+  {
+   "id": "ia-ledger-context",
+   "tool": "ia_search",
+   "args": {
+    "query": "Hungnam evacuation",
+    "max_results": 8
+   },
+   "must": [
+    "↳ 원장: 같은 기록 \\d+곳\\(다른 소장처\\)",
+    "query_bank\\(topic='record:ia:"
+   ],
+   "level": "warn",
+   "note": "v3.81.1 ia_search 원장 맥락('- id | 제목' 줄 형식)"
   }
  ]
 }
