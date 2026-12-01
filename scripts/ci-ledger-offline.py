@@ -222,6 +222,16 @@ try:  # v3.91 장서각 dataId 상세 판독 호출·청구기호 줄 판독
 except Exception as ex: bad.append(f"장서각 판독 검사 실패 {ex}")
 reg = subprocess.run([sys.executable, os.path.join(tmp, "scripts", "records_register.py"), "--verify"], capture_output=True, text=True)
 if reg.returncode not in (0,): bad.append("등록부 검증 실패: " + (reg.stdout + reg.stderr)[-200:])
+# v3.98 JACAR A참조코드 ↔ 국립공문서관(naj) 같은 기록 — 브리지 메타 '기관 식별자'의 국립공문서관 번호로만 잇는다(다른 번호에는 걸리지 않음)
+try:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import ledger_merge as _LM
+    _b = {"title": "t", "date": "", "url": "", "sources": [], "summary": ""}
+    _j = {**_b, "key": "jacar:A10112616400", "id": "A10112616400", "meta": [["기관 식별자", "国立公文書館 2848930 · JACAR A10112616400"]]}
+    _n = {**_b, "key": "naj:勲00168100-06700 (NAJ 2848930)", "id": "勲00168100-06700 (NAJ 2848930)", "meta": []}
+    _x = {**_b, "key": "naj:別0001 (NAJ 999)", "id": "別0001 (NAJ 999)", "meta": []}
+    _LM.build_relations([_j, _n, _x]); _r = [b for t, b, _ in _LM.REL.get(_j["key"], []) if t == "같은 기록(다른 소장처)"]
+    if _r != [_n["key"]]: bad.append(f"JACAR↔naj 같은 기록 연결 이상: {_r}")
+except Exception as _e: bad.append(f"JACAR↔naj 시험 오류: {_e}")
 if os.environ.get("KEEP"): print("사본:", tmp)
 else: shutil.rmtree(tmp, ignore_errors=True)
 print(f"원장 오프라인 시험: 항목 {before}→{after}" + ("" if not bad else " · " + " · ".join(bad)))
