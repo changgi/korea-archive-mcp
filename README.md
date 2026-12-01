@@ -4,7 +4,7 @@
 
 **전 세계 문서고에 흩어진 한국 기록을, 한국어 한 문장으로 찾아 주는 AI 도구**
 
-[![37개 문서고](https://img.shields.io/badge/문서고-37곳_·_10개국-1f6feb?style=for-the-badge)](#-어디서-찾아-주나요)
+[![40개 문서고](https://img.shields.io/badge/문서고-40곳_·_10개국-1f6feb?style=for-the-badge)](#-어디서-찾아-주나요)
 [![설치 불필요](https://img.shields.io/badge/설치-필요_없음-2da44e?style=for-the-badge)](#-3분-만에-시작하기)
 [![무료](https://img.shields.io/badge/이용-무료-d4a72c?style=for-the-badge)](#-3분-만에-시작하기)
 
@@ -16,7 +16,7 @@
 
 ## 💡 한 줄 요약
 
-> 미국·영국·프랑스·일본·호주·뉴질랜드·네덜란드·UN과 국내 기관의 문서고 37곳을
+> 미국·영국·프랑스·일본·호주·뉴질랜드·네덜란드·UN과 국내 기관의 문서고 40곳을
 > **한 번에 검색**하고, 찾은 기록의 **원문·출처·이용 권리까지 정리**해 주는 도구입니다.
 > Claude(AI 비서)에 연결해서 대화하듯 쓰면 됩니다.
 
@@ -39,7 +39,7 @@
 **이유 ② 문서고마다 언어와 검색 방식이 다릅니다.**
 "장진호"를 찾으려면 미국 문서고에선 `Chosin Reservoir`, 일본에선 `長津湖`로 검색해야 하고, 사이트마다 사용법도 제각각입니다.
 
-**이 도구는 이 두 벽을 대신 넘어 줍니다.** 한국어로 물으면 각 문서고의 언어와 그 시대 표기로 바꿔서 37곳을 동시에 찾습니다.
+**이 도구는 이 두 벽을 대신 넘어 줍니다.** 한국어로 물으면 각 문서고의 언어와 그 시대 표기로 바꿔서 40곳을 동시에 찾습니다.
 
 ---
 
@@ -135,11 +135,11 @@ Class: A — 이용 제한 없음(Unrestricted) 실확인, 출처 표기 권장
 
 ## 🌏 어디서 찾아 주나요?
 
-**10개국·국제기구 37곳**의 문서고·도서관·박물관을 동시에 찾습니다.
+**10개국·국제기구 40곳**의 문서고·도서관·박물관을 동시에 찾습니다.
 
 | 지역 | 기관 |
 |---|---|
-| 🇺🇸 미국 | 국립기록관리청(NARA) · 국무부 외교문서(FRUS) · 의회도서관 사진·판화(LoC) · 인터넷 아카이브 |
+| 🇺🇸 미국 | 국립기록관리청(NARA) · 메트로폴리탄·시카고·클리블랜드 미술관 · 국무부 외교문서(FRUS) · 의회도서관 사진·판화(LoC) · 인터넷 아카이브 |
 | 🇬🇧 영국 | 국립기록관(TNA) · 웰컴 컬렉션(선교·의료 사진·문서) |
 | 🇫🇷 프랑스 | 국립도서관(Gallica) |
 | 🇪🇺 유럽 | 유로피아나(유럽 4,000여 기관 통합) |
@@ -197,7 +197,7 @@ Class: A — 이용 제한 없음(Unrestricted) 실확인, 출처 표기 권장
 - **실제 기록만** — AI가 그린 인물이나 장면은 쓰지 않습니다.
 - **직접 확인한 링크만** — 모든 주소와 수치는 각 기관 시스템을 실제로 조회한 결과입니다.
 - **원문이 바뀌면 알아챕니다** — 공훈록·판결문·장서각 해제 같은 주요 기록 8건의 확인값을 [공개 확인 장부](https://korea-archive-mcp.vercel.app/fixity-ledger.json)에 올려 두고, 매주 자동으로 다시 계산해 대조합니다.
-- **매주 스스로 점검합니다** — 37개 문서고가 정상 작동하는지 자동으로 확인합니다.
+- **매주 스스로 점검합니다** — 40개 문서고가 정상 작동하는지 자동으로 확인합니다.
 - **협약기관 출처를 표기합니다** — 6·25전쟁 아카이브센터 기록에는 출처를 반드시 함께 적습니다.
 
 ---
@@ -227,7 +227,7 @@ Class: A — 이용 제한 없음(Unrestricted) 실확인, 출처 표기 권장
 |---|---|
 | 해외 (6) | `tna_search` · `tna_adjacent_mine` · `nara_search` · `ia_search` · `gallica_search` · `europeana_search` |
 | 국내 (9) | `nedb_search`(판독 14모드) · `archives_search` · `nlk_search` · `seoul_archives_search` · `foia_search` · `warmemo_search` · `koreanwar_search` · `koreanwar_item` · `scrape_plan` |
-| 유틸 (5) | `cross_search`(37곳 동시 검색 · `format=text/csv/karda/manifest`) · `judge_rights` · `query_bank` · `report_template` · `source_profile`(`health`=37곳 상태 점검) |
+| 유틸 (5) | `cross_search`(40곳 동시 검색 · `format=text/csv/karda/manifest`) · `judge_rights` · `query_bank` · `report_template` · `source_profile`(`health`=40곳 상태 점검) |
 
 카카오 PlayMCP 기준(도구 20개 이하, 응답 24KB 이하, 읽기 전용)을 코드를 올릴 때마다 자동으로 검사합니다.
 </details>
@@ -252,7 +252,7 @@ Class: A — 이용 제한 없음(Unrestricted) 실확인, 출처 표기 권장
 
 | 작업 | 하는 일 |
 |---|---|
-| `health` | 37개 문서고의 정상 작동 여부와 응답 속도 확인 |
+| `health` | 40개 문서고의 정상 작동 여부와 응답 속도 확인 |
 | `retry-blocked` | 접속이 막힌 6곳이 다시 열렸는지 확인 |
 | `nz-harvest` | 뉴질랜드 국립기록원 목록을 미리 받아 두기(접속 불안정 대비) |
 | `fixity-watch` | 주요 기록 8건의 내용 변경 여부 확인 → [공개 장부](https://korea-archive-mcp.vercel.app/fixity-ledger.json) 갱신 |
