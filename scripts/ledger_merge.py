@@ -41,7 +41,8 @@ def iiif_for(u, i=""):  # Node iiifFor 패리티 — 원 기관 IIIF·우리 브
              (r"much\.go\.kr/.*idnbr=([A-Z]{2}[\w-]+)", lambda m: f"{O}/iiif/much/{m[1]}/manifest.json"),
              (r"awm\.gov\.au/collection/(C\d+)", lambda m: f"{O}/iiif/awm/{m[1]}/manifest.json"),
              (r"loc\.gov/pictures/item/(\d{8,12})/", lambda m: f"{O}/iiif/loc/{m[1]}/manifest.json"),  # v3.93
-             (r"natlib\.govt\.nz/records/(\d{4,12})(?:[?#/]|$)", lambda m: f"{O}/iiif/dnz/{m[1]}/manifest.json"),  # v3.95 NZ 국립도서관 = DigitalNZ id
+             (r"natlib\.govt\.nz/records/(\d{4,12})(?:[?#/]|$)", lambda m: f"{O}/iiif/dnz/{m[1]}/manifest.json"),
+             (r"jacar\.archives\.go\.jp/(?:aj/meta|das/meta(?:-en)?)/(?:listPhoto\?.*?REFCODE=)?(A\d{11})", lambda m: f"{O}/iiif/naj/{m[1]}/manifest.json"),  # v3.96 국립공문서관 IIIF  # v3.95 NZ 국립도서관 = DigitalNZ id
              (r"portal\.nrich\.go\.kr/kor/(overseasSearchView|ksmUsrView|portraitNdUsrView|buddhaNdUsrView)\.do\S*?(?:mseq|ksm_idx|portrait_idx|buddha_idx)=(\d+)",
               lambda m: f"{O}/iiif/nrich/{ {'overseasSearchView': 'ov', 'ksmUsrView': 'ksm', 'portraitNdUsrView': 'portrait', 'buddhaNdUsrView': 'gwaebul'}[m[1]] }-{m[2]}/manifest.json"),
              (r"commons\.wikimedia\.org/wiki/(File(?:%3A|:)[^?#]+)", lambda m: f"{O}/iiif/commons/{urllib.parse.quote(urllib.parse.unquote(m[1]).replace('_', ' '), safe='')}/manifest.json"),
@@ -127,7 +128,7 @@ DEEP = {"i815": ("nedb_search", lambda o: o.get("url") and {"mode": "i815", "que
 DEEP["nedb"] = ("nedb_search", lambda o: re.match(r"^[a-z]{2,5}_[0-9a-z_]+$", o["key"].split(":", 1)[1]) and {"mode": "item", "query": o["key"].split(":", 1)[1]})  # v2.61 한국사DB 기록(levelId) — 시대별 경로 판독
 DEEP["nlk"] = ("nlk_search", lambda o: o.get("id") and o.get("title") and {"query": re.sub(r"\s*[:;\[].*$", "", o["title"])[:60] or o["title"][:60], "max_results": 20})  # v2.72 국립중앙도서관 — 같은 기록 번호 줄만(nlk_own)
 DEEP["kyudb"] = ("nedb_search", lambda o: re.match(r"^[^\x00-\x7f]{1,4}[0-9][0-9.\-]*$", str(o.get("id") or "")) and {"mode": "kyujanggak", "query": o["id"]})  # v2.55 규장각 해제(기관 해설문) — 같은 청구기호 행만 쓴다
-IIIF_V = {"dnz": 1, "loc": 1, "koreanwar": 2, "ktv": 2, "seoul": 2, "awm": 2, "commons": 3, "europeana": 2, "heritage": 2, "much": 2, "nrich": 2, "nara": 6, "tna": 2, "ia": 2, "ndl": 2, "gallery": 2}  # v2.76 권리/출처 표기 분리로 IIIF 기록 전부 재판독  # commons 2 = 범주(Commons, 숨김 제외)  # v2.63 우리 IIIF 브리지 판 — awm 2 = 기관 상세 표 전부(자료 유형·매체 형태·제작자·제작지·분쟁)와 본문 설명
+IIIF_V = {"jacar": 1, "dnz": 1, "loc": 1, "koreanwar": 2, "ktv": 2, "seoul": 2, "awm": 2, "commons": 3, "europeana": 2, "heritage": 2, "much": 2, "nrich": 2, "nara": 6, "tna": 2, "ia": 2, "ndl": 2, "gallery": 2}  # v2.76 권리/출처 표기 분리로 IIIF 기록 전부 재판독  # commons 2 = 범주(Commons, 숨김 제외)  # v2.63 우리 IIIF 브리지 판 — awm 2 = 기관 상세 표 전부(자료 유형·매체 형태·제작자·제작지·분쟁)와 본문 설명
 DEEP_V = {"oldnews": 2, "seoul": 2, "aks": 2, "jsg": 4, "nedb": 5, "un": 2}  # nedb 5 = 실패 응답으로 비워진 메타 복구(v2.69.3)  # nedb 4 = 기술 항목 줄 판별 엄격화(v2.69.2)  # nedb 3 = 법전 조문 판독 교정(v2.69.1 — 검색창 문구 오인)  # un 2 = 기관 MARC XML(제목·문서기호·유형·날짜·의제)  # v2.61.1 nedb 2 = 표 없는 기록(삼국사기)·원문 이미지만(신문) 판독  # v2.56 jsg 2 = 장서각 개체 태깅·인물 전거(UCI)  # v2.32 판독기 판 — 판이 오르면 이미 보강된 기록도 한 번 다시 판독(서울기록원: 기관 계층·생산자·보존이력 추가)
 _sid = [None]
 
@@ -1113,7 +1114,7 @@ ENVELOPE_WHY = {
     "gallica": ("기술", "서버 자동 조회 403 — 원 기관 IIIF는 iiif_origin(브라우저 열람)"),
     "archives": ("기술", "국가기록원 IIIF 미제공 — 원문은 기관 뷰어"),
     "indy": ("기술", "판결문 원문은 국가기록원 뷰어 — IIIF 미제공"),
-    "jacar": ("기술", "원본 이미지는 国立公文書館 뷰어(PDF) — IIIF 미제공"),
+    "jacar": ("기술", "B(外務省外交史料館)·C(防衛省防衛研究所) 참조코드는 JACAR 뷰어 전용 — IIIF 미제공(A 참조코드=国立公文書館 소장은 v3.96 기관 IIIF 브리지)"),
     "nedb": ("매체", "한국사DB 텍스트 원문 — 이미지 대상 아님(지면 이미지 자료는 기관 뷰어)"),
     "gonghun": ("매체", "공적조서·공훈록 텍스트"),
     "un": ("매체", "UN 공식문서 PDF(6개 언어) — IIIF 미제공, 원 기관 PDF로 열람"),
