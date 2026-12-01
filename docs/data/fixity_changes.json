@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-01T03:31:03Z",
+"updated": "2026-12-01T03:33:17Z",
 "watched": 1022,
-"changed_records": 238,
+"changed_records": 240,
 "suspected_source_changes": 0,
 "note": "지문 = 원 기관 응답(우리 판독기 정규형, 판독 시각 등 변동 항목 제외)의 SHA-256-16. pv = 판독기(route.js·lib) 지문. 이력은 지우지 않는다.",
 "changes": [
@@ -555,6 +555,44 @@
 {
 "at": "2026-12-01",
 "h": "9dbe60f413f927c3",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nlk:CNTS-00130289509",
+"title": "경주 지형도",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00130289509&viewType=C",
+"history": [
+{
+"at": "2026-11-24",
+"h": "9194ab4bda934ef7",
+"pv": "cd2f8157a038",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "6b27cfc6bfebe4f7",
+"pv": "5f5c39c57638",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "nlk:CNTS-00130289739",
+"title": "경주(010) 지형도",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00130289739&viewType=C",
+"history": [
+{
+"at": "2026-11-24",
+"h": "532df9915c79d806",
+"pv": "cd2f8157a038",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-01",
+"h": "8adbc4d32b4a7ade",
 "pv": "5f5c39c57638",
 "kind": "판독기 변경 동반"
 }
