@@ -6,7 +6,7 @@
 
 | 위치 | 역할 | 비고 |
 |---|---|---|
-| `app/api/[transport]/route.js` | **원본** — Vercel 원격 MCP 서버(Node). 도구 20종 | main 병합 = Vercel 자동 배포(icn1) |
+| `app/api/[transport]/route.js` | **원본** — Vercel 원격 MCP 서버(Node). 도구 20종 · 프롬프트 6종 · 리소스 2종 | main 병합 = Vercel 자동 배포(icn1) |
 | `lib/` | 권리 판정(`rights.js`)·기관 프로파일·키워드 | |
 | `korea-archive-marketplace/plugins/korea-archive/servers/server.py` | Python 플러그인 서버 — **원본과 같은 동작(패리티)** | |
 | `korea-archive-marketplace/mcp/server.py` | 위 파일의 본문 사본(머리말만 다름) | `python3 scripts/splice_mcp.py`로만 갱신 |
@@ -36,6 +36,26 @@
 우리 IIIF 갤러리도 수집처다 — `cross_search(sources='gallery')`가 `docs/iiif/index.json`(Pages)을 6시간 캐시로 검색하고, `format='iiif'`면 시리즈 매니페스트(`iiif/m/sNNN.json`)를 컬렉션에 넣는다.
 
 수집처 하나 = route.js의 `COLLECT.<이름>`(연합 검색) + 필요하면 `nedb_search` 등의 `mode` 분기(심층 판독). Python은 `_c_<이름>`·`_<이름>_mode`.
+
+### MCP 풀스펙 — 프롬프트(prompts)와 리소스(resources)
+
+도구 20종이 "무엇을 할 수 있나"라면, 프롬프트는 **어떤 순서로 할 것인가**(클라이언트 UI 메뉴), 리소스는 **지금 무엇이 등록돼 있나**(읽어서 판단하는 참고 자료)다. 둘 다 `mcp-handler`의 `server.prompt()`·`server.resource()`로 route.js 안에서 등록하며, 등록하면 initialize 응답의 capabilities에 `prompts`·`resources`가 자동으로 붙는다.
+
+| 종류 | 이름 | 인자 | 내용 |
+|---|---|---|---|
+| 프롬프트 | `full-package` | `topic` | 매직 키워드 '풀패키지' — 전 산출물 제작 순서 |
+| 프롬프트 | `changgi-help` | — | 매직 키워드 '창기창기 도와줘' — 사용 안내 |
+| 프롬프트 | `cross-archive-investigation` | `topic`·`period`·`focus` | 국내외 연합 조사 — 팬아웃→전문 채널→인접 채굴→원문 재확인→권리→조사표 |
+| 프롬프트 | `multi-archive-compare` | `subject`·`lens` | 국가기록원·박물관(e뮤지엄 계열)·스미스소니언·DPLA 비교 + 1차 사료 판정 |
+| 프롬프트 | `source-of-record-check` | `record`·`concern` | 원문 소장처·결락·판본 — 원본/사본/집계본 3층 구분 |
+| 프롬프트 | `citation-digest` | `topic`·`audience` | 다기관 인용 정리 — 5요소·원문/국역 2층위·권리 등급 |
+| 리소스 | `ka://channels` | — | 채널 인벤토리 — `channelDoc()`이 `COLLECT`·`ARCHIVE_META`·환경변수에서 **매 읽기마다** 계산(정적 목록 금지 — 채널이 늘어도 낡지 않는다) |
+| 리소스 | `ka://guide/cross-search` | — | 연합 검색 팁·오류 대응표 — `CROSS_GUIDE` 상수 |
+
+- 리소스는 **키 값을 절대 내보내지 않는다** — `process.env.X`의 존재 여부(✓/✗)만.
+- 채널을 추가하면 `ka://channels`는 저절로 따라온다. 다만 키가 필요하면 `CH_KEY`, 같은 기관의 다른 창구면 `CH_NOTE`에 한 줄을 더한다.
+- 24KB 가드(`guard24k`)는 도구에만 걸린다. 리소스 본문은 클라이언트가 통째로 읽으므로 **10KB 안쪽**으로 유지한다(현재 3.5KB·2.2KB).
+- 프롬프트 인자 스키마의 키는 콜백 인자 분해에 반드시 있어야 한다 — `ci-verify`가 검사한다(스키마에만 있고 무시되는 인자는 조용한 결함).
 
 ## 2. 자동 감시 — 사람이 매일 보지 않아도 되는 이유
 
@@ -131,6 +151,7 @@
 - [ ] Node·Python **양쪽 동일 동작** + `splice_mcp.py`.
 - [ ] 로컬 전용 지식(스킬)이라면 **서버 상수로도 노출**(`report_template` kind) — 웹·모바일 동등성(CLAUDE.md 제1원칙).
 - [ ] `source_profile` 간이 프로파일(`QUICK_PROFILES`)·health 골든 질의 추가.
+- [ ] 프롬프트·리소스를 더할 때: `server.prompt(name, desc, schema, cb)`은 **인자 키 = 콜백 분해 이름** · `messages:[{role:'user',content:{type:'text',text}}]` 반환, `server.resource(name, 'ka://…', {description, mimeType}, cb)`은 **`contents:[{uri, mimeType, text}]`** 반환 · URI·이름 중복 금지 · initialize `instructions`에 한 줄 안내. `node scripts/ci-verify.mjs`가 이 계약을 정적으로 검사하고, `node scripts/mcp-spec-test.mjs <base>`가 실제 프로토콜로 확인한다.
 - [ ] `tests/golden.json` 케이스 추가.
 - [ ] 스키마·설명이 바뀌면 **PlayMCP 콘솔 "정보 불러오기"** 재실행.
 
@@ -148,10 +169,14 @@
 cp "app/api/[transport]/route.js" /tmp/route_check.mjs && node --check /tmp/route_check.mjs
 node scripts/ci-verify.mjs && node scripts/ci-parity.mjs ../korea-archive-marketplace
 python3 scripts/check-docs.py
+# MCP 풀스펙 실측(로컬): next build·start 뒤
+node scripts/mcp-spec-test.mjs http://127.0.0.1:3000
 # korea-archive-marketplace (main 직접)
 python3 scripts/splice_mcp.py && python3 -m py_compile plugins/korea-archive/servers/server.py
 # 배포 후
 python3 scripts/golden.py          # 프로덕션 골든 회귀
+node scripts/mcp-spec-test.mjs https://korea.archives.ai.kr            # 프롬프트·리소스 실측
+node scripts/mcp-spec-test.mjs https://korea.archives.ai.kr --health   # + source_profile(health)
 ```
 
 ## 6. 서버 설정(값은 Vercel 프로젝트 환경변수 — 저장소에 넣지 않는다)

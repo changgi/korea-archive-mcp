@@ -233,6 +233,28 @@ Class: A — 이용 제한 없음(Unrestricted) 실확인, 출처 표기 권장
 </details>
 
 <details>
+<summary><b>프롬프트 6종 · 리소스 2종 (MCP 풀스펙 — prompts/list · resources/list)</b></summary>
+
+클라이언트의 프롬프트 메뉴에 그대로 뜨는 실무 절차입니다. 프롬프트를 고르면 도구를 어떤 순서로 부를지가 함께 전달됩니다.
+
+| 프롬프트 | 인자 | 하는 일 |
+|---|---|---|
+| `full-package` | `topic` | 매직 키워드 '풀패키지' — 발굴부터 보고서·카드뉴스·포스터·PPTX·KARDA까지 |
+| `changgi-help` | — | 매직 키워드 '창기창기 도와줘' — 처음 사용자 안내 |
+| `cross-archive-investigation` | `topic` · `period` · `focus` | 국내외 교차 아카이브 조사 — 표기 변형 팬아웃 → 전문 채널 심층 → 인접 채굴 → 원문 재확인 → 권리 초판 → 조사표(0건·실패 채널과 원인 포함) |
+| `multi-archive-compare` | `subject` · `lens` | 기관 비교 — 국가기록원·대한민국역사박물관(e뮤지엄 계열)·스미스소니언·DPLA를 같은 대상으로 병렬 조회해 소장 계보·기술 관점·사본 관계·권리를 축으로 비교표와 1차 사료 판정 |
+| `source-of-record-check` | `record` · `concern` | 원문 소장처·충실도 — 식별자별 경로로 원 소장 기관 확인, 원본/사본/집계본 3층 구분, IIIF canvases·쪽번호로 결락 점검, 판본 비교 |
+| `citation-digest` | `topic` · `audience` | 다기관 인용 정리 — 인용 5요소·원문 인용 가능/국역만 구분·권리 등급·기관별 참고문헌 |
+
+| 리소스 | URI | 내용 |
+|---|---|---|
+| `channel-inventory` | `ka://channels` | 43채널·기관 현황 + 서버 키 설정 여부(값 아님) — 등록 현황(COLLECT)과 환경변수에서 매 읽기마다 계산해 채널이 늘어도 낡지 않음 |
+| `cross-search-guide` | `ka://guide/cross-search` | 연합 검색 팁·오류 대응표 — 0건은 부재가 아니다(4가지 전환)·키 미설정/403/기관 점검/24KB 절단/🟡🔴⛔ 처리·하지 말 것 |
+
+로컬 실측: `npx next build && npx next start -p 3999 &` 뒤 `node scripts/mcp-spec-test.mjs` (prompts/list·prompts/get·resources/list·resources/read·tools/list를 모두 호출해 검사).
+</details>
+
+<details>
 <summary><b>직접 배포하기 (Vercel)</b></summary>
 
 1. 이 저장소를 Vercel에 연결해 배포합니다. Next.js로 자동 인식됩니다.

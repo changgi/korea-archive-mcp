@@ -2087,6 +2087,123 @@ async function kwApiScan(q, maxPages) {
   return { total, checked, hits };
 }
 
+// ── MCP 리소스 (v5.0) — resources/list·read: ① 채널 인벤토리 ② 연합 검색 실무 가이드 ──
+// 목록을 상수로 굳히지 않고 등록 현황(COLLECT·ARCHIVE_META)과 키 설정(process.env)에서 매 읽기마다 계산한다 — 채널이 늘어도 낡지 않는다.
+const CH_KEY = {
+  nara: { env: 'NARA_API_KEY', mode: '필수' }, archives: { env: 'ARCHIVES_API_KEY', mode: '필수' }, nlk: { env: 'NLK_API_KEY', mode: '필수' },
+  smithsonian: { env: 'SI_API_KEY', mode: '필수' }, dpla: { env: 'DPLA_API_KEY', mode: '필수' },
+  europeana: { env: 'EUROPEANA_API_KEY', mode: '조건부', note: '없으면 공용 demo 키로 동작(결과 제한)' },
+  dnz: { env: 'DNZ_API_KEY', mode: '조건부', note: '없으면 익명 호출 — 서버 망에서 403 잦음' },
+  nedb: { env: 'NEDB_INDEX_URL', mode: '조건부', note: '없으면 한국사DB 라이브 통합검색으로 폴백' },
+  koreanwar: { env: 'KOREANWAR_API_TOKEN', mode: '조건부', note: '없으면 페이지 파싱 채널만(OpenAPI 메타 제외)' },
+  ledger: { env: 'LEDGER_REDIS', mode: '조건부', note: '원장(누적 발굴) 쓰기·조회 기능' },
+};
+// 같은 기관의 다른 창구·묶음 채널 — '기관 수'를 셀 때 중복으로 새지 않게 설명에 남긴다
+const CH_NOTE = {
+  nedb: '설정 시 색인, 없으면 한국사DB 라이브 폴백',
+  indy: '본체 점검 시 부분 대체 테마관',
+  oldnews: '신문 1883~1960 — nlk와 같은 기관의 다른 창구',
+  artmus: '메트로폴리탄·시카고·클리블랜드 3곳(한국 관련만)',
+  europeana: '유럽 40여 개국 집계 — 원 소장처는 dataProvider',
+  dpla: '미국 도서관·박물관·기록관 집계 — 원 소장처는 provider',
+  dnz: '뉴질랜드 집계(30여 기관)',
+  ia: 'NARA 재게시본(gov.archives.arc.NAID)은 원본과 병합',
+  commons: 'PD 중심 — 재이용 조건은 파일별 라이선스',
+  gallery: '자체 IIIF 갤러리(30곳 탐방·100선)',
+  ledger: '자체 발견 누적 원장(사용자 발굴 기록)',
+  koreanwar: '토큰 승인 시 OpenAPI 메타·KOGL 채널 추가',
+  frus: '미 국무부 외교문서 정본 시리즈',
+  aks: '문중·서원 고문서 172곳',
+  nrich: '연구DB 정적 색인 포함',
+  okchf: '조사보고서·발간자료',
+  much: 'e뮤지엄 계열 소장품·공공누리 표기',
+  heritage: '국보·보물·사적',
+  foia: '본문 열람은 브라우저 전용',
+  seoul: '국가기록원 점검 시 부분 대체 경로',
+};
+const CH_FLAG = { KR: '🇰🇷', US: '🇺🇸', GB: '🇬🇧', FR: '🇫🇷', EU: '🇪🇺', JP: '🇯🇵', AU: '🇦🇺', NL: '🇳🇱', NZ: '🇳🇿', INT: '🌐' };
+const keyOn = (k) => { const c = CH_KEY[k]; return c ? (c.env === 'LEDGER_REDIS' ? !!ledgerConf() : !!process.env[c.env]) : null; };
+const channelDoc = () => {
+  const chs = Object.keys(COLLECT).filter((k) => !k.startsWith('_'));
+  const SELF = new Set(['gallery', 'ledger']);
+  const meta = (k) => ARCHIVE_META[k] || { n: k, c: 'INT' };
+  const order = ['KR', 'US', 'GB', 'FR', 'NL', 'JP', 'AU', 'NZ', 'EU', 'INT', 'SELF'];
+  const by = {}; for (const k of chs) { const c = SELF.has(k) ? 'SELF' : meta(k).c; (by[c] ||= []).push(k); }
+  const intl = chs.filter((k) => !SELF.has(k) && meta(k).c !== 'KR').length;
+  const kr = chs.filter((k) => !SELF.has(k) && meta(k).c === 'KR').length;
+  const self = chs.filter((k) => SELF.has(k)).length;
+  const ks = (list, on) => list.map((k) => `${CH_KEY[k].env} ${on ? '✓' : '✗'}`).join(' · ');
+  const keyList = Object.keys(CH_KEY);
+  const onL = keyList.filter((k) => keyOn(k)), offL = keyList.filter((k) => !keyOn(k));
+  const needOff = offL.filter((k) => CH_KEY[k].mode === '필수');
+  const L = [];
+  L.push('# KOREA ARCHIVE 통합검색 — 채널·기관 현황');
+  L.push(`확인 시각: ${new Date().toISOString()} · ${chs.length}채널 = 국내 ${kr} · 국외 ${intl} · 자체 ${self}`);
+  L.push('');
+  L.push('■ 서버 키 상태 (키 값은 노출하지 않고 설정 여부만 표시)');
+  L.push(`· 필수 — ${keyList.filter((k) => CH_KEY[k].mode === '필수').map((k) => `${CH_KEY[k].env} ${keyOn(k) ? '✓' : '✗'}`).join(' · ')}`);
+  L.push(`· 조건부 — ${keyList.filter((k) => CH_KEY[k].mode === '조건부').map((k) => `${CH_KEY[k].env} ${keyOn(k) ? '✓' : '✗'}(${CH_KEY[k].note})`).join(' · ')}`);
+  if (needOff.length) L.push(`· ⚠ 필수 키 미설정: ${needOff.map((k) => CH_KEY[k].env).join(' · ')} — 해당 채널은 조회 불가이며 0건이 아니다.`);
+  else L.push('· 필수 키 전부 설정됨.');
+  L.push('· 키 미설정은 "0건"이 아니라 "조회 불가"다 — 그 채널을 0건으로 읽지 말고 다른 채널로 교차하라. 실시간 응답 여부는 source_profile(institution=\'health\').');
+  for (const c of [...order, ...Object.keys(by).filter((x) => !order.includes(x))]) {
+    const g = by[c]; if (!g) continue;
+    L.push('');
+    L.push(`■ ${c === 'SELF' ? '· 자체(우리 자산)' : `${CH_FLAG[c] || '·'} ${c}`} ${g.length}채널`);
+    for (const k of g) {
+      const m = meta(k); const on = keyOn(k);
+      L.push(`- ${k} — ${m.n}${CH_KEY[k] ? ` · 키 ${CH_KEY[k].env} ${on ? '✓' : '✗'}` : ' · 무키'}${CH_NOTE[k] ? ` · ${CH_NOTE[k]}` : ''}`);
+    }
+  }
+  L.push('');
+  L.push('■ 같은 기관의 다른 창구 (기관 수를 셀 때 중복)');
+  L.push('· 국가기록원: archives(검색) · nedb(개방데이터·한국사DB 연계) · indy(독립운동판결문)');
+  L.push('· 국립중앙도서관: nlk(소장·전자자료) · oldnews(신문 1883~1960)');
+  L.push('· 미국 미술관: artmus = 메트로폴리탄·시카고·클리블랜드 3곳');
+  L.push('· 집계: europeana(EU) · dpla(US) · dnz(NZ) · ia · commons — 원 소장처는 결과의 provider/dataProvider 표기');
+  L.push('');
+  L.push('■ 이 문서로 알 수 없는 것');
+  L.push('· 지금 이 순간 각 채널의 응답 상태(🟢🟡🔴⛔) → source_profile(institution=\'health\')');
+  L.push('· 실제 결과 건수·내용 → cross_search(query, sources=\'all\', variants=true)');
+  L.push('· 채널별 자료·이용·활용구조 → source_profile(institution=<key>)');
+  return L.join('\n');
+};
+const CROSS_GUIDE = `# 연합 검색 실무 가이드 — 팁과 오류 대응
+
+## 1. 기본 순서
+1) cross_search(query, sources='all', variants=true, max_per_source=8) — 한 번의 질의로 전 채널 병렬 수집·병합. [출처]가 둘 이상이면 교차확인된 기록이다.
+2) 걸린 채널은 전문 도구로 재조회 — archives_search(국가기록원) · nlk_search · nedb_search(조선~대한제국 심층 판독: law→sibling→matrix→origin→record→sjw→kyujanggak) · tna_search · nara_search(naid) · koreanwar_search · i815/gonghun(인물) · seoul_archives_search · gallica_search · europeana_search.
+3) 인접 채굴(tna_adjacent_mine ±5~15 · nara naid 인접 · ia radius) → 원문 재확인 → judge_rights → report_template(kind='report').
+4) 데이터화: format='csv'(표·통계) · 'karda'(지식그래프 nodes/edges) · 'manifest'(보존 패키지 SIP) · 'iiif'(연속 이미지 뷰).
+
+## 2. 0건은 부재가 아니다 — 네 가지 전환
+· 표기 — 당대 표기(Corea·Chosen·Corée·Japon·朝鮮·支那·Keijo·Fusan·한자)를 병행한다. variants=true는 해외 4채널(tna·ia·nara·europeana)에 자동 투입된다.
+· 인접 — 사건명이 아니라 참조코드·번호 옆을 훑는다(같은 파일철의 옆 문서가 더 많이 말한다).
+· 관리 행정 — 사건을 직접 찾지 말고 그 사건을 관리한 부처·기관의 기록으로 전환한다(예: 총독부·외무부·군정청·연합군사령부).
+· 교차 — 한 채널이 조회 불가면 같은 주제를 다른 채널로 잇는다(예: cross_search(sources='nara,koreanwar,nlk')).
+
+## 3. 오류·상태 문구 대응표
+| 문구 | 뜻 | 대응 |
+|---|---|---|
+| \`…_API_KEY 미설정 — 0건이 아니라 조회 불가\` | 서버 키 없음 | 0건으로 읽지 말 것. resource ka://channels·source_profile('health')로 키 상태 확인 후 다른 채널 교차 |
+| \`HTTP 403\` · \`접근 차단\` · \`Forbidden\` (⛔) | 기관이 이 서버 망·정직 UA를 거부 | 고장 아님·우회 금지. 응답이 주는 브라우저 주소로 직접 열람 안내 + 다른 채널 교차 |
+| \`일시 조회 불가(외부 기관 점검)\` · 타임아웃 (🔴) | 기관 점검·장애 | 기관 고장으로 표기. 부분 대체 경로(판결문 테마관·서울기록원 등)로 이어가고 복구 후 원문 재확인 |
+| \`[응답 24KB 한도 — … 절단]\` | 응답이 24KB 초과 | page·max_results를 줄이고 sources를 나눠 재요청 |
+| \`[JSON 본문 생략 — …]\` | 구조 JSON이 24KB 초과 | max_per_source를 줄이거나 sources를 나눠 닫힌 JSON 확보(매니페스트·karda는 전체가 값이다) |
+| 🟡 (연결 정상 0건) | 질의·파서 문제 가능 | 전문 도구로 재조회, 다른 표기 시도 |
+| 🔴 | 채널 실패(타임아웃·파싱) | 실패로 보고(0건 아님). 재시도 1회 후 다른 채널 |
+| \`원장 축적본\` · \`같은 질의로 이전에 찾은 기록\` | 기관 원문이 아니라 우리 원장 | 인용 전 기관 원문에서 재확인, 최근 확인 날짜를 함께 표기 |
+| \`0 results\` + 기관 totalCount 표기 있음 | 확정 0건 | 표기 변형·인접 채굴로 확인한 뒤에만 '없다'고 말한다 |
+
+## 4. 더 깊은 지식
+· 실패 원인 11층·식별자 해독·인명 함정·국내외 대조 절차 → query_bank(topic='walls' | 'identifiers' | 'persons' | 'crosscheck')
+· 원장 맥락(계층·같은 기록 다른 소장처·날짜 교차·IIIF·인용) → query_bank(topic='record:키')
+· 채널·기관 등록 현황과 키 상태 → resource ka://channels
+
+## 5. 하지 말 것
+· 0건을 '없다'로 단정 · 확인하지 않은 URL·날짜·수치 만들기 · UA 위장·프록시 우회 · AI 생성 인물·역사 장면 · 권리 D등급 게재 · 기관 원문 재확인 없는 인용.
+`;
+
 const handler = createMcpHandler((server) => {
   // ── PlayMCP 개발가이드 준수(2026.06.12) ──
   // · description: PlayMCP 등록 서비스명(KOREA ARCHIVE 통합검색) 병기 + 1024자 이내 보장
@@ -4088,8 +4205,104 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
     "매직 키워드 '창기창기 도와줘' — KOREA ARCHIVE 통합검색 처음 사용자 안내(연결법·매직 키워드·예시 문장·산출물 9종·검증 원칙·FAQ)" + SVC,
     () => ({ messages: [{ role: 'user', content: { type: 'text',
       text: "창기창기 도와줘. report_template(kind='help')를 호출해 받은 사용 안내를 처음 사용자 눈높이로 친절하게 정리해서 알려주고, 안내 페이지 링크(https://korea-archive-mcp.vercel.app/help.html)도 함께 줘." } }] }));
+
+  // ── MCP 프롬프트 v5.0: 실무 워크플로 4종 — 연합 조사·기관 비교·원문 소장처 확인·인용 정리 ──
+  // 매직 키워드 프롬프트(풀패키지·창기창기) 위에, 공공·국내외 기록물 연합 검색의 절차를 프롬프트로 고정한다(웹·모바일 클라이언트 메뉴에 그대로 노출).
+  const COVER = (topic, period) => `'${topic}'${period ? ` (${period})` : ''}`;
+  server.prompt('cross-archive-investigation',
+    '국내외 교차 아카이브 조사 — 주제 하나로 표기 변형 팬아웃·전문 채널 심층·인접 채굴·원문 재확인·권리 초판까지 수행하고, 0건·실패 채널과 그 원인을 함께 밝힌 조사표를 만든다' + SVC,
+    { topic: z.string().describe('조사 주제 — 예: 장진호 전투, 병인양요, 조선 후기 한강 나루 행정'),
+      period: z.string().default('').describe('시기 — 예: 1950-1953, 조선 후기, 1905~1910 (비우면 전 시기)'),
+      focus: z.enum(['all', 'domestic', 'overseas']).default('all').describe('조사 중심 — all=국내외 동시(기본) · domestic=국내 기관 심층 · overseas=국외 기관 심층') },
+    ({ topic, period, focus }) => {
+      const src = focus === 'domestic' ? "sources='archives,nlk,nedb,seoul,koreanwar,i815,gonghun,heritage,much,oldnews,itkc,kyudb,jsg,aks,nrich,okchf,ktv,earchive,indy,foia,gallery'"
+        : focus === 'overseas' ? "sources='tna,nara,ia,gallica,europeana,smithsonian,dpla,jacar,naj,ndl,awm,loc,nlna,dnz,nzarch,delpher,wellcome,frus,artmus,un,commons'"
+          : "sources='all'";
+      return { messages: [{ role: 'user', content: { type: 'text', text: [
+        `${COVER(topic, period)} — 국내외 교차 아카이브 조사를 아래 순서대로 수행해줘. 조사 중심: ${focus === 'domestic' ? '국내 기관 심층' : focus === 'overseas' ? '국외 기관 심층' : '국내·국외 동시'}.`,
+        '',
+        `1) 첫 수 — cross_search(query='${topic}', ${src}, variants=true, max_per_source=8). 당대 표기(Corea·Chosen·Corée·Japon·朝鮮·支那·Keijo·Fusan·한자)는 variants가 자동 처리하니 표기를 손으로 바꿔 여러 번 호출하지 마라.${period ? ` 시기(${period})는 각 도구의 year_from/year_to로 좁혀라.` : ''}`,
+        "2) 채널 판정 — 0건 채널을 부재로 읽지 마라. 0건·실패 채널을 목록으로 남기고, source_profile(institution='health')로 그 채널 상태(🟢🟡🔴⛔·키 설정 여부)를 확인해 원인을 구분하라: 키 미설정 / 기관 점검 / 표기 문제 / 확정 0건.",
+        '3) 전문 채널 심층 — 결과가 걸린 채널은 전용 도구로 다시 조회하라: archives_search(국가기록원) · nlk_search · nedb_search(조선~대한제국이면 law→sibling→matrix→origin→record→sjw→kyujanggak) · tna_search · nara_search(naid) · koreanwar_search·koreanwar_item · i815·gonghun(인물) · seoul_archives_search · gallica_search·europeana_search · ia_search.',
+        '4) 인접 채굴 — 한 건에서 멈추지 마라. 참조코드·NAID·식별자 주변을 넓혀라: tna_adjacent_mine(±5~15) · nara_search(naid, radius) · ia radius · koreanwar_item(인접). 같은 파일철의 옆 문서가 사건의 맥락을 준다.',
+        '5) 원문 재확인 — 인용할 기록은 기관 원문 응답으로 재확인하라. 우리 원장 축적본·집계 사본(Europeana·DPLA·IA·Commons)·이전 발굴 기록은 단서일 뿐 원문이 아니다. 링크는 도구가 돌려준 URL만 쓰고 추정 URL을 만들지 마라.',
+        '6) 권리 초판 — 게재·인용 전 judge_rights(참조코드·KOGL·naid)로 A~D 등급과 근거를 붙여라. 권리는 발굴을 막는 사유가 아니라 표시 대상이다(D등급은 게재 금지).',
+        '7) 조사표 — 채널/기관 정식명(국가) · 식별자 · 제목·연대 · 교차확인(복수 소장처 여부) · 권리 등급 · 원문 링크. 표 아래에 (a) 0건·실패 채널과 원인, (b) 아직 확인하지 못한 것, (c) 다음 수(인접 채굴 지점·다른 표기·기관 문의)를 적어라.',
+        "8) 이어가기 — 보고서가 필요하면 report_template(kind='report')의 19규칙으로, 전 산출물은 매직 키워드 '풀패키지'로 넘겨라.",
+        '',
+        '금지: 0건을 부재로 단정 · 확인하지 않은 날짜·수치·URL · AI 생성 이미지·인물 · UA 위장·프록시 우회.',
+      ].join('\n') } }] };
+    });
+  server.prompt('multi-archive-compare',
+    '기관 비교 검색 — 국가기록원·대한민국역사박물관(e뮤지엄 계열)·스미스소니언·DPLA를 같은 대상으로 병렬 조회해 소장 계보·기술 관점·사본 관계·권리를 축으로 비교표와 1차 사료 판정을 만든다' + SVC,
+    { subject: z.string().describe('비교할 대상 — 예: 대한민국 정부 수립식, 6·25 참전 국군 부대, 조선 도자기, 한글 교본'),
+      lens: z.enum(['all', 'photo', 'document', 'object']).default('all').describe('초점 — all=전 유형 · photo=사진·영상 · document=문서·기록 · object=유물·미술품') },
+    ({ subject, lens }) => {
+      const kind = lens === 'photo' ? '사진·영상' : lens === 'document' ? '문서·기록' : lens === 'object' ? '유물·미술품' : '전 유형';
+      return { messages: [{ role: 'user', content: { type: 'text', text: [
+        `'${subject}' — 기관 비교 검색(${kind}). 국내 기관과 국외 기관을 같은 대상으로 병렬 조회해, 어느 소장처의 것이 1차 사료인지 근거와 함께 판정해줘.`,
+        "",
+        "1) 병렬 조회 — cross_search(query='...', sources='archives,much,smithsonian,dpla', variants=true, max_per_source=10). 같은 대상을 국내=국가기록원(공공기록·판결문)·대한민국역사박물관(much — e뮤지엄 계열 국립박물관 소장품·공공누리 표기)·국립중앙도서관(nlk_search), 국외=스미스소니언(smithsonian — Open Access, CC0 다수)·DPLA(dpla — 미국 도서관·박물관·기록관 집계, 원 소장처는 provider)로 나눠 본다.",
+        '2) 채널 확장 — 결과가 얇으면 같은 대상을 europeana·ia·commons·loc·artmus·delpher로 넓혀라. 키 미설정(SI_API_KEY·DPLA_API_KEY)이면 "조회 불가"로 적고 0건으로 읽지 마라(source_profile(\'health\')).',
+        '3) 비교 축 — ① 소장 계보(생산자·수집 경로·기증/구입) ② 기술(記述)의 관점과 언어 — 같은 사진을 한국 측은 ‘수복’, 미 측은 ‘retreat’로 기술한다 ③ 사본 관계(원판·인화·네거티브·재촬영·재게시) ④ 권리(KOGL 유형·CC0·PD·제한) ⑤ 디지털화 품질(해상도·컬러·판독 가능성).',
+        "4) 원문 확인 — 비교에 쓸 기록은 각 기관의 상세 조회로 재확인하라: koreanwar_item · nara_search(naid) · ia_search · source_profile(institution=<key>)의 검색·상세 경로. 권리는 judge_rights로 등급을 붙여라.",
+        '5) 표 — 기관(국가·정식명) / 식별자 / 제목·기술 요지 / 연대 / 유형 / 사본 관계 / 권리 / 링크. 같은 기록으로 확인된 것은 한 행에 묶고 [교차확인]을 표시하라.',
+        '6) 판정 — "1차 사료: <기관> — 근거: 생산자·계보·원판 표기" / "디지털 열람 권장: <링크>" / "확인하지 못한 것: ..."를 3줄로 적어라. 어느 쪽도 원본이 아니면 그렇게 말하라.',
+        '금지: 기관 기술문을 추정으로 보완하기 · 확인하지 않은 소장처 단정 · 서로 다른 기록을 같은 기록으로 묶기.',
+      ].join('\n') } }] };
+    });
+  server.prompt('source-of-record-check',
+    '원문 소장처·충실도 확인 — 한 기록의 식별자를 원 소장 기관까지 거슬러 올라가 훼손·결락·판본 차이를 표시하고, 인용해도 되는 원문과 사본·집계본을 구분한다' + SVC,
+    { record: z.string().describe('기록 — 제목·참조코드(FO 371/84053)·NAID·archRfcd·원장 키(tna:… · koreanwar:… · nara:NAID …)·기관 URL 중 아무거나'),
+      concern: z.enum(['all', 'loss', 'damage', 'edition', 'holder']).default('all').describe('확인 항목 — all=전부 · loss=결락(쪽·면 누락) · damage=훼손·판독 불가 · edition=판본 차이 · holder=원 소장처 계보') },
+    ({ record, concern }) => {
+      const K = { all: '결락·훼손·판본·소장 계보 전부', loss: '결락(쪽·면·릴 누락)', damage: '훼손·판독 불가', edition: '판본·사본 차이', holder: '원 소장처 계보' }[concern];
+      return { messages: [{ role: 'user', content: { type: 'text', text: [
+        `'${record}' — 원문 소장처와 디지털본 충실도를 확인해줘. 확인 항목: ${K}.`,
+        '',
+        '1) 식별자 유형부터 판별하라 — 유형에 따라 경로가 다르다.',
+        '  · NAID(숫자) → judge_rights(naid=…)로 NARA 카탈로그 Use Restriction·계보·디지털 객체를 실확인하고 nara_search(naid, radius)로 인접까지 본다.',
+        '  · TNA 참조코드(예: FO 371/84053) → tna_search + tna_adjacent_mine(±5~15)로 같은 파일철의 앞뒤 문서를 확인한다.',
+        "  · archRfcd(koreanwar) → koreanwar_item(ref_code=…)로 생산자·계보·원본 NAID(sameAs)를 확인한다.",
+        "  · 원장 키(tna:… · koreanwar:… · nara:NAID …) → query_bank(topic='record:키')로 계층·같은 기록(다른 소장처)·날짜 교차·IIIF를 한 번에 본다.",
+        '  · 기관 URL → 해당 채널의 상세 도구(seoul_archives_search·nedb_search(mode=i815|gonghun|much|jsg|…))로 재조회한다.',
+        '2) 원본성 3층으로 나눠 표시하라 — ① 원 소장 기관(생산자 계보: 국가›기관›RG·시리즈›상자) ② 디지털 사본·재게시본(IA·Europeana·DPLA·Commons·집계 채널 — 원 소장처는 provider/dataProvider) ③ 우리 원장 축적본(기관 원문이 아니라 최근 확인 날짜가 붙은 기록). 인용은 ①로만 한다.',
+        '3) 결락 확인 — ① IIIF manifest의 canvases 수와 label 연속성(쪽 p.3 다음 p.5, 면 1/4 누락, 릴·필름 번호 건너뜀) ② 목록 API의 total 대비 실제 반환 수 ③ 카탈로그의 "일부만 디지털화"·"일부 누락" 문구 ④ 상자·철 단위 표기와 실제 파일 수의 차이. 확인한 것과 확인하지 못한 것을 구분해 적어라.',
+        '4) 훼손·판본 — 기관 기술문의 보존 상태·비식별판 표기·판독 불가 표시를 그대로 인용하라. 같은 기록의 다른 판본(원판·인화·네거티브·재촬영·재게시)이 있으면 나란히 놓고 무엇이 다른지(크롭·색·주기) 적어라.',
+        '5) 판정 형식(그대로) — 원문 소장처: <기관 정식명(국가)> / 생산자 계보: <국가›기관›시리즈›상자> / 디지털본 충실도: 완전·부분·불명 / 결락·훼손 지점: <쪽·면·릴 또는 없음> / 권리: <judge_rights 등급·근거> / 인용 권장 URL: <원 소장처 원문>.',
+        "6) 끝에 '확인하지 못한 것'을 남겨라. 기관 응답이 없는 항목은 '불명'이지 '없음'이 아니다. 페이지 수·쪽수를 추정으로 채우지 마라.",
+      ].join('\n') } }] };
+    });
+  server.prompt('citation-digest',
+    '다기관 검색 결과 인용 정리 — 기관·식별자·계보·확인일·권리 등급이 붙은 인용 단위로 정리하고, 원문 인용 가능과 국역·역구성만 가능을 구분한 참고문헌 목록을 만든다' + SVC,
+    { topic: z.string().describe('정리할 주제 — 예: 장진호 전투, 병인양요, 한강 나루 행정'),
+      audience: z.enum(['report', 'paper', 'exhibition', 'sns']).default('report').describe('쓰임 — report=보고서 · paper=논문(각주·참고문헌) · exhibition=전시 도록·패널 · sns=카드뉴스·게시글') },
+    ({ topic, audience }) => {
+      const use = { report: '보고서', paper: '논문(각주·참고문헌 형식)', exhibition: '전시 도록·패널 캡션', sns: '카드뉴스·게시글 캡션' }[audience];
+      return { messages: [{ role: 'user', content: { type: 'text', text: [
+        `'${topic}' — 다기관 검색 결과를 인용 단위로 정리해줘. 쓰임: ${use}.`,
+        '',
+        '1) 인용 단위 — 한 기록 = 한 항목. 같은 기록이 여러 소장처에 있으면([출처] 복수·↔ 동일 기록) 대표 1건에 사본 목록을 붙이고, 인용은 원 소장처 기준으로 한다(사본의 URL을 원문처럼 쓰지 마라).',
+        "2) 5요소 — ① 기관 정식명(국·영문) ② 식별자(참조코드·NAID·archRfcd·KOGL·청구기호) ③ 계보(국가›기관›RG·시리즈›상자 — cross_search(format='csv'|'manifest')의 partOf를 그대로 옮긴다. 수기 재구성 금지) ④ 원문 URL(도구가 돌려준 것만) ⑤ 확인일.",
+        '3) 인용 2층위 — 항목마다 표시하라: [원문 인용 가능] 법전·공문서·API 원문·PD 필름 등 원문을 그대로 인용할 수 있는 것 / [국역만] 등록류·일기처럼 국역본만 인용 가능하고 역구성 원문 인용은 학술적으로 인정되지 않는 것. 어느 쪽인지 모르면 [불명]으로 남겨라.',
+        '4) 권리 — judge_rights로 A~D 등급과 KOGL 유형, 표기 문구("출처: 기관 정식명 · 식별자")를 붙여라. D등급은 목록에 넣되 "인용 불가"로 표시하고 본문 인용에서 빼라.',
+        "5) 형식 — 표(기관·식별자·제목·연대·인용 층위·권리·원문) + 기관별로 정렬한 참고문헌 목록. 형식 규칙은 report_template(kind='citation')를 호출해 그 형식을 따르고, paper면 각주 번호를 붙여라.",
+        "6) 재현 — 표 아래 details로 실제 실행한 질의(도구·쿼리·sources)만 적어라. 실패·0건 채널과 '확인하지 못한 것'을 별도 절로 남겨라.",
+        '금지: 확인하지 않은 URL·날짜·쪽수 · 사본을 원본처럼 인용 · 국역을 원문 인용으로 표기.',
+      ].join('\n') } }] };
+    });
+
+  // ── MCP 리소스 등록 (prompts와 함께 풀스펙) — 채널 인벤토리·연합 검색 가이드 ──
+  server.resource('channel-inventory',
+    'ka://channels',
+    { description: '등록된 전 채널·기관 현황과 서버 키 설정 여부 — 채널별 기관 정식명·국가·키(필수/조건부)·같은 기관의 다른 창구·키 미설정은 0건이 아님. 실시간 응답 상태는 source_profile(health).', mimeType: 'text/markdown' },
+    async (uri) => ({ contents: [{ uri: (uri && uri.href) || String(uri), mimeType: 'text/markdown', text: channelDoc() }] }));
+  server.resource('cross-search-guide',
+    'ka://guide/cross-search',
+    { description: '연합 검색 실무 팁과 오류·상태 문구 대응표 — 0건은 부재가 아니다(4가지 전환)·키 미설정/403/기관 점검/24KB 절단/🟡🔴⛔ 처리·더 깊은 지식(query_bank 주제)·하지 말 것.', mimeType: 'text/markdown' },
+    async (uri) => ({ contents: [{ uri: (uri && uri.href) || String(uri), mimeType: 'text/markdown', text: CROSS_GUIDE }] }));
 }, {
-  instructions: '이 커넥터의 매직 키워드: (1) "풀패키지"가 포함된 요청(예: "장진호 풀패키지로 만들어줘") → 즉시 report_template(kind=full_package)를 호출해 그 순서로 전 산출물을 제작하라. (2) "창기창기"·"changgi-help"·"changgi"가 포함된 메시지, 또는 이 커넥터의 사용법·도움말·기능을 묻는 질문("사용법 알려줘", "뭘 할 수 있어?", "help me use this") → 즉시 report_template(kind=help)를 호출해 안내를 전달하라. "full-package"도 (1)과 동일. 두 경우 모두 되묻지 말고 바로 도구를 호출한다.',
+  instructions: '이 커넥터의 매직 키워드: (1) "풀패키지"가 포함된 요청(예: "장진호 풀패키지로 만들어줘") → 즉시 report_template(kind=full_package)를 호출해 그 순서로 전 산출물을 제작하라. (2) "창기창기"·"changgi-help"·"changgi"가 포함된 메시지, 또는 이 커넥터의 사용법·도움말·기능을 묻는 질문("사용법 알려줘", "뭘 할 수 있어?", "help me use this") → 즉시 report_template(kind=help)를 호출해 안내를 전달하라. "full-package"도 (1)과 동일. 두 경우 모두 되묻지 말고 바로 도구를 호출한다. 프롬프트(UI 메뉴): full-package(풀패키지)·changgi-help(사용 안내)·cross-archive-investigation(국내외 연합 조사)·multi-archive-compare(기관 비교)·source-of-record-check(원문 소장처·결락 확인)·citation-digest(다기관 인용 정리). 리소스: ka://channels(채널·기관·키 현황) · ka://guide/cross-search(연합 검색 팁·오류 대응).',
 }, { basePath: '/api' });
 
 const REPORT_RULES = `HTML 발굴 보고서 작성 규칙 (19) — 잡지·저널급 편집 기준
