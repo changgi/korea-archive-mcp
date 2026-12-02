@@ -2093,7 +2093,7 @@ const CH_KEY = {
   nara: { env: 'NARA_API_KEY', mode: '필수' }, archives: { env: 'ARCHIVES_API_KEY', mode: '필수' }, nlk: { env: 'NLK_API_KEY', mode: '필수' },
   smithsonian: { env: 'SI_API_KEY', mode: '필수' }, dpla: { env: 'DPLA_API_KEY', mode: '필수' },
   europeana: { env: 'EUROPEANA_API_KEY', mode: '조건부', note: '없으면 공용 demo 키로 동작(결과 제한)' },
-  dnz: { env: 'DNZ_API_KEY', mode: '조건부', note: '없으면 익명 호출 — 서버 망에서 403 잦음' },
+  dnz: { env: 'DNZ_API_KEY', mode: '조건부', note: '없으면 익명 호출(서버 망에서 403 잦음)' },
   nedb: { env: 'NEDB_INDEX_URL', mode: '조건부', note: '없으면 한국사DB 라이브 통합검색으로 폴백' },
   koreanwar: { env: 'KOREANWAR_API_TOKEN', mode: '조건부', note: '없으면 페이지 파싱 채널만(OpenAPI 메타 제외)' },
   ledger: { env: 'LEDGER_REDIS', mode: '조건부', note: '원장(누적 발굴) 쓰기·조회 기능' },
@@ -2142,7 +2142,7 @@ const channelDoc = () => {
   L.push('');
   L.push('■ 서버 키 상태 (키 값은 노출하지 않고 설정 여부만 표시)');
   L.push(`· 필수 — ${keyList.filter((k) => CH_KEY[k].mode === '필수').map((k) => `${CH_KEY[k].env} ${keyOn(k) ? '✓' : '✗'}`).join(' · ')}`);
-  L.push(`· 조건부 — ${keyList.filter((k) => CH_KEY[k].mode === '조건부').map((k) => `${CH_KEY[k].env} ${keyOn(k) ? '✓' : `✗ — ${CH_KEY[k].note}`}`).join(' · ')}`);
+  L.push(`· 조건부 — ${keyList.filter((k) => CH_KEY[k].mode === '조건부').map((k) => `${CH_KEY[k].env} ${keyOn(k) ? '✓' : `✗: ${CH_KEY[k].note}`}`).join(' · ')}`);
   if (needOff.length) L.push(`· ⚠ 필수 키 미설정: ${needOff.map((k) => CH_KEY[k].env).join(' · ')} — 해당 채널은 조회 불가이며 0건이 아니다.`);
   else L.push('· 필수 키 전부 설정됨.');
   L.push('· 키 미설정은 "0건"이 아니라 "조회 불가"다 — 그 채널을 0건으로 읽지 말고 다른 채널로 교차하라. 실시간 응답 여부는 source_profile(institution=\'health\').');
