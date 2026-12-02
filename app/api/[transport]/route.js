@@ -4032,7 +4032,7 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
         const GOLD = { smithsonian: 'Korean War', dpla: 'Korean War', delpher: 'Korea', artmus: 'Korea Joseon', itkc: '임진왜란', frus: 'Korea', wellcome: 'Korea', naj: '朝鮮総督府', loc: 'Korea War', tna: 'Korea', ia: 'Korea', gallica: 'Corée', europeana: 'Korea', nara: 'Korea',
           archives: '한국전쟁', nlk: '한국전쟁', nedb: '한강', koreanwar: '장진호', jacar: 'Chosen', earchive: '제주도', i815: '안중근', gonghun: '안중근', ktv: '대한뉴스', oldnews: '의병', much: '판문점', indy: '유관순', heritage: '숭례문', kyudb: '절목', jsg: '의궤', awm: 'Kapyong', nlna: 'Korea', dnz: 'Korean War', nzarch: 'Korea', commons: 'Seoul 1950', un: 'Korea armistice', ndl: '조선총독부', seoul: '한강', foia: '회의', aks: '문중', gallery: '흥남', okchf: '불화', nrich: '미륵사' };
         const keys = { SI_API_KEY: !!process.env.SI_API_KEY, DPLA_API_KEY: !!process.env.DPLA_API_KEY, NARA_API_KEY: !!process.env.NARA_API_KEY, ARCHIVES_API_KEY: !!process.env.ARCHIVES_API_KEY,
-          NLK_API_KEY: !!process.env.NLK_API_KEY, EUROPEANA_API_KEY: !!process.env.EUROPEANA_API_KEY,
+          NLK_API_KEY: !!process.env.NLK_API_KEY, EUROPEANA_API_KEY: !!process.env.EUROPEANA_API_KEY, DNZ_API_KEY: !!process.env.DNZ_API_KEY, // v4.5.1: DNZ_API_KEY 누락 — dnz 채널이 403(서버 망 익명 차단)일 때 키 설정 여부를 헬스 화면에서 바로 구분
           KOREANWAR_API_TOKEN: !!process.env.KOREANWAR_API_TOKEN, NEDB_INDEX_URL: !!process.env.NEDB_INDEX_URL, LEDGER_REDIS: !!ledgerConf() };
         _cacheBypass++; let timed; try { timed = await Promise.all(Object.keys(GOLD).map(async (k) => {
           const s = Date.now();
