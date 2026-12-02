@@ -2142,7 +2142,7 @@ const channelDoc = () => {
   L.push('');
   L.push('■ 서버 키 상태 (키 값은 노출하지 않고 설정 여부만 표시)');
   L.push(`· 필수 — ${keyList.filter((k) => CH_KEY[k].mode === '필수').map((k) => `${CH_KEY[k].env} ${keyOn(k) ? '✓' : '✗'}`).join(' · ')}`);
-  L.push(`· 조건부 — ${keyList.filter((k) => CH_KEY[k].mode === '조건부').map((k) => `${CH_KEY[k].env} ${keyOn(k) ? '✓' : '✗'}(${CH_KEY[k].note})`).join(' · ')}`);
+  L.push(`· 조건부 — ${keyList.filter((k) => CH_KEY[k].mode === '조건부').map((k) => `${CH_KEY[k].env} ${keyOn(k) ? '✓' : `✗ — ${CH_KEY[k].note}`}`).join(' · ')}`);
   if (needOff.length) L.push(`· ⚠ 필수 키 미설정: ${needOff.map((k) => CH_KEY[k].env).join(' · ')} — 해당 채널은 조회 불가이며 0건이 아니다.`);
   else L.push('· 필수 키 전부 설정됨.');
   L.push('· 키 미설정은 "0건"이 아니라 "조회 불가"다 — 그 채널을 0건으로 읽지 말고 다른 채널로 교차하라. 실시간 응답 여부는 source_profile(institution=\'health\').');
