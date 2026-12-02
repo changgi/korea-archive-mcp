@@ -1,6 +1,6 @@
 {
 "week": "2026-W49",
-"records": 51,
+"records": 82,
 "by_source": {
 "인터넷 아카이브": 13,
 "서울기록원": 3,
@@ -12,7 +12,13 @@
 "일본 국립공문서관": 3,
 "일본 아시아역사자료센터": 3,
 "웰컴 컬렉션(영국)": 5,
-"한국사DB": 2
+"한국사DB": 2,
+"미 국무부 외교문서(FRUS)": 7,
+"한국고전종합DB": 6,
+"미국 미술관 3곳": 8,
+"네덜란드 왕립도서관 Delpher": 6,
+"미국 디지털공공도서관(DPLA)": 2,
+"스미스소니언": 2
 },
 "items": [
 {
@@ -371,6 +377,223 @@
 "first_seen": "2026-12-01T15:22:36Z",
 "page": "r/64567507ff0b.html",
 "url": "https://db.history.go.kr/id/ks_032_0040_0570"
+},
+{
+"key": "frus:frus1955-57v23p2/toc",
+"title": "Contents [권 목차]",
+"first_seen": "2026-12-01T22:06:36Z",
+"page": "r/5e13bfc47195.html",
+"url": "https://history.state.gov/historicaldocuments/frus1955-57v23p2/toc"
+},
+{
+"key": "frus:frus1964-68v29p1/toc",
+"title": "Contents [권 목차]",
+"first_seen": "2026-12-01T22:06:36Z",
+"page": "r/1524474274b2.html",
+"url": "https://history.state.gov/historicaldocuments/frus1964-68v29p1/toc"
+},
+{
+"key": "frus:frus1951v07p1/d424",
+"title": "The Secretary of State to the Embassy in Korea",
+"first_seen": "2026-12-01T22:06:45Z",
+"page": "r/658cc1c2ddc2.html",
+"url": "https://history.state.gov/historicaldocuments/frus1951v07p1/d424"
+},
+{
+"key": "frus:frus1952-54v15p1/d10",
+"title": "The Joint Chiefs of Staff to the Commander in Chief, Far East (Ridgway)",
+"first_seen": "2026-12-01T22:06:45Z",
+"page": "r/0f7c3ff148aa.html",
+"url": "https://history.state.gov/historicaldocuments/frus1952-54v15p1/d10"
+},
+{
+"key": "frus:frus1952-54v15p1/toc",
+"title": "Contents [권 목차]",
+"first_seen": "2026-12-01T22:06:45Z",
+"page": "r/7716d673aa2a.html",
+"url": "https://history.state.gov/historicaldocuments/frus1952-54v15p1/toc"
+},
+{
+"key": "frus:frus1952-54v15p2/d723",
+"title": "Editorial Note",
+"first_seen": "2026-12-01T22:06:45Z",
+"page": "r/a7cb9aeb76f7.html",
+"url": "https://history.state.gov/historicaldocuments/frus1952-54v15p2/d723"
+},
+{
+"key": "frus:frus1952-54v15p2/toc",
+"title": "Contents [권 목차]",
+"first_seen": "2026-12-01T22:06:45Z",
+"page": "r/c8e95bd12a90.html",
+"url": "https://history.state.gov/historicaldocuments/frus1952-54v15p2/toc"
+},
+{
+"key": "itkc:ITKC_BT_0215A_0020_060_0210",
+"title": "[간이집(簡易集)] · 간이집 제1권 · 존호(尊號)를 추가해 올린 것을 축하드린 전문(箋文)",
+"first_seen": "2026-12-01T22:39:26Z",
+"page": "r/a901b02a7961.html",
+"url": "https://db.itkc.or.kr/inLink?DCI=ITKC_BT_0215A_0020_060_0210_2008_001_XML"
+},
+{
+"key": "itkc:ITKC_MO_0038A_0060_010_0110",
+"title": "[야은집(冶隱集)] · 冶隱先生續集卷之下 · 論安邦俊與兪棨答問[參判李翊]",
+"first_seen": "2026-12-01T22:39:26Z",
+"page": "r/bf4016a1bb01.html",
+"url": "https://db.itkc.or.kr/inLink?DCI=ITKC_MO_0038A_0060_010_0110_2003_A007_XML"
+},
+{
+"key": "itkc:ITKC_BT_0628A_0020_010_0520",
+"title": "[노사집(蘆沙集)] · 노사집 제2권 · 병인년 가을에 서양의 적이 강화도를 침범했는데, 적이 물러간 뒤에 민중호 기용 의 선조의 사적에 쓰며 소재 이상공의 운을 사용하다〔丙寅秋洋賊犯江華賊退後題閔仲浩 璣容 先蹟用疏齋李相公韻〕",
+"first_seen": "2026-12-01T22:39:34Z",
+"page": "r/c769e32bc036.html",
+"url": "https://db.itkc.or.kr/inLink?DCI=ITKC_BT_0628A_0020_010_0520_2016_001_XML"
+},
+{
+"key": "itkc:ITKC_BT_0660A_0060_050_0070",
+"title": "[매천집(梅泉集)] · 매천집 제4권 · 오애시〔五哀詩〕",
+"first_seen": "2026-12-01T22:39:34Z",
+"page": "r/f997f8858cd4.html",
+"url": "https://db.itkc.or.kr/inLink?DCI=ITKC_BT_0660A_0060_050_0070_2011_003_XML"
+},
+{
+"key": "itkc:ITKC_ST_Z0_A24_06A_17A_00060",
+"title": "[고종(高宗)] · 홍국영에게 노륙의 형전을 시행할 것 등을 청하는 사간 남제원 등의 계",
+"first_seen": "2026-12-01T22:39:34Z",
+"page": "r/cbff3a80ebb3.html",
+"url": "https://db.itkc.or.kr/inLink?DCI=ITKC_ST_Z0_A24_06A_17A_00060_2003_124_XML"
+},
+{
+"key": "itkc:ITKC_ST_Z0_A25_12A_28A_00170",
+"title": "[고종(高宗)] · 홍국영에게 노륙의 형전을 시행할 것 등을 청하는 집의 이상신 등의 계",
+"first_seen": "2026-12-01T22:39:34Z",
+"page": "r/0ad120712061.html",
+"url": "https://db.itkc.or.kr/inLink?DCI=ITKC_ST_Z0_A25_12A_28A_00170_2003_131_XML"
+},
+{
+"key": "artmus:cma:1918.501",
+"title": "Amitabha Triad",
+"first_seen": "2026-12-01T22:45:23Z",
+"page": "r/81e2820825ea.html",
+"url": "https://clevelandart.org/art/1918.501"
+},
+{
+"key": "artmus:met:407282",
+"title": "Korea, from Flags of All Nations, Series 1 (N9) for Allen & Ginter Cigarettes Brands",
+"first_seen": "2026-12-01T22:45:23Z",
+"page": "r/f48c539f981b.html",
+"url": "https://www.metmuseum.org/art/collection/search/407282"
+},
+{
+"key": "artmus:cma:1918.430",
+"title": "Floral-shaped Cup Stand",
+"first_seen": "2026-12-01T22:45:29Z",
+"page": "r/2a2c5181599b.html",
+"url": "https://clevelandart.org/art/1918.430"
+},
+{
+"key": "artmus:met:408447",
+"title": "Korea, from the Natives in Costume series (N16), Teofani Issue, for Allen & Ginter Cigarettes Brands",
+"first_seen": "2026-12-01T22:45:29Z",
+"page": "r/3b40a041fa06.html",
+"url": "https://www.metmuseum.org/art/collection/search/408447"
+},
+{
+"key": "artmus:cma:2025.179",
+"title": "Celadon Bowl",
+"first_seen": "2026-12-01T22:48:44Z",
+"page": "r/2a228a19cfe1.html",
+"url": "https://clevelandart.org/art/2025.179"
+},
+{
+"key": "artmus:cma:2025.180",
+"title": "Celadon Cup with Molded Lotus Petal Design",
+"first_seen": "2026-12-01T22:48:44Z",
+"page": "r/62c107adc435.html",
+"url": "https://clevelandart.org/art/2025.180"
+},
+{
+"key": "artmus:met:57511",
+"title": "Arhat",
+"first_seen": "2026-12-01T22:48:44Z",
+"page": "r/9b57ddc8d136.html",
+"url": "https://www.metmuseum.org/art/collection/search/57511"
+},
+{
+"key": "artmus:met:75366",
+"title": "Long-Necked Bottle",
+"first_seen": "2026-12-01T22:48:44Z",
+"page": "r/eaed014e41d8.html",
+"url": "https://www.metmuseum.org/art/collection/search/75366"
+},
+{
+"key": "delpher:anp:1982:01:23:137:mpeg21",
+"title": "ANP Nieuwsbericht - 23-01-1982 - 137",
+"first_seen": "2026-12-01T23:01:13Z",
+"page": "r/3fefb64dbca2.html",
+"url": "https://www.delpher.nl/nl/radiobulletins/view?identifier=anp%3A1982%3A01%3A23%3A137%3Ampeg21"
+},
+{
+"key": "delpher:ddd:010623775:mpeg21:a0340",
+"title": "wk in beeld — Limburgsch dagblad",
+"first_seen": "2026-12-01T23:01:13Z",
+"page": "r/821236a432a6.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=ddd%3A010623775%3Ampeg21%3Aa0340"
+},
+{
+"key": "delpher:MMCC01:048047028:mpeg21:a00148",
+"title": "„Korean War Service” onderscheiding — De nieuwe Limburger",
+"first_seen": "2026-12-01T23:01:20Z",
+"page": "r/07d96e80781d.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=MMCC01%3A048047028%3Ampeg21%3Aa00148"
+},
+{
+"key": "delpher:MMCC01:048047032:mpeg21:a00118",
+"title": "Onderscheiding — De nieuwe Limburger",
+"first_seen": "2026-12-01T23:01:20Z",
+"page": "r/346106fbb7ff.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=MMCC01%3A048047032%3Ampeg21%3Aa00118"
+},
+{
+"key": "delpher:anp:1952:09:26:7:mpeg21",
+"title": "ANP Nieuwsbericht - 26-09-1952 - 7",
+"first_seen": "2026-12-01T23:01:20Z",
+"page": "r/4673c5d57612.html",
+"url": "https://www.delpher.nl/nl/radiobulletins/view?identifier=anp%3A1952%3A09%3A26%3A7%3Ampeg21"
+},
+{
+"key": "delpher:anp:1953:08:07:75:mpeg21",
+"title": "ANP Nieuwsbericht - 07-08-1953 - 75",
+"first_seen": "2026-12-01T23:01:20Z",
+"page": "r/e6a269d982a2.html",
+"url": "https://www.delpher.nl/nl/radiobulletins/view?identifier=anp%3A1953%3A08%3A07%3A75%3Ampeg21"
+},
+{
+"key": "dpla:8d2789e971090bcaa23a354694394adc",
+"title": "Interview with Thomas E. Malmo, Korean War corpsman and survivor of the Chosin Reservoir",
+"first_seen": "2026-12-02T00:17:41Z",
+"page": "r/690f71928c87.html",
+"url": "http://www.archive.org/details/malmo-korea-corpsman-chosin"
+},
+{
+"key": "dpla:aa07712d84b24a544b6e92f67d1fbf0b",
+"title": "They were Chosin : U.S. Marine cartoonists in the Korean War",
+"first_seen": "2026-12-02T00:17:41Z",
+"page": "r/ef9d70ee804b.html",
+"url": "http://catalog.gpo.gov/F/?func=direct&doc_number=001457130&format=999"
+},
+{
+"key": "smithsonian:siris_sil_386045",
+"title": "The Korean War : Pusan to Chosin : an oral history / Donald Knox",
+"first_seen": "2026-12-02T00:17:41Z",
+"page": "r/5a73df6e3a6a.html",
+"url": "https://siris-libraries.si.edu/ipac20/ipac.jsp?&profile=liball&source=~!silibraries&uri=full=3100001~!386045~!0#focus"
+},
+{
+"key": "smithsonian:siris_sil_828980",
+"title": "The Korean War : an oral history / Donald Knox",
+"first_seen": "2026-12-02T00:17:41Z",
+"page": "r/85c281b4d3da.html",
+"url": "https://siris-libraries.si.edu/ipac20/ipac.jsp?&profile=liball&source=~!silibraries&uri=full=3100001~!828980~!0#focus"
 }
 ]
 }

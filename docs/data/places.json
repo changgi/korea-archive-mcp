@@ -1,6 +1,6 @@
 {
  "note": "KOREA ARCHIVE 지명 사전 — 다국어 변환표(TOPICS) 지명 대응 + 기관 로마자 변형을 표준명으로. 표제·기관 장소 칸에서만 매칭(요약 본문 제외). 기관 표기 장소는 subjects.json 그대로 — 이 사전은 그 위의 연결 층. 지우지 않음.",
- "updated": "2026-12-01T22:00:49Z",
+ "updated": "2026-12-02T13:13:33Z",
  "places": {
   "흥남": {
    "labels": [
@@ -158,6 +158,8 @@
     "commons:https://commons.wikimedia.org/wiki/File%3AMarine_Stinson_OY-1_and_Douglas_R4D_aircraft_at_Chosin_Reservoir_in_1950.jpg",
     "commons:https://commons.wikimedia.org/wiki/File%3ANaplam_strike_at_Chosin.jpg",
     "commons:https://commons.wikimedia.org/wiki/File%3AWithdrawal_from_Chosin_Reservoir_Dec._6-11%2C_1950.jpg",
+    "dpla:8d2789e971090bcaa23a354694394adc",
+    "dpla:aa07712d84b24a544b6e92f67d1fbf0b",
     "earchive:AUS264_00_00C0045",
     "earchive:AUS305_03_00C0008",
     "earchive:DDG048_03_00K0012",
@@ -212,11 +214,13 @@
     "oldnews:CNTS-00133841718",
     "oldnews:CNTS-00133892946",
     "oldnews:CNTS-00133893156",
-    "oldnews:CNTS-00133893433"
+    "oldnews:CNTS-00133893433",
+    "smithsonian:siris_sil_386045"
    ],
    "sources": [
     "awm",
     "commons",
+    "dpla",
     "earchive",
     "foia",
     "ia",
@@ -226,7 +230,8 @@
     "ndl",
     "nedb",
     "nlk",
-    "oldnews"
+    "oldnews",
+    "smithsonian"
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/place/chosin.json"
   },
@@ -471,7 +476,8 @@
     "nara:NAID 22656",
     "nara:NAID 22684",
     "nara:NAID 519786886",
-    "nara:NAID 519786908"
+    "nara:NAID 519786908",
+    "smithsonian:siris_sil_386045"
    ],
    "sources": [
     "archives",
@@ -479,7 +485,8 @@
     "ia",
     "koreanwar",
     "ktv",
-    "nara"
+    "nara",
+    "smithsonian"
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/place/pusan.json"
   },
@@ -944,10 +951,12 @@
    ],
    "records": [
     "heritage:21-0000550000000-23",
+    "itkc:ITKC_BT_0628A_0020_010_0520",
     "jsg:K2-2841"
    ],
    "sources": [
     "heritage",
+    "itkc",
     "jsg"
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/place/kanghwa.json"

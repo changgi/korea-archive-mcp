@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-01T22:00:26Z",
- "records": 1176,
- "new_records": 0,
- "new_batches": 0,
+ "updated": "2026-12-02T13:13:22Z",
+ "records": 1207,
+ "new_records": 31,
+ "new_batches": 14,
  "by_source": {
   "nara": 167,
   "ia": 133,
@@ -32,35 +32,41 @@
   "much": 12,
   "un": 8,
   "heritage": 8,
+  "artmus": 8,
   "nlna": 7,
+  "frus": 7,
   "gallery": 6,
   "nzarch": 6,
+  "itkc": 6,
+  "delpher": 6,
   "kyudb": 5,
   "wellcome": 5,
   "gonghun": 3,
-  "naj": 3
+  "naj": 3,
+  "dpla": 2,
+  "smithsonian": 2
  },
  "first": "2026-11-23T03:00:15Z",
  "formats": {
-  "text": 169,
+  "text": 183,
   "csv": 62,
   "iiif": 6,
   "manifest": 21,
   "karda": 3
  },
  "queries": {
-  "added": 1,
-  "total": 348,
-  "calls": 562,
+  "added": 21,
+  "total": 369,
+  "calls": 602,
   "by_tool": {
-   "cross_search": 283,
+   "cross_search": 320,
    "nedb_search": 103,
-   "source_profile": 41,
+   "source_profile": 43,
    "archives_search": 24,
    "judge_rights": 23,
    "nara_search": 22,
    "query_bank": 14,
-   "koreanwar_search": 11,
+   "koreanwar_search": 12,
    "tna_search": 10,
    "koreanwar_item": 9,
    "foia_search": 8,
@@ -70,9 +76,9 @@
    "ia_search": 2
   }
  },
- "repeat_records": 352,
+ "repeat_records": 360,
  "entry_types": {
-  "기록": 1149,
+  "기록": 1180,
   "소장처(컬렉션)": 5,
   "검색 안내": 15,
   "결함 출력": 7
