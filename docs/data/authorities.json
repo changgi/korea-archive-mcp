@@ -7,7 +7,8 @@
    "uri": "http://lod.nl.go.kr/resource/KAC200506341",
    "page": "https://lod.nl.go.kr/page/KAC200506341",
    "records": [
-    "oldnews:CNTS-00134989837"
+    "oldnews:CNTS-00134989837",
+    "oldnews:CNTS-00135338285"
    ],
    "label_lod": "이승만",
    "sameAs": [
@@ -72,7 +73,8 @@
    "records": [
     "oldnews:CNTS-00095722593",
     "oldnews:CNTS-00095729484",
-    "oldnews:CNTS-00133893433"
+    "oldnews:CNTS-00133893433",
+    "oldnews:CNTS-00135338285"
    ],
    "label_lod": "한국(국명)[韓國]",
    "sameAs": [
@@ -158,7 +160,107 @@
    "label_lod": "함흥[咸興]",
    "status": "ok",
    "checked": "2026-11-27"
+  },
+  "KAB201400103": {
+   "id": "KAB201400103",
+   "term": "한국. 재무부",
+   "uri": "http://lod.nl.go.kr/resource/KAB201400103",
+   "page": "https://lod.nl.go.kr/page/KAB201400103",
+   "records": [
+    "oldnews:CNTS-00134776720"
+   ],
+   "status": "fail",
+   "checked": "2026-12-03"
+  },
+  "KAB201903244": {
+   "id": "KAB201903244",
+   "term": "United Nations",
+   "uri": "http://lod.nl.go.kr/resource/KAB201903244",
+   "page": "https://lod.nl.go.kr/page/KAB201903244",
+   "records": [
+    "oldnews:CNTS-00135338285"
+   ],
+   "label_lod": "United Nations",
+   "sameAs": [
+    "http://d-nb.info/gnd/333-5",
+    "http://id.loc.gov/authorities/names/n79021345",
+    "http://id.ndl.go.jp/auth/entity/00288555",
+    "http://viaf.org/viaf/144904638",
+    "http://www.wikidata.org/entity/Q1065"
+   ],
+   "status": "ok",
+   "checked": "2026-12-03"
+  },
+  "KSH1998006663": {
+   "id": "KSH1998006663",
+   "term": "서울(특별시)",
+   "uri": "http://lod.nl.go.kr/resource/KSH1998006663",
+   "page": "https://lod.nl.go.kr/page/KSH1998006663",
+   "records": [
+    "oldnews:CNTS-00134012702",
+    "oldnews:CNTS-00134805940"
+   ],
+   "label_lod": "서울(특별시)",
+   "sameAs": [
+    "http://www.wikidata.org/entity/Q8684"
+   ],
+   "status": "ok",
+   "checked": "2026-12-03"
+  },
+  "KSH1998015818": {
+   "id": "KSH1998015818",
+   "term": "대구(광역시)[大邱]",
+   "uri": "http://lod.nl.go.kr/resource/KSH1998015818",
+   "page": "https://lod.nl.go.kr/page/KSH1998015818",
+   "records": [
+    "oldnews:CNTS-00133946471"
+   ],
+   "label_lod": "대구(광역시)[大邱]",
+   "sameAs": [
+    "http://www.wikidata.org/entity/Q20927"
+   ],
+   "status": "ok",
+   "checked": "2026-12-03"
+  },
+  "KSH1998015820": {
+   "id": "KSH1998015820",
+   "term": "부산(광역시)[釜山]",
+   "uri": "http://lod.nl.go.kr/resource/KSH1998015820",
+   "page": "https://lod.nl.go.kr/page/KSH1998015820",
+   "records": [
+    "oldnews:CNTS-00131743986"
+   ],
+   "label_lod": "부산(광역시)[釜山]",
+   "status": "ok",
+   "checked": "2026-12-03"
+  },
+  "KSH1998025580": {
+   "id": "KSH1998025580",
+   "term": "독일(국명)[獨逸]",
+   "uri": "http://lod.nl.go.kr/resource/KSH1998025580",
+   "page": "https://lod.nl.go.kr/page/KSH1998025580",
+   "records": [
+    "oldnews:CNTS-00128699629"
+   ],
+   "label_lod": "독일(국명)[獨逸]",
+   "sameAs": [
+    "http://www.wikidata.org/entity/Q183"
+   ],
+   "status": "ok",
+   "checked": "2026-12-03"
+  },
+  "KSH2004016951": {
+   "id": "KSH2004016951",
+   "term": "마닐라[Manila]",
+   "uri": "http://lod.nl.go.kr/resource/KSH2004016951",
+   "page": "https://lod.nl.go.kr/page/KSH2004016951",
+   "records": [
+    "oldnews:CNTS-00134776720"
+   ],
+   "label_lod": "마닐라[Manila]",
+   "status": "ok",
+   "checked": "2026-12-03"
   }
  },
- "updated": "2026-12-03T03:19:00Z"
+ "updated": "2026-12-03T17:24:10Z"
 }
