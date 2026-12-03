@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-02T13:13:33Z",
+"updated": "2026-12-03T03:19:00Z",
 "note": "구간 = 연대(4자리 연도·8자리 날짜·연호 연도 明治·大正·昭和·光武·隆熙·檀紀 환산) → 세기 → 왕조·시대명. 근거 순서 date → 제목 → 메타(생산·시대·출판). 세기·시대 구간은 시간축 근사 정렬",
 "timeline": [
 {
@@ -1364,7 +1364,7 @@
 },
 {
 "decade": "1930년대",
-"records": 16,
+"records": 17,
 "by_source": {
 "okchf": 2,
 "earchive": 2,
@@ -1372,10 +1372,11 @@
 "europeana": 1,
 "indy": 3,
 "nedb": 3,
-"oldnews": 1
+"oldnews": 1,
+"nara": 1
 },
 "by_kind": {
-"graphic": 2,
+"graphic": 3,
 "document": 14
 },
 "samples": [
@@ -1405,20 +1406,20 @@
 "iiif": "https://iiif.europeana.eu/presentation/10001/5207913015F426D6F71EE6D6E703C3453356D859/manifest"
 }
 ],
-"derived": 3
+"derived": 4
 },
 {
 "decade": "1940년대",
-"records": 65,
+"records": 71,
 "by_source": {
-"nara": 25,
+"nara": 30,
 "archives": 4,
 "ndl": 1,
 "nedb": 8,
 "i815": 5,
 "nlna": 1,
 "ia": 2,
-"koreanwar": 2,
+"koreanwar": 3,
 "oldnews": 11,
 "indy": 1,
 "earchive": 1,
@@ -1426,8 +1427,8 @@
 "jacar": 2
 },
 "by_kind": {
-"graphic": 15,
-"document": 39,
+"graphic": 20,
+"document": 40,
 "motion_picture": 11
 },
 "samples": [
@@ -1457,22 +1458,22 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/VVBNS8NAEP0ryx5EIV_bpB9JKSIIPYgg4k2klDbaYNvEJjWCCKmKFCrYi2Bp1PRg6aFiUAvFn-Mxu_0PTlosuoedmfdm5s3MObaxto-LjVLFONVtfMBhB2t4du9Hk1cWXLPnFofo2xRlokmYRf9xgNjlOPoI6HhKO6PVre2N_BrmcBk6EFVJgmuAm5ASMiGKJElymlcUQJuAVhzHsjVRdF1X-JUXjkzhuCHW9TMHPtfWY0K0K6a7qTtFo7pjWk1LKJvrjVKhZJb1HJEJNE2vQNw4NKp6oW7m_srNCcPRazEhLd98CAuGgGWi0IumIR08sn4XfXtfaDdPCIl3Zv4ANpzdTFgnoLceWqQBxCGSSak8UTPJbJwYZ_V8eteLPj0ajBB47KHFrlqIdXw6HLNhG0pUJQ0lqVi6DtLLk3O4BiGYEzA09KP3MaLtaxZAeb_Lnl6AKjqLO6Z4QviEvCfJmkQ0ksQXPw/manifest.json"
 }
 ],
-"derived": 25
+"derived": 28
 },
 {
 "decade": "1950년대",
-"records": 381,
+"records": 404,
 "by_source": {
-"nara": 69,
+"nara": 74,
 "europeana": 13,
-"ia": 46,
+"ia": 47,
 "tna": 22,
 "gallery": 5,
 "awm": 53,
 "archives": 24,
 "commons": 14,
 "gallica": 2,
-"koreanwar": 79,
+"koreanwar": 96,
 "ndl": 2,
 "nlk": 1,
 "oldnews": 9,
@@ -1488,9 +1489,9 @@
 "delpher": 4
 },
 "by_kind": {
-"motion_picture": 53,
-"graphic": 90,
-"document": 238
+"motion_picture": 55,
+"graphic": 107,
+"document": 242
 },
 "samples": [
 {
@@ -1519,7 +1520,7 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/nara/24033/manifest.json"
 }
 ],
-"derived": 119
+"derived": 122
 },
 {
 "decade": "20세기",
@@ -1562,14 +1563,14 @@
 },
 {
 "decade": "1960년대",
-"records": 24,
+"records": 25,
 "by_source": {
 "ia": 10,
 "i815": 2,
 "ktv": 2,
 "gonghun": 2,
 "much": 1,
-"nara": 4,
+"nara": 5,
 "awm": 1,
 "earchive": 1,
 "frus": 1
@@ -1577,7 +1578,7 @@
 "by_kind": {
 "document": 20,
 "motion_picture": 1,
-"graphic": 3
+"graphic": 4
 },
 "samples": [
 {
@@ -1606,7 +1607,7 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/ktv/movie~KV~766~4390~DH/manifest.json"
 }
 ],
-"derived": 8
+"derived": 9
 },
 {
 "decade": "광복 이후(1945~)",
@@ -1691,10 +1692,10 @@
 },
 {
 "decade": "1980년대",
-"records": 34,
+"records": 35,
 "by_source": {
 "ktv": 8,
-"nara": 9,
+"nara": 10,
 "nzarch": 1,
 "europeana": 1,
 "gallica": 2,
@@ -1707,7 +1708,7 @@
 "smithsonian": 2
 },
 "by_kind": {
-"document": 26,
+"document": 27,
 "motion_picture": 1,
 "map": 1,
 "graphic": 6
@@ -1739,18 +1740,18 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/TZA9S8RAEIb_yjCNTe72NhsuyZYK2gg2dscVmy9dbt2Lm00lgoKFpb0iNiLCFWIl194_sTT5Ec6pAat3hnee-brABuUMT5QxOlc4D9CjxEMFe0u3eS2h9GB2jvJcF6X1IKHQVdU2emmhKMEoyFvjW1dC5ZTdvCjdEGIHeHbw2xb6-7tu9THHAAvqztMkplBTqNxCMh7yKGF5JqI0FmnIBZktmafe141k7G-5cWarceXYPyar_XQhRBLzVNRE1UQNMz-v1rBr93-0UH7AqcpS1XBwgGeUkZyTdG8PX-8r6G5v-qfr7dL94zNZavuScBJOR5yPQnHMhYwmMorx8hs/manifest.json"
 }
 ],
-"derived": 10
+"derived": 11
 },
 {
 "decade": "1990년대",
-"records": 59,
+"records": 60,
 "by_source": {
 "archives": 6,
 "commons": 3,
 "ndl": 1,
 "nlk": 6,
 "ktv": 15,
-"nara": 19,
+"nara": 20,
 "ia": 4,
 "awm": 1,
 "gallica": 1,
@@ -1759,7 +1760,7 @@
 "dpla": 1
 },
 "by_kind": {
-"document": 37,
+"document": 38,
 "graphic": 17,
 "motion_picture": 5
 },
@@ -1790,7 +1791,7 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/TVDBTsJAEP2VzR48QbvbIg1NiBc_wIM3YwiBKo1Aa7tYE2MChBhuciHBSLUeiJBg0lQJxHjiUzzubv_BASNxDjsz783Om5kb7GPzBJe9Ss2-snx8msEMmzgNJ6I7lUkk-yMkkkhMPvh7lI5WMhyhdDhN7-dIduc8meEMrsIHWihQCG0INaIRSnKE6kYhmzcAbQFaY8z1TVUNgkD5U1POHeXCU5vWNYMn8K0Nofo1Jzi0WNmuHzluy1WqzoFXKVWcqlWkOiW6YexB7p3ZdavUdIr_5baEzazGhiA72w7hwhB88cbjNl_F4iWUjwP03f5E8mHFF4P1Mr1byPBrvYQaEc9gOfna2xakwzFgMurJ5w7SoFMTOu0OlsENSMFdghPxmCdzJPo9GXUQKMinCVBl9nuWfJbSrKYfE90k1Mzt49sf/manifest.json"
 }
 ],
-"derived": 22
+"derived": 23
 },
 {
 "decade": "2000년대",
@@ -1951,9 +1952,9 @@
 },
 {
 "decade": "연대 미상",
-"records": 121,
+"records": 125,
 "by_source": {
-"nara": 10,
+"nara": 14,
 "seoul": 14,
 "europeana": 13,
 "i815": 6,
@@ -1977,7 +1978,7 @@
 },
 "by_kind": {
 "document": 86,
-"graphic": 34,
+"graphic": 38,
 "motion_picture": 1
 },
 "samples": [
