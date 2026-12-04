@@ -597,7 +597,7 @@ export default function ChannelsPage() {
               <div className="grp-h">
                 <span className="flag">{g.flag}</span>
                 <h3>{g.ko}</h3>
-                <span className="n">{g.count}채널</span>
+                <span className="n">{filterOn ? `${g.channels.length}/${g.count}` : g.count}채널</span>
                 <span className="kind">{g.kind === 'domestic' ? '국내' : g.kind === 'self' ? '자체 자산' : g.kind === 'aggregator' ? '집계' : g.kind === 'intlOrg' ? '국제기구' : '국외'}{g.en ? ` · ${g.en}` : ''}</span>
               </div>
               <div className="cards">
