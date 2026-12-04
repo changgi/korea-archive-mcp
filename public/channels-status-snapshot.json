@@ -1,16 +1,16 @@
 {
  "ok": true,
  "source": "source_profile(institution='health') — 42개 채널 골든 질의 실측(각 채널 대표 질의로 실제 결과가 나오는지 확인)",
- "measuredAt": "2026-12-04T11:19:07.249Z",
- "elapsedMs": 12856,
- "slowestMs": 11479,
+ "measuredAt": "2026-12-04T11:47:38.880Z",
+ "elapsedMs": 5749,
+ "slowestMs": 3980,
  "channels": {
   "smithsonian": {
    "status": "green",
    "icon": "🟢",
    "key": "smithsonian",
    "count": 3,
-   "ms": 819,
+   "ms": 732,
    "query": "Korean War",
    "message": "3건"
   },
@@ -19,7 +19,7 @@
    "icon": "🟢",
    "key": "dpla",
    "count": 3,
-   "ms": 819,
+   "ms": 935,
    "query": "Korean War",
    "message": "3건"
   },
@@ -28,7 +28,7 @@
    "icon": "🟢",
    "key": "delpher",
    "count": 3,
-   "ms": 2374,
+   "ms": 1236,
    "query": "Korea",
    "message": "3건"
   },
@@ -37,7 +37,7 @@
    "icon": "🟢",
    "key": "artmus",
    "count": 2,
-   "ms": 1801,
+   "ms": 2146,
    "query": "Korea Joseon",
    "message": "2건"
   },
@@ -46,7 +46,7 @@
    "icon": "🟢",
    "key": "itkc",
    "count": 3,
-   "ms": 404,
+   "ms": 290,
    "query": "임진왜란",
    "message": "3건"
   },
@@ -55,7 +55,7 @@
    "icon": "🟢",
    "key": "frus",
    "count": 3,
-   "ms": 1018,
+   "ms": 911,
    "query": "Korea",
    "message": "3건"
   },
@@ -64,7 +64,7 @@
    "icon": "🟢",
    "key": "wellcome",
    "count": 3,
-   "ms": 1326,
+   "ms": 1293,
    "query": "Korea",
    "message": "3건"
   },
@@ -73,7 +73,7 @@
    "icon": "🟢",
    "key": "naj",
    "count": 3,
-   "ms": 509,
+   "ms": 1074,
    "query": "朝鮮総督府",
    "message": "3건"
   },
@@ -82,7 +82,7 @@
    "icon": "⛔",
    "key": "loc",
    "count": null,
-   "ms": 1376,
+   "ms": 1871,
    "query": null,
    "message": "LoC 접근 차단(HTTP 403 — 이 서버 망에 기관 보안 확인, 우회하지 않음) · 브라우저: https://www.loc.gov/pictures/search/?q=Korea%20War · 로컬 플러그인은 사용자 망에서 직접 조회"
   },
@@ -91,7 +91,7 @@
    "icon": "🟢",
    "key": "tna",
    "count": 3,
-   "ms": 1318,
+   "ms": 1171,
    "query": "Korea",
    "message": "3건"
   },
@@ -100,7 +100,7 @@
    "icon": "🟢",
    "key": "ia",
    "count": 3,
-   "ms": 990,
+   "ms": 902,
    "query": "Korea",
    "message": "3건"
   },
@@ -109,7 +109,7 @@
    "icon": "🟢",
    "key": "gallica",
    "count": 3,
-   "ms": 2352,
+   "ms": 2799,
    "query": "Corée",
    "message": "3건"
   },
@@ -118,7 +118,7 @@
    "icon": "🟢",
    "key": "europeana",
    "count": 3,
-   "ms": 1595,
+   "ms": 706,
    "query": "Korea",
    "message": "3건"
   },
@@ -127,7 +127,7 @@
    "icon": "🟢",
    "key": "nara",
    "count": 3,
-   "ms": 2225,
+   "ms": 2268,
    "query": "Korea",
    "message": "3건"
   },
@@ -136,7 +136,7 @@
    "icon": "🔴",
    "key": "archives",
    "count": null,
-   "ms": 797,
+   "ms": 649,
    "query": null,
    "message": "국가기록원 일시 조회 불가 — 외부 기관 점검(코드 04) · 0건 아님 · 기관 복구 후 재시도"
   },
@@ -145,7 +145,7 @@
    "icon": "🟢",
    "key": "nlk",
    "count": 3,
-   "ms": 1070,
+   "ms": 3980,
    "query": "한국전쟁",
    "message": "3건"
   },
@@ -154,7 +154,7 @@
    "icon": "🟢",
    "key": "nedb",
    "count": 3,
-   "ms": 11479,
+   "ms": 1983,
    "query": "한강",
    "message": "3건"
   },
@@ -163,7 +163,7 @@
    "icon": "🟢",
    "key": "koreanwar",
    "count": 3,
-   "ms": 2045,
+   "ms": 2613,
    "query": "장진호",
    "message": "3건"
   },
@@ -172,7 +172,7 @@
    "icon": "🟢",
    "key": "jacar",
    "count": 3,
-   "ms": 1240,
+   "ms": 1740,
    "query": "Chosen",
    "message": "3건"
   },
@@ -181,7 +181,7 @@
    "icon": "🟢",
    "key": "earchive",
    "count": 3,
-   "ms": 1450,
+   "ms": 1927,
    "query": "제주도",
    "message": "3건"
   },
@@ -190,7 +190,7 @@
    "icon": "🟢",
    "key": "i815",
    "count": 3,
-   "ms": 3554,
+   "ms": 3685,
    "query": "안중근",
    "message": "3건"
   },
@@ -199,7 +199,7 @@
    "icon": "🟢",
    "key": "gonghun",
    "count": 1,
-   "ms": 996,
+   "ms": 1052,
    "query": "안중근",
    "message": "1건"
   },
@@ -208,7 +208,7 @@
    "icon": "🟢",
    "key": "ktv",
    "count": 3,
-   "ms": 1789,
+   "ms": 2303,
    "query": "대한뉴스",
    "message": "3건"
   },
@@ -217,7 +217,7 @@
    "icon": "🟢",
    "key": "oldnews",
    "count": 3,
-   "ms": 1506,
+   "ms": 3232,
    "query": "의병",
    "message": "3건"
   },
@@ -226,7 +226,7 @@
    "icon": "🟢",
    "key": "much",
    "count": 3,
-   "ms": 1503,
+   "ms": 1965,
    "query": "판문점",
    "message": "3건"
   },
@@ -235,7 +235,7 @@
    "icon": "🟢",
    "key": "indy",
    "count": 2,
-   "ms": 873,
+   "ms": 919,
    "query": "유관순",
    "message": "2건"
   },
@@ -244,7 +244,7 @@
    "icon": "🟢",
    "key": "heritage",
    "count": 2,
-   "ms": 1378,
+   "ms": 1434,
    "query": "숭례문",
    "message": "2건"
   },
@@ -253,7 +253,7 @@
    "icon": "🟢",
    "key": "kyudb",
    "count": 3,
-   "ms": 21,
+   "ms": 3258,
    "query": "절목",
    "message": "3건"
   },
@@ -262,7 +262,7 @@
    "icon": "🟢",
    "key": "jsg",
    "count": 3,
-   "ms": 1362,
+   "ms": 1420,
    "query": "의궤",
    "message": "3건"
   },
@@ -271,7 +271,7 @@
    "icon": "🟢",
    "key": "awm",
    "count": 3,
-   "ms": 2149,
+   "ms": 2085,
    "query": "Kapyong",
    "message": "3건"
   },
@@ -280,7 +280,7 @@
    "icon": "🟢",
    "key": "nlna",
    "count": 3,
-   "ms": 1579,
+   "ms": 2376,
    "query": "Korea",
    "message": "3건"
   },
@@ -289,7 +289,7 @@
    "icon": "🟢",
    "key": "dnz",
    "count": 3,
-   "ms": 1485,
+   "ms": 1713,
    "query": "Korean War",
    "message": "3건"
   },
@@ -298,7 +298,7 @@
    "icon": "🟢",
    "key": "nzarch",
    "count": 3,
-   "ms": 1472,
+   "ms": 2197,
    "query": "Korea",
    "message": "3건"
   },
@@ -307,7 +307,7 @@
    "icon": "🟢",
    "key": "commons",
    "count": 3,
-   "ms": 1282,
+   "ms": 2344,
    "query": "Seoul 1950",
    "message": "3건"
   },
@@ -316,7 +316,7 @@
    "icon": "🟢",
    "key": "un",
    "count": 3,
-   "ms": 2651,
+   "ms": 3357,
    "query": "Korea armistice",
    "message": "3건"
   },
@@ -325,7 +325,7 @@
    "icon": "🟢",
    "key": "ndl",
    "count": 3,
-   "ms": 1302,
+   "ms": 1772,
    "query": "조선총독부",
    "message": "3건"
   },
@@ -334,7 +334,7 @@
    "icon": "🟢",
    "key": "seoul",
    "count": 3,
-   "ms": 2101,
+   "ms": 2672,
    "query": "한강",
    "message": "3건"
   },
@@ -343,7 +343,7 @@
    "icon": "🟢",
    "key": "foia",
    "count": 3,
-   "ms": 1754,
+   "ms": 2223,
    "query": "회의",
    "message": "3건"
   },
@@ -352,7 +352,7 @@
    "icon": "🟢",
    "key": "aks",
    "count": 3,
-   "ms": 14,
+   "ms": 12,
    "query": "문중",
    "message": "3건"
   },
@@ -361,7 +361,7 @@
    "icon": "🟢",
    "key": "gallery",
    "count": 3,
-   "ms": 1495,
+   "ms": 2109,
    "query": "흥남",
    "message": "3건"
   },
@@ -370,7 +370,7 @@
    "icon": "🟢",
    "key": "okchf",
    "count": 4,
-   "ms": 1428,
+   "ms": 1851,
    "query": "불화",
    "message": "4건"
   },
@@ -379,7 +379,7 @@
    "icon": "🟢",
    "key": "nrich",
    "count": 5,
-   "ms": 1874,
+   "ms": 3483,
    "query": "미륵사",
    "message": "5건"
   }
@@ -456,5 +456,5 @@
   "blocked": 1,
   "measured": 42
  },
- "note": "channel-status 워크플로가 매일 06:43 KST에 /api/channels/status?fresh=1 로 갱신한다. 이 파일은 /channels 첫 화면의 직전 실측값이다."
+ "note": "이 파일은 /channels 첫 화면의 '직전 실측' 값이다(페이지는 열리면 /api/channels/status로 스스로 다시 잰다). 갱신: curl \"https://korea-archive-mcp.vercel.app/api/channels/status?fresh=1\" > public/channels-status-snapshot.json"
 }
