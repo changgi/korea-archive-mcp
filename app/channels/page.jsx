@@ -307,6 +307,12 @@ const KST = (iso) => {
   } catch { return iso; }
 };
 const msTxt = (ms) => (typeof ms === 'number' ? (ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${ms}ms`) : '');
+// 연도까지 필요한 자리(인용·내려받기 파일) — '12. 05.'만으로는 어느 해인지 알 수 없다
+const KST_FULL = (iso) => {
+  try {
+    return new Date(iso).toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }); // 2026-12-05 07:56:15
+  } catch { return String(iso || ''); }
+};
 
 export default function ChannelsPage() {
   const [inv, setInv] = useState(null);
@@ -567,7 +573,8 @@ export default function ChannelsPage() {
     download(
       `korea-archive_${safe}.bib`,
       'application/x-bibtex;charset=utf-8',
-      `% KOREA ARCHIVE 통합검색 '${d.query}' — ${d.records.length}건 · ${KST(d.measuredAt)} KST\n`
+      `% KOREA ARCHIVE 통합검색 '${d.query}' — ${d.records.length}건 · ${KST_FULL(d.measuredAt)} KST\n`
+      + `% 재현: cross_search(query='${d.query}', sources=${d.sourcesRequested}채널(${d.scopeLabel}), max_per_source=2, format='csv') → ${typeof window !== 'undefined' ? window.location.origin : ''}/api/channels/search\n`
       + `% 한글 필드는 XeLaTeX/LuaLaTeX + kotex(또는 BibLaTeX)에서 읽습니다.\n\n`
       + `${entries.join('\n\n')}\n`,
     );
@@ -915,7 +922,7 @@ export default function ChannelsPage() {
                 <p className="s-note" style={{ marginTop: 10 }}>
                   인용 각주는 <b>기관이 준 값만</b>으로 만듭니다 — 저자·연도를 지어내지 않고, 없는 값은 &lsquo;연도 미상&rsquo;으로 남깁니다.
                   여러 소장처에 있는 기록은 <b>카드의 첫 기관</b>을 기준으로 인용하고 나머지는 &lsquo;교차 확인&rsquo;으로 적습니다 — 원 소장처·사본 관계는 태그와 원문 링크로 확인하세요.
-                  인용 전 원문에서 서지사항을 대조하세요. 생성: {KST(sd.measuredAt)} KST
+                  인용 전 원문에서 서지사항을 대조하세요. 생성: {KST_FULL(sd.measuredAt)} KST
                 </p>
               </>
             )}
