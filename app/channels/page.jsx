@@ -10,6 +10,25 @@ const SNAP = '/channels-status-snapshot.json'; // 저장소에 커밋된 직전 
 const LS = 'ka-channels-status-v1'; // 이 브라우저가 마지막으로 본 실측 — 다음 방문에 즉시 표시
 
 const STATUS_LABEL = { green: '정상', amber: '연결·0건', red: '조회 실패', blocked: '기관 차단', self: '자체 저장소', none: '미점검' };
+const KIND_LABEL = { domestic: '국내', intl: '국외', aggregator: '집계', intlOrg: '국제기구', self: '자체' };
+const STATUS_FILTERS = [
+  { id: 'all', label: '전체' },
+  { id: 'ok', label: '정상' },
+  { id: 'bad', label: '점검·차단' },
+  { id: 'none', label: '미점검' },
+];
+const REGION_FILTERS = [
+  { id: 'all', label: '전체' },
+  { id: 'domestic', label: '국내' },
+  { id: 'intl', label: '해외·국제기구' },
+  { id: 'self', label: '자체' },
+];
+// 내보내기 열 — 화면과 같은 값만 쓴다(가공·추정 없음)
+const EXPORT_FIELDS = [
+  ['key', '채널키'], ['name', '기관명'], ['countryKo', '국가·권역'], ['kindKo', '구분'],
+  ['statusLabel', '상태'], ['count', '응답건수'], ['ms', '응답시간(ms)'], ['gold', '대표질의'],
+  ['keyEnv', '키환경변수'], ['keyOnLabel', '키설정'], ['message', '메시지'],
+];
 
 const css = `
 :root{
@@ -149,6 +168,53 @@ footer p{margin:0 0 12px;font-size:13px;line-height:1.8;max-width:520px}
 footer .fine{font-size:11.5px;color:#8d8171;line-height:1.8}
 footer a{color:#e8c15c}
 
+/* 필터·검색·내보내기 */
+.filters{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 20px}
+.f-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.f-row + .f-row{margin-top:10px}
+.f-q{flex:1 1 250px;min-width:0;font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line2);border-radius:8px;background:#fffdf8;color:var(--ink)}
+.f-q::placeholder{color:#a2978a}
+.f-q:focus{outline:2px solid rgba(138,48,51,.22);outline-offset:1px;border-color:var(--crimson)}
+.f-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.f-actions .btn{padding:9px 13px;font-size:12.5px;border:1px solid var(--line2);background:#f1e9d9;color:var(--ink)}
+.f-actions .btn:hover{background:#e9dfcb;border-color:var(--line2)}
+.f-actions .btn[disabled]{opacity:.45;cursor:not-allowed}
+.f-lab{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--sub);white-space:nowrap;padding-right:2px}
+.f-lab + .chip{margin-left:-2px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:#f8f3e7;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.chip b{font-family:var(--serif);font-size:12.5px;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
+.chip:hover{border-color:var(--line2);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--crimson);border-color:var(--crimson);color:#fff}
+.chip[aria-pressed="true"] b{color:#f8e6d2}
+.f-sum{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:11px;padding-top:10px;border-top:1px dashed var(--line2);font-size:12.5px;color:var(--sub);line-height:1.6}
+.f-sum b{color:var(--ink);font-family:var(--serif);font-size:14px}
+.f-reset{font:inherit;font-size:12px;font-weight:700;color:var(--crimson);background:none;border:1px solid #e3cfc9;border-radius:7px;padding:4px 10px;cursor:pointer}
+.f-reset:hover{background:#f7ece9}
+.f-toast{color:var(--green);font-weight:700}
+
+/* 채널별 응답 시간 바 */
+.rt{height:5px;border-radius:99px;background:#efe7d8;margin:9px 0 0;overflow:hidden}
+.rt i{display:block;height:100%;min-width:3px;border-radius:99px;background:#c3b8a4;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.rt i.green{background:linear-gradient(90deg,#5aa878,#2f7d4f)}
+.rt i.amber{background:linear-gradient(90deg,#d3a13a,#a9771b)}
+.rt i.red{background:linear-gradient(90deg,#c85450,#a5322f)}
+.rt i.blocked{background:linear-gradient(90deg,#8d7b64,#6b5b4a)}
+.slow{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2)}
+.slow-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:800;color:var(--ink2);margin-bottom:7px}
+.slow-h em{font-style:normal;font-weight:500;color:var(--sub)}
+.slow-row{display:flex;align-items:center;gap:9px;min-width:0;padding:3px 0;font-size:12px}
+.slow-row .k{flex:0 0 auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;font-weight:700;color:var(--crimson)}
+.slow-row .nm{flex:0 1 40%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
+.slow-row .bar{flex:1 1 auto;max-width:680px;height:6px;border-radius:99px;background:#efe7d8;overflow:hidden}
+.slow-row .bar i{display:block;height:100%;min-width:3px;border-radius:99px;background:linear-gradient(90deg,#d3a13a,#a9771b)}
+.slow-row .ms{flex:0 0 62px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}
+@media (max-width:560px){
+  .f-actions{margin-left:0;width:100%}
+  .f-actions .btn{flex:1 1 0;justify-content:center}
+  .slow-row .nm{flex-basis:34%}
+  .slow-row .ms{flex-basis:56px}
+}
+
 @media (max-width:820px){
   .wrap{padding:0 16px}
   .hero{padding:44px 0 46px}
@@ -185,6 +251,8 @@ export default function ChannelsPage() {
   const [demo, setDemo] = useState({ theme: 'independence', state: 'idle', data: null, err: '' });
   const [copied, setCopied] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [filter, setFilter] = useState({ status: 'all', region: 'all', q: '' });
+  const [flash, setFlash] = useState('');
   const bootRef = useRef(false);
 
   useEffect(() => { setMounted(true); }, []);
@@ -247,6 +315,61 @@ export default function ChannelsPage() {
   const totalCh = inv ? inv.total : 43;
   const pct = (n) => (measured ? (n / measured) * 100 : 0);
 
+  // 채널 한 줄 = 인벤토리(기관명·키·대표 질의) + 이번 상태(색·건수·ms)
+  const allRows = useMemo(() => {
+    if (!inv) return [];
+    const out = [];
+    for (const g of inv.groups) {
+      for (const c of g.channels) {
+        const st = channels[c.key] || null;
+        const status = st ? st.status : (c.self && !c.gold ? 'self' : 'none');
+        out.push({ ...c, st, status, statusLabel: STATUS_LABEL[status] || status, kindKo: KIND_LABEL[c.kind] || c.kind });
+      }
+    }
+    return out;
+  }, [inv, channels]);
+
+  // 바 길이의 기준은 '이번 실측 최대' — 필터와 상관없이 고정해 채널끼리 비교된다
+  const maxMs = useMemo(() => {
+    let m = 0;
+    for (const r of allRows) if (r.st && typeof r.st.ms === 'number' && r.st.ms > m) m = r.st.ms;
+    return m || 1;
+  }, [allRows]);
+
+  const slowest = useMemo(
+    () => allRows.filter((r) => r.st && typeof r.st.ms === 'number').sort((a, b) => b.st.ms - a.st.ms).slice(0, 5),
+    [allRows],
+  );
+
+  // 상태·권역·검색어 — 하나라도 걸리면 그룹도 함께 걸러진다(칩의 숫자는 다른 조건을 반영한 잔여 수)
+  const { shown, fGroups, statusCount, regionCount } = useMemo(() => {
+    const needle = filter.q.trim().toLowerCase();
+    const matchQ = (r) => !needle || [r.key, r.name, r.countryKo, r.country, r.note, r.gold, r.keyEnv].filter(Boolean).join(' ').toLowerCase().includes(needle);
+    const isOk = (r) => r.status === 'green';
+    const isBad = (r) => r.status === 'amber' || r.status === 'red' || r.status === 'blocked';
+    const isNone = (r) => r.status === 'none' || r.status === 'self';
+    const byStatus = (r) => filter.status === 'all' || (filter.status === 'ok' ? isOk(r) : filter.status === 'bad' ? isBad(r) : isNone(r));
+    const byRegion = (r) => filter.region === 'all' || (filter.region === 'domestic' ? r.kind === 'domestic' : filter.region === 'intl' ? ['intl', 'aggregator', 'intlOrg'].includes(r.kind) : r.kind === 'self');
+    const statusCount = { all: 0, ok: 0, bad: 0, none: 0 };
+    for (const r of allRows) if (byRegion(r) && matchQ(r)) {
+      statusCount.all += 1;
+      if (isOk(r)) statusCount.ok += 1; else if (isBad(r)) statusCount.bad += 1; else statusCount.none += 1;
+    }
+    const regionCount = { all: 0, domestic: 0, intl: 0, self: 0 };
+    for (const r of allRows) if (byStatus(r) && matchQ(r)) {
+      regionCount.all += 1;
+      if (r.kind === 'domestic') regionCount.domestic += 1; else if (r.kind === 'self') regionCount.self += 1; else regionCount.intl += 1;
+    }
+    const shown = allRows.filter((r) => byStatus(r) && byRegion(r) && matchQ(r));
+    const pick = new Set(shown.map((r) => r.key));
+    const fGroups = (inv ? inv.groups : [])
+      .map((g) => ({ ...g, channels: allRows.filter((r) => r.country === g.code && pick.has(r.key)) }))
+      .filter((g) => g.channels.length);
+    return { shown, fGroups, statusCount, regionCount };
+  }, [allRows, filter, inv]);
+
+  const filterOn = filter.status !== 'all' || filter.region !== 'all' || Boolean(filter.q.trim());
+
   const nameOf = useMemo(() => {
     const m = {};
     if (inv) for (const g of inv.groups) for (const c of g.channels) m[c.key] = c.name;
@@ -257,7 +380,53 @@ export default function ChannelsPage() {
     try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch { /* 브라우저가 막으면 선택 복사 */ }
   };
 
-  const groups = inv ? inv.groups : [];
+  const download = (name, mime, text) => {
+    const url = URL.createObjectURL(new Blob([text], { type: mime }));
+    const a = document.createElement('a');
+    a.href = url; a.download = name; a.style.display = 'none';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  };
+
+  // 상태표 내보내기 — 화면이 보여주는 '현재 필터의 행'만, 값은 실측 그대로
+  const exportRows = (kind) => {
+    if (!shown.length) return;
+    const at = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const stamp = `${at.getFullYear()}${pad(at.getMonth() + 1)}${pad(at.getDate())}_${pad(at.getHours())}${pad(at.getMinutes())}`;
+    const measuredAt = (cur && cur.measuredAt) || at.toISOString();
+    const meta = {
+      title: 'KOREA ARCHIVE — 43개 채널 상태표',
+      generatedAt: at.toISOString(),
+      measuredAt,
+      source: (cur && cur.source) || 'public/channels-status-snapshot.json',
+      basis: curKind, // live=방금 실측 · local=이 브라우저 최근 실측 · snap=저장소 직전 실측
+      elapsedMs: (cur && cur.elapsedMs) || null,
+      totals: { ...totals, measured, unmeasured: Math.max(totalCh - measured, 0), channels: totalCh },
+      filters: { status: filter.status, region: filter.region, q: filter.q.trim() || null },
+      count: shown.length,
+    };
+    const rows = shown.map((r) => ({
+      ...r,
+      count: r.st && r.st.count != null ? r.st.count : null,
+      ms: r.st && typeof r.st.ms === 'number' ? r.st.ms : null,
+      message: (r.st && r.st.message) || '',
+      keyOnLabel: r.keyEnv ? (r.keyOn ? '설정' : '미설정') : '무키',
+    }));
+    const name = `korea-archive_channels_${stamp}`;
+    if (kind === 'json') {
+      const data = { ...meta, channels: rows.map((r) => Object.fromEntries(EXPORT_FIELDS.map(([k]) => [k, r[k] ?? null]))) };
+      download(`${name}.json`, 'application/json;charset=utf-8', JSON.stringify(data, null, 2));
+    } else {
+      const cell = (v) => { const s = v == null ? '' : String(v); return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+      const lines = [EXPORT_FIELDS.map(([, h]) => h).join(',')];
+      for (const r of rows) lines.push(EXPORT_FIELDS.map(([k]) => cell(r[k])).join(','));
+      download(`${name}.csv`, 'text/csv;charset=utf-8', `\uFEFF${lines.join('\n')}\n`); // BOM — 엑셀 한글
+    }
+    setFlash(`${kind.toUpperCase()} 저장됨 · ${shown.length}개 채널`);
+    setTimeout(() => setFlash(''), 2400);
+  };
+
   const demoData = demo.data;
   const activeTheme = demo.theme;
 
@@ -352,6 +521,23 @@ export default function ChannelsPage() {
               ))}
             </div>
           )}
+
+          {slowest.length > 0 && (
+            <div className="slow">
+              <div className="slow-h">
+                응답 시간 — 가장 느린 {slowest.length}곳
+                <em>이번 실측 · 바 기준 최대 {maxMs.toLocaleString('ko-KR')}ms · 각 채널 대표 질의 실호출</em>
+              </div>
+              {slowest.map((r) => (
+                <div className="slow-row" key={r.key}>
+                  <span className="k">{r.key}</span>
+                  <span className="nm" title={r.name}>{r.name}</span>
+                  <span className="bar" role="img" aria-label={`${r.name} ${r.st.ms}ms`}><i style={{ width: `${Math.max(4, (r.st.ms / maxMs) * 100)}%` }} /></span>
+                  <span className="ms">{r.st.ms.toLocaleString('ko-KR')}ms</span>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="block" id="channels">
@@ -359,8 +545,54 @@ export default function ChannelsPage() {
           <p className="sec-sub">
             같은 기관의 다른 창구도 따로 셉니다(예: 국가기록원 검색·개방데이터·판결문, 국립중앙도서관 소장·신문). 채널별 <b>대표 질의</b>와 <b>서버 키 설정 여부</b>를 함께 표시합니다 — 키 미설정은 0건이 아니라 &lsquo;조회 불가&rsquo;입니다.
           </p>
+          <div className="filters">
+            <div className="f-row">
+              <input
+                className="f-q"
+                type="search"
+                value={filter.q}
+                onChange={(e) => setFilter((f) => ({ ...f, q: e.target.value }))}
+                placeholder="기관명·채널 키·대표 질의 검색 (예: 국가기록원, nara, 의궤)"
+                aria-label="채널 검색어"
+              />
+              <div className="f-actions">
+                <button type="button" className="btn" onClick={() => exportRows('json')} disabled={!shown.length} title="지금 화면의 필터 기준 행을 JSON으로 저장">JSON 내려받기</button>
+                <button type="button" className="btn" onClick={() => exportRows('csv')} disabled={!shown.length} title="지금 화면의 필터 기준 행을 CSV(엑셀)로 저장">CSV 내려받기</button>
+              </div>
+            </div>
+            <div className="f-row" role="group" aria-label="상태 필터">
+              <span className="f-lab">상태</span>
+              {STATUS_FILTERS.map((o) => (
+                <button key={o.id} type="button" className="chip" aria-pressed={filter.status === o.id} onClick={() => setFilter((f) => ({ ...f, status: o.id }))}>
+                  {o.label} <b>{statusCount[o.id]}</b>
+                </button>
+              ))}
+            </div>
+            <div className="f-row" role="group" aria-label="권역 필터">
+              <span className="f-lab">권역</span>
+              {REGION_FILTERS.map((o) => (
+                <button key={o.id} type="button" className="chip" aria-pressed={filter.region === o.id} onClick={() => setFilter((f) => ({ ...f, region: o.id }))}>
+                  {o.label} <b>{regionCount[o.id]}</b>
+                </button>
+              ))}
+            </div>
+            <div className="f-sum" aria-live="polite">
+              <span><b>{shown.length}</b> / {totalCh}개 채널 표시</span>
+              {filterOn && <span>· 필터 적용 중</span>}
+              {filterOn && (
+                <button type="button" className="f-reset" onClick={() => setFilter({ status: 'all', region: 'all', q: '' })}>필터 초기화</button>
+              )}
+              {flash && <span className="f-toast">{flash}</span>}
+            </div>
+          </div>
           {!inv && <div className="cards">{[0, 1, 2, 3].map((i) => <div className="skel" key={i} />)}</div>}
-          {groups.map((g) => (
+          {inv && fGroups.length === 0 && (
+            <p className="empty">
+              조건에 맞는 채널이 없습니다 — 검색어를 짧게 줄이거나 필터를 초기화해 주세요. (전체 {totalCh}개)
+              {filterOn && <button type="button" className="f-reset" style={{ marginLeft: 10 }} onClick={() => setFilter({ status: 'all', region: 'all', q: '' })}>필터 초기화</button>}
+            </p>
+          )}
+          {fGroups.map((g) => (
             <div className="grp" key={g.code}>
               <div className="grp-h">
                 <span className="flag">{g.flag}</span>
@@ -370,8 +602,8 @@ export default function ChannelsPage() {
               </div>
               <div className="cards">
                 {g.channels.map((c) => {
-                  const st = channels[c.key];
-                  const status = st ? st.status : (c.self && !c.gold ? 'self' : 'none');
+                  const st = c.st;
+                  const status = c.status;
                   const loading = liveState === 'loading' && !st;
                   return (
                     <article className={`ch ${status}`} key={c.key}>
@@ -380,6 +612,11 @@ export default function ChannelsPage() {
                         <span className="ch-key">{c.key}</span>
                         <span className="ch-ms">{st && st.ms ? msTxt(st.ms) : loading ? '…' : ''}</span>
                       </div>
+                      {st && typeof st.ms === 'number' && (
+                        <div className="rt" title={`응답 ${st.ms.toLocaleString('ko-KR')}ms — 이번 실측 최대 ${maxMs.toLocaleString('ko-KR')}ms`}>
+                          <i className={status} style={{ width: `${Math.max(4, (st.ms / maxMs) * 100)}%` }} />
+                        </div>
+                      )}
                       <h4 className="ch-name">{c.name}</h4>
                       <p className="ch-meta">
                         {c.keyEnv ? <>키 <span className={c.keyOn ? 'k' : 'kx'}>{c.keyEnv} {c.keyOn ? '✓' : '✗'}</span></> : <span className="pill">무키</span>}

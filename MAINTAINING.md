@@ -13,7 +13,7 @@
 | `docs/` | GitHub Pages(소개·30곳 탐방·100선·IIIF 갤러리) | Pages 원본 폴더 = `/docs` |
 | `public/` | Vercel 정적 파일(도움말·원장·NZ 정적 인덱스·`channels-status-snapshot.json`) | |
 | `lib/channels.js` | **채널 레지스트리 단일 원본** — 43채널(국내 20·국외 21·자체 2)의 기관명·국가·키·대표 질의·묶음 주의. route.js의 `ka://channels`·`ARCHIVE_META`·health가 여기서 import | 채널 추가 = 이 파일 + `COLLECT` |
-| `app/channels/` · `app/api/channels/*` | **/channels 라이브 현황판** — 상태(`/api/channels/status`=MCP `source_profile('health')` 실호출, 2분 캐시) · 인벤토리(`/api/channels`) · 대표 질의 3종(`/api/channels/demo`=`cross_search(format='csv')` 실호출, 10분 캐시) | 스냅샷 갱신: `curl '…/api/channels/status?fresh=1' > public/channels-status-snapshot.json` |
+| `app/channels/` · `app/api/channels/*` | **/channels 라이브 현황판** — 상태(`/api/channels/status`=MCP `source_profile('health')` 실호출, 2분 캐시) · 인벤토리(`/api/channels`) · 대표 질의 3종(`/api/channels/demo`=`cross_search(format='csv')` 실호출, 10분 캐시) · 화면 필터(상태·권역·기관명 검색)·채널별 응답시간 바·상태표 JSON/CSV 내려받기(서버 저장 없음 — 브라우저가 지금 필터의 행을 파일로) | 스냅샷 갱신: `curl '…/api/channels/status?fresh=1' > public/channels-status-snapshot.json` |
 | `tests/golden.json` | 골든 회귀 케이스 — 도구 출력의 **모양** | `python3 scripts/golden.py` |
 | `lib/nara_iiif.js` · `app/iiif/nara/[...p]/route.js` | **NARA→IIIF 브리지** — `/iiif/nara/{NAID}/manifest.json`·`/collection.json`·`/record.jsonld`(RiC-O) | NARA_API_KEY 사용, 6시간 캐시, CORS * |
 | `lib/ka_iiif.js` · `app/iiif/[src]/[...p]/route.js` | **IIIF 브리지 2** — `/iiif/{heritage\|much\|awm\|commons}/{id}/manifest.json` | 서울 리전(icn1) · 정직한 UA · 6시간 캐시 |
@@ -66,6 +66,8 @@
 | `verify` | 모든 push·PR | 구문·도구 20종·설명 1024자·24KB 가드·**Python 패리티·본문 사본 일치**·**Pages 링크·IIIF 이미지 무결성**·골든 파일 형식 | PR 빨간불 |
 | `golden` | main 반영 직후(배포 대기 150초) · 매주 수 | 프로덕션 도구 131케이스 출력 구조(제목 전체·해제·표기 변형·IIIF·24KB·**매니페스트/karda JSON 실제 파싱**) | **`auto-health` 이슈 자동 생성/갱신**, 다음에 통과하면 자동 종료 |
 | `health` | 매일 06:23 KST | 30채널 골든 질의 + 같은 기록 묶기 회귀 — **기지(foia) 외 🔴가 1채널이라도 있으면 실패** | `auto-health` 이슈 |
+
+> ⓘ 복구 감지 이슈 중복(2026-12-04 #523~#525): `gh issue list --search`에 제목 전체(—·괄호·콜론)를 넘기면 GitHub 검색이 0건을 돌려줘 매 실행이 새 이슈를 연다. 워크플로 파일을 고칠 수 있을 때 `--search "기지 차단 채널 복구 감지"`(짧은 어구)로 바꿀 것.
 | `fixity-watch` | 매주 화 | 골든 기록 본문 지문(sha256-16) — 원문 개정 감지 | 원장(`public/fixity-ledger.json`) 이력 커밋 + 실패 |
 | `ledger` | 매일 00:17 KST | 발견 누적 원장 병합(`docs/data/`) — 처리 위치 `_state.json`, 최근 3일 함 | 실패 시 `auto-health` 이슈('발견 원장 병합', 3일 안에 조치 — 함 3일 보관), 정상이면 자동 종료 |
 | `nrich-harvest` | 매주 수 02:41 KST | 국립문화유산연구원 Open API 21종(30,647건) → `docs/data/nrich_db.jsonl`(정적 색인)·파생물 | **품질 관문**: 건수 30%↓ 또는 URL 채움 90%↓ 데이터셋은 지난 색인 유지 + `auto-health` 이슈('연구원 색인 수집'), 정상이면 자동 종료 |
