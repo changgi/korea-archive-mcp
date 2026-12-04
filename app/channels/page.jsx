@@ -41,7 +41,7 @@ a{color:inherit}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(95,208,138,.18)}50%{box-shadow:0 0 0 8px rgba(95,208,138,.04)}}
 .hero h1{margin:16px 0 14px;font-size:clamp(29px,4.1vw,50px);line-height:1.22;letter-spacing:-.015em;font-weight:800;color:#fbf6ea}
 .hero h1 span{color:var(--gold-l)}
-.hero .lede{max-width:760px;margin:0;color:#cdc1ad;line-height:1.8;font-size:15.5px}
+.hero .lede{max-width:760px;margin:0;color:#cdc1ad;line-height:1.8;font-size:15.5px;word-break:keep-all}
 .hero .lede b{color:#f3e7cf}
 .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .stat{background:rgba(255,255,255,.05);border:1px solid rgba(232,180,90,.24);border-radius:10px;padding:11px 15px;min-width:132px}
@@ -78,13 +78,13 @@ section.block{padding:34px 0 8px}
 .dot.green{background:var(--green)} .dot.amber{background:var(--amber)} .dot.red{background:var(--red)} .dot.blocked{background:var(--blocked)} .dot.self{background:var(--self)}
 .dot.loading{background:var(--gold);animation:blink 1.1s infinite}
 @keyframes blink{0%,100%{opacity:.35}50%{opacity:1}}
-.legend{margin:10px 0 0;font-size:12.5px;color:var(--sub);line-height:1.7}
+.legend{margin:10px 0 0;font-size:12.5px;color:var(--sub);line-height:1.7;word-break:keep-all}
 .legend code{background:#f1e9d9;padding:1px 5px;border-radius:4px;font-size:12px}
 .pipe{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2)}
 .pipe span{font-size:12.5px;color:var(--ink2);background:#f4eddd;border:1px solid var(--line);border-radius:99px;padding:5px 11px}
 
 h2.sec{font-size:22px;font-weight:800;letter-spacing:-.01em;margin:40px 0 6px}
-p.sec-sub{margin:0 0 20px;color:var(--sub);font-size:14.5px;line-height:1.75;max-width:860px}
+p.sec-sub{margin:0 0 20px;color:var(--sub);font-size:14.5px;line-height:1.75;max-width:860px;word-break:keep-all}
 .grp{margin:26px 0 6px}
 .grp-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:16px}
 .grp-h .flag{font-size:19px;line-height:1}
@@ -161,7 +161,7 @@ footer a{color:#e8c15c}
   .brand em{display:none}
 }
 @media (max-width:420px){
-  .stat{flex:1 1 100%;min-width:0}
+  .stat{flex:1 1 calc(50% - 5px);min-width:0}
   .hero h1{font-size:26px}
   .top .wrap{gap:10px;height:auto;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
 }
