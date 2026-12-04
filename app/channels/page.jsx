@@ -409,8 +409,8 @@ export default function ChannelsPage() {
             },
           };
         });
-        setRetry('done');
-        if (opts.sources) { // 재검색 때만 — 일반 검색에 '재검색 완료' 문구가 뜨면 안 된다
+        if (opts.sources) { // 재검색일 때만 — 일반 검색에 '재검색 완료' 상태가 남으면 안 된다
+          setRetry('done');
           setSFlash(`실패 채널 재검색 완료 — ${d.total}건 회신`);
           setTimeout(() => { setRetry('idle'); setSFlash(''); }, 2600);
         }
