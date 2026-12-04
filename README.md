@@ -8,7 +8,7 @@
 [![설치 불필요](https://img.shields.io/badge/설치-필요_없음-2da44e?style=for-the-badge)](#-3분-만에-시작하기)
 [![무료](https://img.shields.io/badge/이용-무료-d4a72c?style=for-the-badge)](#-3분-만에-시작하기)
 
-[**소개 페이지**](https://changgi.github.io/korea-archive-mcp/) · [**예제 15선**](https://changgi.github.io/korea-archive-mcp/examples.html) · [**30곳 탐방 시리즈**](https://changgi.github.io/korea-archive-mcp/series.html) · [**사용 안내**](https://korea-archive-mcp.vercel.app/help.html) · [English](https://korea-archive-mcp.vercel.app/help-en.html) · [플러그인 버전](https://github.com/changgi/korea-archive-marketplace)
+[**소개 페이지**](https://changgi.github.io/korea-archive-mcp/) · [**43개 채널 라이브 현황**](https://korea-archive-mcp.vercel.app/channels) · [**예제 15선**](https://changgi.github.io/korea-archive-mcp/examples.html) · [**30곳 탐방 시리즈**](https://changgi.github.io/korea-archive-mcp/series.html) · [**사용 안내**](https://korea-archive-mcp.vercel.app/help.html) · [English](https://korea-archive-mcp.vercel.app/help-en.html) · [플러그인 버전](https://github.com/changgi/korea-archive-marketplace)
 
 </div>
 
@@ -199,7 +199,7 @@ Class: A — 이용 제한 없음(Unrestricted) 실확인, 출처 표기 권장
 - **실제 기록만** — AI가 그린 인물이나 장면은 쓰지 않습니다.
 - **직접 확인한 링크만** — 모든 주소와 수치는 각 기관 시스템을 실제로 조회한 결과입니다.
 - **원문이 바뀌면 알아챕니다** — 공훈록·판결문·장서각 해제 같은 주요 기록 8건의 확인값을 [공개 확인 장부](https://korea-archive-mcp.vercel.app/fixity-ledger.json)에 올려 두고, 매주 자동으로 다시 계산해 대조합니다.
-- **매주 스스로 점검합니다** — 43개 채널이 정상 작동하는지 자동으로 확인합니다.
+- **매주 스스로 점검합니다** — 43개 채널이 정상 작동하는지 자동으로 확인하고, 실시간 상태와 대표 질의 3종은 [라이브 현황판](https://korea-archive-mcp.vercel.app/channels)에서 직접 누르면 보입니다(0건과 조회 불가를 구분).
 - **협약기관 출처를 표기합니다** — 6·25전쟁 아카이브센터 기록에는 출처를 반드시 함께 적습니다.
 
 ---
@@ -287,7 +287,8 @@ Class: A — 이용 제한 없음(Unrestricted) 실확인, 출처 표기 권장
 
 - 원격 서버 본체: `app/api/[transport]/route.js`
 - 같은 기능의 파이썬 버전은 [korea-archive-marketplace](https://github.com/changgi/korea-archive-marketplace)에 있습니다. 두 저장소는 코드를 올릴 때마다 기능이 같은지 자동으로 검사합니다(`scripts/ci-parity.mjs`).
-- 같은 배포에서 웹 페이지도 제공합니다: `/help.html` · `/help-en.html` · `/ingitda.html`(브라우저 즉석 검색) · `/examples/`(실제 결과물 예시)
+- 같은 배포에서 웹 페이지도 제공합니다: `/channels`(43개 채널 라이브 현황·대표 질의 체험) · `/help.html` · `/help-en.html` · `/ingitda.html`(브라우저 즉석 검색) · `/examples/`(실제 결과물 예시)
+- 채널 목록의 원본은 `lib/channels.js` 하나입니다 — MCP 리소스 `ka://channels`·`/api/channels`·`/channels` 화면이 같은 계산을 씁니다.
 </details>
 
 ---

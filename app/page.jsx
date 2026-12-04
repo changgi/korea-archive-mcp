@@ -26,10 +26,11 @@ export default function Home() {
         <div style={S.in}>
           <div style={S.mast}><b style={S.gold}>KOREA ARCHIVE</b> 통합검색 · Integrated Search</div>
           <h1 style={S.h1}>흩어진 한국의 기록,<br /><span style={S.gold}>한 문장으로 찾습니다</span></h1>
-          <p style={S.sub}>국내외 15개 아카이브(1860–1960)를 도구 20종으로 발굴·검증하고, 매거진 보고서부터
+          <p style={S.sub}>8개국 43개 채널(EU·국제기구 포함, 1860~현대)을 도구 20종으로 발굴·검증하고, 매거진 보고서부터
           카드뉴스·발표자료까지 산출물 12종을 만들어 드립니다. 매직 키워드: <b>“○○ 풀패키지로 만들어줘”</b> · <b>“창기창기 도와줘”</b></p>
           <div style={S.btns}>
-            <a style={S.btn} href="/help.html">사용 안내 (한국어)</a>
+            <a style={S.btn} href="/channels">43개 채널 라이브 현황</a>
+            <a style={S.btn2} href="/help.html">사용 안내 (한국어)</a>
             <a style={S.btn2} href="/help-en.html">User Guide (English)</a>
             <a style={S.btn2} href="/ingitda.html">기록잇다 — 즉석 검색</a>
           </div>

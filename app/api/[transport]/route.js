@@ -11,6 +11,7 @@ import { envelopeOf, encodeEnv, recUrls } from '../../../lib/rec_iiif.js';
 import { deflateRawSync } from 'node:zlib';
 import { tnaUrls } from '../../../lib/tna_iiif.js';
 import { stash, stashCall, argKey, ledgerConf, LEDGER_PAGE } from '../../../lib/ledger.js';
+import { ARCHIVE_META, CH_KEY, CH_NOTE, CH_FLAG, keyOn, GOLD } from '../../../lib/channels.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
 const REQ = new AsyncLocalStorage(); // v2.7: 요청 맥락 — 자동 검사(X-KA-Probe) 트래픽을 활용 집계에서 제외
 
@@ -875,25 +876,6 @@ const JA_MAP = [['한일병합', '韓国併合'], ['한일합병', '韓国併合
 const koToJa = (q) => { let out = q, hit = false; for (const [k, j] of JA_MAP) { if (out.includes(k)) { out = out.split(k).join(j); hit = true; } } return hit ? out : null; };
 
 // normalized per-source collectors → [{title,date,id,url}]; compliant channels only (robots-OK APIs / officially-published files)
-// 소장기관 정식명·국가 — 맥락 강화(v1.71): manifest heldBy·karda archive 노드에 주입
-const ARCHIVE_META = {
-  tna: { n: 'The National Archives (영국 국립기록관)', c: 'GB' }, ia: { n: 'Internet Archive', c: 'INT' },
-  gallica: { n: 'Gallica (프랑스 국립도서관 BnF)', c: 'FR' }, europeana: { n: 'Europeana', c: 'EU' },
-  nara: { n: 'U.S. National Archives (NARA)', c: 'US' }, archives: { n: '국가기록원', c: 'KR' },
-  nlk: { n: '국립중앙도서관', c: 'KR' }, nedb: { n: '국가기록원 개방데이터', c: 'KR' },
-  koreanwar: { n: 'KOREAN WAR ARCHIVES 6·25전쟁 아카이브센터', c: 'KR' },
-  jacar: { n: '아시아역사자료센터 JACAR', c: 'JP' }, earchive: { n: '국사편찬위원회 전자사료관', c: 'KR' },
-  i815: { n: '독립기념관 한국독립운동정보시스템', c: 'KR' }, gonghun: { n: '국가보훈부 공훈전자사료관', c: 'KR' },
-  ktv: { n: 'KTV e영상역사관', c: 'KR' }, oldnews: { n: '국립중앙도서관 대한민국 신문 아카이브', c: 'KR' },
-  much: { n: '대한민국역사박물관', c: 'KR' }, indy: { n: '국가기록원 독립운동판결문', c: 'KR' },
-  heritage: { n: '국가유산청 국가유산포털', c: 'KR' }, kyudb: { n: '서울대 규장각한국학연구원', c: 'KR' },
-  jsg: { n: '한국학중앙연구원 장서각', c: 'KR' }, awm: { n: 'Australian War Memorial', c: 'AU' },
-  smithsonian: { n: '스미스소니언 협회(Open Access)', c: 'US' }, dpla: { n: '미국 디지털공공도서관(DPLA)', c: 'US' }, delpher: { n: '네덜란드 왕립도서관 Delpher(신문·ANP)', c: 'NL' }, artmus: { n: '미국 미술관 3곳(메트로폴리탄·시카고·클리블랜드)', c: 'US' }, itkc: { n: '한국고전번역원 한국고전종합DB', c: 'KR' }, frus: { n: '미 국무부 외교문서(FRUS)', c: 'US' }, wellcome: { n: '웰컴 컬렉션(Wellcome Collection, 영국)', c: 'GB' }, naj: { n: '일본 국립공문서관(NAJ) 디지털아카이브', c: 'JP' }, loc: { n: '미국 의회도서관 사진·판화(LoC P&P)', c: 'US' }, nlna: { n: 'Nationaal Archief (네덜란드)', c: 'NL' }, dnz: { n: 'DigitalNZ (뉴질랜드 집계)', c: 'NZ' },
-  nzarch: { n: 'Archives New Zealand Te Rua Mahara', c: 'NZ' }, commons: { n: 'Wikimedia Commons', c: 'INT' },
-  un: { n: 'UN Digital Library', c: 'INT' }, ndl: { n: '일본 국립국회도서관 NDL', c: 'JP' },
-  seoul: { n: '서울기록원', c: 'KR' }, foia: { n: '정보공개포털·서울소통광장', c: 'KR' },
-  aks: { n: '한국학중앙연구원 한국고문서자료관', c: 'KR' }, gallery: { n: 'KOREA ARCHIVE IIIF 갤러리(30곳 탐방·100선 실물 기록)', c: 'KR' }, ledger: { n: 'KOREA ARCHIVE 발견 누적 원장(사용자 발굴 기록)', c: 'KR' }, okchf: { n: '국외소재문화유산재단 대국민 아카이브', c: 'KR' }, nrich: { n: '국립문화유산연구원 국가유산 지식이음', c: 'KR' },
-};
 // 증거성 강화(v1.71): 레코드별 심층 판독 재현 호출문 — 발굴→판독 증거 사슬
 const DEEP_READ = {
   gonghun: (it) => it.id && `nedb_search(mode='gonghun', query='${it.id}')`,
@@ -2089,40 +2071,6 @@ async function kwApiScan(q, maxPages) {
 
 // ── MCP 리소스 (v5.0) — resources/list·read: ① 채널 인벤토리 ② 연합 검색 실무 가이드 ──
 // 목록을 상수로 굳히지 않고 등록 현황(COLLECT·ARCHIVE_META)과 키 설정(process.env)에서 매 읽기마다 계산한다 — 채널이 늘어도 낡지 않는다.
-const CH_KEY = {
-  nara: { env: 'NARA_API_KEY', mode: '필수' }, archives: { env: 'ARCHIVES_API_KEY', mode: '필수' }, nlk: { env: 'NLK_API_KEY', mode: '필수' },
-  smithsonian: { env: 'SI_API_KEY', mode: '필수' }, dpla: { env: 'DPLA_API_KEY', mode: '필수' },
-  europeana: { env: 'EUROPEANA_API_KEY', mode: '조건부', note: '없으면 공용 demo 키로 동작(결과 제한)' },
-  dnz: { env: 'DNZ_API_KEY', mode: '조건부', note: '없으면 익명 호출(서버 망에서 403 잦음)' },
-  nedb: { env: 'NEDB_INDEX_URL', mode: '조건부', note: '없으면 한국사DB 라이브 통합검색으로 폴백' },
-  koreanwar: { env: 'KOREANWAR_API_TOKEN', mode: '조건부', note: '없으면 페이지 파싱 채널만(OpenAPI 메타 제외)' },
-  ledger: { env: 'LEDGER_REDIS', mode: '조건부', note: '원장(누적 발굴) 쓰기·조회 기능' },
-};
-// 같은 기관의 다른 창구·묶음 채널 — '기관 수'를 셀 때 중복으로 새지 않게 설명에 남긴다
-const CH_NOTE = {
-  nedb: '설정 시 색인, 없으면 한국사DB 라이브 폴백',
-  indy: '본체 점검 시 부분 대체 테마관',
-  oldnews: '신문 1883~1960 — nlk와 같은 기관의 다른 창구',
-  artmus: '메트로폴리탄·시카고·클리블랜드 3곳(한국 관련만)',
-  europeana: '유럽 40여 개국 집계 — 원 소장처는 dataProvider',
-  dpla: '미국 도서관·박물관·기록관 집계 — 원 소장처는 provider',
-  dnz: '뉴질랜드 집계(30여 기관)',
-  ia: 'NARA 재게시본(gov.archives.arc.NAID)은 원본과 병합',
-  commons: 'PD 중심 — 재이용 조건은 파일별 라이선스',
-  gallery: '자체 IIIF 갤러리(30곳 탐방·100선)',
-  ledger: '자체 발견 누적 원장(사용자 발굴 기록)',
-  koreanwar: '토큰 승인 시 OpenAPI 메타·KOGL 채널 추가',
-  frus: '미 국무부 외교문서 정본 시리즈',
-  aks: '문중·서원 고문서 172곳',
-  nrich: '연구DB 정적 색인 포함',
-  okchf: '조사보고서·발간자료',
-  much: 'e뮤지엄 계열 소장품·공공누리 표기',
-  heritage: '국보·보물·사적',
-  foia: '본문 열람은 브라우저 전용',
-  seoul: '국가기록원 점검 시 부분 대체 경로',
-};
-const CH_FLAG = { KR: '🇰🇷', US: '🇺🇸', GB: '🇬🇧', FR: '🇫🇷', EU: '🇪🇺', JP: '🇯🇵', AU: '🇦🇺', NL: '🇳🇱', NZ: '🇳🇿', INT: '🌐' };
-const keyOn = (k) => { const c = CH_KEY[k]; return c ? (c.env === 'LEDGER_REDIS' ? !!ledgerConf() : !!process.env[c.env]) : null; };
 const channelDoc = () => {
   const chs = Object.keys(COLLECT).filter((k) => !k.startsWith('_'));
   const SELF = new Set(['gallery', 'ledger']);
@@ -4146,8 +4094,6 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
     async ({ institution }) => {
       const t = (institution || 'list').trim().toLowerCase();
       if (t === 'health') { // 30채널 일괄 헬스체크 — 발굴 우선 원칙의 전제: 깨짐을 스스로 발견한다
-        const GOLD = { smithsonian: 'Korean War', dpla: 'Korean War', delpher: 'Korea', artmus: 'Korea Joseon', itkc: '임진왜란', frus: 'Korea', wellcome: 'Korea', naj: '朝鮮総督府', loc: 'Korea War', tna: 'Korea', ia: 'Korea', gallica: 'Corée', europeana: 'Korea', nara: 'Korea',
-          archives: '한국전쟁', nlk: '한국전쟁', nedb: '한강', koreanwar: '장진호', jacar: 'Chosen', earchive: '제주도', i815: '안중근', gonghun: '안중근', ktv: '대한뉴스', oldnews: '의병', much: '판문점', indy: '유관순', heritage: '숭례문', kyudb: '절목', jsg: '의궤', awm: 'Kapyong', nlna: 'Korea', dnz: 'Korean War', nzarch: 'Korea', commons: 'Seoul 1950', un: 'Korea armistice', ndl: '조선총독부', seoul: '한강', foia: '회의', aks: '문중', gallery: '흥남', okchf: '불화', nrich: '미륵사' };
         const keys = { SI_API_KEY: !!process.env.SI_API_KEY, DPLA_API_KEY: !!process.env.DPLA_API_KEY, NARA_API_KEY: !!process.env.NARA_API_KEY, ARCHIVES_API_KEY: !!process.env.ARCHIVES_API_KEY,
           NLK_API_KEY: !!process.env.NLK_API_KEY, EUROPEANA_API_KEY: !!process.env.EUROPEANA_API_KEY, DNZ_API_KEY: !!process.env.DNZ_API_KEY, // v4.5.1: DNZ_API_KEY 누락 — dnz 채널이 403(서버 망 익명 차단)일 때 키 설정 여부를 헬스 화면에서 바로 구분
           KOREANWAR_API_TOKEN: !!process.env.KOREANWAR_API_TOKEN, NEDB_INDEX_URL: !!process.env.NEDB_INDEX_URL, LEDGER_REDIS: !!ledgerConf() };
