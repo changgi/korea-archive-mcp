@@ -30,6 +30,23 @@ const EXPORT_FIELDS = [
   ['keyEnv', '키환경변수'], ['keyOnLabel', '키설정'], ['message', '메시지'],
 ];
 
+// 통합검색 프리셋 — 질의는 서버로 그대로 가고, 화면은 돌아온 값만 그린다
+const SEARCH_PRESETS = [
+  { q: '유관순', t: '독립운동' },
+  { q: '의궤', t: '고문서·왕실' },
+  { q: 'Korea armistice', t: '국제기구·정전' },
+];
+const SEARCH_SCOPES = [
+  { id: 'all', label: '전체' },
+  { id: 'kr', label: '국내' },
+  { id: 'intl', label: '국외·국제기구' },
+];
+const CITE_KINDS = [
+  { id: 'kci', short: '① KCI 각주', label: 'KCI 학술 각주' },
+  { id: 'doc', short: '② 공문서 출처', label: '공문서 출처 표기' },
+  { id: 'bibtex', short: '③ BibTeX', label: 'BibTeX' },
+];
+
 const css = `
 :root{
   --ink:#1a1611; --ink2:#3d352b; --sub:#6f6557; --paper:#f6f1e6; --card:#fffdf8;
@@ -74,7 +91,7 @@ a{color:inherit}
 .btn.g:hover{border-color:var(--gold-l);color:var(--gold-l)}
 
 section.block{padding:34px 0 8px}
-#channels,#demo{scroll-margin-top:78px}
+#channels,#demo,#search{scroll-margin-top:78px}
 .live{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(60,45,25,.06);margin-top:-30px;position:relative;z-index:5;padding:20px 22px}
 .live-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .live-h h2{margin:0;font-size:16px;font-weight:800;letter-spacing:.01em}
@@ -208,6 +225,57 @@ footer a{color:#e8c15c}
 .slow-row .bar{flex:1 1 auto;max-width:680px;height:6px;border-radius:99px;background:#efe7d8;overflow:hidden}
 .slow-row .bar i{display:block;height:100%;min-width:3px;border-radius:99px;background:linear-gradient(90deg,#d3a13a,#a9771b)}
 .slow-row .ms{flex:0 0 62px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}
+/* 통합검색 + 3종 인용 각주 */
+.search-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px 20px;box-shadow:0 10px 30px rgba(60,45,25,.06)}
+.s-row{display:flex;gap:8px;flex-wrap:wrap}
+.s-q{flex:1 1 320px;min-width:0;font:inherit;font-size:15px;padding:12px 14px;border:1px solid var(--line2);border-radius:9px;background:#fffdf8;color:var(--ink)}
+.s-q::placeholder{color:#a2978a}
+.s-q:focus{outline:2px solid rgba(138,48,51,.22);outline-offset:1px;border-color:var(--crimson)}
+.s-go{background:var(--crimson);color:#fff;border:1px solid var(--crimson);padding:12px 22px;border-radius:9px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;white-space:nowrap}
+.s-go:hover{background:var(--crimson-d)}
+.s-go[disabled]{opacity:.55;cursor:progress}
+.s-presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.s-presets .f-lab{font-size:11.5px}
+.preset{font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:#f8f3e7;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.preset b{font-weight:800;color:var(--crimson);font-size:12px;margin-left:4px}
+.preset:hover{border-color:var(--line2);color:var(--ink)}
+.preset[aria-pressed="true"]{background:var(--crimson);border-color:var(--crimson);color:#fff}
+.preset[aria-pressed="true"] b{color:#f8e6d2}
+.s-scope{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.s-note{margin:12px 0 0;font-size:12px;color:var(--sub);line-height:1.7;word-break:keep-all}
+.s-note code{background:#f1e9d9;padding:1px 5px;border-radius:4px;font-size:11.5px}
+.s-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:16px 0 4px;font-size:13px;color:var(--sub);line-height:1.6}
+.s-head b{color:var(--ink)}
+.s-head .idx{font-family:var(--serif);font-size:13px;color:var(--gold);font-weight:700}
+.s-head .btn.small{margin-left:auto;padding:7px 12px;font-size:12px;background:#f1e9d9;color:var(--ink);border:1px solid var(--line)}
+.s-head .btn.small:hover{background:#e9dfcb}
+.s-chan{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.s-chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;border:1px solid var(--line);border-radius:99px;padding:3px 9px;background:#f8f3e7;color:var(--ink2);white-space:nowrap}
+.s-chip b{font-weight:800;font-variant-numeric:tabular-nums}
+.s-chip.green{border-color:#bcd8c7;background:#eef6f0;color:#256040}
+.s-chip.amber{border-color:#e8d6a8;background:#fbf4e2;color:#7d5a11}
+.s-chip.red{border-color:#e5c2be;background:#fbeeec;color:#8a2f2b}
+.s-fail{margin:8px 0 0;padding:10px 12px;border:1px solid #e8c7c3;background:#fbeeec;border-radius:9px;font-size:12.5px;color:#7d2b28;line-height:1.65;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.s-fail .btn.small{padding:6px 11px;font-size:12px;background:#fff;color:#8a2f2b;border:1px solid #d9aca7;margin-left:auto}
+.s-fail .btn.small:hover{background:#f7dfdb}
+.s-fail .btn.small[disabled]{opacity:.5;cursor:progress}
+.s-zero{margin:6px 0 0;font-size:12px;color:var(--sub);line-height:1.65;word-break:keep-all}
+.s-zero b{color:var(--amber)}
+.cite-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px;padding-top:9px;border-top:1px dashed var(--line2)}
+.cite-lab{font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--sub);white-space:nowrap}
+.cb{font:inherit;font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:7px;border:1px solid var(--line2);background:#f1e9d9;color:var(--ink);cursor:pointer;white-space:nowrap}
+.cb:hover{border-color:var(--crimson);color:var(--crimson)}
+.cb.on{background:var(--green);border-color:var(--green);color:#fff}
+.cb.ghost{background:transparent;border-style:dashed;color:var(--sub)}
+.cb.ghost:hover{color:var(--crimson);border-color:var(--crimson)}
+.cite-prev{display:grid;gap:6px;margin-top:6px}
+.cite-prev .cp{border:1px solid var(--line);background:#fbf7ee;border-radius:8px;padding:7px 9px;min-width:0}
+.cite-prev .cp span{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:800;color:var(--sub);letter-spacing:.05em;margin-bottom:3px}
+.cite-prev .cp span button{font:inherit;font-size:10px;font-weight:700;letter-spacing:0;padding:2px 7px;border-radius:5px;border:1px solid var(--line2);background:#fff;color:var(--ink2);cursor:pointer;margin-left:auto}
+.cite-prev .cp span button:hover{border-color:var(--crimson);color:var(--crimson)}
+.cite-prev .cp code{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.8px;line-height:1.6;color:var(--ink2);white-space:pre-wrap;word-break:break-word}
+.cite-all{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2)}
+
 @media (max-width:560px){
   .f-actions{margin-left:0;width:100%}
   .f-actions .btn{flex:1 1 0;justify-content:center}
@@ -253,6 +321,13 @@ export default function ChannelsPage() {
   const [mounted, setMounted] = useState(false);
   const [filter, setFilter] = useState({ status: 'all', region: 'all', q: '' });
   const [flash, setFlash] = useState('');
+  const [sInput, setSInput] = useState('유관순');
+  const [search, setSearch] = useState({ q: '유관순', scope: 'all', state: 'idle', data: null, err: '' });
+  const [sElapsed, setSElapsed] = useState(0);
+  const [copiedKey, setCopiedKey] = useState('');
+  const [openCite, setOpenCite] = useState('');
+  const [retry, setRetry] = useState('idle');
+  const [sFlash, setSFlash] = useState('');
   const bootRef = useRef(false);
 
   useEffect(() => { setMounted(true); }, []);
@@ -294,12 +369,67 @@ export default function ChannelsPage() {
     }
   }, []);
 
+  // 통합검색 — 검색어 하나를 선택 범위의 전 채널에 실호출. 실패 채널만 골라 다시 묻고 기존 결과에 병합한다.
+  const runSearch = useCallback(async (q, scope, opts = {}) => {
+    const query = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (!query) { setSFlash('검색어를 입력해 주세요.'); setTimeout(() => setSFlash(''), 2400); return; }
+    setSInput(query);
+    setSearch((s) => ({ q: query, scope, state: 'loading', data: opts.sources ? s.data : null, err: '' }));
+    setSElapsed(0);
+    const t0 = Date.now();
+    const tick = setInterval(() => setSElapsed(Math.round((Date.now() - t0) / 100) / 10), 100);
+    try {
+      const u = new URLSearchParams({ q: query, scope, max: '2' });
+      if (opts.sources) u.set('sources', opts.sources);
+      const r = await fetch(`/api/channels/search?${u.toString()}`, { cache: 'no-store' });
+      const d = await r.json();
+      if (d && d.ok) {
+        setSearch((s) => {
+          if (!opts.sources || !s.data) return { q: query, scope, state: 'done', data: d, err: '' };
+          // 실패 채널만 재검색 — 같은 기록은 node로 한 번만, 채널 상태는 새 실측으로 교체
+          const keyOf = (x) => x.node || `${x.sources[0]}:${x.title}`;
+          const by = new Map(s.data.records.map((x) => [keyOf(x), x]));
+          for (const rec of d.records) if (!by.has(keyOf(rec))) by.set(keyOf(rec), rec);
+          const ch = s.data.channels.map((c) => d.channels.find((x) => x.key === c.key) || c);
+          const tally = { green: 0, amber: 0, red: 0 };
+          for (const c of ch) tally[c.status] += 1;
+          return {
+            q: query, scope, state: 'done', err: '',
+            data: {
+              ...s.data, channels: ch, tally, records: [...by.values()],
+              failed: ch.filter((c) => c.status === 'red').map((c) => c.key),
+              zero: ch.filter((c) => c.status === 'amber').map((c) => c.key),
+              mergedAt: d.measuredAt, elapsedMs: (s.data.elapsedMs || 0) + (d.elapsedMs || 0),
+            },
+          };
+        });
+        setRetry('done');
+        setSFlash(`실패 채널 재검색 완료 — ${d.total}건 회신`);
+        setTimeout(() => { setRetry('idle'); setSFlash(''); }, 2600);
+      } else {
+        setSearch((s) => ({ ...s, state: s.data ? 'done' : 'error', err: (d && d.error) || '검색 응답을 읽지 못했습니다' }));
+        setRetry('error');
+      }
+    } catch (e) {
+      setSearch((s) => ({ ...s, state: s.data ? 'done' : 'error', err: String(e.message || e) }));
+      setRetry('error');
+    } finally { clearInterval(tick); }
+  }, []);
+
+  const retryFailed = () => {
+    const d = search.data;
+    if (!d || !d.failed || !d.failed.length || retry === 'loading') return;
+    setRetry('loading');
+    runSearch(d.query, d.scope, { sources: d.failed.join(',') });
+  };
+
   useEffect(() => {
     if (bootRef.current) return;
     bootRef.current = true;
     runStatus(false);
     runDemo('independence');
-  }, [runStatus, runDemo]);
+    runSearch('유관순', 'all');
+  }, [runStatus, runDemo, runSearch]);
 
   const cur = live && live.ok ? live : last && last.channels ? last : snap && snap.channels ? snap : null;
   const curKind = live && live.ok ? 'live' : last && last.channels ? 'local' : snap && snap.channels ? 'snap' : 'none';
@@ -388,6 +518,63 @@ export default function ChannelsPage() {
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   };
 
+  // 클립보드 — 권한·비보안 상황을 대비해 execCommand 폴백을 둔다(복사 실패를 성공처럼 보이지 않는다)
+  const writeClip = async (text) => {
+    try { await navigator.clipboard.writeText(text); return true; } catch { /* 폴백 */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy'); ta.remove();
+      return ok;
+    } catch { return false; }
+  };
+
+  const copyOne = async (node, kind, text) => {
+    const ok = await writeClip(text);
+    if (ok) {
+      setCopiedKey(`${node}:${kind}`);
+      setTimeout(() => setCopiedKey(''), 1700);
+    } else {
+      setOpenCite(node);
+      setSFlash('브라우저가 클립보드를 막았습니다 — 3종 미리보기에서 텍스트를 선택해 복사해 주세요.');
+      setTimeout(() => setSFlash(''), 5000);
+    }
+  };
+
+  const copyAllKci = async (d) => {
+    const text = d.records.map((r, i) => `${i + 1}) ${r.cite.kci}`).join('\n');
+    const ok = await writeClip(text);
+    if (ok) { setCopiedKey('ALL:kci'); setTimeout(() => setCopiedKey(''), 1800); }
+    else { setSFlash('클립보드가 막혔습니다 — 카드별 미리보기에서 복사해 주세요.'); setTimeout(() => setSFlash(''), 4000); }
+  };
+
+  // .bib — 카드가 보여준 BibTeX 문자열 그대로. 키가 겹치면 a·b·c… 로 분리
+  const downloadBib = (d) => {
+    if (!d || !d.records.length) return;
+    const seen = new Map();
+    const entries = d.records.map((r) => {
+      const k = r.cite.key;
+      const n = seen.get(k) || 0;
+      seen.set(k, n + 1);
+      if (!n) return r.cite.bibtex;
+      let i = n, suf = '';
+      while (i > 0) { suf = String.fromCharCode(97 + ((i - 1) % 26)) + suf; i = Math.floor((i - 1) / 26); }
+      return r.cite.bibtex.replace(`@misc{${k},`, `@misc{${k}${suf},`);
+    });
+    const safe = d.query.replace(/[^0-9A-Za-z가-힣_-]+/g, '_').slice(0, 24) || 'query';
+    download(
+      `korea-archive_${safe}.bib`,
+      'application/x-bibtex;charset=utf-8',
+      `% KOREA ARCHIVE 통합검색 '${d.query}' — ${d.records.length}건 · ${KST(d.measuredAt)} KST\n`
+      + `% 한글 필드는 XeLaTeX/LuaLaTeX + kotex(또는 BibLaTeX)에서 읽습니다.\n\n`
+      + `${entries.join('\n\n')}\n`,
+    );
+    setSFlash(`BibTeX 저장됨 · ${d.records.length}건`);
+    setTimeout(() => setSFlash(''), 2600);
+  };
+
   // 상태표 내보내기 — 화면이 보여주는 '현재 필터의 행'만, 값은 실측 그대로
   const exportRows = (kind) => {
     if (!shown.length) return;
@@ -429,6 +616,14 @@ export default function ChannelsPage() {
 
   const demoData = demo.data;
   const activeTheme = demo.theme;
+  const sd = search.data;
+  // 범위별 채널 수 — 인벤토리에서 계산한다(화면에 숫자를 굳히지 않는다)
+  const scopeCounts = useMemo(() => {
+    const all = inv ? inv.groups.flatMap((g) => g.channels) : [];
+    const kr = all.filter((c) => c.kind === 'domestic').length;
+    const self = all.filter((c) => c.kind === 'self').length;
+    return { all: all.length || totalCh, kr, intl: all.length ? all.length - kr - self : 0 };
+  }, [inv, totalCh]);
 
   return (
     <main>
@@ -440,6 +635,7 @@ export default function ChannelsPage() {
           <nav>
             <a href="/help.html">사용 안내</a>
             <a href="/help-en.html">English</a>
+            <a href="#search">통합검색</a>
             <a href="#demo">1클릭 체험</a>
             <a href="https://github.com/changgi/korea-archive-mcp">GitHub</a>
           </nav>
@@ -462,7 +658,8 @@ export default function ChannelsPage() {
             <div className="stat"><b>{cur && cur.elapsedMs ? `${(cur.elapsedMs / 1000).toFixed(1)}s` : '—'}</b><span>병렬 점검 소요</span></div>
           </div>
           <div className="hero-links">
-            <a className="btn p" href="#demo">대표 질의 3종 체험 →</a>
+            <a className="btn p" href="#search">43채널 통합검색 + 인용 각주 →</a>
+            <a className="btn g" href="#demo">대표 질의 3종 체험</a>
             <a className="btn g" href="#channels">채널 43개 보기</a>
             <a className="btn g" href="/help.html">MCP 연결 방법</a>
           </div>
@@ -538,6 +735,191 @@ export default function ChannelsPage() {
               ))}
             </div>
           )}
+        </section>
+
+        <section className="block" id="search">
+          <h2 className="sec">🔍 43채널 실시간 통합검색 &amp; 📝 3종 인용 각주 자동 생성기</h2>
+          <p className="sec-sub">
+            검색어 하나를 <b>전 채널에 동시에</b> 보냅니다(<code>cross_search</code> 실호출). 돌아온 카드마다
+            <b>① KCI 학술 각주 · ② 공문서 출처 표기 · ③ BibTeX</b>를 만들어 <b>「인용 각주 복사」</b> 한 번으로 클립보드에 담습니다.
+            응답하지 못한 채널은 숨기지 않고 <b>빨간 칩</b>으로 남겨 &lsquo;0건&rsquo;과 &lsquo;못 물어봄&rsquo;을 구분합니다.
+          </p>
+
+          <div className="search-box">
+            <form className="s-row" onSubmit={(e) => { e.preventDefault(); runSearch(sInput, search.scope); }}>
+              <input
+                className="s-q"
+                type="search"
+                value={sInput}
+                onChange={(e) => setSInput(e.target.value)}
+                placeholder="검색어 — 예: 유관순, 의궤, Korea armistice, 안중근, 한강"
+                aria-label="43채널 통합검색어"
+                maxLength={80}
+              />
+              <button className="s-go" type="submit" disabled={search.state === 'loading'}>
+                {search.state === 'loading' ? `검색 중 ${sElapsed.toFixed(1)}초` : '통합검색'}
+              </button>
+            </form>
+            <div className="s-presets">
+              <span className="f-lab">프리셋</span>
+              {SEARCH_PRESETS.map((p) => (
+                <button
+                  key={p.q}
+                  type="button"
+                  className="preset"
+                  aria-pressed={search.q === p.q && search.state !== 'idle'}
+                  onClick={() => runSearch(p.q, search.scope)}
+                >
+                  {p.t}<b>&lsquo;{p.q}&rsquo;</b>
+                </button>
+              ))}
+              <div className="s-scope" role="group" aria-label="검색 범위">
+                {SEARCH_SCOPES.map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    className="chip"
+                    aria-pressed={search.scope === o.id}
+                    onClick={() => { if (search.q && search.state !== 'idle') runSearch(search.q, o.id); else setSearch((s) => ({ ...s, scope: o.id })); }}
+                  >
+                    {o.label} <b>{scopeCounts[o.id]}</b>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="s-note">
+              범위는 <code>lib/channels.js</code>의 채널 정의에서 그대로 계산합니다(전체 {scopeCounts.all} · 국내 {scopeCounts.kr} · 국외·국제기구 {scopeCounts.intl}).
+              기관 상태를 기다리지 않고 돌아온 것부터 그리며, 늦거나 막힌 채널은 결과 아래에 이름으로 남깁니다.
+            </p>
+          </div>
+
+          <div className="panel" style={{ marginTop: 14 }}>
+            {search.state === 'idle' && <p className="empty">검색어를 넣거나 프리셋을 누르면 실제 MCP 응답이 여기에 그려집니다.</p>}
+            {search.state === 'loading' && (
+              <>
+                <div className="s-head">
+                  <span className="idx">검색 중</span><b>&lsquo;{search.q}&rsquo;</b> ·
+                  <b>{scopeCounts[search.scope]}</b>개 기관에 동시 질의 · <b>{sElapsed.toFixed(1)}초</b>
+                </div>
+                <p className="s-note">전 채널 병렬 수집 — 보통 10~20초 걸립니다. 응답하지 않은 채널은 실패로 표시하고 숨기지 않습니다.</p>
+                <div className="recs">{[0, 1, 2].map((i) => <div className="skel" key={i} />)}</div>
+              </>
+            )}
+            {search.state === 'error' && (
+              <p className="err">통합검색이 응답하지 않았습니다 — {search.err}. 기관 점검·시간 초과일 수 있으니 잠시 후 다시 시도해 주세요.</p>
+            )}
+            {sd && sd.ok && (
+              <>
+                <div className="s-head">
+                  <span className="idx">질의</span><b>&lsquo;{sd.query}&rsquo;</b> · {sd.scopeLabel} 채널 <b>{sd.sourcesRequested}</b>곳 실호출 ·
+                  병합 <b>{sd.total}건</b>{sd.ledgerMerged ? ` (원장 재확인 ${sd.ledgerMerged}건 합침)` : ''} · {((sd.elapsedMs || 0) / 1000).toFixed(1)}초
+                  {sd.cached ? ' · 캐시' : ''}{sd.stale ? ' · 직전 응답(점검 실패)' : ''}
+                  <button className="btn small" type="button" onClick={() => runSearch(sd.query, sd.scope)} disabled={search.state === 'loading'}>다시 검색</button>
+                </div>
+                <div className="s-chan">
+                  {sd.channels.map((c) => (
+                    <span className={`s-chip ${c.status}`} key={c.key} title={`${c.name} — ${c.status === 'red' ? '응답 없음(시간 초과·차단·기관 점검)' : `${c.count}건`}`}>
+                      {c.key} <b>{c.status === 'red' ? '—' : `${c.count}건`}</b>
+                    </span>
+                  ))}
+                </div>
+                <div className="tally" style={{ marginTop: 4 }}>
+                  <span><i className="dot green" />응답 있음 <b>{sd.tally.green}</b></span>
+                  <span><i className="dot amber" />0건(확정) <b>{sd.tally.amber}</b></span>
+                  <span><i className="dot red" />응답 없음·지연 <b>{sd.tally.red}</b></span>
+                </div>
+                {sd.failed.length > 0 && (
+                  <div className="s-fail">
+                    <span>
+                      🔴 <b>{sd.failed.length}곳</b>이 이번에 응답하지 않았습니다({sd.failed.join(', ')}) — 시간 초과·차단·기관 점검이며
+                      <b> &lsquo;그 기관에 기록이 없다&rsquo;는 뜻이 아닙니다</b>.
+                    </span>
+                    <button className="btn small" type="button" onClick={retryFailed} disabled={retry === 'loading'}>
+                      {retry === 'loading' ? '재검색 중…' : retry === 'done' ? '✓ 반영됨' : '실패 채널만 다시'}
+                    </button>
+                  </div>
+                )}
+                {sd.zero.length > 0 && (
+                  <p className="s-zero">
+                    🟡 <b>{sd.zero.length}곳</b>은 응답했지만 이 검색어로 0건입니다 — 기관 색인·표기 차이일 수 있으니 다른 표기로도 시도해 보세요.
+                  </p>
+                )}
+                <div className="recs" style={{ marginTop: 14 }}>
+                  {sd.records.map((r, i) => (
+                    <article className="rec" key={r.node || `${r.sources[0]}-${i}`}>
+                      <div className="rec-tags">
+                        {r.sources.map((s) => <span className="tag" key={s} title={nameOf[s] || s}>{s}</span>)}
+                        {r.sources.length > 1 && <span className="tag cross">교차확인</span>}
+                        {r.cite && r.cite.host ? <span className="tag">{r.cite.host}</span> : null}
+                      </div>
+                      <h4>{r.url ? <a href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a> : r.title}</h4>
+                      <div className="rec-meta">
+                        {r.date ? `${r.date} · ` : ''}{r.inst || nameOf[r.sources[0]] || r.sources[0]}
+                        {r.partOf ? ` › ${r.partOf}` : ''}{r.id ? ` · ${r.id}` : ''}
+                      </div>
+                      <div className="cite-bar">
+                        <span className="cite-lab">인용 각주 복사</span>
+                        {CITE_KINDS.map((k) => (
+                          <button
+                            key={k.id}
+                            type="button"
+                            className={`cb ${copiedKey === `${r.node || i}:${k.id}` ? 'on' : ''}`}
+                            onClick={() => copyOne(r.node || String(i), k.id, r.cite[k.id])}
+                            aria-label={`${k.label} 복사 — ${r.title}`}
+                            title={`${k.label}로 클립보드에 복사`}
+                          >
+                            {copiedKey === `${r.node || i}:${k.id}` ? '✓ 복사됨' : k.short}
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          className="cb ghost"
+                          onClick={() => setOpenCite(openCite === (r.node || String(i)) ? '' : (r.node || String(i)))}
+                          aria-expanded={openCite === (r.node || String(i))}
+                        >
+                          {openCite === (r.node || String(i)) ? '접기' : '3종 미리보기'}
+                        </button>
+                      </div>
+                      {openCite === (r.node || String(i)) && (
+                        <div className="cite-prev">
+                          {CITE_KINDS.map((k) => (
+                            <div className="cp" key={k.id}>
+                              <span>
+                                {k.label}
+                                <button type="button" onClick={() => copyOne(r.node || String(i), k.id, r.cite[k.id])}>
+                                  {copiedKey === `${r.node || i}:${k.id}` ? '✓ 복사됨' : '복사'}
+                                </button>
+                              </span>
+                              <code>{r.cite[k.id]}</code>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                </div>
+                {sd.records.length === 0 && (
+                  <p className="empty">이번 응답에는 기록이 없습니다 — 기관 점검·표기 문제일 수 있으니 다른 검색어·범위로 교차하세요(0건은 부재가 아닙니다).</p>
+                )}
+                {sd.records.length > 0 && (
+                  <div className="cite-all">
+                    <button className="btn small" type="button" onClick={() => copyAllKci(sd)} title="번호를 붙인 KCI 각주 목록을 복사 — 논문 각주에 그대로 붙여넣기">
+                      {copiedKey === 'ALL:kci' ? '✓ 각주 목록 복사됨' : '각주 목록 복사 (KCI 번호순)'}
+                    </button>
+                    <button className="btn small" type="button" onClick={() => downloadBib(sd)} title="지금 결과 전체를 하나의 .bib 파일로">
+                      BibTeX .bib 내려받기 ({sd.records.length})
+                    </button>
+                    {sFlash && <span className="f-toast">{sFlash}</span>}
+                  </div>
+                )}
+                <p className="s-note" style={{ marginTop: 10 }}>
+                  인용 각주는 <b>기관이 준 값만</b>으로 만듭니다 — 저자·연도를 지어내지 않고, 없는 값은 &lsquo;연도 미상&rsquo;으로 남깁니다.
+                  여러 소장처에 있는 기록은 <b>카드의 첫 기관</b>을 기준으로 인용하고 나머지는 &lsquo;교차 확인&rsquo;으로 적습니다 — 원 소장처·사본 관계는 태그와 원문 링크로 확인하세요.
+                  인용 전 원문에서 서지사항을 대조하세요. 생성: {KST(sd.measuredAt)} KST
+                </p>
+              </>
+            )}
+          </div>
         </section>
 
         <section className="block" id="channels">

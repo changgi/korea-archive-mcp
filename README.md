@@ -200,6 +200,7 @@ Class: A — 이용 제한 없음(Unrestricted) 실확인, 출처 표기 권장
 - **직접 확인한 링크만** — 모든 주소와 수치는 각 기관 시스템을 실제로 조회한 결과입니다.
 - **원문이 바뀌면 알아챕니다** — 공훈록·판결문·장서각 해제 같은 주요 기록 8건의 확인값을 [공개 확인 장부](https://korea-archive-mcp.vercel.app/fixity-ledger.json)에 올려 두고, 매주 자동으로 다시 계산해 대조합니다.
 - **매주 스스로 점검합니다** — 43개 채널이 정상 작동하는지 자동으로 확인하고, 실시간 상태와 대표 질의 3종은 [라이브 현황판](https://korea-archive-mcp.vercel.app/channels)에서 직접 누르면 보입니다(0건과 조회 불가를 구분). 현황판은 상태·권역 필터와 기관명 검색, 채널별 응답시간 막대, 상태표 **JSON/CSV 내려받기**를 갖고 있습니다.
+- **43채널 통합검색 + 인용 각주 자동 생성기** — 검색어 하나를 43개 채널에 동시에 보내고(국내 20·국외·국제기구 21·자체 2), 결과 카드마다 **① KCI 학술 각주 · ② 공문서 출처 표기 · ③ BibTeX**를 만들어 한 번에 복사합니다(`/api/channels/search`, 인용은 `lib/cite.js`). 응답하지 못한 채널은 빨간 칩으로 남기고 **실패 채널만 다시** 묻습니다.
 - **협약기관 출처를 표기합니다** — 6·25전쟁 아카이브센터 기록에는 출처를 반드시 함께 적습니다.
 
 ---
@@ -287,7 +288,7 @@ Class: A — 이용 제한 없음(Unrestricted) 실확인, 출처 표기 권장
 
 - 원격 서버 본체: `app/api/[transport]/route.js`
 - 같은 기능의 파이썬 버전은 [korea-archive-marketplace](https://github.com/changgi/korea-archive-marketplace)에 있습니다. 두 저장소는 코드를 올릴 때마다 기능이 같은지 자동으로 검사합니다(`scripts/ci-parity.mjs`).
-- 같은 배포에서 웹 페이지도 제공합니다: `/channels`(43개 채널 라이브 현황·상태/권역 필터·기관명 검색·응답시간 막대·상태표 JSON/CSV 내려받기·대표 질의 체험) · `/help.html` · `/help-en.html` · `/ingitda.html`(브라우저 즉석 검색) · `/examples/`(실제 결과물 예시)
+- 같은 배포에서 웹 페이지도 제공합니다: `/channels`(43개 채널 라이브 현황·상태/권역 필터·기관명 검색·응답시간 막대·상태표 JSON/CSV 내려받기·대표 질의 체험·**43채널 통합검색과 3종 인용 각주 복사**) · `/help.html` · `/help-en.html` · `/ingitda.html`(브라우저 즉석 검색) · `/examples/`(실제 결과물 예시)
 - 채널 목록의 원본은 `lib/channels.js` 하나입니다 — MCP 리소스 `ka://channels`·`/api/channels`·`/channels` 화면이 같은 계산을 씁니다.
 </details>
 

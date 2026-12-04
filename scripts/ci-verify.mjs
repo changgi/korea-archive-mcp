@@ -85,4 +85,18 @@ SRC.includes('const CROSS_GUIDE = ') ? ok('연합 검색 가이드 본문 존재
 // 7) initialize instructions 가 프롬프트·리소스를 안내하는지(발견성)
 /instructions:[\s\S]{0,2000}ka:\/\/channels/.test(SRC) ? ok('instructions 에 리소스 안내 포함') : bad('instructions 에 ka://channels 안내 없음 — 클라이언트가 리소스를 못 찾는다');
 
+// 8) 인용 각주 3종(lib/cite.js) — 통합검색 카드가 복사하는 문자열. 값이 없을 때 지어내지 않는지까지 본다.
+{
+  const citeSrc = fs.readFileSync(new URL('../lib/cite.js', import.meta.url), 'utf8');
+  const cite = await import('data:text/javascript;base64,' + Buffer.from(citeSrc).toString('base64'));
+  const rec = { sources: ['gonghun'], inst: '국가보훈부 공훈전자사료관', title: '안중근(安重根)', date: '1962', id: '3150', partOf: '운열투쟁', url: 'https://e-gonghun.mpva.go.kr/x?a=1&b=2' };
+  const c = cite.buildCitations(rec, { accessedAt: '2026-12-04T22:33:22Z' });
+  c.kci.startsWith('국가보훈부 공훈전자사료관, 〈안중근(安重根)〉') ? ok('인용 각주 — KCI 형식') : bad(`인용 각주 KCI 형식 이상: ${c.kci}`);
+  c.doc.startsWith('출처: ') && c.doc.includes('식별번호 3150') ? ok('인용 각주 — 공문서 출처 표기') : bad(`인용 각주 공문서 형식 이상: ${c.doc}`);
+  /^@misc\{gonghun3150,/.test(c.bibtex) && c.bibtex.includes('year         = {1962}') ? ok('인용 각주 — BibTeX 키·연도') : bad(`BibTeX 이상: ${c.bibtex.slice(0, 80)}`);
+  c.kci.includes('2026. 12. 5.') ? ok('인용 일자 — KST 변환') : bad('KST 검색일 변환 이상');
+  const bare = cite.buildCitations({ sources: ['seoul'], inst: '서울기록원', title: '자료', date: '', id: '', url: '' }, { accessedAt: '2026-12-04T22:33:22Z' });
+  bare.kci.includes('연도 미상') && !bare.bibtex.includes('year') ? ok('인용 각주 — 없는 값은 비운다(연도 미상)') : bad('없는 연도를 지어냄');
+}
+
 process.exit(fail ? 1 : 0);
