@@ -11,7 +11,9 @@
 | `korea-archive-marketplace/plugins/korea-archive/servers/server.py` | Python 플러그인 서버 — **원본과 같은 동작(패리티)** | |
 | `korea-archive-marketplace/mcp/server.py` | 위 파일의 본문 사본(머리말만 다름) | `python3 scripts/splice_mcp.py`로만 갱신 |
 | `docs/` | GitHub Pages(소개·30곳 탐방·100선·IIIF 갤러리) | Pages 원본 폴더 = `/docs` |
-| `public/` | Vercel 정적 파일(도움말·원장·NZ 정적 인덱스) | |
+| `public/` | Vercel 정적 파일(도움말·원장·NZ 정적 인덱스·`channels-status-snapshot.json`) | |
+| `lib/channels.js` | **채널 레지스트리 단일 원본** — 43채널(국내 20·국외 21·자체 2)의 기관명·국가·키·대표 질의·묶음 주의. route.js의 `ka://channels`·`ARCHIVE_META`·health가 여기서 import | 채널 추가 = 이 파일 + `COLLECT` |
+| `app/channels/` · `app/api/channels/*` | **/channels 라이브 현황판** — 상태(`/api/channels/status`=MCP `source_profile('health')` 실호출, 2분 캐시) · 인벤토리(`/api/channels`) · 대표 질의 3종(`/api/channels/demo`=`cross_search(format='csv')` 실호출, 10분 캐시) | 스냅샷 갱신: `curl '…/api/channels/status?fresh=1' > public/channels-status-snapshot.json` |
 | `tests/golden.json` | 골든 회귀 케이스 — 도구 출력의 **모양** | `python3 scripts/golden.py` |
 | `lib/nara_iiif.js` · `app/iiif/nara/[...p]/route.js` | **NARA→IIIF 브리지** — `/iiif/nara/{NAID}/manifest.json`·`/collection.json`·`/record.jsonld`(RiC-O) | NARA_API_KEY 사용, 6시간 캐시, CORS * |
 | `lib/ka_iiif.js` · `app/iiif/[src]/[...p]/route.js` | **IIIF 브리지 2** — `/iiif/{heritage\|much\|awm\|commons}/{id}/manifest.json` | 서울 리전(icn1) · 정직한 UA · 6시간 캐시 |
