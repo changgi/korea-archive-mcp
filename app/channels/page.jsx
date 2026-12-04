@@ -410,8 +410,10 @@ export default function ChannelsPage() {
           };
         });
         setRetry('done');
-        setSFlash(`실패 채널 재검색 완료 — ${d.total}건 회신`);
-        setTimeout(() => { setRetry('idle'); setSFlash(''); }, 2600);
+        if (opts.sources) { // 재검색 때만 — 일반 검색에 '재검색 완료' 문구가 뜨면 안 된다
+          setSFlash(`실패 채널 재검색 완료 — ${d.total}건 회신`);
+          setTimeout(() => { setRetry('idle'); setSFlash(''); }, 2600);
+        }
       } else {
         setSearch((s) => ({ ...s, state: s.data ? 'done' : 'error', err: (d && d.error) || '검색 응답을 읽지 못했습니다' }));
         setRetry('error');
