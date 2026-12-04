@@ -4975,7 +4975,7 @@ body{font-family:'Noto Serif KR',serif;max-width:860px;margin:0 auto;padding:2re
 <div class=panel><img src="{{도판URL}}"><p class=cap>{{[연대] [발급자→수취인] [문서유형]}}</p><p class=story>{{이야기}}</p><span class=draft>{{검토 미완 시: 초안}}</span></div>
 <p class=src>자료: 한국학중앙연구원 한국고문서자료관 (archive.aks.ac.kr) · 이미지 재이용은 기관 이용조건 준수</p></body></html>`;
 
-const HELP_GUIDE = `사용 안내 — 매직 키워드 “창기창기 도와줘” (처음 사용자용. 이 내용을 친절한 안내로 정리해 사용자에게 전달하라. 시각 안내 페이지: https://korea-archive-mcp.vercel.app/help.html — 링크를 함께 제공)
+const HELP_GUIDE = `사용 안내 — 매직 키워드 “창기창기 도와줘” (처음 사용자용. 이 내용을 친절한 안내로 정리해 사용자에게 전달하라. 시각 안내 페이지: https://korea-archive-mcp.vercel.app/help.html — 링크를 함께 제공. 채널 실시간 상태·대표 질의 체험: https://korea-archive-mcp.vercel.app/channels)
 
 ■ 무엇을 하는 서비스인가
 8개국 43개 채널 + EU·국제기구 3곳(🇺🇸 NARA · 🇺🇸 스미스소니언 · 🇺🇸 디지털공공도서관(DPLA) · 🇺🇸 메트로폴리탄·시카고·클리블랜드 미술관 · 🇺🇸 미 국무부 외교문서(FRUS) · 🇺🇸 미 의회도서관(LoC 사진) · 🇬🇧 TNA · 🇬🇧 웰컴 컬렉션 · Internet Archive · 🇫🇷 갈리카 · 🇪🇺 유러피아나 · 🇯🇵 아시아역사자료센터 JACAR · 🇯🇵 일본 국립공문서관 · 🇦🇺 호주 전쟁기념관 · 🇳🇱 네덜란드 국립문서보관소·왕립도서관 Delpher(신문) · 🇳🇿 DigitalNZ·뉴질랜드 기록원 · 🌐 위키미디어 공용 · 🇺🇳 UN 디지털도서관 · 🇯🇵 NDL 서치 · 🇰🇷 국가기록원·국립중앙도서관(+신문아카이브 1883~1960)·한국사DB·국편 전자사료관·독립기념관·공훈전자사료관·독립운동판결문(국가기록원)·KTV e영상역사관·역사박물관·규장각·장서각·한국고문서자료관·국가유산포털·서울기록원·정보공개포털·국립문화유산연구원·국외소재문화유산재단·한국고전종합DB·KOREAN WAR ARCHIVES 협약기관)에서 한국 관련 기록·사진·영상(1860~현대)을 발굴하고, 검증하고, 전파물까지 만들어 준다. 한국어 한 문장이면 충분 — 표기 변형(Corea·Chosen·Corée·한자·朝鮮)과 색인 언어 변환은 자동. 카카오 PlayMCP 마켓 등록본으로도 연결 가능('KOREA ARCHIVE 통합검색' 검색 — 같은 서버).
