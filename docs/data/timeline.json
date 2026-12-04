@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-04T04:57:40Z",
+"updated": "2026-12-04T22:32:45Z",
 "note": "구간 = 연대(4자리 연도·8자리 날짜·연호 연도 明治·大正·昭和·光武·隆熙·檀紀 환산) → 세기 → 왕조·시대명. 근거 순서 date → 제목 → 메타(생산·시대·출판). 세기·시대 구간은 시간축 근사 정렬",
 "timeline": [
 {
@@ -1005,16 +1005,16 @@
 },
 {
 "decade": "1860년대",
-"records": 6,
+"records": 7,
 "by_source": {
 "aks": 1,
 "tna": 1,
 "gallica": 1,
-"heritage": 2,
+"heritage": 3,
 "jsg": 1
 },
 "by_kind": {
-"document": 6
+"document": 7
 },
 "samples": [
 {
@@ -1043,7 +1043,7 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/heritage/11-0002240000000-11/manifest.json"
 }
 ],
-"derived": 4
+"derived": 5
 },
 {
 "decade": "1870년대",
@@ -1648,18 +1648,18 @@
 },
 {
 "decade": "1970년대",
-"records": 22,
+"records": 23,
 "by_source": {
 "nzarch": 1,
 "earchive": 3,
 "ia": 7,
 "ktv": 1,
 "nara": 8,
-"seoul": 2
+"seoul": 3
 },
 "by_kind": {
 "document": 16,
-"graphic": 6
+"graphic": 7
 },
 "samples": [
 {
@@ -1692,7 +1692,7 @@
 },
 {
 "decade": "1980년대",
-"records": 35,
+"records": 36,
 "by_source": {
 "ktv": 8,
 "nara": 10,
@@ -1705,13 +1705,14 @@
 "ndl": 1,
 "earchive": 1,
 "delpher": 1,
-"smithsonian": 2
+"smithsonian": 2,
+"seoul": 1
 },
 "by_kind": {
 "document": 27,
 "motion_picture": 1,
 "map": 1,
-"graphic": 6
+"graphic": 7
 },
 "samples": [
 {
@@ -1744,24 +1745,25 @@
 },
 {
 "decade": "1990년대",
-"records": 68,
+"records": 72,
 "by_source": {
 "archives": 6,
 "commons": 3,
 "ndl": 1,
 "nlk": 6,
-"ktv": 23,
+"ktv": 26,
 "nara": 20,
 "ia": 4,
 "awm": 1,
 "gallica": 1,
 "earchive": 1,
 "delpher": 1,
-"dpla": 1
+"dpla": 1,
+"seoul": 1
 },
 "by_kind": {
-"document": 38,
-"graphic": 25,
+"document": 39,
+"graphic": 28,
 "motion_picture": 5
 },
 "samples": [
@@ -1791,7 +1793,7 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/TVDBTsJAEP2VzR48QbvbIg1NiBc_wIM3YwiBKo1Aa7tYE2MChBhuciHBSLUeiJBg0lQJxHjiUzzubv_BASNxDjsz783Om5kb7GPzBJe9Ss2-snx8msEMmzgNJ6I7lUkk-yMkkkhMPvh7lI5WMhyhdDhN7-dIduc8meEMrsIHWihQCG0INaIRSnKE6kYhmzcAbQFaY8z1TVUNgkD5U1POHeXCU5vWNYMn8K0Nofo1Jzi0WNmuHzluy1WqzoFXKVWcqlWkOiW6YexB7p3ZdavUdIr_5baEzazGhiA72w7hwhB88cbjNl_F4iWUjwP03f5E8mHFF4P1Mr1byPBrvYQaEc9gOfna2xakwzFgMurJ5w7SoFMTOu0OlsENSMFdghPxmCdzJPo9GXUQKMinCVBl9nuWfJbSrKYfE90k1Mzt49sf/manifest.json"
 }
 ],
-"derived": 23
+"derived": 24
 },
 {
 "decade": "2000년대",
@@ -1850,14 +1852,14 @@
 },
 {
 "decade": "2010년대",
-"records": 51,
+"records": 52,
 "by_source": {
 "ia": 10,
 "un": 5,
 "gonghun": 1,
 "archives": 2,
 "nlk": 2,
-"commons": 13,
+"commons": 14,
 "ktv": 2,
 "okchf": 1,
 "dnz": 2,
@@ -1870,7 +1872,7 @@
 },
 "by_kind": {
 "document": 31,
-"graphic": 20
+"graphic": 21
 },
 "samples": [
 {
@@ -1903,10 +1905,10 @@
 },
 {
 "decade": "2020년대",
-"records": 39,
+"records": 41,
 "by_source": {
 "ia": 8,
-"commons": 7,
+"commons": 9,
 "dnz": 2,
 "un": 3,
 "okchf": 3,
@@ -1919,7 +1921,7 @@
 },
 "by_kind": {
 "document": 25,
-"graphic": 14
+"graphic": 16
 },
 "samples": [
 {
@@ -1948,7 +1950,7 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/commons/File%3AYeouido%2C%20Seoul.jpg/manifest.json"
 }
 ],
-"derived": 15
+"derived": 17
 },
 {
 "decade": "연대 미상",
