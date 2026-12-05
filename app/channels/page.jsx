@@ -1392,7 +1392,7 @@ export default function ChannelsPage() {
                   <div className="dist-h">
                     <span className="dist-t">📊 결과 분포</span>
                     <span className="dist-n">
-                      이번 응답 기록 <b>{dist.total}</b>건 · 소장기관 <b>{dist.inst.kinds}</b>곳 · 자료유형 <b>{dist.type.buckets.length}</b>종
+                      이번 응답 카드 <b>{dist.total}</b>건 · 소장기관 <b>{dist.inst.kinds}</b>곳 · 자료유형 <b>{dist.type.buckets.length}</b>종
                     </span>
                   </div>
                   {dist.total === 0 ? (
@@ -1449,7 +1449,7 @@ export default function ChannelsPage() {
                       </div>
                       <p className="dist-note">
                         소장기관은 기관이 준 소장처(없으면 첫 채널)입니다. 자료유형은 ① 원문 파일 형식(media) ② 채널 대표 매체 순으로 판정하고,
-                        근거가 없으면 <b>미상</b>으로 남깁니다 — 문서로 지어내지 않습니다. 막대는 이번 응답 기록 <b>{dist.total}</b>건 기준 100% 누적입니다.
+                        근거가 없으면 <b>미상</b>으로 남깁니다 — 문서로 지어내지 않습니다. 막대는 이번에 표시된 카드 <b>{dist.total}</b>건 기준 100% 누적입니다.
                       </p>
                     </>
                   )}

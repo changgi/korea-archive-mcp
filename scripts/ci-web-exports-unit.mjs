@@ -373,7 +373,7 @@ t('분포: 빈 결과·0으로 나누지 않는다', () => {
 
 t('분포: 한 줄 요약 — 상위 기관과 유형을 숨기지 않는다', () => {
   const s = distributionLabel(distribution(DRECS));
-  assert.ok(s.includes('기록 8건'));
+  assert.ok(s.includes('카드 8건'));
   assert.ok(s.includes('소장기관 7곳'));
   assert.ok(s.includes('독립기념관 2건(25%)'));
   assert.ok(s.includes('미상 1건'));
