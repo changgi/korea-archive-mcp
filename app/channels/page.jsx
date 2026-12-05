@@ -5,7 +5,9 @@
 // · 질의: /api/channels/demo → MCP cross_search(format='csv') 실호출
 // 화면에 채널·건수를 굳히지 않는다 — 서버가 주는 값만 그린다.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { compareMatrix, buildResearchReport, reportFileName } from '../../lib/report_doc.js';
+import { compareMatrix, buildResearchReport, buildSearchDoc, reportFileName, searchDocFileName } from '../../lib/report_doc.js';
+import { citationsToBib, citationsToRis } from '../../lib/cite.js';
+import { timelineGroups } from '../../lib/timeline.js';
 
 const SNAP = '/channels-status-snapshot.json'; // 저장소에 커밋된 직전 실측(첫 화면용)
 const LS = 'ka-channels-status-v1'; // 이 브라우저가 마지막으로 본 실측 — 다음 방문에 즉시 표시
@@ -330,6 +332,43 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
 .cmp-note{margin:10px 0 0;font-size:11.8px;color:var(--sub);line-height:1.7;word-break:keep-all}
 .cmp-legend{display:flex;gap:6px 14px;flex-wrap:wrap;margin:8px 0 0;font-size:11.5px;color:var(--sub)}
 .cmp-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+/* 검색 결과 상단 — 일괄 내보내기 3종 + 목록/연표 전환 */
+.res-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 4px;padding:9px 12px;background:#f8f3e7;border:1px solid var(--line);border-radius:10px;min-width:0}
+.exp-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.exp-lab{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--sub);white-space:nowrap}
+.exp-bar .btn{padding:7px 11px;font-size:12px;background:#fff;border:1px solid var(--line2);color:var(--ink);font-weight:700}
+.exp-bar .btn:hover{border-color:var(--crimson);color:var(--crimson)}
+.exp-bar .btn[disabled]{opacity:.45;cursor:not-allowed}
+.exp-n{font-size:11.5px;color:var(--sub);white-space:nowrap}
+.view-tabs{display:inline-flex;margin-left:auto;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#fff;flex:0 0 auto}
+.view-tabs button{font:inherit;font-size:12.5px;font-weight:700;padding:7px 13px;border:0;background:transparent;color:var(--ink2);cursor:pointer;white-space:nowrap;font-family:inherit}
+.view-tabs button + button{border-left:1px solid var(--line2)}
+.view-tabs button:hover{background:#f4ecdc;color:var(--crimson)}
+.view-tabs button[aria-pressed="true"]{background:var(--crimson);color:#fff}
+.view-tabs button[aria-pressed="true"]:hover{background:var(--crimson-d);color:#fff}
+/* 연표(타임라인) 보기 */
+.tl-wrap{margin-top:14px;min-width:0}
+.tl-sum{margin:0 0 14px;font-size:12.5px;color:var(--sub);line-height:1.75;word-break:keep-all}
+.tl-sum b{color:var(--ink);font-size:13.5px;margin-right:5px}
+.tl-note{display:block;margin-top:2px;font-size:11.5px;color:#8b8172}
+.tl-era{margin:0 0 18px;min-width:0}
+.tl-era-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid var(--line2)}
+.tl-era-lab{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--crimson);letter-spacing:.01em}
+.tl-era-n{font-size:11.5px;font-weight:800;color:var(--sub);background:#f1e9d9;border-radius:99px;padding:2px 8px}
+.tl-era-range{margin-left:auto;font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.tl-era.unknown .tl-era-lab{color:var(--amber)}
+.tl-list{list-style:none;margin:0 0 0 7px;padding:4px 0 0;border-left:2px solid var(--line);min-width:0}
+.tl-item{position:relative;display:flex;gap:10px;padding:9px 0 9px 14px;min-width:0}
+.tl-item + .tl-item{border-top:1px dashed #ece3d2}
+.tl-item::before{content:'';position:absolute;left:-6px;top:17px;width:8px;height:8px;border-radius:50%;background:var(--card);border:2px solid var(--gold)}
+.tl-era.unknown .tl-item::before{border-color:var(--line2)}
+.tl-year{flex:0 0 46px;font-family:var(--serif);font-size:12.5px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;padding-top:1px}
+.tl-body{flex:1 1 auto;min-width:0}
+.tl-body h4{margin:0;font-size:13.4px;font-weight:700;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.tl-body h4 a{text-decoration:none}
+.tl-body h4 a:hover{color:var(--crimson);text-decoration:underline}
+.tl-meta{margin:3px 0 0;font-size:11.5px;color:var(--sub);line-height:1.55;overflow-wrap:anywhere}
+.tl-src{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
 @media (max-width:820px){
   .cmp-kws{grid-template-columns:1fr;flex:1 1 100%}
   .cmp-go{width:100%;justify-content:center}
@@ -341,6 +380,17 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
   .f-actions .btn{flex:1 1 0;justify-content:center}
   .slow-row .nm{flex-basis:34%}
   .slow-row .ms{flex-basis:56px}
+  .res-tools{padding:9px 10px}
+  .exp-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+  .exp-lab{grid-column:1 / -1}
+  .exp-bar .btn{flex:none;justify-content:center;padding:9px 6px;font-size:12px;white-space:nowrap}
+  .exp-bar .btn:nth-of-type(3){grid-column:1 / -1}
+  .exp-bar .f-toast,.exp-n{grid-column:1 / -1}
+  .view-tabs{width:100%;margin-left:0}
+  .view-tabs button{flex:1 1 0;padding:8px 10px}
+  .tl-item{gap:8px;padding-left:12px}
+  .tl-year{flex-basis:38px;font-size:12px}
+  .tl-era-range{margin-left:0;width:100%}
 }
 
 @media (max-width:820px){
@@ -399,6 +449,7 @@ export default function ChannelsPage() {
   const [cmp, setCmp] = useState({ state: 'idle', keywords: [], results: [], done: 0, err: '' });
   const [cmpSort, setCmpSort] = useState('sum');
   const [cmpFlash, setCmpFlash] = useState('');
+  const [view, setView] = useState('list'); // 검색 결과 보기 — list | timeline
   const cmpRunRef = useRef(0);
   const bootRef = useRef(false);
 
@@ -688,19 +739,16 @@ export default function ChannelsPage() {
     else { setSFlash('클립보드가 막혔습니다 — 카드별 미리보기에서 복사해 주세요.'); setTimeout(() => setSFlash(''), 4000); }
   };
 
-  // .bib — 카드가 보여준 BibTeX 문자열 그대로. 키가 겹치면 a·b·c… 로 분리
+  // 내보내기용 레코드 — 인용 3종은 서버가 붙인 값 그대로, 교차 소장처 이름만 화면 인벤토리에서 채운다
+  const exportRecords = (d) => (d.records || []).map((r) => ({
+    ...r,
+    otherInst: Object.fromEntries((r.sources || []).slice(1).map((s) => [s, nameOf[s] || ''])),
+  }));
+
+  // .bib — lib/cite.js의 citationsToBib. 키가 겹치면 a·b·c… 로 분리한다
   const downloadBib = (d) => {
     if (!d || !d.records.length) return;
-    const seen = new Map();
-    const entries = d.records.map((r) => {
-      const k = r.cite.key;
-      const n = seen.get(k) || 0;
-      seen.set(k, n + 1);
-      if (!n) return r.cite.bibtex;
-      let i = n, suf = '';
-      while (i > 0) { suf = String.fromCharCode(97 + ((i - 1) % 26)) + suf; i = Math.floor((i - 1) / 26); }
-      return r.cite.bibtex.replace(`@misc{${k},`, `@misc{${k}${suf},`);
-    });
+    const entries = citationsToBib(exportRecords(d), { accessedAt: d.measuredAt });
     const safe = d.query.replace(/[^0-9A-Za-z가-힣_-]+/g, '_').slice(0, 24) || 'query';
     download(
       `korea-archive_${safe}.bib`,
@@ -708,10 +756,35 @@ export default function ChannelsPage() {
       `% KOREA ARCHIVE 통합검색 '${d.query}' — ${d.records.length}건 · ${KST_FULL(d.measuredAt)} KST\n`
       + `% 재현: cross_search(query='${d.query}', sources=${d.sourcesRequested}채널(${d.scopeLabel}), max_per_source=2, format='csv') → ${typeof window !== 'undefined' ? window.location.origin : ''}/api/channels/search\n`
       + `% 한글 필드는 XeLaTeX/LuaLaTeX + kotex(또는 BibLaTeX)에서 읽습니다.\n\n`
-      + `${entries.join('\n\n')}\n`,
+      + entries,
     );
     setSFlash(`BibTeX 저장됨 · ${d.records.length}건`);
     setTimeout(() => setSFlash(''), 2600);
+  };
+
+  // .ris — EndNote·Zotero·RefWorks가 읽는 표준 태그 형식(lib/cite.js)
+  const downloadRis = (d) => {
+    if (!d || !d.records.length) return;
+    const text = citationsToRis(exportRecords(d), { accessedAt: d.measuredAt, query: d.query });
+    const safe = d.query.replace(/[^0-9A-Za-z가-힣_-]+/g, '_').slice(0, 24) || 'query';
+    download(`korea-archive_${safe}.ris`, 'application/x-research-info-systems;charset=utf-8', text);
+    setSFlash(`RIS 저장됨 · ${d.records.length}건`);
+    setTimeout(() => setSFlash(''), 2600);
+  };
+
+  // .doc — 검색어·검색 일시·채널별 건수·항목 표·KCI 각주를 담은 조사 결과 공문서
+  const downloadSearchDoc = (d) => {
+    if (!d) return;
+    const iso = new Date().toISOString();
+    const html = buildSearchDoc({
+      query: d.query, scopeLabel: d.scopeLabel, measuredAt: d.measuredAt, generatedAt: iso,
+      origin: typeof window !== 'undefined' ? window.location.origin : '',
+      channels: d.channels, tally: d.tally, records: d.records,
+      total: d.total, sourcesRequested: d.sourcesRequested,
+    });
+    download(searchDocFileName(d.query, iso), 'application/msword;charset=utf-8', `\uFEFF${html}`);
+    setSFlash(`공문서(.doc) 저장됨 · ${d.records.length}건 수록`);
+    setTimeout(() => setSFlash(''), 2800);
   };
 
   // 상태표 내보내기 — 화면이 보여주는 '현재 필터의 행'만, 값은 실측 그대로
@@ -756,6 +829,8 @@ export default function ChannelsPage() {
   const demoData = demo.data;
   const activeTheme = demo.theme;
   const sd = search.data;
+  // 연표 — 화면과 .doc 공문서가 같은 계산(lib/timeline.js)을 쓴다
+  const tl = useMemo(() => timelineGroups((sd && sd.records) || []), [sd]);
   // 범위별 채널 수 — 인벤토리에서 계산한다(화면에 숫자를 굳히지 않는다)
   const scopeCounts = useMemo(() => {
     const all = inv ? inv.groups.flatMap((g) => g.channels) : [];
@@ -884,6 +959,7 @@ export default function ChannelsPage() {
             검색어 하나를 <b>전 채널에 동시에</b> 보냅니다(<code>cross_search</code> 실호출). 돌아온 카드마다
             <b>① KCI 학술 각주 · ② 공문서 출처 표기 · ③ BibTeX</b>를 만들어 <b>「인용 각주 복사」</b> 한 번으로 클립보드에 담습니다.
             응답하지 못한 채널은 숨기지 않고 <b>빨간 칩</b>으로 남겨 &lsquo;0건&rsquo;과 &lsquo;못 물어봄&rsquo;을 구분합니다.
+            결과는 <b>목록 보기</b>와 <b>연표 보기</b>(연대별)로 나눠 보고, <b>BibTeX(.bib) · RIS(.ris) · 조사 결과 공문서(.doc)</b>로 한 번에 내려받습니다.
           </p>
 
           <div className="search-box">
@@ -957,6 +1033,21 @@ export default function ChannelsPage() {
                   {sd.cached ? ' · 캐시' : ''}{sd.stale ? ' · 직전 응답(점검 실패)' : ''}
                   <button className="btn small" type="button" onClick={() => runSearch(sd.query, sd.scope)} disabled={search.state === 'loading'}>다시 검색</button>
                 </div>
+                {/* 일괄 내보내기 3종 + 목록/연표 전환 — 결과 상단에 고정한다 */}
+                <div className="res-tools">
+                  <div className="exp-bar" role="group" aria-label="검색 결과 일괄 내보내기">
+                    <span className="exp-lab">일괄 내보내기</span>
+                    <button className="btn" type="button" onClick={() => downloadBib(sd)} disabled={!sd.records.length} title="모든 카드의 BibTeX를 한 파일로 (lib/cite.js)">📚 BibTeX (.bib)</button>
+                    <button className="btn" type="button" onClick={() => downloadRis(sd)} disabled={!sd.records.length} title="EndNote·Zotero·RefWorks가 읽는 RIS 표준 형식">📖 RIS (.ris)</button>
+                    <button className="btn" type="button" onClick={() => downloadSearchDoc(sd)} title="검색어·검색 일시·채널별 건수·항목 표·KCI 각주를 담은 Word 호환 문서">📝 조사 결과 공문서 (.doc)</button>
+                    <span className="exp-n">결과 {sd.records.length}건</span>
+                    {sFlash && <span className="f-toast">{sFlash}</span>}
+                  </div>
+                  <div className="view-tabs" role="group" aria-label="검색 결과 보기 방식">
+                    <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>목록 보기</button>
+                    <button type="button" aria-pressed={view === 'timeline'} onClick={() => setView('timeline')}>연표 보기</button>
+                  </div>
+                </div>
                 <div className="s-chan">
                   {sd.channels.map((c) => (
                     <span className={`s-chip ${c.status}`} key={c.key} title={`${c.name} — ${c.status === 'red' ? '응답 없음(시간 초과·차단·기관 점검)' : `${c.count}건`}`}>
@@ -985,6 +1076,7 @@ export default function ChannelsPage() {
                     🟡 <b>{sd.zero.length}곳</b>은 응답했지만 이 검색어로 0건입니다 — 기관 색인·표기 차이일 수 있으니 다른 표기로도 시도해 보세요.
                   </p>
                 )}
+                {view === 'list' && (
                 <div className="recs" style={{ marginTop: 14 }}>
                   {sd.records.map((r, i) => (
                     <article className="rec" key={r.node || `${r.sources[0]}-${i}`}>
@@ -1039,6 +1131,51 @@ export default function ChannelsPage() {
                     </article>
                   ))}
                 </div>
+                )}
+                {view === 'timeline' && (
+                  tl.total > 0 ? (
+                    <div className="tl-wrap">
+                      <p className="tl-sum">
+                        <b>연표</b> 연도 확인 {tl.dated}건 · 연대 미상 {tl.undated}건
+                        {tl.earliest != null && <> · {tl.earliest}–{tl.latest}년</>}
+                        <span className="tl-note">연도는 기관이 준 날짜에서 먼저 찾고, 없을 때만 제목의 ‘1902년’·‘1902 ~ 1920’ 표기를 씁니다 — 확인할 수 없는 자료는 ‘연대 미상’으로 남깁니다.</span>
+                      </p>
+                      {tl.groups.map((g) => (
+                        <section className={`tl-era${g.from == null ? ' unknown' : ''}`} key={g.id} aria-label={`${g.label} ${g.items.length}건`}>
+                          <div className="tl-era-h">
+                            <span className="tl-era-lab">{g.label}</span>
+                            <span className="tl-era-n">{g.items.length}건</span>
+                            <span className="tl-era-range">{g.from == null ? '연도 확인 불가' : g.from === g.to ? `${g.from}년` : `${g.from}–${g.to}년`}</span>
+                          </div>
+                          <ol className="tl-list">
+                            {g.items.map((it) => {
+                              const r = it.rec;
+                              return (
+                                <li className="tl-item" key={it.key}>
+                                  <span className="tl-year">{it.year == null ? '—' : it.year}</span>
+                                  <div className="tl-body">
+                                    <h4>{r.url ? <a href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a> : r.title}</h4>
+                                    <div className="tl-meta">
+                                      {r.date ? `${r.date} · ` : ''}{r.inst || nameOf[r.sources[0]] || r.sources[0]}
+                                      {r.partOf ? ` › ${r.partOf}` : ''}{r.id ? ` · ${r.id}` : ''}
+                                      {it.yearFrom === 'title' ? ' · 연도는 제목에서' : ''}
+                                    </div>
+                                    <div className="tl-src">
+                                      {r.sources.map((s) => <span className="tag" key={s} title={nameOf[s] || s}>{s}</span>)}
+                                      {r.sources.length > 1 && <span className="tag cross">교차확인</span>}
+                                    </div>
+                                  </div>
+                                </li>
+                              );
+                            })}
+                          </ol>
+                        </section>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="empty">연표로 묶을 기록이 없습니다 — 목록 보기에서 채널 상태를 확인해 주세요.</p>
+                  )
+                )}
                 {sd.records.length === 0 && (
                   <p className="empty">이번 응답에는 기록이 없습니다 — 기관 점검·표기 문제일 수 있으니 다른 검색어·범위로 교차하세요(0건은 부재가 아닙니다).</p>
                 )}
@@ -1047,10 +1184,7 @@ export default function ChannelsPage() {
                     <button className="btn small" type="button" onClick={() => copyAllKci(sd)} title="번호를 붙인 KCI 각주 목록을 복사 — 논문 각주에 그대로 붙여넣기">
                       {copiedKey === 'ALL:kci' ? '✓ 각주 목록 복사됨' : '각주 목록 복사 (KCI 번호순)'}
                     </button>
-                    <button className="btn small" type="button" onClick={() => downloadBib(sd)} title="지금 결과 전체를 하나의 .bib 파일로">
-                      BibTeX .bib 내려받기 ({sd.records.length})
-                    </button>
-                    {sFlash && <span className="f-toast">{sFlash}</span>}
+                    <span className="f-toast">일괄 내보내기(.bib · .ris · .doc)는 결과 위쪽에 있습니다.</span>
                   </div>
                 )}
                 <p className="s-note" style={{ marginTop: 10 }}>
