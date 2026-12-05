@@ -96,7 +96,7 @@ a{color:inherit}
 @keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .hero h1{margin:16px 0 14px;font-size:clamp(29px,4.1vw,50px);line-height:1.22;letter-spacing:-.015em;font-weight:800;color:#fbf6ea}
 .hero h1 span{color:var(--gold-l)}
-.hero .lede{max-width:760px;margin:0;color:#cdc1ad;line-height:1.8;font-size:15.5px;word-break:keep-all}
+.hero .lede{max-width:760px;margin:0;color:#cdc1ad;line-height:1.8;font-size:16px;word-break:keep-all}
 .hero .lede b{color:#f3e7cf}
 .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .stat{background:rgba(255,255,255,.05);border:1px solid rgba(232,180,90,.24);border-radius:10px;padding:11px 15px;min-width:132px}
@@ -126,7 +126,7 @@ section.block{padding:34px 0 8px}
 .meter i.red{background:linear-gradient(90deg,#c85450,#a5322f)}
 .meter i.blocked{background:linear-gradient(90deg,#8d7b64,#6b5b4a)}
 .meter i.none{background:#ddd2bd}
-.tally{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--ink2)}
+.tally{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--ink2)}
 .tally span{display:inline-flex;align-items:center;gap:7px}
 .tally b{font-family:var(--serif);font-size:16px}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto;background:#c3b8a4}
@@ -139,7 +139,7 @@ section.block{padding:34px 0 8px}
 .pipe span{font-size:12.5px;color:var(--ink2);background:#f4eddd;border:1px solid var(--line);border-radius:99px;padding:5px 11px}
 
 h2.sec{font-size:22px;font-weight:800;letter-spacing:-.01em;margin:40px 0 6px}
-p.sec-sub{margin:0 0 20px;color:var(--sub);font-size:14.5px;line-height:1.75;max-width:860px;word-break:keep-all}
+p.sec-sub{margin:0 0 20px;color:var(--sub);font-size:16px;line-height:1.75;max-width:860px;word-break:keep-all}
 .grp{margin:26px 0 6px}
 .grp-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:16px}
 .grp-h .flag{font-size:19px;line-height:1}
@@ -155,10 +155,10 @@ p.sec-sub{margin:0 0 20px;color:var(--sub);font-size:14.5px;line-height:1.75;max
 .ch-key{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:700;color:var(--crimson);background:#f4e7e3;border-radius:5px;padding:2px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ch-ms{margin-left:auto;font-size:11.5px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
 .ch-name{margin:9px 0 0;font-size:15.5px;font-weight:700;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
-.ch-meta{margin:6px 0 0;font-size:14px;color:var(--sub);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.ch-meta{margin:6px 0 0;font-size:15.5px;color:var(--sub);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
 .ch-meta .k{color:var(--green);font-weight:700}
 .ch-meta .kx{color:var(--red);font-weight:700}
-.ch-msg{margin:7px 0 0;font-size:13px;color:var(--ink2);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ch-msg{margin:7px 0 0;font-size:14px;color:var(--ink2);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .ch-msg.warn{color:var(--red)} .ch-msg.block{color:var(--blocked)}
 .pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:#f1e9d9;color:var(--ink2);white-space:nowrap}
 
@@ -189,7 +189,7 @@ p.sec-sub{margin:0 0 20px;color:var(--sub);font-size:14.5px;line-height:1.75;max
 .rec h4 a{text-decoration:none}
 .rec h4 a:hover{color:var(--crimson);text-decoration:underline}
 .rec-meta{font-size:11.5px;color:var(--sub);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
-.empty{padding:26px 4px;color:var(--sub);font-size:14px;line-height:1.7}
+.empty{padding:26px 4px;color:var(--sub);font-size:15.5px;line-height:1.7}
 .skel{height:96px;border-radius:10px;background:linear-gradient(100deg,#f3ecdd 30%,#faf5ea 50%,#f3ecdd 70%);background-size:220% 100%;animation:sh 1.3s infinite}
 @keyframes sh{0%{background-position:100% 0}100%{background-position:-100% 0}}
 .err{background:#fbeeec;border:1px solid #e8c7c3;color:#7d2b28;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6}
