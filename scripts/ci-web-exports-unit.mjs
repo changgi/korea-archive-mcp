@@ -4,7 +4,7 @@
 // 실행: node scripts/ci-web-exports-unit.mjs
 import assert from 'node:assert/strict';
 import { extractYear, timelineGroups, eraLabel } from '../lib/timeline.js';
-import { citationsToBib, citationsToRis } from '../lib/cite.js';
+import { citationsToBib, citationsToRis, citationBundle, buildCitations } from '../lib/cite.js';
 import { buildSearchDoc, searchDocFileName, buildResearchReport, buildCompareCsv, compareCsvFileName, compareMatrix } from '../lib/report_doc.js';
 import { distribution, distributionLabel, recordType, mediaType, sharePercent, TYPE_UNKNOWN } from '../lib/distribution.js';
 import { basketKey, mergeBasket, removeFromBasket, basketStats, buildBasketDoc, basketDocFileName, basketMeta, BASKET_DOC_TITLE } from '../lib/basket.js';
@@ -106,6 +106,34 @@ t('RIS: 연도 없는 레코드에 PY를 만들지 않는다', () => {
   const ris = citationsToRis([RECS[2]], { accessedAt: '2026-12-05T04:34:08.000Z' });
   assert.ok(!/^PY  -/m.test(ris));
   assert.ok(!/^DA  -/m.test(ris));
+});
+
+// ── 3-1. 📋 1클릭 인용 복사 — 카드 한 장의 KCI · BibTeX · RIS
+t('인용 1클릭: 세 형식이 한 문자열에 · 같은 값', () => {
+  const rec = { node: 'x', sources: ['nlk'], inst: '국립중앙도서관', title: '조선왕조의궤', date: '1902', id: 'K1', url: 'https://example.org/a' };
+  const at = '2026-12-05T04:34:08.000Z';
+  const bundle = citationBundle(rec, { accessedAt: at });
+  const c = buildCitations(rec, { accessedAt: at });
+  assert.ok(bundle.includes('① KCI 학술 각주'), 'KCI 절');
+  assert.ok(bundle.includes('② BibTeX'), 'BibTeX 절');
+  assert.ok(bundle.includes('③ RIS'), 'RIS 절');
+  assert.ok(bundle.includes('TY  - GEN') && bundle.includes('ER  - '), 'RIS 태그');
+  assert.ok(bundle.includes('@misc{'), 'BibTeX 항목');
+  assert.ok(bundle.includes('국립중앙도서관') && bundle.includes('https://example.org/a'), '소장기관·원문 URL');
+  assert.ok(bundle.includes(c.kci) && bundle.includes(c.bibtex), 'KCI·BibTeX는 단일 카드 인용과 같다');
+  assert.ok(bundle.includes(c.ris.replace(/\r\n/g, '\n').trim()), 'RIS도 같은 함수의 값(줄바꿈만 LF로 정돈)');
+  assert.ok(c.ris.startsWith('TY  - GEN'), 'cite.ris를 카드 미리보기가 그대로 쓴다');
+  // 복사 문자열은 줄바꿈만 있고 CRLF를 남기지 않는다(에디터에 붙여넣을 때 깨지지 않게)
+  assert.ok(!bundle.includes('\r'));
+});
+
+t('인용 1클릭: 없는 연도·URL을 지어내지 않는다', () => {
+  const rec = { sources: ['jsg'], inst: '장서각', title: '小宅日記', date: '' };
+  const bundle = citationBundle(rec, { accessedAt: '2026-12-05T04:34:08.000Z' });
+  assert.ok(bundle.includes('생산연도 미상'));
+  assert.ok(bundle.includes('연도 미상'));
+  assert.ok(!/howpublished/.test(bundle), 'URL이 없으면 howpublished를 만들지 않는다');
+  assert.ok(!/https?:\/\//.test(bundle), 'URL이 없으면 주소를 지어내지 않는다');
 });
 
 // ── 4. BibTeX(기존 lib/cite.js 경로) — 레코드 수만큼 항목

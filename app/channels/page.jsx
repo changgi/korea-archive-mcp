@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { compareMatrix, buildResearchReport, buildSearchDoc, buildCompareCsv, reportFileName, searchDocFileName, compareCsvFileName } from '../../lib/report_doc.js';
 import { distribution, distributionLabel } from '../../lib/distribution.js';
-import { citationsToBib, citationsToRis } from '../../lib/cite.js';
+import { citationsToBib, citationsToRis, citationBundle } from '../../lib/cite.js';
 import { timelineGroups } from '../../lib/timeline.js';
 import { basketKey, mergeBasket, removeFromBasket, basketStats, buildBasketDoc, basketDocFileName, basketMeta, BASKET_DOC_TITLE } from '../../lib/basket.js';
 
@@ -67,7 +67,7 @@ const CITE_KINDS = [
 const css = `
 :root{
   --ink:#1a1611; --ink2:#3d352b; --sub:#6f6557; --paper:#f6f1e6; --card:#fffdf8;
-  --line:#e2d9c7; --line2:#cfc3ab; --crimson:#8a3033; --crimson-d:#6d2427; --gold:#b8892f; --gold-l:#e8b45a;
+  --line:#e2d9c7; --line2:#cfc3ab; --crimson:#8a3033; --crimson-d:#6d2427; --gold:#b8892f; --gold-ink:#8a6218; --gold-l:#e8b45a;
   --green:#2f7d4f; --amber:#a9771b; --red:#a5322f; --blocked:#6b5b4a; --self:#5a6b7a;
   --serif:Georgia,'Times New Roman',serif;
   --sans:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;
@@ -92,6 +92,8 @@ a{color:inherit}
 .kick{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#c8b594;font-weight:700}
 .kick .live-dot{width:8px;height:8px;border-radius:50%;background:#5fd08a;box-shadow:0 0 0 4px rgba(95,208,138,.16);animation:pulse 2.4s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(95,208,138,.18)}50%{box-shadow:0 0 0 8px rgba(95,208,138,.04)}}
+/* 막대는 transform(scaleX)으로만 움직인다 — width 트랜지션은 레이아웃을 매 프레임 다시 계산한다 */
+@keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .hero h1{margin:16px 0 14px;font-size:clamp(29px,4.1vw,50px);line-height:1.22;letter-spacing:-.015em;font-weight:800;color:#fbf6ea}
 .hero h1 span{color:var(--gold-l)}
 .hero .lede{max-width:760px;margin:0;color:#cdc1ad;line-height:1.8;font-size:15.5px;word-break:keep-all}
@@ -118,7 +120,7 @@ section.block{padding:34px 0 8px}
 .live-h .btn.small:hover{background:var(--crimson-d)}
 .live-h .btn.small[disabled]{opacity:.55;cursor:progress}
 .meter{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#eee6d6;margin:16px 0 12px;border:1px solid var(--line)}
-.meter i{display:block;height:100%;transition:width .7s cubic-bezier(.2,.7,.2,1)}
+.meter i{display:block;height:100%;transform-origin:left center;animation:growX .28s cubic-bezier(.2,.8,.2,1)}
 .meter i.green{background:linear-gradient(90deg,#3f9a63,#2f7d4f)}
 .meter i.amber{background:linear-gradient(90deg,#d3a13a,#a9771b)}
 .meter i.red{background:linear-gradient(90deg,#c85450,#a5322f)}
@@ -152,11 +154,11 @@ p.sec-sub{margin:0 0 20px;color:var(--sub);font-size:14.5px;line-height:1.75;max
 .ch-top{display:flex;align-items:center;gap:8px;min-width:0}
 .ch-key{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:700;color:var(--crimson);background:#f4e7e3;border-radius:5px;padding:2px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ch-ms{margin-left:auto;font-size:11.5px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
-.ch-name{margin:9px 0 0;font-size:14px;font-weight:700;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
-.ch-meta{margin:6px 0 0;font-size:11.8px;color:var(--sub);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.ch-name{margin:9px 0 0;font-size:15.5px;font-weight:700;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.ch-meta{margin:6px 0 0;font-size:14px;color:var(--sub);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
 .ch-meta .k{color:var(--green);font-weight:700}
 .ch-meta .kx{color:var(--red);font-weight:700}
-.ch-msg{margin:7px 0 0;font-size:11.8px;color:var(--ink2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ch-msg{margin:7px 0 0;font-size:13px;color:var(--ink2);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .ch-msg.warn{color:var(--red)} .ch-msg.block{color:var(--blocked)}
 .pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:#f1e9d9;color:var(--ink2);white-space:nowrap}
 
@@ -165,7 +167,7 @@ p.sec-sub{margin:0 0 20px;color:var(--sub);font-size:14.5px;line-height:1.75;max
 .tab:hover{border-color:var(--line2);transform:translateY(-1px)}
 .tab[aria-pressed="true"]{border-color:var(--crimson);background:#fff;box-shadow:0 8px 22px rgba(138,48,51,.10)}
 .tab .t{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
-.tab .t .no{font-family:var(--serif);font-size:13px;color:var(--gold);font-weight:700}
+.tab .t .no{font-family:var(--serif);font-size:13px;color:var(--gold-ink);font-weight:700}
 .tab .q{display:block;margin:7px 0 3px;font-size:13px;color:var(--crimson);font-weight:700}
 .tab .d{display:block;font-size:12px;color:var(--sub);line-height:1.55;word-break:keep-all}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px 20px;min-height:160px}
@@ -228,7 +230,7 @@ footer a{color:#e8c15c}
 
 /* 채널별 응답 시간 바 */
 .rt{height:5px;border-radius:99px;background:#efe7d8;margin:9px 0 0;overflow:hidden}
-.rt i{display:block;height:100%;min-width:3px;border-radius:99px;background:#c3b8a4;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.rt i{display:block;height:100%;min-width:3px;border-radius:99px;background:#c3b8a4;transform-origin:left center;animation:growX .24s cubic-bezier(.2,.8,.2,1)}
 .rt i.green{background:linear-gradient(90deg,#5aa878,#2f7d4f)}
 .rt i.amber{background:linear-gradient(90deg,#d3a13a,#a9771b)}
 .rt i.red{background:linear-gradient(90deg,#c85450,#a5322f)}
@@ -263,7 +265,7 @@ footer a{color:#e8c15c}
 .s-note code{background:#f1e9d9;padding:1px 5px;border-radius:4px;font-size:11.5px}
 .s-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:16px 0 4px;font-size:13px;color:var(--sub);line-height:1.6}
 .s-head b{color:var(--ink)}
-.s-head .idx{font-family:var(--serif);font-size:13px;color:var(--gold);font-weight:700}
+.s-head .idx{font-family:var(--serif);font-size:13px;color:var(--gold-ink);font-weight:700}
 .s-head .btn.small{margin-left:auto;padding:7px 12px;font-size:12px;background:#f1e9d9;color:var(--ink);border:1px solid var(--line)}
 .s-head .btn.small:hover{background:#e9dfcb}
 .s-chan{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
@@ -285,6 +287,12 @@ footer a{color:#e8c15c}
 .cb.on{background:var(--green);border-color:var(--green);color:#fff}
 .cb.ghost{background:transparent;border-style:dashed;color:var(--sub)}
 .cb.ghost:hover{color:var(--crimson);border-color:var(--crimson)}
+/* 📋 1클릭 인용 복사 — 카드마다 한 번에 KCI · BibTeX · RIS */
+.cb.primary{background:var(--crimson);border-color:var(--crimson);color:#fff;font-weight:800}
+.cb.primary:hover{background:var(--crimson-d);border-color:var(--crimson-d);color:#fff}
+.cb.primary.on{background:var(--green);border-color:var(--green);color:#fff}
+.cite-flash{flex:1 1 100%;font-size:11.5px;font-weight:700;color:var(--green);line-height:1.5}
+.cite-flash.bad{color:var(--red)}
 .cite-prev{display:grid;gap:6px;margin-top:6px}
 .cite-prev .cp{border:1px solid var(--line);background:#fbf7ee;border-radius:8px;padding:7px 9px;min-width:0}
 .cite-prev .cp span{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:800;color:var(--sub);letter-spacing:.05em;margin-bottom:3px}
@@ -297,7 +305,7 @@ footer a{color:#e8c15c}
 .cmp-form{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
 .cmp-kws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1 1 520px;min-width:0}
 .cmp-kw{position:relative;min-width:0}
-.cmp-kw span{position:absolute;top:7px;left:10px;font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--gold);pointer-events:none}
+.cmp-kw span{position:absolute;top:7px;left:10px;font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--gold-ink);pointer-events:none}
 .cmp-kw input{width:100%;font:inherit;font-size:14px;padding:22px 12px 9px;border:1px solid var(--line2);border-radius:9px;background:#fffdf8;color:var(--ink)}
 .cmp-kw input::placeholder{color:#a2978a}
 .cmp-kw input:focus{outline:2px solid rgba(138,48,51,.22);outline-offset:1px;border-color:var(--crimson)}
@@ -446,7 +454,7 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
 .bk-grp-h b{color:var(--crimson);font-weight:800}
 .bk-grp-h .n{margin-left:auto;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums}
 .bk-item{display:flex;gap:9px;padding:9px 0;border-bottom:1px dashed #e9dfcd;min-width:0}
-.bk-item .no{flex:0 0 20px;font-family:var(--serif);font-size:12px;font-weight:700;color:var(--gold);padding-top:1px;font-variant-numeric:tabular-nums}
+.bk-item .no{flex:0 0 20px;font-family:var(--serif);font-size:12px;font-weight:700;color:var(--gold-ink);padding-top:1px;font-variant-numeric:tabular-nums}
 .bk-item .bd{flex:1 1 auto;min-width:0}
 .bk-item h4{margin:0;font-size:13.2px;font-weight:700;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
 .bk-item h4 a{text-decoration:none}
@@ -540,6 +548,18 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
   .hero h1{font-size:26px}
   .top .wrap{gap:10px;height:auto;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
 }
+/* 터치 타겟 44px — 손가락으로 누르는 것은 전부 44 이상(BeUI·Mobbin) */
+@media (max-width:820px){
+  .brand,.top nav a{min-height:44px;display:inline-flex;align-items:center}
+  .top nav a{padding-top:0;padding-bottom:0}
+  .btn,.preset,.chip,.copy,.cb,.cmp-go,.view-tabs button{min-height:44px}
+  .cb{padding-top:0;padding-bottom:0;display:inline-flex;align-items:center;font-size:12.5px}
+  .preset,.chip{padding-top:0;padding-bottom:0;display:inline-flex;align-items:center}
+}
+/* 모션 감축 설정을 존중한다 — 애니메이션·트랜지션을 끄고 스크롤은 즉시 */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
 `;
 
 const KST = (iso) => {
@@ -573,6 +593,7 @@ export default function ChannelsPage() {
   const [sElapsed, setSElapsed] = useState(0);
   const [copiedKey, setCopiedKey] = useState('');
   const [openCite, setOpenCite] = useState('');
+  const [citeNote, setCiteNote] = useState({ node: '', ok: true, msg: '' });
   const [retry, setRetry] = useState('idle');
   const [sFlash, setSFlash] = useState('');
   const [cmpKws, setCmpKws] = useState(['유관순', '의궤', '독도']);
@@ -925,9 +946,31 @@ export default function ChannelsPage() {
       setTimeout(() => setCopiedKey(''), 1700);
     } else {
       setOpenCite(node);
-      setSFlash('브라우저가 클립보드를 막았습니다 — 3종 미리보기에서 텍스트를 선택해 복사해 주세요.');
+      setSFlash('브라우저가 클립보드를 막았습니다 — 인용 미리보기에서 텍스트를 선택해 복사해 주세요.');
       setTimeout(() => setSFlash(''), 5000);
     }
+  };
+
+  // 📋 1클릭 인용 복사 — 카드 한 장의 소장기관·자료명·연도·원문 URL을 KCI · BibTeX · RIS 세 형식으로
+  // 한 번에 담는다. 문자열은 lib/cite.js citationBundle이 만들고 화면은 복사·피드백만 한다.
+  const citeRecord = (r) => ({
+    ...r,
+    inst: r.inst || nameOf[(r.sources || [])[0]] || '',
+    otherInst: Object.fromEntries((r.sources || []).slice(1).map((s) => [s, nameOf[s] || ''])),
+  });
+  const risOf = (r) => (r.cite && r.cite.ris) || citationsToRis([citeRecord(r)], {
+    accessedAt: (sd && sd.measuredAt) || new Date().toISOString(),
+    query: (sd && sd.query) || '',
+  });
+  const copyCiteBundle = async (node, r) => {
+    const text = citationBundle(citeRecord(r), { accessedAt: (sd && sd.measuredAt) || new Date().toISOString() });
+    const ok = await writeClip(text);
+    setCopiedKey(ok ? `${node}:bundle` : '');
+    setCiteNote(ok
+      ? { node, ok: true, msg: '✓ KCI · BibTeX · RIS 3형식을 복사했습니다 — 문서에 그대로 붙여넣으세요.' }
+      : { node, ok: false, msg: '브라우저가 클립보드를 막았습니다 — 아래 미리보기에서 3형식을 선택해 복사해 주세요.' });
+    if (!ok) setOpenCite(node);
+    setTimeout(() => { setCopiedKey(''); setCiteNote({ node: '', ok: true, msg: '' }); }, 3200);
   };
 
   const copyAllKci = async (d) => {
@@ -1277,7 +1320,8 @@ export default function ChannelsPage() {
           <h2 className="sec">🔍 43채널 실시간 통합검색 &amp; 📝 3종 인용 각주 자동 생성기</h2>
           <p className="sec-sub">
             검색어 하나를 <b>전 채널에 동시에</b> 보냅니다(<code>cross_search</code> 실호출). 돌아온 카드마다
-            <b>① KCI 학술 각주 · ② 공문서 출처 표기 · ③ BibTeX</b>를 만들어 <b>「인용 각주 복사」</b> 한 번으로 클립보드에 담습니다.
+            <b>① KCI 학술 각주 · ② 공문서 출처 표기 · ③ BibTeX · ④ RIS</b>를 만들고,
+            카드의 <b>「📋 인용 복사 (KCI · BibTeX · RIS)」</b> 한 번으로 세 형식을 클립보드에 함께 담습니다.
             응답하지 못한 채널은 숨기지 않고 <b>빨간 칩</b>으로 남겨 &lsquo;0건&rsquo;과 &lsquo;못 물어봄&rsquo;을 구분합니다.
             결과는 <b>목록 보기</b>와 <b>연표 보기</b>(연대별)로 나눠 보고, <b>BibTeX(.bib) · RIS(.ris) · 조사 결과 공문서(.doc)</b>로 한 번에 내려받습니다.
             결과 위에는 이번 응답의 <b>소장기관·자료유형 분포</b>를 100% 누적 막대와 상위 기관 칩으로 함께 보여 줍니다.
@@ -1506,7 +1550,16 @@ export default function ChannelsPage() {
                         {r.partOf ? ` › ${r.partOf}` : ''}{r.id ? ` · ${r.id}` : ''}
                       </div>
                       <div className="cite-bar">
-                        <span className="cite-lab">인용 각주 복사</span>
+                        <span className="cite-lab">인용 복사</span>
+                        <button
+                          type="button"
+                          className={`cb primary${copiedKey === `${r.node || i}:bundle` ? ' on' : ''}`}
+                          onClick={() => copyCiteBundle(r.node || String(i), r)}
+                          aria-label={`인용 복사 (KCI · BibTeX · RIS) — ${r.title || '(제목 없음)'}`}
+                          title="소장기관·자료명·연도·원문 URL을 KCI · BibTeX · RIS 세 형식으로 한 번에 복사합니다"
+                        >
+                          {copiedKey === `${r.node || i}:bundle` ? '✓ 3형식 복사됨' : '📋 인용 복사 (KCI · BibTeX · RIS)'}
+                        </button>
                         {CITE_KINDS.map((k) => (
                           <button
                             key={k.id}
@@ -1524,12 +1577,16 @@ export default function ChannelsPage() {
                           className="cb ghost"
                           onClick={() => setOpenCite(openCite === (r.node || String(i)) ? '' : (r.node || String(i)))}
                           aria-expanded={openCite === (r.node || String(i))}
+                          aria-controls={`cite-${r.node || i}`}
                         >
-                          {openCite === (r.node || String(i)) ? '접기' : '3종 미리보기'}
+                          {openCite === (r.node || String(i)) ? '접기' : '인용 미리보기'}
                         </button>
+                        {citeNote.node === (r.node || String(i)) && (
+                          <span className={`cite-flash${citeNote.ok ? '' : ' bad'}`} role="status" aria-live="polite">{citeNote.msg}</span>
+                        )}
                       </div>
                       {openCite === (r.node || String(i)) && (
-                        <div className="cite-prev">
+                        <div className="cite-prev" id={`cite-${r.node || i}`}>
                           {CITE_KINDS.map((k) => (
                             <div className="cp" key={k.id}>
                               <span>
@@ -1541,6 +1598,15 @@ export default function ChannelsPage() {
                               <code>{r.cite[k.id]}</code>
                             </div>
                           ))}
+                          <div className="cp">
+                            <span>
+                              RIS
+                              <button type="button" onClick={() => copyOne(r.node || String(i), 'ris', risOf(r))}>
+                                {copiedKey === `${r.node || i}:ris` ? '✓ 복사됨' : '복사'}
+                              </button>
+                            </span>
+                            <code>{risOf(r)}</code>
+                          </div>
                         </div>
                       )}
                     </article>
@@ -1974,6 +2040,7 @@ export default function ChannelsPage() {
               상태·건수는 도구 호출 원문에서만 가져옵니다.
             </p>
             <p className="fine">Methodology: Song, Chang-Gi (2026), National Archives of Korea · MIT</p>
+            <p className="fine">© 2026 송창기 (Song, Chang-Gi) · KOREA ARCHIVE MCP v2.37 · 데이터 출처: 43개 소장기관 원문 · 최종 갱신 2026-12-05</p>
           </div>
         </div>
       </footer>
