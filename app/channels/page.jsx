@@ -8,9 +8,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { compareMatrix, buildResearchReport, buildSearchDoc, reportFileName, searchDocFileName } from '../../lib/report_doc.js';
 import { citationsToBib, citationsToRis } from '../../lib/cite.js';
 import { timelineGroups } from '../../lib/timeline.js';
+import { basketKey, mergeBasket, removeFromBasket, basketStats, buildBasketDoc, basketDocFileName } from '../../lib/basket.js';
 
 const SNAP = '/channels-status-snapshot.json'; // 저장소에 커밋된 직전 실측(첫 화면용)
 const LS = 'ka-channels-status-v1'; // 이 브라우저가 마지막으로 본 실측 — 다음 방문에 즉시 표시
+const BASKET_LS = 'ka-basket-v1'; // 연구 바구니 — 여러 검색에 걸쳐 담은 기록(브라우저 밖으로 나가지 않는다)
+const BASKET_MAX = 200; // localStorage를 지키는 상한 — 넘으면 담지 않고 이유를 알린다
 
 const STATUS_LABEL = { green: '정상', amber: '연결·0건', red: '조회 실패', blocked: '기관 차단', self: '자체 저장소', none: '미점검' };
 const KIND_LABEL = { domestic: '국내', intl: '국외', aggregator: '집계', intlOrg: '국제기구', self: '자체' };
@@ -369,6 +372,90 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
 .tl-body h4 a:hover{color:var(--crimson);text-decoration:underline}
 .tl-meta{margin:3px 0 0;font-size:11.5px;color:var(--sub);line-height:1.55;overflow-wrap:anywhere}
 .tl-src{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+/* 🧺 연구 바구니 — 카드 담기 · 플로팅 바 · 큐레이션 패널 */
+.bk-pick{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font:inherit;font-size:11.3px;font-weight:700;color:var(--ink2);background:#f8f3e7;border:1px solid var(--line2);border-radius:99px;padding:3px 9px;cursor:pointer;user-select:none;white-space:nowrap;flex:0 0 auto}
+.bk-pick input{appearance:none;-webkit-appearance:none;width:14px;height:14px;border:1.5px solid #a99a80;border-radius:4px;background:#fff;margin:0;position:relative;cursor:pointer;flex:0 0 auto}
+.bk-pick input:checked{background:var(--crimson);border-color:var(--crimson)}
+.bk-pick input:checked::after{content:'✓';position:absolute;inset:0;color:#fff;font-size:9.5px;line-height:11px;text-align:center;font-weight:900}
+.bk-pick input:focus-visible{outline:2px solid rgba(138,48,51,.35);outline-offset:2px}
+.bk-pick:hover{border-color:var(--crimson);color:var(--crimson)}
+.bk-pick.on{background:#f7ece9;border-color:#e0b9b3;color:var(--crimson-d);font-weight:800}
+.rec.picked{border-color:#d9b7b1;box-shadow:inset 0 0 0 2px rgba(138,48,51,.09)}
+.bk-btn{margin-left:auto;font:inherit;font-size:12px;font-weight:800;padding:7px 12px;border-radius:8px;border:1px solid var(--crimson);background:var(--crimson);color:#fff;cursor:pointer;white-space:nowrap}
+.bk-btn:hover{background:var(--crimson-d);border-color:var(--crimson-d)}
+.bk-btn.ghost{background:#fff;color:var(--crimson);border-color:var(--line2)}
+.bk-btn.ghost:hover{background:#f7ece9;border-color:var(--crimson);color:var(--crimson)}
+.view-tabs + .bk-btn{margin-left:8px}
+.bk-spacer{height:62px}
+.bk-float{position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba(23,20,18,.97);color:#f3e7cf;border-top:1px solid rgba(232,180,90,.38);box-shadow:0 -10px 28px rgba(0,0,0,.22)}
+.bk-float .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:52px;padding-top:8px;padding-bottom:8px}
+.bk-float .cnt{display:flex;align-items:baseline;gap:7px;font-size:13px;font-weight:700;min-width:0}
+.bk-float .cnt b{font-family:var(--serif);font-size:21px;line-height:1;color:var(--gold-l);font-variant-numeric:tabular-nums}
+.bk-float .cnt em{font-style:normal;font-size:11.5px;font-weight:500;color:#b9ab93;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-float .toast{font-size:11.5px;font-weight:700;color:#8ed6a7}
+.bk-float .acts{display:flex;align-items:center;gap:6px;margin-left:auto;flex:0 0 auto}
+.bk-float .acts button{font:inherit;font-size:12px;font-weight:700;padding:8px 12px;border-radius:8px;border:1px solid #4a3d2f;background:#2a211a;color:#f0e3c9;cursor:pointer;white-space:nowrap}
+.bk-float .acts button:hover{border-color:var(--gold-l);color:var(--gold-l)}
+.bk-float .acts button.b1{background:var(--gold-l);border-color:var(--gold-l);color:#231a0d;font-weight:800}
+.bk-float .acts button.b1:hover{background:#f0c374;color:#231a0d}
+.bk-float .acts button[disabled]{opacity:.42;cursor:not-allowed}
+.bk-float .acts button[disabled]:hover{border-color:#4a3d2f;color:#f0e3c9}
+.bk-scrim{position:fixed;inset:0;z-index:70;background:rgba(23,20,18,.44);backdrop-filter:blur(2px);display:flex;justify-content:flex-end}
+.bk-panel{width:min(560px,100%);height:100%;background:var(--paper);display:flex;flex-direction:column;box-shadow:-18px 0 44px rgba(0,0,0,.28);animation:bk-in .2s ease-out}
+@keyframes bk-in{from{transform:translateX(26px);opacity:.7}to{transform:none;opacity:1}}
+.bk-head{display:flex;align-items:center;gap:10px;padding:13px 16px;background:var(--card);border-bottom:1px solid var(--line);flex:0 0 auto}
+.bk-head h3{margin:0;font-size:16px;font-weight:800;letter-spacing:.01em}
+.bk-head .n{font-size:12px;font-weight:800;color:var(--crimson);background:#f2e4e0;border-radius:99px;padding:3px 9px;font-variant-numeric:tabular-nums}
+.bk-x{margin-left:auto;font:inherit;font-size:17px;line-height:1;background:none;border:0;color:var(--sub);cursor:pointer;padding:7px 9px;border-radius:8px}
+.bk-x:hover{background:#efe7d6;color:var(--ink)}
+.bk-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 16px 18px;-webkit-overflow-scrolling:touch}
+.bk-note{margin:0 0 10px;font-size:12px;color:var(--sub);line-height:1.7;word-break:keep-all}
+.bk-note b{color:var(--ink2)}
+.bk-empty{padding:30px 4px;font-size:13.5px;color:var(--sub);line-height:1.8}
+.bk-grp{margin:14px 0 2px;min-width:0}
+.bk-grp:first-of-type{margin-top:6px}
+.bk-grp-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid var(--line2);font-size:12.5px;color:var(--sub)}
+.bk-grp-h b{color:var(--crimson);font-weight:800}
+.bk-grp-h .n{margin-left:auto;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums}
+.bk-item{display:flex;gap:9px;padding:9px 0;border-bottom:1px dashed #e9dfcd;min-width:0}
+.bk-item .no{flex:0 0 20px;font-family:var(--serif);font-size:12px;font-weight:700;color:var(--gold);padding-top:1px;font-variant-numeric:tabular-nums}
+.bk-item .bd{flex:1 1 auto;min-width:0}
+.bk-item h4{margin:0;font-size:13.2px;font-weight:700;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.bk-item h4 a{text-decoration:none}
+.bk-item h4 a:hover{color:var(--crimson);text-decoration:underline}
+.bk-item .mt{margin:3px 0 0;font-size:11.5px;color:var(--sub);line-height:1.55;overflow-wrap:anywhere}
+.bk-item .tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.bk-rm{flex:0 0 auto;align-self:flex-start;font:inherit;font-size:11.5px;font-weight:700;color:var(--sub);background:none;border:1px solid var(--line);border-radius:7px;padding:3px 8px;cursor:pointer;white-space:nowrap}
+.bk-rm:hover{color:var(--red);border-color:#e0b9b3;background:#fbeeec}
+.bk-foot{flex:0 0 auto;border-top:1px solid var(--line);background:var(--card);padding:11px 16px 12px}
+.bk-exp{display:flex;gap:6px;flex-wrap:wrap}
+.bk-exp .btn{flex:1 1 0;justify-content:center;padding:10px 8px;font-size:12.5px;background:#fff;border:1px solid var(--line2);color:var(--ink);font-weight:700;white-space:nowrap}
+.bk-exp .btn:hover{border-color:var(--crimson);color:var(--crimson)}
+.bk-exp .btn.primary{background:var(--crimson);border-color:var(--crimson);color:#fff}
+.bk-exp .btn.primary:hover{background:var(--crimson-d);border-color:var(--crimson-d);color:#fff}
+.bk-exp .btn[disabled]{opacity:.45;cursor:not-allowed}
+.bk-exp .btn[disabled]:hover{border-color:var(--line2);color:var(--ink)}
+.bk-foot-2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}
+.bk-fine{flex:1 1 190px;min-width:0;font-size:11px;color:var(--sub);line-height:1.55;word-break:keep-all}
+.bk-clear{font:inherit;font-size:11.5px;font-weight:800;color:var(--crimson);background:none;border:1px solid #e3cfc9;border-radius:7px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.bk-clear:hover{background:#f7ece9}
+.bk-clear[disabled]{opacity:.45;cursor:not-allowed}
+@media (max-width:560px){
+  .bk-float .wrap{padding:7px 12px;gap:7px;min-height:48px}
+  .bk-float .cnt{font-size:12px;gap:5px}
+  .bk-float .cnt b{font-size:18px}
+  .bk-float .cnt em{display:none}
+  .bk-float .acts{gap:5px}
+  .bk-float .acts button{padding:7px 8px;font-size:11.3px}
+  .bk-spacer{height:56px}
+  .bk-btn{margin-left:0;width:100%;justify-content:center;padding:9px 10px}
+  .view-tabs + .bk-btn{margin-left:0}
+  .bk-head{padding:11px 13px}
+  .bk-body{padding:11px 13px 16px}
+  .bk-foot{padding:10px 13px 12px}
+  .bk-exp .btn{font-size:11.8px;padding:9px 6px}
+  .bk-pick{font-size:10.8px;padding:3px 8px;gap:5px}
+}
 @media (max-width:820px){
   .cmp-kws{grid-template-columns:1fr;flex:1 1 100%}
   .cmp-go{width:100%;justify-content:center}
@@ -450,6 +537,10 @@ export default function ChannelsPage() {
   const [cmpSort, setCmpSort] = useState('sum');
   const [cmpFlash, setCmpFlash] = useState('');
   const [view, setView] = useState('list'); // 검색 결과 보기 — list | timeline
+  const [basket, setBasket] = useState([]); // 🧺 연구 바구니 — 담은 기록(담은 순서)
+  const [basketReady, setBasketReady] = useState(false); // localStorage 복원 완료 전에는 저장하지 않는다(빈 값으로 덮어쓰지 않게)
+  const [basketOpen, setBasketOpen] = useState(false);
+  const [basketFlash, setBasketFlash] = useState('');
   const cmpRunRef = useRef(0);
   const bootRef = useRef(false);
 
@@ -463,8 +554,33 @@ export default function ChannelsPage() {
       const raw = window.localStorage.getItem(LS);
       if (raw) { const d = JSON.parse(raw); if (!dead && d && d.ok && d.channels) setLast(d); }
     } catch { /* 저장소를 못 쓰는 브라우저 */ }
+    // 🧺 연구 바구니 복원 — 이전 방문(다른 검색)에서 담은 기록이 남아 있다
+    try {
+      const raw = window.localStorage.getItem(BASKET_LS);
+      if (raw) {
+        const d = JSON.parse(raw);
+        const items = Array.isArray(d) ? d : (d && Array.isArray(d.items) ? d.items : []);
+        const kept = items.filter((x) => x && (x.key || basketKey(x)) && (x.title || x.id)).slice(0, BASKET_MAX);
+        if (!dead && kept.length) setBasket(kept.map((x) => ({ ...x, key: x.key || basketKey(x) })));
+      }
+    } catch { /* 손상된 값·사생활 모드 — 담긴 것 없이 시작한다 */ }
+    setBasketReady(true);
     return () => { dead = true; };
   }, []);
+
+  // 바구니 저장 — 이 브라우저에만. 쿼터 초과·사생활 모드면 조용히 넘어간다(화면 기능은 그대로)
+  useEffect(() => {
+    if (!basketReady) return;
+    try { window.localStorage.setItem(BASKET_LS, JSON.stringify({ v: 1, savedAt: new Date().toISOString(), items: basket })); } catch { /* 저장 불가 */ }
+  }, [basket, basketReady]);
+
+  // Esc로 바구니 패널 닫기
+  useEffect(() => {
+    if (!basketOpen) return;
+    const onKey = (e) => { if (e.key === 'Escape') setBasketOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [basketOpen]);
 
   const runStatus = useCallback(async (fresh) => {
     setLiveState('loading'); setElapsed(0); setLiveErr('');
@@ -839,6 +955,127 @@ export default function ChannelsPage() {
     return { all: all.length || totalCh, kr, intl: all.length ? all.length - kr - self : 0 };
   }, [inv, totalCh]);
 
+  // ── 🧺 연구 바구니 — 여러 검색에 걸쳐 담고, 담은 것만 골라 내보낸다 ──────────────
+  const pickedKeys = useMemo(() => new Set(basket.map((x) => x.key || basketKey(x))), [basket]);
+  const viewPicked = useMemo(
+    () => ((sd && sd.records) || []).filter((r) => pickedKeys.has(basketKey(r))).length,
+    [sd, pickedKeys],
+  );
+  const bStats = useMemo(() => basketStats(basket), [basket]);
+  const basketGroups = useMemo(() => {
+    const m = new Map();
+    basket.forEach((it, i) => {
+      const q = it.query || '(검색어 미기록)';
+      if (!m.has(q)) m.set(q, []);
+      m.get(q).push({ it, no: i + 1 });
+    });
+    return [...m.entries()].map(([q, rows]) => ({ q, rows }));
+  }, [basket]);
+  const isPicked = (r) => pickedKeys.has(basketKey(r));
+
+  const flashBasket = (msg) => { setBasketFlash(msg); setTimeout(() => setBasketFlash(''), 2800); };
+
+  // 담을 때의 값을 그대로 굱힌다 — 나중 검색 결과와 섞이지 않게(검색어·측정 시각 포함)
+  const basketItemOf = (r, d) => ({
+    key: basketKey(r),
+    node: r.node || '',
+    title: r.title || '',
+    date: r.date || '',
+    id: r.id || '',
+    url: r.url || '',
+    partOf: r.partOf || '',
+    sources: Array.isArray(r.sources) ? r.sources : [],
+    inst: r.inst || nameOf[(r.sources || [])[0]] || '',
+    cite: r.cite || {},
+    query: (d && d.query) || '',
+    scopeLabel: (d && d.scopeLabel) || '',
+    addedAt: new Date().toISOString(),
+    measuredAt: (d && d.measuredAt) || '',
+  });
+
+  const toggleBasket = (r) => {
+    const key = basketKey(r);
+    if (!key) return;
+    if (pickedKeys.has(key)) { setBasket((b) => removeFromBasket(b, key)); return; }
+    if (basket.length >= BASKET_MAX) {
+      setSFlash(`바구니는 ${BASKET_MAX}건까지 담습니다 — 내보낸 뒤 비워 주세요.`);
+      setTimeout(() => setSFlash(''), 4000);
+      return;
+    }
+    setBasket((b) => mergeBasket(b, basketItemOf(r, sd)));
+    flashBasket('🧺 담았습니다');
+  };
+
+  // 이번 결과 전체 담기/해제 — 토스트에 실제로 담긴 건수를 적는다(상한에 걸린 것을 숨기지 않는다)
+  const toggleAllInView = () => {
+    const recs = (sd && sd.records) || [];
+    if (!recs.length) return;
+    if (recs.every((r) => pickedKeys.has(basketKey(r)))) {
+      setBasket((b) => removeFromBasket(b, recs.map(basketKey)));
+      flashBasket('이번 결과의 담기를 모두 해제했습니다');
+      return;
+    }
+    const room = Math.max(BASKET_MAX - basket.length, 0);
+    const fresh = recs.filter((r) => !pickedKeys.has(basketKey(r)));
+    const add = fresh.slice(0, room).map((r) => basketItemOf(r, sd));
+    if (add.length) setBasket((b) => mergeBasket(b, add));
+    if (fresh.length > add.length) flashBasket(`${add.length}건 담음 · ${BASKET_MAX}건 상한에 걸려 나머지 ${fresh.length - add.length}건은 담지 못했습니다`);
+    else flashBasket(`이번 결과 ${add.length}건 담음`);
+  };
+
+  // 플로팅 바의 '전체 해제' — 이번 검색 결과에서 담은 것만 뺀다(다른 검색에서 담은 것은 남는다)
+  const deselectView = () => {
+    const recs = (sd && sd.records) || [];
+    if (!recs.length) return;
+    setBasket((b) => removeFromBasket(b, recs.map(basketKey)));
+    flashBasket('이번 결과에서 담은 것을 해제했습니다');
+  };
+
+  const clearBasket = () => {
+    if (!basket.length) return;
+    setBasket([]);
+    setBasketFlash('');
+  };
+
+  const basketBase = (iso) => basketDocFileName(iso).replace(/\.doc$/, '');
+
+  // .bib — 담은 순서 그대로. 키 중복은 lib/cite.js가 a·b·c…로 분리한다
+  const downloadBasketBib = () => {
+    if (!basket.length) return;
+    const iso = new Date().toISOString();
+    const entries = citationsToBib(basket, { accessedAt: iso });
+    download(
+      `${basketBase(iso)}.bib`,
+      'application/x-bibtex;charset=utf-8',
+      `% KOREA ARCHIVE 통합검색 — 연구 바구니 ${basket.length}건 · ${KST_FULL(iso)} KST\n`
+      + `% 담은 검색어: ${bStats.queries.map((x) => x.q).join(', ') || '—'}\n`
+      + '% 번호는 같은 큐레이션 문서(.doc)의 항목 번호와 같습니다. 한글 필드는 XeLaTeX/LuaLaTeX + kotex(또는 BibLaTeX)에서 읽습니다.\n\n'
+      + entries,
+    );
+    flashBasket(`BibTeX 저장됨 · ${basket.length}건`);
+  };
+
+  // .ris — 레코드마다 담긴 검색어를 KW로 남긴다(여러 검색이 섞인 바구니)
+  const downloadBasketRis = () => {
+    if (!basket.length) return;
+    const iso = new Date().toISOString();
+    const text = citationsToRis(basket, { accessedAt: iso, query: (rec) => rec.query });
+    download(`${basketBase(iso)}.ris`, 'application/x-research-info-systems;charset=utf-8', text);
+    flashBasket(`RIS 저장됨 · ${basket.length}건`);
+  };
+
+  // .doc — 검색어별·소장기관별 건수·항목 표·인용 각주(BOM은 download 호출에서 붙인다)
+  const downloadBasketDoc = () => {
+    if (!basket.length) return;
+    const iso = new Date().toISOString();
+    const html = buildBasketDoc({
+      items: basket, generatedAt: iso,
+      origin: typeof window !== 'undefined' ? window.location.origin : '',
+    });
+    download(basketDocFileName(iso), 'application/msword;charset=utf-8', `\uFEFF${html}`);
+    flashBasket(`공문서(.doc) 저장됨 · ${basket.length}건`);
+  };
+
   return (
     <main>
       <style>{css}</style>
@@ -960,6 +1197,7 @@ export default function ChannelsPage() {
             <b>① KCI 학술 각주 · ② 공문서 출처 표기 · ③ BibTeX</b>를 만들어 <b>「인용 각주 복사」</b> 한 번으로 클립보드에 담습니다.
             응답하지 못한 채널은 숨기지 않고 <b>빨간 칩</b>으로 남겨 &lsquo;0건&rsquo;과 &lsquo;못 물어봄&rsquo;을 구분합니다.
             결과는 <b>목록 보기</b>와 <b>연표 보기</b>(연대별)로 나눠 보고, <b>BibTeX(.bib) · RIS(.ris) · 조사 결과 공문서(.doc)</b>로 한 번에 내려받습니다.
+            여러 번 다른 검색어로 찾아본 기록은 카드의 <b>🧺 바구니 담기</b>로 모아 두고, <b>담은 것만</b> 같은 3종으로 한 번에 내려받을 수 있습니다.
           </p>
 
           <div className="search-box">
@@ -1047,6 +1285,23 @@ export default function ChannelsPage() {
                     <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>목록 보기</button>
                     <button type="button" aria-pressed={view === 'timeline'} onClick={() => setView('timeline')}>연표 보기</button>
                   </div>
+                  <button
+                    type="button"
+                    className="bk-btn ghost"
+                    onClick={toggleAllInView}
+                    disabled={!sd.records.length}
+                    title="이번 검색 결과 카드를 전부 담거나(이미 다 담겼다면) 전부 뺍니다"
+                  >
+                    {sd.records.length > 0 && sd.records.every(isPicked) ? '☑ 이 결과 전체 해제' : '☑ 이 결과 전체 담기'}
+                  </button>
+                  <button
+                    type="button"
+                    className="bk-btn"
+                    onClick={() => setBasketOpen(true)}
+                    aria-label={`연구 바구니 열기 — 담긴 ${basket.length}건`}
+                  >
+                    🧺 바구니 {basket.length}건
+                  </button>
                 </div>
                 <div className="s-chan">
                   {sd.channels.map((c) => (
@@ -1079,11 +1334,20 @@ export default function ChannelsPage() {
                 {view === 'list' && (
                 <div className="recs" style={{ marginTop: 14 }}>
                   {sd.records.map((r, i) => (
-                    <article className="rec" key={r.node || `${r.sources[0]}-${i}`}>
+                    <article className={`rec${isPicked(r) ? ' picked' : ''}`} key={r.node || `${r.sources[0]}-${i}`}>
                       <div className="rec-tags">
                         {r.sources.map((s) => <span className="tag" key={s} title={nameOf[s] || s}>{s}</span>)}
                         {r.sources.length > 1 && <span className="tag cross">교차확인</span>}
                         {r.cite && r.cite.host ? <span className="tag">{r.cite.host}</span> : null}
+                        <label className={`bk-pick${isPicked(r) ? ' on' : ''}`} title="이 기록을 연구 바구니에 담아 둡니다 — 다른 검색에서 더 담은 뒤 한 번에 내보냅니다">
+                          <input
+                            type="checkbox"
+                            checked={isPicked(r)}
+                            onChange={() => toggleBasket(r)}
+                            aria-label={`바구니 담기 — ${r.title || '(제목 없음)'}`}
+                          />
+                          🧺 바구니 담기
+                        </label>
                       </div>
                       <h4>{r.url ? <a href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a> : r.title}</h4>
                       <div className="rec-meta">
@@ -1551,6 +1815,107 @@ export default function ChannelsPage() {
           </div>
         </div>
       </footer>
+
+      {/* 🧺 연구 바구니 — 하단 플로팅 바(담긴 건수 · 전체 해제 · 비우기) */}
+      {basket.length > 0 && (
+        <>
+          <div className="bk-spacer" aria-hidden="true" />
+          <div className="bk-float" role="region" aria-label="연구 바구니">
+            <div className="wrap">
+              <span className="cnt">
+                🧺 <b>{basket.length}</b>건 <em>담김 · 검색어 {bStats.queries.length}개 · 소장기관 {bStats.insts.length}곳</em>
+              </span>
+              {basketFlash && <span className="toast" role="status">{basketFlash}</span>}
+              <div className="acts">
+                <button type="button" className="b1" onClick={() => setBasketOpen(true)}>바구니 열기</button>
+                <button
+                  type="button"
+                  onClick={deselectView}
+                  disabled={!viewPicked}
+                  title="이번 검색 결과에서 담은 것을 모두 뺀다 — 다른 검색에서 담은 기록은 남는다"
+                >
+                  전체 해제
+                </button>
+                <button type="button" onClick={clearBasket} title="바구니를 전부 비웁니다">비우기</button>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* 🧺 바구니 패널 — 담은 기록만 모아 보고 3종으로 내보낸다 */}
+      {basketOpen && (
+        <div
+          className="bk-scrim"
+          role="dialog"
+          aria-modal="true"
+          aria-label="연구 바구니"
+          onClick={(e) => { if (e.target === e.currentTarget) setBasketOpen(false); }}
+        >
+          <aside className="bk-panel">
+            <div className="bk-head">
+              <h3>🧺 연구 바구니</h3>
+              <span className="n">{basket.length}건</span>
+              <button className="bk-x" type="button" onClick={() => setBasketOpen(false)} aria-label="바구니 닫기">✕</button>
+            </div>
+            <div className="bk-body">
+              <p className="bk-note">
+                여러 검색에 거쳐 <b>직접 고른 기록만</b> 담깁니다 — 번호는 담은 순서입니다. 같은 기록은 다시 담아도 한 건이고,
+                담긴 상태는 <b>이 브라우저(localStorage)</b>에만 남아 서버로 전송되지 않습니다.
+              </p>
+              {basket.length === 0 && (
+                <p className="bk-empty">
+                  아직 담긴 기록이 없습니다 — 통합검색 결과 카드에서 <b>🧺 바구니 담기</b>를 누르거나,
+                  결과 위의 <b>☑ 이 결과 전체 담기</b>로 한 번에 담아 보세요.
+                </p>
+              )}
+              {basketGroups.map((g) => (
+                <section className="bk-grp" key={g.q} aria-label={`검색어 ${g.q} — ${g.rows.length}건`}>
+                  <div className="bk-grp-h">
+                    <b>&lsquo;{g.q}&rsquo;</b>
+                    <span className="n">{g.rows.length}건</span>
+                  </div>
+                  {g.rows.map(({ it, no }) => {
+                    const url = /^https?:\/\//i.test(String(it.url || '')) ? it.url : '';
+                    return (
+                      <div className="bk-item" key={it.key}>
+                        <span className="no">{no}</span>
+                        <div className="bd">
+                          <h4>{url ? <a href={url} target="_blank" rel="noopener noreferrer">{it.title || '(제목 없음)'}</a> : (it.title || '(제목 없음)')}</h4>
+                          <p className="mt">{[it.date || '연도 미상', it.inst || (it.sources || [])[0] || '', it.id ? `${it.id}` : ''].filter(Boolean).join(' · ')}</p>
+                          <div className="tags">
+                            {(it.sources || []).map((s) => <span className="tag" key={s} title={nameOf[s] || s}>{s}</span>)}
+                            {(it.sources || []).length > 1 && <span className="tag cross">교차확인</span>}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          className="bk-rm"
+                          onClick={() => setBasket((b) => removeFromBasket(b, it.key))}
+                          aria-label={`바구니에서 빼기 — ${it.title || '(제목 없음)'}`}
+                        >
+                          빼기
+                        </button>
+                      </div>
+                    );
+                  })}
+                </section>
+              ))}
+            </div>
+            <div className="bk-foot">
+              <div className="bk-exp" role="group" aria-label="바구니 일괄 내보내기">
+                <button className="btn primary" type="button" onClick={downloadBasketDoc} disabled={!basket.length} title="담은 기록만 담은 큐레이션 조사 결과 공문서(.doc, UTF-8 BOM)">📝 공문서 (.doc)</button>
+                <button className="btn" type="button" onClick={downloadBasketBib} disabled={!basket.length} title="담은 기록만의 BibTeX 파일">📚 BibTeX (.bib)</button>
+                <button className="btn" type="button" onClick={downloadBasketRis} disabled={!basket.length} title="담은 기록만의 RIS 파일 — 레코드마다 담은 검색어를 KW로">📖 RIS (.ris)</button>
+              </div>
+              <div className="bk-foot-2">
+                <span className="bk-fine">.doc는 UTF-8 BOM 포함 — Word·한글에서 바로 열립니다. 내보내기는 이 브라우저가 만들고 어디로도 보내지 않습니다.</span>
+                <button className="bk-clear" type="button" onClick={clearBasket} disabled={!basket.length}>비우기</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
     </main>
   );
 }
