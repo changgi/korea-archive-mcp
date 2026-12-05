@@ -10,6 +10,9 @@ import { distribution, distributionLabel } from '../../lib/distribution.js';
 import { citationsToBib, citationsToRis, citationBundle } from '../../lib/cite.js';
 import { timelineGroups } from '../../lib/timeline.js';
 import { basketKey, mergeBasket, removeFromBasket, basketStats, buildBasketDoc, basketDocFileName, basketMeta, BASKET_DOC_TITLE } from '../../lib/basket.js';
+import { RESEARCH_PRESETS } from '../../lib/presets.js';
+import { buildLink, parseLink, linkLabel } from '../../lib/channel_link.js';
+import { summarizeHealth } from '../../lib/health_summary.js';
 
 const SNAP = '/channels-status-snapshot.json'; // 저장소에 커밋된 직전 실측(첫 화면용)
 const LS = 'ka-channels-status-v1'; // 이 브라우저가 마지막으로 본 실측 — 다음 방문에 즉시 표시
@@ -52,6 +55,7 @@ const SEARCH_SCOPES = [
   { id: 'kr', label: '국내' },
   { id: 'intl', label: '국외·국제기구' },
 ];
+const SCOPE_LABEL = Object.fromEntries(SEARCH_SCOPES.map((o) => [o.id, o.label]));
 // 다중 키워드 비교 — 최대 3개. 기본값은 서로 다른 성격의 세 기록군(독립운동·왕실 고문서·영토)
 const COMPARE_PRESETS = [
   { id: 'default', label: '독립운동·고문서·영토', kws: ['유관순', '의궤', '독도'] },
@@ -244,6 +248,50 @@ footer a{color:#e8c15c}
 .slow-row .bar{flex:1 1 auto;max-width:680px;height:6px;border-radius:99px;background:#efe7d8;overflow:hidden}
 .slow-row .bar i{display:block;height:100%;min-width:3px;border-radius:99px;background:linear-gradient(90deg,#d3a13a,#a9771b)}
 .slow-row .ms{flex:0 0 62px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}
+/* 📡 가용성·응답속도 요약 — 정상/주의/지연 + 유형별 */
+.msum{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2);min-width:0}
+.msum-h{display:flex;align-items:baseline;gap:8px 10px;flex-wrap:wrap;min-width:0}
+.msum-t{font-size:12.5px;font-weight:800;color:var(--ink)}
+.msum-at{font-size:11.8px;color:var(--sub);line-height:1.6}
+.msum-at b{color:var(--ink2);font-variant-numeric:tabular-nums}
+.msum-b{display:inline-flex;align-items:baseline;gap:5px;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;border:1px solid var(--line);background:#fffdf8;color:var(--ink2)}
+.msum-b b{font-family:var(--serif);font-size:14px;font-variant-numeric:tabular-nums}
+.msum-b.ok{color:#255f3e;border-color:#cfe0d4;background:#f1f7f2}
+.msum-b.ok b{color:var(--green)}
+.msum-b.caution{color:#8a6218;border-color:#e8d9b4;background:#fbf5e6}
+.msum-b.caution b{color:var(--amber)}
+.msum-b.slow{color:var(--crimson);border-color:#e3cfc9;background:#fbf1ef}
+.msum-b.slow b{color:var(--crimson)}
+.msum-kinds{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;min-width:0}
+.msum-kd{display:inline-flex;align-items:center;gap:6px;font-size:11.6px;color:var(--ink2);background:#f7f1e4;border:1px solid var(--line);border-radius:6px;padding:4px 9px}
+.msum-kd b{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.msum-kd em{font-style:normal;color:var(--sub);font-variant-numeric:tabular-nums}
+.msum-note{margin:9px 0 0;font-size:11.4px;line-height:1.75;color:var(--sub);word-break:keep-all}
+.msum-note b{color:var(--ink2)}
+.msum-note code{background:#f1e9d9;padding:1px 5px;border-radius:4px;font-size:11px}
+/* 🎯 연구 목적별 채널 묶음 + 선택·링크 */
+.picker{background:#fbf7ee;border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:0 0 14px;min-width:0}
+.picker-h{display:flex;align-items:baseline;gap:8px 10px;flex-wrap:wrap;min-width:0}
+.picker-t{font-size:13px;font-weight:800;color:var(--ink)}
+.picker-n{font-size:11.8px;color:var(--sub);line-height:1.6}
+.picker-n b{color:var(--ink);font-variant-numeric:tabular-nums}
+.picker-copy{margin-left:auto;padding:9px 14px;font-size:12.5px;background:var(--crimson);color:#fff;border:1px solid var(--crimson)}
+.picker-copy:hover{background:var(--crimson-d)}
+.picker-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:10px;min-width:0}
+.pset{display:inline-flex;align-items:baseline;gap:6px}
+.pset em{font-style:normal;font-weight:600;font-size:11px;color:var(--sub)}
+.pset[aria-pressed="true"] em{color:#f3dcc6}
+.picker-sel{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2);min-width:0}
+.picker-sel .chip .x{font-weight:800;opacity:.85}
+.picker-note{margin:9px 0 0;font-size:11.4px;color:var(--sub);line-height:1.75;word-break:keep-all}
+.picker-note b{color:var(--ink2)}
+.picker-note code{background:#f1e9d9;padding:1px 5px;border-radius:4px;font-size:11px}
+.picker-flash{margin:9px 0 0;font-size:12px;font-weight:700;color:var(--green);line-height:1.6}
+.picker-flash.bad{color:var(--amber)}
+/* 채널 카드의 선택 버튼 */
+.ch-pick{align-self:flex-start;margin-top:10px;font:inherit;font-size:11.6px;font-weight:700;color:var(--ink2);background:#f8f3e7;border:1px solid var(--line);border-radius:7px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.ch-pick:hover{border-color:var(--crimson);color:var(--crimson)}
+.ch-pick.on{background:var(--crimson);border-color:var(--crimson);color:#fff}
 /* 통합검색 + 3종 인용 각주 */
 .search-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px 20px;box-shadow:0 10px 30px rgba(60,45,25,.06)}
 .s-row{display:flex;gap:8px;flex-wrap:wrap}
@@ -552,7 +600,7 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
 @media (max-width:820px){
   .brand,.top nav a{min-height:44px;display:inline-flex;align-items:center}
   .top nav a{padding-top:0;padding-bottom:0}
-  .btn,.preset,.chip,.copy,.cb,.cmp-go,.view-tabs button{min-height:44px}
+  .btn,.preset,.chip,.copy,.cb,.cmp-go,.view-tabs button,.ch-pick{min-height:44px}
   .cb{padding-top:0;padding-bottom:0;display:inline-flex;align-items:center;font-size:12.5px}
   .preset,.chip{padding-top:0;padding-bottom:0;display:inline-flex;align-items:center}
 }
@@ -607,8 +655,14 @@ export default function ChannelsPage() {
   const [basketOpen, setBasketOpen] = useState(false);
   const [basketFlash, setBasketFlash] = useState('');
   const [bMeta, setBMeta] = useState({ title: '', org: '', author: '' }); // 📌 공문서 머리 정보
+  const [sel, setSel] = useState([]); // 🎯 선택한 채널 키 — 비어 있으면 범위(scope) 전체
+  const [linkNote, setLinkNote] = useState({ msg: '', ok: true }); // 🔗 링크 복사 피드백
   const cmpRunRef = useRef(0);
+  const searchRunRef = useRef(0); // 늦게 도착한 예전 검색 응답이 새 결과를 덮지 않게
   const bootRef = useRef(false);
+  const selRef = useRef([]); // runSearch가 '지금 선택'을 읽는다(콜백 의존성 없이)
+
+  useEffect(() => { selRef.current = sel; }, [sel]);
 
   useEffect(() => { setMounted(true); }, []);
 
@@ -694,18 +748,23 @@ export default function ChannelsPage() {
     const query = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 80);
     if (!query) { setSFlash('검색어를 입력해 주세요.'); setTimeout(() => setSFlash(''), 2400); return; }
     setSInput(query);
-    setSearch((s) => ({ q: query, scope, state: 'loading', data: opts.sources ? s.data : null, err: '' }));
+    // 검색 한 번 = 토큰 하나. 프리셋을 누르면 앞서 시작한 '전체 검색' 응답이 늦게 와도 새 결과를 덮지 않는다.
+    const token = ++searchRunRef.current;
+    setSearch((s) => ({ q: query, scope, state: 'loading', data: opts.retry ? s.data : null, err: '' }));
     setSElapsed(0);
     const t0 = Date.now();
     const tick = setInterval(() => setSElapsed(Math.round((Date.now() - t0) / 100) / 10), 100);
     try {
       const u = new URLSearchParams({ q: query, scope, max: '2' });
-      if (opts.sources) u.set('sources', opts.sources);
+      // 선택 채널(프리셋·카드 선택)이 있으면 그것만 조회한다 — 없으면 범위 전체
+      const picked = opts.sources !== undefined ? String(opts.sources || '') : (selRef.current.length ? selRef.current.join(',') : '');
+      if (picked) u.set('sources', picked);
       const r = await fetch(`/api/channels/search?${u.toString()}`, { cache: 'no-store' });
       const d = await r.json();
+      if (searchRunRef.current !== token) return; // 앞서 시작한 검색의 응답 — 버린다
       if (d && d.ok) {
         setSearch((s) => {
-          if (!opts.sources || !s.data) return { q: query, scope, state: 'done', data: d, err: '' };
+          if (!opts.retry || !s.data) return { q: query, scope, state: 'done', data: d, err: '' };
           // 실패 채널만 재검색 — 같은 기록은 node로 한 번만, 채널 상태는 새 실측으로 교체
           const keyOf = (x) => x.node || `${x.sources[0]}:${x.title}`;
           const by = new Map(s.data.records.map((x) => [keyOf(x), x]));
@@ -723,7 +782,7 @@ export default function ChannelsPage() {
             },
           };
         });
-        if (opts.sources) { // 재검색일 때만 — 일반 검색에 '재검색 완료' 상태가 남으면 안 된다
+        if (opts.retry) { // '실패 채널만 다시'일 때만 — 일반·프리셋 검색에 '재검색 완료' 상태가 남으면 안 된다
           setRetry('done');
           setSFlash(`실패 채널 재검색 완료 — ${d.total}건 회신`);
           setTimeout(() => { setRetry('idle'); setSFlash(''); }, 2600);
@@ -733,6 +792,7 @@ export default function ChannelsPage() {
         setRetry('error');
       }
     } catch (e) {
+      if (searchRunRef.current !== token) return;
       setSearch((s) => ({ ...s, state: s.data ? 'done' : 'error', err: String(e.message || e) }));
       setRetry('error');
     } finally { clearInterval(tick); }
@@ -742,7 +802,7 @@ export default function ChannelsPage() {
     const d = search.data;
     if (!d || !d.failed || !d.failed.length || retry === 'loading') return;
     setRetry('loading');
-    runSearch(d.query, d.scope, { sources: d.failed.join(',') });
+    runSearch(d.query, d.scope, { sources: d.failed.join(','), retry: true });
   };
 
   // 다중 키워드 비교 — 키워드를 '차례로' 전 채널에 실호출한다(같은 기관들을 3배로 동시에 두드리지 않는다).
@@ -822,10 +882,24 @@ export default function ChannelsPage() {
   useEffect(() => {
     if (bootRef.current) return;
     bootRef.current = true;
+    // 🔗 딥링크 복원 — 주소의 ?q=검색어&ch=채널,채널 이 있으면 그 조건 그대로 첫 검색을 한다
+    const link = parseLink(typeof window !== 'undefined' ? window.location.search : '');
+    if (link.channels.length) setSel(link.channels);
+    if (link.q) setSInput(link.q);
     runStatus(false);
     runDemo('independence');
-    runSearch('유관순', 'all');
+    if (link.q) runSearch(link.q, link.scope, link.channels.length ? { sources: link.channels.join(',') } : {});
+    else if (link.channels.length) setSearch((s) => ({ ...s, scope: link.scope })); // 선택만 되살리고 검색은 사용자가
+    else runSearch('유관순', 'all');
   }, [runStatus, runDemo, runSearch]);
+
+  // 주소 동기화 — 검색어·선택 채널을 ?q=…&ch=… 로 되적어 두면 복사만 해도 같은 조건이 열린다(외부 전송 없음, history만 교체)
+  useEffect(() => {
+    if (!mounted) return;
+    const q = (search.data && search.data.query) || (search.state !== 'idle' ? search.q : '');
+    const url = buildLink({ q, channels: sel, scope: search.scope });
+    try { window.history.replaceState(null, '', url + (window.location.hash || '')); } catch { /* 주소를 바꾸지 못하는 환경 */ }
+  }, [mounted, sel, search]);
 
   const cur = live && live.ok ? live : last && last.channels ? last : snap && snap.channels ? snap : null;
   const curKind = live && live.ok ? 'live' : last && last.channels ? 'local' : snap && snap.channels ? 'snap' : 'none';
@@ -867,6 +941,12 @@ export default function ChannelsPage() {
     [allRows],
   );
 
+  // 📡 정상·주의·지연 — 카드와 같은 행(실측 상태·ms)만 접는다(lib/health_summary.js)
+  const hs = useMemo(
+    () => summarizeHealth(allRows.map((r) => ({ key: r.key, name: r.name, kind: r.kind, status: r.status, ms: r.st ? r.st.ms : null }))),
+    [allRows],
+  );
+
   // 상태·권역·검색어 — 하나라도 걸리면 그룹도 함께 걸러진다(칩의 숫자는 다른 조건을 반영한 잔여 수)
   const { shown, fGroups, statusCount, regionCount } = useMemo(() => {
     const needle = filter.q.trim().toLowerCase();
@@ -901,6 +981,14 @@ export default function ChannelsPage() {
     if (inv) for (const g of inv.groups) for (const c of g.channels) m[c.key] = c.name;
     return m;
   }, [inv]);
+
+  // 딥링크·선택 목록에 남은 '없는 채널 키'는 인벤토리가 도착하면 걷어낸다
+  useEffect(() => {
+    if (!inv || !sel.length) return;
+    const known = new Set(inv.groups.flatMap((g) => g.channels.map((c) => c.key)));
+    const kept = sel.filter((k) => known.has(k));
+    if (kept.length !== sel.length) setSel(kept);
+  }, [inv, sel]);
 
   // 비교표 — 화면과 .doc 보고서가 같은 계산(lib/report_doc.js compareMatrix)을 쓴다
   const cmpMatrix = useMemo(() => compareMatrix(cmp.keywords, cmp.results), [cmp.keywords, cmp.results]);
@@ -937,6 +1025,37 @@ export default function ChannelsPage() {
       const ok = document.execCommand('copy'); ta.remove();
       return ok;
     } catch { return false; }
+  };
+
+  // 🎯 선택 채널 토글 — 카드·칩 어디서든 같은 목록을 고친다
+  const toggleSel = (key) => {
+    setLinkNote({ msg: '', ok: true });
+    setSel((s) => (s.includes(key) ? s.filter((x) => x !== key) : [...s, key]));
+  };
+  const clearSel = () => { setLinkNote({ msg: '', ok: true }); setSel([]); };
+
+  // 프리셋 한 번 = 그 묶음만 골라 바로 검색. 직접 넣은 검색어가 있으면 그 말로, 없으면 프리셋 대표 질의로 조회한다.
+  const applyPreset = (p) => {
+    const keys = (p.keys || []).slice();
+    if (!keys.length) return;
+    const typed = String(sInput || '').replace(/\s+/g, ' ').trim();
+    const q = typed && !RESEARCH_PRESETS.some((x) => x.q === typed) ? typed : p.q;
+    setSel(keys);
+    setSInput(q);
+    setLinkNote({ msg: '', ok: true });
+    runSearch(q, 'all', { sources: keys.join(',') });
+  };
+
+  // 🔗 검색 조건 링크 복사 — 지금 검색어와 선택 채널을 주소로 만든다(클립보드까지 브라우저 안, 외부 전송 0B)
+  const copyLink = async () => {
+    // 지금 진행 중이거나 마지막으로 요청한 검색어를 쓴다 — 늦게 도착한 예전 결과가 아니라
+    const q = (search.state !== 'idle' ? search.q : String(sInput || '')).replace(/\s+/g, ' ').trim();
+    const url = buildLink({ origin: typeof window !== 'undefined' ? window.location.origin : '', q, channels: sel, scope: search.scope });
+    const ok = await writeClip(url);
+    setLinkNote(ok
+      ? { ok: true, msg: `🔗 링크를 복사했습니다 — ${linkLabel({ q, channels: sel, scope: search.scope, scopeLabel: SCOPE_LABEL })} (외부 전송 0B)` }
+      : { ok: false, msg: '브라우저가 클립보드를 막았습니다 — 주소창의 주소를 그대로 복사해 주세요(같은 조건이 담겨 있습니다).' });
+    setTimeout(() => setLinkNote({ msg: '', ok: true }), 5200);
   };
 
   const copyOne = async (node, kind, text) => {
@@ -1280,6 +1399,38 @@ export default function ChannelsPage() {
             <span><i className="dot" />미점검 <b>{Math.max(totalCh - measured, 0)}</b></span>
           </div>
 
+          {/* 📡 유형별 가용성·응답속도 요약 — 정상/주의/지연 세 숫자와 유형별 내역(실측 ms 기준) */}
+          {inv && (
+            <div className="msum" role="group" aria-label={`유형별 요약 — 정상 ${hs.normal} · 주의 ${hs.caution} · 지연 ${hs.slow} · ${hs.measured}곳 실측`}>
+              <div className="msum-h">
+                <span className="msum-t">📡 유형별 요약</span>
+                <span className="msum-at">
+                  최근 점검 {cur ? <b>{mounted ? KST(cur.measuredAt) : '—'}</b> : '—'} KST · <b>{hs.measured}</b>곳 실측 · 평균 <b>{hs.avgMs != null ? msTxt(hs.avgMs) : '—'}</b>
+                </span>
+                <span className="msum-b ok">정상 <b>{hs.normal}</b></span>
+                <span className="msum-b caution">주의 <b>{hs.caution}</b></span>
+                <span className="msum-b slow">지연 <b>{hs.slow}</b></span>
+                {hs.unmeasured > 0 && <span className="msum-b">미점검 <b>{hs.unmeasured}</b></span>}
+              </div>
+              <div className="msum-kinds">
+                {hs.kinds.map((k) => (
+                  <span className="msum-kd" key={k.kind}>
+                    {k.label} <b>{k.normal}</b>/<b>{k.count}</b> 정상
+                    {k.caution ? ` · 주의 ${k.caution}` : ''}
+                    {k.slow ? ` · 지연 ${k.slow}` : ''}
+                    {k.avgMs != null ? <em>평균 {msTxt(k.avgMs)}</em> : null}
+                  </span>
+                ))}
+              </div>
+              <p className="msum-note">
+                <b>주의</b> = 연결·0건 {hs.cautionBreak.zero} · 기관 차단 {hs.cautionBreak.blocked} · 조회 실패 {hs.cautionBreak.failed} — 우회하지 않고 그대로 셉니다.
+                {' '}<b>지연</b> = 응답 {Math.round(hs.slowMs / 1000)}초 초과 {hs.slow}곳
+                {hs.slowest.length ? ` (${hs.slowest.map((s) => `${s.key} ${msTxt(s.ms)}`).join(' · ')})` : ''}.
+                값은 <code>source_profile(&apos;health&apos;)</code> 실측에서만 계산합니다.
+              </p>
+            </div>
+          )}
+
           <p className="legend">
             <code>골든 질의</code> = 그 기관에서 실제로 결과가 나오는 대표 질의(예: i815 <code>안중근</code> · gallica <code>Corée</code>).
             <br /><b>🟡</b> 연결은 정상인데 0건(질의·파서 점검 대상) · <b>⛔</b> 기관이 이 서버 망을 거부(우회하지 않음, 고장 아님) · <b>🔴</b> 타임아웃·기관 점검·파싱 실패. 
@@ -1319,7 +1470,8 @@ export default function ChannelsPage() {
         <section className="block" id="search">
           <h2 className="sec">🔍 43채널 실시간 통합검색 &amp; 📝 3종 인용 각주 자동 생성기</h2>
           <p className="sec-sub">
-            검색어 하나를 <b>전 채널에 동시에</b> 보냅니다(<code>cross_search</code> 실호출). 돌아온 카드마다
+            <b>연구 목적별 채널 묶음</b>(독립운동·근현대사 / 고문서·족보·왕실 / 공공기록·행정 / 해외 소재 한국학 / 국제기구·정전)을 누르면
+            <b>그 목적의 채널만</b> 골라 바로 조회합니다. 검색어 하나를 선택 채널에 <b>동시에</b> 보냅니다(<code>cross_search</code> 실호출). 돌아온 카드마다
             <b>① KCI 학술 각주 · ② 공문서 출처 표기 · ③ BibTeX · ④ RIS</b>를 만들고,
             카드의 <b>「📋 인용 복사 (KCI · BibTeX · RIS)」</b> 한 번으로 세 형식을 클립보드에 함께 담습니다.
             응답하지 못한 채널은 숨기지 않고 <b>빨간 칩</b>으로 남겨 &lsquo;0건&rsquo;과 &lsquo;못 물어봄&rsquo;을 구분합니다.
@@ -1327,6 +1479,54 @@ export default function ChannelsPage() {
             결과 위에는 이번 응답의 <b>소장기관·자료유형 분포</b>를 100% 누적 막대와 상위 기관 칩으로 함께 보여 줍니다.
             여러 번 다른 검색어로 찾아본 기록은 카드의 <b>🧺 바구니 담기</b>로 모아 두고, <b>담은 것만</b> 같은 3종으로 한 번에 내려받을 수 있습니다.
           </p>
+
+          {/* 🎯 연구 목적별 채널 묶음 — 버튼 한 번으로 그 목적의 채널만 골라 바로 조회하고, 조건은 링크로 복사된다 */}
+          <div className="picker" role="group" aria-label="연구 목적별 채널 묶음과 검색 조건 링크">
+            <div className="picker-h">
+              <span className="picker-t">🎯 연구 목적별 채널 묶음</span>
+              <span className="picker-n">
+                {sel.length ? <>선택 <b>{sel.length}</b>곳만 조회</> : <>전체 <b>{scopeCounts[search.scope]}</b>곳 조회</>}
+                {' · '}누르면 그 채널만 바로 검색합니다
+              </span>
+              <button
+                className="btn picker-copy"
+                type="button"
+                onClick={copyLink}
+                title="지금 검색어와 선택 채널을 주소(?q=…&ch=…)로 복사합니다 — 브라우저 밖으로 나가지 않습니다"
+              >
+                🔗 검색 조건 링크 복사
+              </button>
+            </div>
+            <div className="picker-row">
+              {RESEARCH_PRESETS.map((p) => {
+                const on = sel.length === p.keys.length && p.keys.every((k) => sel.includes(k));
+                return (
+                  <button key={p.id} type="button" className="preset pset" aria-pressed={on} onClick={() => applyPreset(p)} title={p.note}>
+                    {p.label}<b>{p.keys.length}곳</b><em>&lsquo;{p.q}&rsquo;</em>
+                  </button>
+                );
+              })}
+              {sel.length > 0 && (
+                <button type="button" className="chip" onClick={clearSel}>전체 {totalCh}곳으로</button>
+              )}
+            </div>
+            {sel.length > 0 && (
+              <div className="picker-sel" role="group" aria-label={`선택한 채널 ${sel.length}곳`}>
+                <span className="f-lab">선택 {sel.length}</span>
+                {sel.map((k) => (
+                  <button key={k} type="button" className="chip" aria-pressed="true" onClick={() => toggleSel(k)} title={`${nameOf[k] || k} — 선택에서 빼기`}>
+                    {k} <span className="x" aria-hidden="true">✕</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {linkNote.msg && <p className={`picker-flash${linkNote.ok ? '' : ' bad'}`} role="status" aria-live="polite">{linkNote.msg}</p>}
+            <p className="picker-note">
+              프리셋은 <b>그 목적의 기관과 대표 질의</b>로 바로 조회합니다 — 검색어를 직접 넣었다면 그 검색어로 조회하고, 43곳 전부보다 빠릅니다.
+              채널 카드의 <b>＋ 선택</b>으로 직접 고를 수도 있습니다. 검색어와 선택 채널은 주소(<code>?q=…&amp;ch=…</code>)에 담기며,
+              링크를 열면 <b>같은 조건이 그대로 되살아납니다</b> — 서버 저장·외부 전송 0B.
+            </p>
+          </div>
 
           <div className="search-box">
             <form className="s-row" onSubmit={(e) => { e.preventDefault(); runSearch(sInput, search.scope); }}>
@@ -1362,8 +1562,12 @@ export default function ChannelsPage() {
                     key={o.id}
                     type="button"
                     className="chip"
-                    aria-pressed={search.scope === o.id}
-                    onClick={() => { if (search.q && search.state !== 'idle') runSearch(search.q, o.id); else setSearch((s) => ({ ...s, scope: o.id })); }}
+                    aria-pressed={search.scope === o.id && !sel.length}
+                    onClick={() => {
+                      setSel([]); // 범위를 고르면 채널 선택은 풀린다(주소가 두 말을 하지 않게)
+                      if (search.q && search.state !== 'idle') runSearch(search.q, o.id, { sources: '' });
+                      else setSearch((s) => ({ ...s, scope: o.id }));
+                    }}
                   >
                     {o.label} <b>{scopeCounts[o.id]}</b>
                   </button>
@@ -1382,7 +1586,7 @@ export default function ChannelsPage() {
               <>
                 <div className="s-head">
                   <span className="idx">검색 중</span><b>&lsquo;{search.q}&rsquo;</b> ·
-                  <b>{scopeCounts[search.scope]}</b>개 기관에 동시 질의 · <b>{sElapsed.toFixed(1)}초</b>
+                  <b>{sel.length || scopeCounts[search.scope]}</b>개 기관에 동시 질의 · <b>{sElapsed.toFixed(1)}초</b>
                 </div>
                 <p className="s-note">전 채널 병렬 수집 — 보통 10~20초 걸립니다. 응답하지 않은 채널은 실패로 표시하고 숨기지 않습니다.</p>
                 <div className="recs">{[0, 1, 2].map((i) => <div className="skel" key={i} />)}</div>
@@ -1394,10 +1598,10 @@ export default function ChannelsPage() {
             {sd && sd.ok && (
               <>
                 <div className="s-head">
-                  <span className="idx">질의</span><b>&lsquo;{sd.query}&rsquo;</b> · {sd.scopeLabel} 채널 <b>{sd.sourcesRequested}</b>곳 실호출 ·
+                  <span className="idx">질의</span><b>&lsquo;{sd.query}&rsquo;</b> · {sd.selected ? <>선택 <b>{sd.sourcesRequested}</b>곳</> : <>{sd.scopeLabel} 채널 <b>{sd.sourcesRequested}</b>곳</>} 실호출 ·
                   병합 <b>{sd.total}건</b>{sd.ledgerMerged ? ` (원장 재확인 ${sd.ledgerMerged}건 합침)` : ''} · {((sd.elapsedMs || 0) / 1000).toFixed(1)}초
                   {sd.cached ? ' · 캐시' : ''}{sd.stale ? ' · 직전 응답(점검 실패)' : ''}
-                  <button className="btn small" type="button" onClick={() => runSearch(sd.query, sd.scope)} disabled={search.state === 'loading'}>다시 검색</button>
+                  <button className="btn small" type="button" onClick={() => runSearch(sd.query, sd.scope, { sources: (sd.selected || []).join(',') })} disabled={search.state === 'loading'}>다시 검색</button>
                 </div>
                 {/* 일괄 내보내기 3종 + 목록/연표 전환 — 결과 상단에 고정한다 */}
                 <div className="res-tools">
@@ -1854,6 +2058,7 @@ export default function ChannelsPage() {
           <h2 className="sec">43개 채널 — 기관·국가별</h2>
           <p className="sec-sub">
             같은 기관의 다른 창구도 따로 셉니다(예: 국가기록원 검색·개방데이터·판결문, 국립중앙도서관 소장·신문). 채널별 <b>대표 질의</b>와 <b>서버 키 설정 여부</b>를 함께 표시합니다 — 키 미설정은 0건이 아니라 &lsquo;조회 불가&rsquo;입니다.
+            카드의 <b>＋ 선택</b>으로 원하는 채널만 담아 위 통합검색에서 그 채널만 조회하거나, <b>🔗 검색 조건 링크</b>로 같은 조건을 그대로 건네세요.
           </p>
           <div className="filters">
             <div className="f-row">
@@ -1891,6 +2096,16 @@ export default function ChannelsPage() {
               {filterOn && <span>· 필터 적용 중</span>}
               {filterOn && (
                 <button type="button" className="f-reset" onClick={() => setFilter({ status: 'all', region: 'all', q: '' })}>필터 초기화</button>
+              )}
+              {sel.length > 0 && (
+                <button
+                  type="button"
+                  className="chip"
+                  onClick={() => runSearch(((sd && sd.query) || sInput || '').trim() || '유관순', 'all', { sources: sel.join(',') })}
+                  title="지금 선택한 채널만으로 통합검색을 실행합니다"
+                >
+                  🔍 선택한 {sel.length}곳으로 검색
+                </button>
               )}
               {flash && <span className="f-toast">{flash}</span>}
             </div>
@@ -1939,6 +2154,15 @@ export default function ChannelsPage() {
                       {st && st.status === 'green' && st.count != null && (
                         <p className="ch-msg">{st.count}건 응답 · {STATUS_LABEL[st.status]}</p>
                       )}
+                      <button
+                        type="button"
+                        className={`ch-pick${sel.includes(c.key) ? ' on' : ''}`}
+                        aria-pressed={sel.includes(c.key)}
+                        onClick={() => toggleSel(c.key)}
+                        title={sel.includes(c.key) ? '이 채널을 선택에서 빼기' : '이 채널을 선택에 담기 — 선택한 채널만 조회하고 링크로 공유합니다'}
+                      >
+                        {sel.includes(c.key) ? '✓ 선택됨' : '＋ 선택'}
+                      </button>
                     </article>
                   );
                 })}

@@ -41,13 +41,15 @@ export async function GET(req) {
   const query = String(p.get('q') || '').replace(/\s+/g, ' ').trim().slice(0, 80);
   const scope = ['all', 'kr', 'intl', 'self'].includes(p.get('scope')) ? p.get('scope') : 'all';
   const max = Math.min(3, Math.max(1, Number(p.get('max')) || 2));
-  const override = (p.get('sources') || '').slice(0, 600);
+  // sources=채널,채널 — 화면의 연구 프리셋·채널 선택과 딥링크(?ch=…)가 같은 자리를 쓴다
+  const override = (p.get('sources') || p.get('ch') || '').slice(0, 600);
   const headers = { 'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1800' };
 
   if (query.length < 1) {
     return Response.json({ ok: false, error: '검색어를 입력해 주세요(1~80자).', query }, { headers: { 'Cache-Control': 'no-store' } });
   }
   const keys = sourcesFor(scope, override);
+  const selectedOnly = Boolean(override.trim() && keys);
   if (!keys || !keys.length) {
     return Response.json({ ok: false, error: '검색 범위에 해당하는 채널이 없습니다.', query, scope }, { headers: { 'Cache-Control': 'no-store' } });
   }
@@ -103,7 +105,10 @@ export async function GET(req) {
 
     const data = {
       ok: true, query, scope,
-      scopeLabel: scope === 'kr' ? '국내' : scope === 'intl' ? '국외·국제기구' : scope === 'self' ? '자체' : '전체',
+      scopeLabel: selectedOnly
+        ? `선택 ${keys.length}채널`
+        : scope === 'kr' ? '국내' : scope === 'intl' ? '국외·국제기구' : scope === 'self' ? '자체' : '전체',
+      selected: selectedOnly ? keys : null, // 선택 조회일 때만 — 다시 검색·링크 복사가 같은 목록을 쓴다
       sourcesRequested: keys.length,
       measuredAt: accessedAt, elapsedMs: Date.now() - t0,
       total: parsed.total, ledgerMerged, channels, tally,

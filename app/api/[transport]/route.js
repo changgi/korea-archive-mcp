@@ -12,6 +12,7 @@ import { deflateRawSync } from 'node:zlib';
 import { tnaUrls } from '../../../lib/tna_iiif.js';
 import { stash, stashCall, argKey, ledgerConf, LEDGER_PAGE } from '../../../lib/ledger.js';
 import { ARCHIVE_META, CH_KEY, CH_NOTE, CH_FLAG, keyOn, GOLD } from '../../../lib/channels.js';
+import { RESEARCH_PRESETS, pickKnown } from '../../../lib/presets.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
 const REQ = new AsyncLocalStorage(); // v2.7: 요청 맥락 — 자동 검사(X-KA-Probe) 트래픽을 활용 집계에서 제외
 
@@ -2130,6 +2131,12 @@ const channelDoc = () => {
   L.push('· 국립중앙도서관: nlk(소장·전자자료) · oldnews(신문 1883~1960)');
   L.push('· 미국 미술관: artmus = 메트로폴리탄·시카고·클리블랜드 3곳');
   L.push('· 집계: europeana(EU) · dpla(US) · dnz(NZ) · ia · commons — 원 소장처는 결과의 provider/dataProvider 표기');
+  L.push('');
+  L.push('■ 연구 목적별 채널 묶음 (cross_search sources=\'키,키,…\' — 43곳 전부보다 빠르고 0건 아닌 실패를 줄인다)');
+  for (const p of RESEARCH_PRESETS) {
+    const ks = pickKnown(p.keys, new Set(chs));
+    L.push(`- ${p.id} — ${p.label} (${ks.length}곳 · 대표 질의 '${p.q}') · ${ks.join(',')}`);
+  }
   L.push('');
   L.push('■ 이 문서로 알 수 없는 것');
   L.push('· 지금 이 순간 각 채널의 응답 상태(🟢🟡🔴⛔) → source_profile(institution=\'health\')');
