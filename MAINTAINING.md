@@ -13,7 +13,8 @@
 | `docs/` | GitHub Pages(소개·30곳 탐방·100선·IIIF 갤러리) | Pages 원본 폴더 = `/docs` |
 | `public/` | Vercel 정적 파일(도움말·원장·NZ 정적 인덱스·`channels-status-snapshot.json`) | |
 | `lib/channels.js` | **채널 레지스트리 단일 원본** — 43채널(국내 20·국외 21·자체 2)의 기관명·국가·키·대표 질의·묶음 주의. route.js의 `ka://channels`·`ARCHIVE_META`·health가 여기서 import | 채널 추가 = 이 파일 + `COLLECT` |
-| `app/channels/` · `app/api/channels/*` | **/channels 라이브 현황판** — 상태(`/api/channels/status`=MCP `source_profile('health')` 실호출, 2분 캐시) · 인벤토리(`/api/channels`) · 대표 질의 3종(`/api/channels/demo`=`cross_search(format='csv')` 실호출, 10분 캐시) · 화면 필터(상태·권역·기관명 검색)·채널별 응답시간 바·상태표 JSON/CSV 내려받기(서버 저장 없음 — 브라우저가 지금 필터의 행을 파일로) | 스냅샷 갱신: `curl '…/api/channels/status?fresh=1' > public/channels-status-snapshot.json` |
+| `app/channels/` · `app/api/channels/*` | **/channels 라이브 현황판** — 상태(`/api/channels/status`=MCP `source_profile('health')` 실호출, 2분 캐시) · 인벤토리(`/api/channels`) · 대표 질의 3종(`/api/channels/demo`=`cross_search(format='csv')` 실호출, 10분 캐시) · 화면 필터(상태·권역·기관명 검색)·채널별 응답시간 바·상태표 JSON/CSV 내려받기(서버 저장 없음 — 브라우저가 지금 필터의 행을 파일로) · 통합검색 결과 위 **소장기관·자료유형 분포 막대** · 비교표 **UTF-8 BOM CSV** | 스냅샷 갱신: `curl '…/api/channels/status?fresh=1' > public/channels-status-snapshot.json` |
+| `lib/distribution.js` | **검색 결과 분포 계산(순수 함수)** — 소장기관별(상위 6곳+기타)·자료유형별(문서·사진·신문·영상·유물·미상) 100% 누적 막대. 유형은 ① 원문 미디어 파일 형식 ② 채널 대표 매체(`CH_MEDIA`) 순으로 판정, 근거 없으면 `미상`(0·문서로 바꾸지 않음). 시험: `node scripts/ci-web-exports-unit.mjs` | 새 채널을 넣으면 `CH_MEDIA`에도 넣을지 판단(집계 채널은 넣지 않는다) |
 | `tests/golden.json` | 골든 회귀 케이스 — 도구 출력의 **모양** | `python3 scripts/golden.py` |
 | `lib/nara_iiif.js` · `app/iiif/nara/[...p]/route.js` | **NARA→IIIF 브리지** — `/iiif/nara/{NAID}/manifest.json`·`/collection.json`·`/record.jsonld`(RiC-O) | NARA_API_KEY 사용, 6시간 캐시, CORS * |
 | `lib/ka_iiif.js` · `app/iiif/[src]/[...p]/route.js` | **IIIF 브리지 2** — `/iiif/{heritage\|much\|awm\|commons}/{id}/manifest.json` | 서울 리전(icn1) · 정직한 UA · 6시간 캐시 |

@@ -5,7 +5,8 @@
 // · 질의: /api/channels/demo → MCP cross_search(format='csv') 실호출
 // 화면에 채널·건수를 굳히지 않는다 — 서버가 주는 값만 그린다.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { compareMatrix, buildResearchReport, buildSearchDoc, reportFileName, searchDocFileName } from '../../lib/report_doc.js';
+import { compareMatrix, buildResearchReport, buildSearchDoc, buildCompareCsv, reportFileName, searchDocFileName, compareCsvFileName } from '../../lib/report_doc.js';
+import { distribution, distributionLabel } from '../../lib/distribution.js';
 import { citationsToBib, citationsToRis } from '../../lib/cite.js';
 import { timelineGroups } from '../../lib/timeline.js';
 import { basketKey, mergeBasket, removeFromBasket, basketStats, buildBasketDoc, basketDocFileName, basketMeta, BASKET_DOC_TITLE } from '../../lib/basket.js';
@@ -17,6 +18,9 @@ const BASKET_META_LS = 'ka-basket-meta-v1'; // 📌 공문서 머리 정보(문�
 const BASKET_MAX = 200; // localStorage를 지키는 상한 — 넘으면 담지 않고 이유를 알린다
 
 const STATUS_LABEL = { green: '정상', amber: '연결·0건', red: '조회 실패', blocked: '기관 차단', self: '자체 저장소', none: '미점검' };
+// 📊 분포 막대 색 — 막대와 칩이 같은 색을 쓰도록 한 곳에서 정한다
+const INST_COLORS = ['#8a3033', '#b8892f', '#2f7d4f', '#4a5d73', '#6d4c7d', '#a9771b', '#5a6b7a'];
+const TYPE_COLORS = { 문서: '#4a5d73', 사진: '#b8892f', 신문: '#8a3033', 영상: '#2f7d4f', 음성: '#6d4c7d', 유물: '#8a6a3f', 미상: '#b3a894' };
 const KIND_LABEL = { domestic: '국내', intl: '국외', aggregator: '집계', intlOrg: '국제기구', self: '자체' };
 const STATUS_FILTERS = [
   { id: 'all', label: '전체' },
@@ -312,7 +316,8 @@ footer a{color:#e8c15c}
 .cmp-st.wait{color:var(--sub)}
 .cmp-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:18px 0 8px;font-size:13px;color:var(--sub);line-height:1.6}
 .cmp-head b{color:var(--ink)}
-.cmp-head .btn.small{margin-left:auto;padding:9px 14px;font-size:12.5px;background:var(--green);color:#fff;border:1px solid var(--green)}
+.cmp-head .btn.small{padding:9px 14px;font-size:12.5px;background:var(--green);color:#fff;border:1px solid var(--green)}
+.cmp-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
 .cmp-head .btn.small:hover{background:#276a42}
 .cmp-head .btn.small[disabled]{opacity:.5;cursor:not-allowed}
 .cmp-sort{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
@@ -336,6 +341,28 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
 .cmp-note{margin:10px 0 0;font-size:11.8px;color:var(--sub);line-height:1.7;word-break:keep-all}
 .cmp-legend{display:flex;gap:6px 14px;flex-wrap:wrap;margin:8px 0 0;font-size:11.5px;color:var(--sub)}
 .cmp-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+/* 📊 검색 결과 분포 — 소장기관·자료유형 100% 누적 막대 + 상위 기관 칩 */
+.dist{margin:10px 0 2px;padding:12px 13px 11px;border:1px solid var(--line);border-radius:11px;background:#fbf7ee;min-width:0}
+.dist-h{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:9px;min-width:0}
+.dist-t{font-size:12.5px;font-weight:800;letter-spacing:.01em;color:var(--ink)}
+.dist-n{font-size:11.8px;color:var(--sub);line-height:1.5}
+.dist-n b{color:var(--ink);font-variant-numeric:tabular-nums}
+.dist-row{display:flex;align-items:center;gap:9px;min-width:0}
+.dist-row + .dist-row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line2)}
+.dist-lab{flex:0 0 52px;font-size:11px;font-weight:800;letter-spacing:.02em;color:var(--sub);white-space:nowrap}
+.dist-bar{display:flex;flex:1 1 auto;height:14px;min-width:0;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:#eee6d6}
+.dist-bar i{display:block;min-width:0;height:100%}
+.dist-bar i + i{box-shadow:inset 1px 0 0 rgba(255,253,248,.6)}
+.dist-chips{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 0 61px;min-width:0}
+.dist-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;min-width:0;font-size:11.2px;font-weight:700;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 8px 2px 6px}
+.dist-chip .sw{flex:0 0 auto;width:8px;height:8px;border-radius:2px}
+.dist-chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:158px}
+.dist-chip b{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.dist-chip em{font-style:normal;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums}
+.dist-chip.more{background:#f3ecdc;color:var(--sub)}
+.dist-note{margin:9px 0 0;font-size:11px;line-height:1.7;color:var(--sub);word-break:keep-all}
+.dist-note b{color:var(--ink2)}
+.dist-no{margin:2px 0 0;font-size:12px;color:var(--sub);line-height:1.65}
 /* 검색 결과 상단 — 일괄 내보내기 3종 + 목록/연표 전환 */
 .res-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 4px;padding:9px 12px;background:#f8f3e7;border:1px solid var(--line);border-radius:10px;min-width:0}
 .exp-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
@@ -470,6 +497,7 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
   .cmp-kws{grid-template-columns:1fr;flex:1 1 100%}
   .cmp-go{width:100%;justify-content:center}
   .cmp-head .btn.small{margin-left:0;width:100%;justify-content:center}
+  .cmp-acts{width:100%;margin-left:0}
 }
 
 @media (max-width:560px){
@@ -478,6 +506,12 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
   .slow-row .nm{flex-basis:34%}
   .slow-row .ms{flex-basis:56px}
   .res-tools{padding:9px 10px}
+  .dist{padding:11px 11px 10px}
+  .dist-row{flex-wrap:wrap;gap:5px}
+  .dist-lab{flex:1 1 100%}
+  .dist-bar{flex:1 1 100%}
+  .dist-chips{margin-left:0}
+  .dist-chip .nm{max-width:38vw}
   .exp-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
   .exp-lab{grid-column:1 / -1}
   .exp-bar .btn{flex:none;justify-content:center;padding:9px 6px;font-size:12px;white-space:nowrap}
@@ -746,6 +780,24 @@ export default function ChannelsPage() {
     setTimeout(() => setCmpFlash(''), 3200);
   };
 
+  // 📥 비교표 CSV — 화면 표와 같은 값(compareMatrix · 화면 정렬)을 엑셀이 바로 읽는 UTF-8 BOM CSV로.
+  // 서버 저장·외부 전송 없음: 이 브라우저가 만들고 내려받기만 한다.
+  const downloadCompareCsv = () => {
+    if (cmp.state === 'loading' || !cmp.results.some((r) => r && r.ok)) return;
+    const iso = new Date().toISOString();
+    const scopeLabel = (SEARCH_SCOPES.find((s) => s.id === cmpScope) || {}).label || '전체';
+    const channelMeta = {};
+    if (inv) for (const g of inv.groups) for (const c of g.channels) channelMeta[c.key] = { name: c.name, countryKo: c.countryKo };
+    const text = buildCompareCsv({
+      keywords: cmp.keywords, results: cmp.results, matrix: cmpMatrix, rows: cmpRows,
+      scopeLabel, scopeCount: scopeCounts[cmpScope], channelMeta,
+      origin: typeof window !== 'undefined' ? window.location.origin : '', generatedAt: iso,
+    });
+    download(compareCsvFileName(cmp.keywords, iso), 'text/csv;charset=utf-8', text);
+    setCmpFlash(`비교표 CSV 저장됨 · ${cmpRows.length}개 채널 × ${cmp.keywords.length}개 키워드`);
+    setTimeout(() => setCmpFlash(''), 3200);
+  };
+
   useEffect(() => {
     if (bootRef.current) return;
     bootRef.current = true;
@@ -836,6 +888,10 @@ export default function ChannelsPage() {
     if (cmpSort === 'sum') rows.sort((a, b) => (b.sum - a.sum) || (b.responded - a.responded) || a.key.localeCompare(b.key));
     return rows;
   }, [cmpMatrix, cmpSort]);
+
+  // 📊 이번 검색 결과의 분포(소장기관·자료유형) — lib/distribution.js 순수 함수가 센 값만 그린다
+  const dist = useMemo(() => distribution((search.data && search.data.records) || [], { nameOf }), [search.data, nameOf]);
+  const distLabel = useMemo(() => distributionLabel(dist), [dist]);
 
   const copy = async (text) => {
     try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch { /* 브라우저가 막으면 선택 복사 */ }
@@ -1224,6 +1280,7 @@ export default function ChannelsPage() {
             <b>① KCI 학술 각주 · ② 공문서 출처 표기 · ③ BibTeX</b>를 만들어 <b>「인용 각주 복사」</b> 한 번으로 클립보드에 담습니다.
             응답하지 못한 채널은 숨기지 않고 <b>빨간 칩</b>으로 남겨 &lsquo;0건&rsquo;과 &lsquo;못 물어봄&rsquo;을 구분합니다.
             결과는 <b>목록 보기</b>와 <b>연표 보기</b>(연대별)로 나눠 보고, <b>BibTeX(.bib) · RIS(.ris) · 조사 결과 공문서(.doc)</b>로 한 번에 내려받습니다.
+            결과 위에는 이번 응답의 <b>소장기관·자료유형 분포</b>를 100% 누적 막대와 상위 기관 칩으로 함께 보여 줍니다.
             여러 번 다른 검색어로 찾아본 기록은 카드의 <b>🧺 바구니 담기</b>로 모아 두고, <b>담은 것만</b> 같은 3종으로 한 번에 내려받을 수 있습니다.
           </p>
 
@@ -1329,6 +1386,73 @@ export default function ChannelsPage() {
                   >
                     🧺 바구니 {basket.length}건
                   </button>
+                </div>
+                {/* 📊 이번 응답의 소장기관·자료유형 분포 — 100% 누적 막대 + 상위 기관 칩 */}
+                <div className="dist" role="group" aria-label="검색 결과 분포 요약">
+                  <div className="dist-h">
+                    <span className="dist-t">📊 결과 분포</span>
+                    <span className="dist-n">
+                      이번 응답 기록 <b>{dist.total}</b>건 · 소장기관 <b>{dist.inst.kinds}</b>곳 · 자료유형 <b>{dist.type.buckets.length}</b>종
+                    </span>
+                  </div>
+                  {dist.total === 0 ? (
+                    <p className="dist-no">분포를 셀 기록이 없습니다 — 0건은 &lsquo;그 기관에 기록이 없다&rsquo;는 뜻이 아닙니다.</p>
+                  ) : (
+                    <>
+                      <div className="dist-row">
+                        <span className="dist-lab">소장기관</span>
+                        <div className="dist-bar" role="img" aria-label={distLabel}>
+                          {dist.inst.bar.map((b, i) => (
+                            <i
+                              key={b.label}
+                              style={{ flex: `${b.count} 1 0`, background: INST_COLORS[i % INST_COLORS.length] }}
+                              title={`${b.label} — ${b.count}건 (${b.pct}%)`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                      <div className="dist-chips">
+                        {dist.inst.bar.map((b, i) => (
+                          <span
+                            className={`dist-chip${b.other ? ' more' : ''}`}
+                            key={b.label}
+                            title={`${b.label} — ${b.count}건 / ${dist.total}건 (${b.pct}%)`}
+                          >
+                            <i className="sw" style={{ background: INST_COLORS[i % INST_COLORS.length] }} />
+                            <span className="nm">{b.label}</span><b>{b.count}</b><em>{b.pct}%</em>
+                          </span>
+                        ))}
+                      </div>
+                      <div className="dist-row">
+                        <span className="dist-lab">자료유형</span>
+                        <div className="dist-bar" role="img" aria-label={dist.type.buckets.map((b) => `${b.label} ${b.count}건(${b.pct}%)`).join(' · ')}>
+                          {dist.type.buckets.map((b) => (
+                            <i
+                              key={b.label}
+                              style={{ flex: `${b.count} 1 0`, background: TYPE_COLORS[b.label] || '#b3a894' }}
+                              title={`${b.label} — ${b.count}건 (${b.pct}%)`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                      <div className="dist-chips">
+                        {dist.type.buckets.map((b) => (
+                          <span
+                            className="dist-chip"
+                            key={b.label}
+                            title={`${b.label} — ${b.count}건 (${b.pct}%)${b.channels.length ? ` · ${b.channels.join(', ')}` : ''}`}
+                          >
+                            <i className="sw" style={{ background: TYPE_COLORS[b.label] || '#b3a894' }} />
+                            <span className="nm">{b.label}</span><b>{b.count}</b><em>{b.pct}%</em>
+                          </span>
+                        ))}
+                      </div>
+                      <p className="dist-note">
+                        소장기관은 기관이 준 소장처(없으면 첫 채널)입니다. 자료유형은 ① 원문 파일 형식(media) ② 채널 대표 매체 순으로 판정하고,
+                        근거가 없으면 <b>미상</b>으로 남깁니다 — 문서로 지어내지 않습니다. 막대는 이번 응답 기록 <b>{dist.total}</b>건 기준 100% 누적입니다.
+                      </p>
+                    </>
+                  )}
                 </div>
                 <div className="s-chan">
                   {sd.channels.map((c) => (
@@ -1493,7 +1617,7 @@ export default function ChannelsPage() {
           <p className="sec-sub">
             최대 <b>3개 키워드</b>를 등록된 전 채널에 <b>차례로</b> 조회해 <b>채널별·키워드별 회신 건수 비교표</b>를 만들고,
             검색 결과와 <b>3종 인용 각주</b>를 묶은 <b>Word 보고서(.doc)</b>를 브라우저에서 바로 내려받습니다.
-            보고서는 이 브라우저가 만들며 <b>어디로도 보내지 않습니다</b>.
+            보고서는 이 브라우저가 만들며 <b>어디로도 보내지 않습니다</b>. 같은 표를 엑셀에서 바로 집계할 수 있도록 <b>UTF-8 BOM CSV</b>로도 내려받습니다.
           </p>
           <div className="cmp-box">
             <div className="cmp-form">
@@ -1572,6 +1696,7 @@ export default function ChannelsPage() {
                 <div className="cmp-head">
                   <span>채널별·키워드별 회신 건수 — <b>{cmpMatrix.rows.length}</b>개 채널 × <b>{cmp.keywords.length}</b>개 키워드</span>
                   {cmp.state === 'loading' && <span>· {cmp.done}/{cmp.keywords.length} 완료</span>}
+                  <span className="cmp-acts">
                   <button
                     className="btn small"
                     type="button"
@@ -1581,6 +1706,16 @@ export default function ChannelsPage() {
                   >
                     📄 연구 보고서(.doc) 내려받기
                   </button>
+                  <button
+                    className="btn small"
+                    type="button"
+                    onClick={downloadCompareCsv}
+                    disabled={cmp.state === 'loading'}
+                    title="화면의 비교표를 엑셀에서 바로 열리는 UTF-8 BOM CSV로 내려받기 — 이 브라우저에서 만들고 어디로도 보내지 않습니다"
+                  >
+                    📥 비교표 CSV (.csv)
+                  </button>
+                  </span>
                 </div>
                 {cmpFlash && <p className="f-toast" style={{ margin: '0 0 8px' }}>{cmpFlash}</p>}
                 <div className="cmp-sort" role="group" aria-label="비교표 정렬">

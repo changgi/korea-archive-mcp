@@ -5,7 +5,8 @@
 import assert from 'node:assert/strict';
 import { extractYear, timelineGroups, eraLabel } from '../lib/timeline.js';
 import { citationsToBib, citationsToRis } from '../lib/cite.js';
-import { buildSearchDoc, searchDocFileName, buildResearchReport } from '../lib/report_doc.js';
+import { buildSearchDoc, searchDocFileName, buildResearchReport, buildCompareCsv, compareCsvFileName, compareMatrix } from '../lib/report_doc.js';
+import { distribution, distributionLabel, recordType, mediaType, sharePercent, TYPE_UNKNOWN } from '../lib/distribution.js';
 import { basketKey, mergeBasket, removeFromBasket, basketStats, buildBasketDoc, basketDocFileName, basketMeta, BASKET_DOC_TITLE } from '../lib/basket.js';
 
 let pass = 0;
@@ -300,6 +301,163 @@ t('바구니 메타: HTML 이스케이프 · 파일 이름 안전성', () => {
   assert.ok(!/[\\/:*?"<>|]/.test(n));
   const empty = basketDocFileName('2026-12-05T04:40:00.000Z', { title: '   ' });
   assert.ok(empty.startsWith('KOREA_ARCHIVE_연구바구니_큐레이션_'));
+});
+
+// ── 9. 📊 검색 결과 분포 — 소장기관 · 자료유형 100% 누적 막대
+const DRECS = [
+  { node: 'd1', sources: ['indy'], inst: '독립기념관', media: null },
+  { node: 'd2', sources: ['indy'], inst: '독립기념관', media: 'https://example.org/img/a.JPG?x=1' },
+  { node: 'd3', sources: ['nlk'], inst: '국립중앙도서관', media: '' },
+  { node: 'd4', sources: ['oldnews'], inst: '국립중앙도서관 대한민국 신문 아카이브', media: null },
+  { node: 'd5', sources: ['ktv'], inst: 'KTV e영상역사관', media: 'https://example.org/v/clip.mp4' },
+  { node: 'd6', sources: ['ia'], inst: '', media: null },
+  { node: 'd7', sources: ['heritage'], inst: '국가유산청 국가유산포털', media: null },
+  { node: 'd8', sources: ['commons'], inst: 'Wikimedia Commons', media: null },
+];
+
+t('분포: 원문 파일 형식이 채널 성격보다 먼저다', () => {
+  assert.equal(mediaType('https://example.org/a/b.PNG?x=1#y'), '사진');
+  assert.equal(mediaType('https://example.org/a/b.pdf'), '문서');
+  assert.equal(mediaType('https://example.org/a/b.mp4'), '영상');
+  assert.equal(mediaType('https://example.org/a/b'), null);
+  assert.equal(mediaType(''), null);
+  // indy는 대표 매체가 '문서'지만, 원문이 JPG면 사진으로 센다
+  assert.equal(recordType(DRECS[0]).label, '문서');
+  assert.equal(recordType(DRECS[1]).label, '사진');
+  assert.equal(recordType(DRECS[1]).basis, '원문 파일 형식');
+  assert.equal(recordType(DRECS[2]).basis, '채널 대표 매체');
+  assert.equal(recordType(DRECS[5]).label, TYPE_UNKNOWN, '판정 불가(집계 채널)는 미상');
+  assert.equal(recordType(DRECS[5]).basis, '판정 불가');
+});
+
+t('분포: 소장기관별 — 많은 순 · 상위 6곳 + 기타 · 합이 전체', () => {
+  const d = distribution(DRECS);
+  assert.equal(d.total, 8);
+  assert.equal(d.inst.kinds, 7);
+  assert.equal(d.inst.top[0].label, '독립기념관');
+  assert.equal(d.inst.top[0].count, 2);
+  assert.equal(d.inst.buckets.reduce((a, x) => a + x.count, 0), 8);
+  const bar = d.inst.bar;
+  assert.equal(bar.reduce((a, x) => a + x.count, 0), 8, '막대 조각 합 = 기록 수');
+  assert.ok(Math.abs(bar.reduce((a, x) => a + x.pct, 0) - 100) < 0.05, '표시 %의 합은 100');
+  assert.deepEqual(d.inst.others, { n: 1, count: 1, pct: bar.at(-1).pct });
+  assert.equal(bar.at(-1).other, true);
+  // 이름이 비면 첫 채널 키, 그도 없으면 '소장기관 미상'
+  assert.equal(d.inst.buckets.find((x) => x.label === 'ia').count, 1);
+  const d2 = distribution([{ sources: [], title: 'x' }]);
+  assert.equal(d2.inst.top[0].label, '소장기관 미상');
+});
+
+t('분포: 자료유형별 — 문서·사진·신문·영상·유물·미상 · 판정/미상 구분', () => {
+  const d = distribution(DRECS);
+  const by = Object.fromEntries(d.type.buckets.map((x) => [x.label, x.count]));
+  assert.deepEqual(by, { 문서: 2, 사진: 2, 신문: 1, 영상: 1, 유물: 1, 미상: 1 });
+  assert.equal(d.type.buckets.reduce((a, x) => a + x.count, 0), 8);
+  assert.equal(d.type.judged, 7);
+  assert.equal(d.type.unknown, 1);
+  assert.ok(d.type.buckets.find((x) => x.label === '미상').channels.includes('ia'));
+  assert.ok(d.type.buckets.find((x) => x.label === '문서').channels.includes('indy'));
+});
+
+t('분포: 빈 결과·0으로 나누지 않는다', () => {
+  const d = distribution([]);
+  assert.equal(d.total, 0);
+  assert.deepEqual(d.inst.top, []);
+  assert.deepEqual(d.type.buckets, []);
+  assert.equal(d.inst.kinds, 0);
+  assert.equal(distribution(null).total, 0);
+  assert.ok(distributionLabel(d).includes('없습니다'));
+  assert.deepEqual(sharePercent([1, 1, 1], 3), [33.4, 33.3, 33.3]);
+  assert.deepEqual(sharePercent([], 0), []);
+});
+
+t('분포: 한 줄 요약 — 상위 기관과 유형을 숨기지 않는다', () => {
+  const s = distributionLabel(distribution(DRECS));
+  assert.ok(s.includes('기록 8건'));
+  assert.ok(s.includes('소장기관 7곳'));
+  assert.ok(s.includes('독립기념관 2건(25%)'));
+  assert.ok(s.includes('미상 1건'));
+});
+
+// ── 10. 📥 다중 키워드 비교표 CSV (UTF-8 BOM)
+const CMP_RESULTS = [
+  {
+    ok: true, total: 5, sourcesRequested: 4, elapsedMs: 12000,
+    tally: { green: 2, amber: 1, red: 1 },
+    channels: [
+      { key: 'indy', name: '독립기념관', count: 3, status: 'green' },
+      { key: 'nlk', name: '국립중앙도서관, 기록관리과', count: 0, status: 'amber' },
+      { key: 'nara', name: '미국 국립문서기록관리청', count: null, status: 'red' },
+      { key: 'jsg', name: '한국학중앙연구원 장서각', count: 2, status: 'green' },
+    ],
+  },
+  {
+    ok: true, total: 2, sourcesRequested: 4,
+    tally: { green: 1, amber: 2, red: 1 },
+    channels: [
+      { key: 'indy', name: '독립기념관', count: 1, status: 'green' },
+      { key: 'nlk', name: '국립중앙도서관, 기록관리과', count: 1, status: 'green' },
+      { key: 'nara', name: '미국 국립문서기록관리청', count: null, status: 'red' },
+      { key: 'jsg', name: '한국학중앙연구원 장서각', count: 0, status: 'amber' },
+    ],
+  },
+];
+
+t('비교표 CSV: BOM · 머리줄 · 채널 행 · 0과 —를 바꾸지 않는다', () => {
+  const csv = buildCompareCsv({
+    keywords: ['유관순', '의궤'], results: CMP_RESULTS,
+    scopeLabel: '전체', scopeCount: 43, generatedAt: '2026-12-05T10:00:00.000Z',
+    channelMeta: { indy: { countryKo: '대한민국' }, nlk: { countryKo: '대한민국' } },
+    origin: 'https://korea-archive-mcp.vercel.app',
+  });
+  assert.equal(csv.charCodeAt(0), 0xFEFF, '엑셀이 한글을 읽도록 UTF-8 BOM으로 시작');
+  assert.ok(csv.indexOf('\r\n') > 0, '줄바꿈은 CRLF');
+  const lines = csv.slice(1).split('\r\n');
+  assert.ok(lines[0].includes('다중 키워드 비교표'));
+  assert.ok(lines.some((l) => l.startsWith('생성,2026-12-05 19:00:00 KST')));
+  assert.ok(lines.some((l) => l === '범위,전체 · 채널 43곳'));
+  assert.ok(lines.some((l) => l === '키워드,유관순,의궤'));
+  assert.ok(lines.some((l) => l === '병합 건수,5,2'));
+  const head = lines.find((l) => l.startsWith('채널키,'));
+  assert.equal(head, '채널키,기관명,국가·권역,유관순,의궤,합계');
+  const indy = lines.find((l) => l.startsWith('indy,'));
+  assert.equal(indy, 'indy,독립기념관,대한민국,3,1,4');
+  const nara = lines.find((l) => l.startsWith('nara,'));
+  assert.equal(nara, 'nara,미국 국립문서기록관리청,,—,—,—', '응답 없음은 0이 아니라 —');
+  const nlk = lines.find((l) => l.startsWith('nlk,'));
+  assert.ok(nlk.includes('"국립중앙도서관, 기록관리과"'), '쉼표가 든 값은 따옴표로 감싼다');
+  assert.ok(nlk.endsWith(',0,1,1'), '0건(응답함)은 0으로 남긴다');
+  assert.ok(lines.some((l) => l.startsWith('합계 (중복 제거 후 병합),,,5,2,7')));
+  assert.ok(lines.some((l) => l.includes('— = 응답하지 못함')));
+  assert.ok(!csv.includes('undefined'));
+});
+
+t('비교표 CSV: 화면 정렬(rows)을 지키고 실패 키워드도 적는다', () => {
+  const matrix = compareMatrix(['유관순', '의궤'], CMP_RESULTS);
+  const rows = matrix.rows.slice().reverse();
+  const csv = buildCompareCsv({
+    keywords: ['유관순', '의궤'], results: CMP_RESULTS, matrix, rows,
+    generatedAt: '2026-12-05T10:00:00.000Z',
+  });
+  const keys = csv.split('\r\n').filter((l) => /^(indy|nlk|nara|jsg),/.test(l)).map((l) => l.split(',')[0]);
+  assert.deepEqual(keys, rows.map((r) => r.key));
+  const failed = buildCompareCsv({
+    keywords: ['유관순', '없는말'],
+    results: [CMP_RESULTS[0], { ok: false, error: '시간 초과' }],
+    generatedAt: '2026-12-05T10:00:00.000Z',
+  });
+  assert.ok(failed.split('\r\n').some((l) => l === '병합 건수,5,—'));
+  assert.ok(failed.split('\r\n').some((l) => l === '실호출 채널,4,—'));
+  assert.ok(!failed.includes('undefined'));
+});
+
+t('비교표 CSV: 파일 이름 — 키워드·KST·안전한 문자', () => {
+  const n = compareCsvFileName(['유관순', '의궤 / 3.1운동'], '2026-12-05T10:00:00.000Z');
+  assert.ok(n.endsWith('.csv'));
+  assert.ok(n.startsWith('KOREA_ARCHIVE_비교표_유관순-의궤_3_1운동_'));
+  assert.ok(n.includes('20261205_1900'));
+  assert.ok(!/[\\/:*?"<>|]/.test(n));
+  assert.equal(compareCsvFileName([], '2026-12-05T10:00:00.000Z').startsWith('KOREA_ARCHIVE_비교표_keywords_'), true);
 });
 
 console.log(`\n연표·내보내기 단위 시험 ${pass}건 통과`);
