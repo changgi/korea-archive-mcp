@@ -8,11 +8,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { compareMatrix, buildResearchReport, buildSearchDoc, reportFileName, searchDocFileName } from '../../lib/report_doc.js';
 import { citationsToBib, citationsToRis } from '../../lib/cite.js';
 import { timelineGroups } from '../../lib/timeline.js';
-import { basketKey, mergeBasket, removeFromBasket, basketStats, buildBasketDoc, basketDocFileName } from '../../lib/basket.js';
+import { basketKey, mergeBasket, removeFromBasket, basketStats, buildBasketDoc, basketDocFileName, basketMeta, BASKET_DOC_TITLE } from '../../lib/basket.js';
 
 const SNAP = '/channels-status-snapshot.json'; // 저장소에 커밋된 직전 실측(첫 화면용)
 const LS = 'ka-channels-status-v1'; // 이 브라우저가 마지막으로 본 실측 — 다음 방문에 즉시 표시
 const BASKET_LS = 'ka-basket-v1'; // 연구 바구니 — 여러 검색에 걸쳐 담은 기록(브라우저 밖으로 나가지 않는다)
+const BASKET_META_LS = 'ka-basket-meta-v1'; // 📌 공문서 머리 정보(문서 제목·소속 기관명·작성자) — 이 브라우저에만
 const BASKET_MAX = 200; // localStorage를 지키는 상한 — 넘으면 담지 않고 이유를 알린다
 
 const STATUS_LABEL = { green: '정상', amber: '연결·0건', red: '조회 실패', blocked: '기관 차단', self: '자체 저장소', none: '미점검' };
@@ -428,7 +429,15 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
 .bk-rm{flex:0 0 auto;align-self:flex-start;font:inherit;font-size:11.5px;font-weight:700;color:var(--sub);background:none;border:1px solid var(--line);border-radius:7px;padding:3px 8px;cursor:pointer;white-space:nowrap}
 .bk-rm:hover{color:var(--red);border-color:#e0b9b3;background:#fbeeec}
 .bk-foot{flex:0 0 auto;border-top:1px solid var(--line);background:var(--card);padding:11px 16px 12px}
-.bk-exp{display:flex;gap:6px;flex-wrap:wrap}
+.bk-exp{display:flex;gap:6px;flex-wrap:wrap}.bk-meta{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 9px}
+.bk-meta .bk-f{display:flex;flex-direction:column;gap:3px;min-width:0}
+.bk-meta .bk-f.wide{grid-column:1 / -1}
+.bk-meta .bk-f span{font-size:11px;font-weight:800;color:var(--ink2)}
+.bk-meta .bk-f span em{font-style:normal;font-weight:600;color:var(--sub)}
+.bk-meta .bk-f input{font:inherit;font-size:12.5px;padding:7px 9px;border:1px solid var(--line2);border-radius:8px;background:#fff;color:var(--ink);min-width:0}
+.bk-meta .bk-f input::placeholder{color:#a99c88;font-size:11.5px}
+.bk-meta .bk-f input:focus{outline:none;border-color:var(--crimson);box-shadow:0 0 0 3px rgba(138,48,51,.12)}
+.bk-meta .bk-fine{flex:none;margin:0}
 .bk-exp .btn{flex:1 1 0;justify-content:center;padding:10px 8px;font-size:12.5px;background:#fff;border:1px solid var(--line2);color:var(--ink);font-weight:700;white-space:nowrap}
 .bk-exp .btn:hover{border-color:var(--crimson);color:var(--crimson)}
 .bk-exp .btn.primary{background:var(--crimson);border-color:var(--crimson);color:#fff}
@@ -542,6 +551,7 @@ export default function ChannelsPage() {
   const [basketReady, setBasketReady] = useState(false); // localStorage 복원 완료 전에는 저장하지 않는다(빈 값으로 덮어쓰지 않게)
   const [basketOpen, setBasketOpen] = useState(false);
   const [basketFlash, setBasketFlash] = useState('');
+  const [bMeta, setBMeta] = useState({ title: '', org: '', author: '' }); // 📌 공문서 머리 정보
   const cmpRunRef = useRef(0);
   const bootRef = useRef(false);
 
@@ -565,6 +575,15 @@ export default function ChannelsPage() {
         if (!dead && kept.length) setBasket(kept.map((x) => ({ ...x, key: x.key || basketKey(x) })));
       }
     } catch { /* 손상된 값·사생활 모드 — 담긴 것 없이 시작한다 */ }
+    // 📌 공문서 머리 정보 복원 — 지난번에 적은 제목·기관·작성자를 다시 채운다
+    try {
+      const raw = window.localStorage.getItem(BASKET_META_LS);
+      if (raw) {
+        const d = JSON.parse(raw) || {};
+        const v = { title: String(d.title || ''), org: String(d.org || ''), author: String(d.author || '') };
+        if (!dead && (v.title || v.org || v.author)) setBMeta(v);
+      }
+    } catch { /* 저장소를 못 쓰는 브라우저 */ }
     setBasketReady(true);
     return () => { dead = true; };
   }, []);
@@ -574,6 +593,12 @@ export default function ChannelsPage() {
     if (!basketReady) return;
     try { window.localStorage.setItem(BASKET_LS, JSON.stringify({ v: 1, savedAt: new Date().toISOString(), items: basket })); } catch { /* 저장 불가 */ }
   }, [basket, basketReady]);
+
+  // 📌 머리 정보 저장 — 입력하는 대로 이 브라우저에만 남긴다(다음 내보내기에 그대로)
+  useEffect(() => {
+    if (!basketReady) return;
+    try { window.localStorage.setItem(BASKET_META_LS, JSON.stringify(bMeta)); } catch { /* 저장 불가 */ }
+  }, [bMeta, basketReady]);
 
   // Esc로 바구니 패널 닫기
   useEffect(() => {
@@ -1072,8 +1097,9 @@ export default function ChannelsPage() {
     const html = buildBasketDoc({
       items: basket, generatedAt: iso,
       origin: typeof window !== 'undefined' ? window.location.origin : '',
+      meta: bMeta,
     });
-    download(basketDocFileName(iso), 'application/msword;charset=utf-8', `\uFEFF${html}`);
+    download(basketDocFileName(iso, bMeta), 'application/msword;charset=utf-8', `\uFEFF${html}`);
     flashBasket(`공문서(.doc) 저장됨 · ${basket.length}건`);
   };
 
@@ -1904,6 +1930,25 @@ export default function ChannelsPage() {
               ))}
             </div>
             <div className="bk-foot">
+              {/* 📌 내보내기 머리 정보 — .doc 공문서에 그대로 적히는 값(제목·소속 기관명·작성자) */}
+              <div className="bk-meta" role="group" aria-label="공문서 머리 정보">
+                <label className="bk-f wide">
+                  <span>문서 제목</span>
+                  <input type="text" value={bMeta.title} maxLength={120} placeholder={BASKET_DOC_TITLE}
+                    onChange={(e) => setBMeta((m) => ({ ...m, title: e.target.value }))} />
+                </label>
+                <label className="bk-f">
+                  <span>소속 기관명</span>
+                  <input type="text" value={bMeta.org} maxLength={60} placeholder="예: 국가기록원 기록관리교육센터"
+                    onChange={(e) => setBMeta((m) => ({ ...m, org: e.target.value }))} />
+                </label>
+                <label className="bk-f">
+                  <span>작성자 <em>(선택)</em></span>
+                  <input type="text" value={bMeta.author} maxLength={40} placeholder="예: 송창기"
+                    onChange={(e) => setBMeta((m) => ({ ...m, author: e.target.value }))} />
+                </label>
+                <p className="bk-fine wide">위 값은 <b>.doc 공문서 머리에만</b> 적힙니다 — 비워 두면 기본 제목으로 나가고, 입력한 값은 이 브라우저에만 남습니다(서버 전송 없음).</p>
+              </div>
               <div className="bk-exp" role="group" aria-label="바구니 일괄 내보내기">
                 <button className="btn primary" type="button" onClick={downloadBasketDoc} disabled={!basket.length} title="담은 기록만 담은 큐레이션 조사 결과 공문서(.doc, UTF-8 BOM)">📝 공문서 (.doc)</button>
                 <button className="btn" type="button" onClick={downloadBasketBib} disabled={!basket.length} title="담은 기록만의 BibTeX 파일">📚 BibTeX (.bib)</button>

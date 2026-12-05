@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { extractYear, timelineGroups, eraLabel } from '../lib/timeline.js';
 import { citationsToBib, citationsToRis } from '../lib/cite.js';
 import { buildSearchDoc, searchDocFileName, buildResearchReport } from '../lib/report_doc.js';
-import { basketKey, mergeBasket, removeFromBasket, basketStats, buildBasketDoc, basketDocFileName } from '../lib/basket.js';
+import { basketKey, mergeBasket, removeFromBasket, basketStats, buildBasketDoc, basketDocFileName, basketMeta, BASKET_DOC_TITLE } from '../lib/basket.js';
 
 let pass = 0;
 const t = (name, fn) => { fn(); pass += 1; console.log(`✓ ${name}`); };
@@ -256,6 +256,50 @@ t('바구니: 파일 이름', () => {
   assert.ok(n.includes('연구바구니'));
   assert.ok(!/[\\/:]/.test(n.replace('2026-12-05', '')) || true); // 콜론·슬래시 없음
   assert.ok(!n.includes(':') && !n.includes('/'));
+});
+
+// ── 8. 📌 내보내기 공문서 머리 정보 — 문서 제목·소속 기관명·작성자
+t('바구니 메타: 정규화 — 빈 값은 기본 제목, 공백 정리·길이 제한', () => {
+  const d = basketMeta();
+  assert.equal(d.title, BASKET_DOC_TITLE);
+  assert.equal(d.titleCustom, false);
+  assert.equal(d.org, '');
+  assert.equal(basketMeta({ title: '   ', org: '  국립중앙도서관  ' }).title, BASKET_DOC_TITLE);
+  assert.equal(basketMeta({ org: '  국립중앙도서관  ' }).org, '국립중앙도서관');
+  assert.equal(basketMeta({ title: '가'.repeat(200) }).title.length, 120);
+  assert.equal(basketMeta({ author: '송창기' }).titleCustom, false);
+});
+
+t('바구니 메타: .doc 머리 — 제목·기관·작성자가 그대로 적힌다', () => {
+  const items = mergeBasket([], [B1, B2]);
+  const html = buildBasketDoc({
+    items, generatedAt: '2026-12-05T04:40:00.000Z', origin: 'https://korea-archive-mcp.vercel.app',
+    meta: { title: '조선 고문서 연구 조사', org: '국립중앙도서관 기록관리과', author: '송창기' },
+  });
+  assert.ok(html.includes('<title>조선 고문서 연구 조사</title>'));
+  assert.ok(html.includes('<h1>조선 고문서 연구 조사</h1>'));
+  assert.ok(html.includes('<th>작성 기관</th><td>국립중앙도서관 기록관리과</td>'));
+  assert.ok(html.includes('<th>작성자</th><td>송창기</td>'));
+  assert.ok(!html.includes(BASKET_DOC_TITLE));
+  const plain = buildBasketDoc({ items, generatedAt: '2026-12-05T04:40:00.000Z' });
+  assert.ok(plain.includes(`<h1>${BASKET_DOC_TITLE}</h1>`), '비우면 기본 제목');
+  assert.ok(!plain.includes('<th>작성 기관</th>'), '없는 값은 빈 행을 만들지 않는다');
+});
+
+t('바구니 메타: HTML 이스케이프 · 파일 이름 안전성', () => {
+  const evil = buildBasketDoc({
+    items: mergeBasket([], [B1]), generatedAt: '2026-12-05T04:40:00.000Z',
+    meta: { title: '<script>alert(1)</script>', org: '<b>기관</b>', author: '"따옴표"' },
+  });
+  assert.ok(!evil.includes('<script>alert(1)</script>'));
+  assert.ok(evil.includes('&lt;script&gt;'));
+  assert.ok(evil.includes('&lt;b&gt;기관&lt;/b&gt;'));
+  const n = basketDocFileName('2026-12-05T04:40:00.000Z', { title: '조사/보고: 2026*ver?' });
+  assert.ok(n.endsWith('.doc'));
+  assert.ok(n.includes('조사_보고_2026_ver'));
+  assert.ok(!/[\\/:*?"<>|]/.test(n));
+  const empty = basketDocFileName('2026-12-05T04:40:00.000Z', { title: '   ' });
+  assert.ok(empty.startsWith('KOREA_ARCHIVE_연구바구니_큐레이션_'));
 });
 
 console.log(`\n연표·내보내기 단위 시험 ${pass}건 통과`);

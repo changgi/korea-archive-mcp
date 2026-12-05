@@ -3608,24 +3608,53 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
           return { tot, lines, matched };
         };
         try {
-          // 이중채널 동시 수집: (A) 전체 소장자료 + (B) 자료유형(category) 정밀 — 상호보완
-          const [totalXml, catXml] = await Promise.all([
-            gtext(base),
-            // v1.96.8: category 미지정이면 '고문헌'을 자동 병행 — 전체 목록은 현대 영인·번역본이 상위를 채워 원본(1797 오륜행실도 등)이 묻힘(실측)
-            gtext(base + '&category=' + encodeURIComponent(category || '고문헌')).catch(() => null),
+          // v3.100 — #529(nlk-old-books 골든 190B/22.1s 실패)의 원인은 파서가 아니라 **기관 응답 지연**이었다(2026-12-05 실측: 같은 시각 프로덕션 응답은 정상, 고문헌 채널 49건).
+          //  ① gtext의 20s 상한 + 재시도가 두 채널에 겹쳐, 한쪽이 늦으면 도구 전체가 'NLK API 오류' 한 줄로 끝났다 → 채널마다 자기 시간(전체 12s · 고문헌 9s)만 쓰게 나눈다.
+          //  ② 정상 XML은 6시간 캐시(전에는 캐시가 없어 매 호출이 기관 지연을 다시 떠안았다). 키는 해시로만 — 캐시 키에 인증키를 남기지 않는다.
+          //  ③ 고문헌 병행 채널은 0건·미응답이어도 표지를 남긴다 — 표지가 사라진 것을 '응답 구조 변경'으로 오인하지 않게(정직하게 0건/미응답을 적는다).
+          const nlkXml = async (url, ms) => {
+            const ck = 'nlkapi:' + createHash('sha1').update(url).digest('hex');
+            const hit = _ttlCache.get(ck);
+            if (hit && Date.now() - hit.t < 6 * 3600e3) return { xml: hit.v, cached: true };
+            try {
+              const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(ms) });
+              if (!r.ok) throw new Error(`HTTP ${r.status}`);
+              const xml = await r.text();
+              if (xml.includes('<item>') || /<total>\s*\d*\s*<\/total>/.test(xml)) _ttlCache.set(ck, { t: Date.now(), v: xml });
+              return { xml };
+            } catch (e) { return { err: `${(e && e.name) || 'Error'}: ${(e && e.message) || e}` }; }
+          };
+          // (A) 전체 소장자료 + (B) 자료유형(category) 정밀 — 상호보완. v1.96.8: category 미지정이면 '고문헌'을 자동 병행(전체 목록은 현대 영인·번역본이 상위를 채워 원본이 묻힌다)
+          const catLabel = category ? `자료유형 '${category}' 정밀 채널` : '고문헌(원본) 자동 병행';
+          const [A0, B0] = await Promise.all([
+            nlkXml(base, 12000),
+            yfilt ? Promise.resolve({ skipped: true }) : nlkXml(base + '&category=' + encodeURIComponent(category || '고문헌'), 9000),
           ]);
-          if (totalXml.includes('<error')) return text(`NLK OpenAPI 오류: ${xtag(totalXml, 'msg') || '?'} — NLK_API_KEY 확인.` + dbrowse(openUrl));
-          const A = parse(totalXml);
-          let out = `국립중앙도서관 자동검색(전체 소장자료) '${query}'${yfilt ? ` [발행 ${year_from || ''}~${year_to || ''} · 상위 50건 내 후처리·연대 미상 제외]` : ''} — 총 ${A.tot}건${yfilt ? ` 중 연대 일치 ${A.matched}건` : ''}:\n` + (A.lines.join('\n') || '(0건)');
-          if (category && catXml && !catXml.includes('<error')) {
-            const B = parse(catXml);
-            out += `\n\n[② 자료유형 '${category}' 정밀 채널 — 총 ${B.tot}건 (동시 수집)]\n` + (B.lines.join('\n') || '(0건)')
-              + `\n※ 전체+자료유형 이중채널(상호보완).`;
-          } else {
-            const B = catXml && !catXml.includes('<error') ? parse(catXml) : null;
-            if (B && B.lines.length && !yfilt) out += `\n\n[② 고문헌(원본) 자동 병행 — 총 ${B.tot}건]\n` + B.lines.slice(0, 6).join('\n') + '\n※ 현대 영인·번역본에 가려지는 원본 고서를 함께 보여 줍니다.';
-            out += `\n※ 전체 카탈로그 대상. category 인자(신문·고문헌 등)로 자료유형 정밀 이중수집 가능.`;
+          const B = (B0.xml && !B0.xml.includes('<error')) ? parse(B0.xml) : null;
+          // 고문헌/자료유형 채널 블록 — 결과·0건·미응답을 모두 같은 표지로 남긴다
+          const catBlock = () => {
+            if (B0.skipped) return '';
+            if (!B) {
+              const why = B0.err || (B0.xml ? (xtag(B0.xml, 'msg') || '기관 오류 응답') : '응답 없음');
+              return `\n\n[② ${catLabel} — 일시 미응답]\n- 이 채널은 지금 응답하지 않았습니다 (${String(why).slice(0, 80)}) — 0건이 아닙니다.`;
+            }
+            const body = B.lines.length ? B.lines.slice(0, category ? 50 : 6).join('\n') : '(0건)';
+            const fine = category ? '※ 전체+자료유형 이중채널(상호보완).' : '※ 현대 영인·번역본에 가려지는 원본 고서를 함께 보여 줍니다.';
+            return `\n\n[② ${catLabel} — 총 ${B.tot}건${category ? ' (동시 수집)' : ''}]\n${body}${B.lines.length ? `\n${fine}` : ''}`;
+          };
+          if (A0.err) {
+            let out = `국립중앙도서관 자동검색(전체 소장자료) '${query}' — 전체 카탈로그 일시 미응답(${A0.err}) · 0건 아님.` + catBlock()
+              + `\n※ 기관 응답이 돌아오면 같은 질의로 다시 시도하십시오(정상 응답은 6시간 캐시).`;
+            return text(out + `\n※ 전체 카탈로그 대상. category 인자(신문·고문헌 등)로 자료유형 정밀 이중수집 가능.` + dbrowse(openUrl));
           }
+          if (A0.xml.includes('<error')) {
+            const msg = xtag(A0.xml, 'msg') || xtag(A0.xml, 'message') || '?';
+            return text(`NLK OpenAPI 오류: ${msg} — NLK_API_KEY·호출 한도 확인.` + catBlock() + dbrowse(openUrl));
+          }
+          const A = parse(A0.xml);
+          let out = `국립중앙도서관 자동검색(전체 소장자료) '${query}'${yfilt ? ` [발행 ${year_from || ''}~${year_to || ''} · 상위 50건 내 후처리·연대 미상 제외]` : ''} — 총 ${A.tot}건${yfilt ? ` 중 연대 일치 ${A.matched}건` : ''}:\n` + (A.lines.join('\n') || '(0건)');
+          out += catBlock();
+          out += `\n※ 전체 카탈로그 대상. category 인자(신문·고문헌 등)로 자료유형 정밀 이중수집 가능.`;
           out += ` '${name}' 컬렉션 정밀검색: ${openUrl}` + (note ? `\n※ ${note}` : '');
           return text(out);
         } catch (e) { return text(`NLK API 오류(${e.message}).` + dbrowse(openUrl)); }
