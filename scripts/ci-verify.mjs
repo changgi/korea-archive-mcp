@@ -99,4 +99,31 @@ SRC.includes('const CROSS_GUIDE = ') ? ok('연합 검색 가이드 본문 존재
   bare.kci.includes('연도 미상') && !bare.bibtex.includes('year') ? ok('인용 각주 — 없는 값은 비운다(연도 미상)') : bad('없는 연도를 지어냄');
 }
 
+// 9) 다중 키워드 비교표·연구 보고서(.doc) — lib/report_doc.js. 표의 '—'(응답 없음)와 0(0건)을 섞지 않고,
+//    제목의 HTML을 그대로 넣지 않는다(내려받은 파일이 깨지거나 스크립트가 섞이는 것을 막는다).
+{
+  const repSrc = fs.readFileSync(new URL('../lib/report_doc.js', import.meta.url), 'utf8');
+  const rep = await import('data:text/javascript;base64,' + Buffer.from(repSrc).toString('base64'));
+  const chans = [
+    { key: 'gonghun', name: '국가보훈부 공훈전자사료관', count: 18, status: 'green' },
+    { key: 'i815', name: '독립기념관', count: 0, status: 'amber' },
+    { key: 'nara', name: '미국 국립기록청', count: null, status: 'red' },
+  ];
+  const rec = { sources: ['gonghun'], inst: '국가보훈부 공훈전자사료관', title: '유관순 <script>x</script>', date: '20190630', id: '3150', url: 'https://e-gonghun.mpva.go.kr/x', cite: { kci: 'KCI 각주', doc: '출처: 표기', bibtex: '@misc{gonghun3150,}' } };
+  const res = (q, total, records) => ({ ok: true, query: q, scopeLabel: '전체', sourcesRequested: 43, total, elapsedMs: 13000, measuredAt: '2026-12-05T01:15:00Z', channels: chans, tally: { green: 2, amber: 1, red: 0 }, records });
+  const mx = rep.compareMatrix(['유관순', '의궤'], [res('유관순', 36, [rec]), res('의궤', 3, [])]);
+  const row = mx.rows.find((r) => r.key === 'nara');
+  row && row.cells.every((c) => c.count === null) && row.responded === 0 ? ok('비교표 — 응답 없음은 0이 아니라 비움') : bad('비교표 응답 없음을 0으로 바꿈');
+  mx.totals.join(',') === '36,3' ? ok('비교표 — 키워드별 병합 합계') : bad(`비교표 합계 이상: ${mx.totals}`);
+  const html = rep.buildResearchReport({
+    keywords: ['유관순', '의궤'], results: [res('유관순', 36, [rec]), { ok: false, query: '의궤', error: 'MCP HTTP 504' }],
+    scopeLabel: '전체', origin: 'https://korea-archive-mcp.vercel.app', generatedAt: '2026-12-05T01:20:00Z',
+  });
+  html.startsWith('<!DOCTYPE html>') && html.includes('xmlns:w=') && html.includes('WordSection1') ? ok('보고서 — Word 호환 HTML(.doc)') : bad('보고서 머리말(Word 네임스페이스) 이상');
+  html.includes('&lt;script&gt;') && !html.includes('<script>') ? ok('보고서 — 제목 HTML 이스케이프') : bad('보고서에 원문 HTML이 그대로 들어감');
+  ['KCI 각주', '출처: 표기', '@misc{gonghun3150,}'].every((s) => html.includes(s)) ? ok('보고서 — 3종 인용 각주 포함') : bad('보고서에 인용 각주 누락');
+  html.includes('조회 실패 — MCP HTTP 504') ? ok('보고서 — 실패 키워드를 실패로 적는다') : bad('보고서가 실패 키워드를 감춤');
+  /KOREA_ARCHIVE_비교보고서_유관순-의궤_\d{8}_\d{6}\.doc/.test(rep.reportFileName(['유관순', '의궤'], '2026-12-05T01:20:00Z')) ? ok('보고서 — 파일 이름(키워드·KST)') : bad('보고서 파일 이름 이상');
+}
+
 process.exit(fail ? 1 : 0);

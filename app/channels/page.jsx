@@ -5,6 +5,7 @@
 // · 질의: /api/channels/demo → MCP cross_search(format='csv') 실호출
 // 화면에 채널·건수를 굳히지 않는다 — 서버가 주는 값만 그린다.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { compareMatrix, buildResearchReport, reportFileName } from '../../lib/report_doc.js';
 
 const SNAP = '/channels-status-snapshot.json'; // 저장소에 커밋된 직전 실측(첫 화면용)
 const LS = 'ka-channels-status-v1'; // 이 브라우저가 마지막으로 본 실측 — 다음 방문에 즉시 표시
@@ -41,6 +42,12 @@ const SEARCH_SCOPES = [
   { id: 'kr', label: '국내' },
   { id: 'intl', label: '국외·국제기구' },
 ];
+// 다중 키워드 비교 — 최대 3개. 기본값은 서로 다른 성격의 세 기록군(독립운동·왕실 고문서·영토)
+const COMPARE_PRESETS = [
+  { id: 'default', label: '독립운동·고문서·영토', kws: ['유관순', '의궤', '독도'] },
+  { id: 'intl', label: '국내외 대조', kws: ['안중근', '의궤', 'Korea armistice'] },
+];
+const MAX_KEYWORDS = 3;
 const CITE_KINDS = [
   { id: 'kci', short: '① KCI 각주', label: 'KCI 학술 각주' },
   { id: 'doc', short: '② 공문서 출처', label: '공문서 출처 표기' },
@@ -91,7 +98,7 @@ a{color:inherit}
 .btn.g:hover{border-color:var(--gold-l);color:var(--gold-l)}
 
 section.block{padding:34px 0 8px}
-#channels,#demo,#search{scroll-margin-top:78px}
+#channels,#demo,#search,#compare{scroll-margin-top:78px}
 .live{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(60,45,25,.06);margin-top:-30px;position:relative;z-index:5;padding:20px 22px}
 .live-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .live-h h2{margin:0;font-size:16px;font-weight:800;letter-spacing:.01em}
@@ -275,6 +282,59 @@ footer a{color:#e8c15c}
 .cite-prev .cp span button:hover{border-color:var(--crimson);color:var(--crimson)}
 .cite-prev .cp code{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.8px;line-height:1.6;color:var(--ink2);white-space:pre-wrap;word-break:break-word}
 .cite-all{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2)}
+/* 다중 키워드 비교 + 연구 보고서 */
+.cmp-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px 20px;box-shadow:0 10px 30px rgba(60,45,25,.06)}
+.cmp-form{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.cmp-kws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1 1 520px;min-width:0}
+.cmp-kw{position:relative;min-width:0}
+.cmp-kw span{position:absolute;top:7px;left:10px;font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--gold);pointer-events:none}
+.cmp-kw input{width:100%;font:inherit;font-size:14px;padding:22px 12px 9px;border:1px solid var(--line2);border-radius:9px;background:#fffdf8;color:var(--ink)}
+.cmp-kw input::placeholder{color:#a2978a}
+.cmp-kw input:focus{outline:2px solid rgba(138,48,51,.22);outline-offset:1px;border-color:var(--crimson)}
+.cmp-go{background:var(--crimson);color:#fff;border:1px solid var(--crimson);padding:12px 22px;border-radius:9px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;white-space:nowrap;align-self:stretch}
+.cmp-go:hover{background:var(--crimson-d)}
+.cmp-go[disabled]{opacity:.55;cursor:progress}
+.cmp-presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.cmp-prog{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.cmp-st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:5px 10px;background:#f8f3e7;color:var(--ink2);white-space:nowrap;max-width:100%}
+.cmp-st b{font-weight:800;color:var(--crimson);overflow:hidden;text-overflow:ellipsis;max-width:12em}
+.cmp-st.running{border-color:var(--crimson);background:#fff;color:var(--crimson)}
+.cmp-st.ok{border-color:#bcd8c7;background:#eef6f0;color:#256040}
+.cmp-st.ok b{color:#256040}
+.cmp-st.fail{border-color:#e5c2be;background:#fbeeec;color:#8a2f2b}
+.cmp-st.fail b{color:#8a2f2b}
+.cmp-st.wait{color:var(--sub)}
+.cmp-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:18px 0 8px;font-size:13px;color:var(--sub);line-height:1.6}
+.cmp-head b{color:var(--ink)}
+.cmp-head .btn.small{margin-left:auto;padding:9px 14px;font-size:12.5px;background:var(--green);color:#fff;border:1px solid var(--green)}
+.cmp-head .btn.small:hover{background:#276a42}
+.cmp-head .btn.small[disabled]{opacity:.5;cursor:not-allowed}
+.cmp-sort{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.cmp-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff;-webkit-overflow-scrolling:touch}
+table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
+.cmp thead th{position:sticky;top:0;background:#efe7d6;color:var(--ink2);font-size:11.5px;font-weight:800;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.cmp thead th.na{text-align:left}
+.cmp thead th em{display:block;font-style:normal;font-weight:700;color:var(--crimson);font-size:11px}
+.cmp tbody td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cmp tbody td.na{text-align:left;white-space:normal}
+.cmp tbody td .k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;font-weight:700;color:var(--crimson);background:#f4e7e3;border-radius:4px;padding:1px 5px;margin-right:6px}
+.cmp tbody td .nm{font-size:11.8px;color:var(--ink2);word-break:keep-all}
+.cmp tbody td.hit{font-weight:800;color:var(--green)}
+.cmp tbody td.zero{color:var(--amber)}
+.cmp tbody td.none{color:#b0a696}
+.cmp tbody td.sum{font-weight:800;color:var(--ink);background:#f8f3e7}
+.cmp tbody tr:hover td{background:#fbf7ee}
+.cmp tbody tr:hover td.sum{background:#f3ecdc}
+.cmp tfoot td{padding:8px 10px;background:#efe7d6;font-weight:800;border-top:1px solid var(--line2);text-align:right;white-space:nowrap}
+.cmp tfoot td.na{text-align:left;white-space:normal}
+.cmp-note{margin:10px 0 0;font-size:11.8px;color:var(--sub);line-height:1.7;word-break:keep-all}
+.cmp-legend{display:flex;gap:6px 14px;flex-wrap:wrap;margin:8px 0 0;font-size:11.5px;color:var(--sub)}
+.cmp-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+@media (max-width:820px){
+  .cmp-kws{grid-template-columns:1fr;flex:1 1 100%}
+  .cmp-go{width:100%;justify-content:center}
+  .cmp-head .btn.small{margin-left:0;width:100%;justify-content:center}
+}
 
 @media (max-width:560px){
   .f-actions{margin-left:0;width:100%}
@@ -334,6 +394,12 @@ export default function ChannelsPage() {
   const [openCite, setOpenCite] = useState('');
   const [retry, setRetry] = useState('idle');
   const [sFlash, setSFlash] = useState('');
+  const [cmpKws, setCmpKws] = useState(['유관순', '의궤', '독도']);
+  const [cmpScope, setCmpScope] = useState('all');
+  const [cmp, setCmp] = useState({ state: 'idle', keywords: [], results: [], done: 0, err: '' });
+  const [cmpSort, setCmpSort] = useState('sum');
+  const [cmpFlash, setCmpFlash] = useState('');
+  const cmpRunRef = useRef(0);
   const bootRef = useRef(false);
 
   useEffect(() => { setMounted(true); }, []);
@@ -431,6 +497,62 @@ export default function ChannelsPage() {
     runSearch(d.query, d.scope, { sources: d.failed.join(',') });
   };
 
+  // 다중 키워드 비교 — 키워드를 '차례로' 전 채널에 실호출한다(같은 기관들을 3배로 동시에 두드리지 않는다).
+  // 결과는 도착하는 대로 표에 채운다 — 3번째가 늦어도 1·2번째 비교는 이미 읽을 수 있다.
+  const runCompare = async () => {
+    const kws = [];
+    for (const raw of cmpKws) {
+      const q = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+      if (!q) continue;
+      if (kws.some((k) => k.toLowerCase() === q.toLowerCase())) continue; // 같은 말을 두 번 세면 비교가 아니다
+      kws.push(q);
+    }
+    if (kws.length < 2) {
+      setCmp((c) => ({ ...c, err: '비교하려면 서로 다른 키워드가 2개 이상 필요합니다(최대 3개).' }));
+      return;
+    }
+    if (cmp.state === 'loading') return;
+    const token = ++cmpRunRef.current;
+    setCmp({ state: 'loading', keywords: kws, results: [], done: 0, err: '' });
+    setCmpFlash('');
+    const out = [];
+    for (let i = 0; i < kws.length; i++) {
+      if (cmpRunRef.current !== token) return;
+      setCmp((c) => ({ ...c, done: i }));
+      let d;
+      try {
+        const u = new URLSearchParams({ q: kws[i], scope: cmpScope, max: '2' });
+        const r = await fetch(`/api/channels/search?${u.toString()}`, { cache: 'no-store' });
+        d = await r.json();
+      } catch (e) {
+        d = { ok: false, error: String(e.message || e) };
+      }
+      if (cmpRunRef.current !== token) return;
+      out.push(d && d.ok ? d : {
+        ok: false, query: kws[i], error: (d && d.error) || '검색 응답을 읽지 못했습니다',
+        channels: [], records: [], total: 0, sourcesRequested: 0, tally: { green: 0, amber: 0, red: 0 },
+      });
+      setCmp((c) => ({ ...c, results: out.slice(), done: i + 1 }));
+    }
+    if (cmpRunRef.current !== token) return;
+    setCmp((c) => ({ ...c, state: 'done', results: out.slice(), done: kws.length }));
+  };
+
+  // 보고서는 이 브라우저에서 만든다 — 서버 저장·외부 전송 없음(내려받기만 한다).
+  const downloadReport = () => {
+    if (!cmp.results.length || cmp.state === 'loading') return;
+    const iso = new Date().toISOString();
+    const scopeLabel = (SEARCH_SCOPES.find((s) => s.id === cmpScope) || {}).label || '전체';
+    const html = buildResearchReport({
+      keywords: cmp.keywords, results: cmp.results, scopeLabel,
+      origin: typeof window !== 'undefined' ? window.location.origin : '', generatedAt: iso,
+    });
+    download(reportFileName(cmp.keywords, iso), 'application/msword;charset=utf-8', `\uFEFF${html}`);
+    const n = cmp.results.reduce((a, r) => a + ((r && r.ok && r.records) ? r.records.length : 0), 0);
+    setCmpFlash(`보고서 저장됨 · ${cmp.keywords.length}개 키워드 · 수록 ${n}건`);
+    setTimeout(() => setCmpFlash(''), 3200);
+  };
+
   useEffect(() => {
     if (bootRef.current) return;
     bootRef.current = true;
@@ -513,6 +635,14 @@ export default function ChannelsPage() {
     if (inv) for (const g of inv.groups) for (const c of g.channels) m[c.key] = c.name;
     return m;
   }, [inv]);
+
+  // 비교표 — 화면과 .doc 보고서가 같은 계산(lib/report_doc.js compareMatrix)을 쓴다
+  const cmpMatrix = useMemo(() => compareMatrix(cmp.keywords, cmp.results), [cmp.keywords, cmp.results]);
+  const cmpRows = useMemo(() => {
+    const rows = cmpMatrix.rows.slice();
+    if (cmpSort === 'sum') rows.sort((a, b) => (b.sum - a.sum) || (b.responded - a.responded) || a.key.localeCompare(b.key));
+    return rows;
+  }, [cmpMatrix, cmpSort]);
 
   const copy = async (text) => {
     try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch { /* 브라우저가 막으면 선택 복사 */ }
@@ -645,6 +775,7 @@ export default function ChannelsPage() {
             <a href="/help.html">사용 안내</a>
             <a href="/help-en.html">English</a>
             <a href="#search">통합검색</a>
+            <a href="#compare">다중 비교</a>
             <a href="#demo">1클릭 체험</a>
             <a href="https://github.com/changgi/korea-archive-mcp">GitHub</a>
           </nav>
@@ -668,6 +799,7 @@ export default function ChannelsPage() {
           </div>
           <div className="hero-links">
             <a className="btn p" href="#search">43채널 통합검색 + 인용 각주 →</a>
+            <a className="btn p" href="#compare">📊 다중 키워드 비교 + .doc 보고서</a>
             <a className="btn g" href="#demo">대표 질의 3종 체험</a>
             <a className="btn g" href="#channels">채널 43개 보기</a>
             <a className="btn g" href="/help.html">MCP 연결 방법</a>
@@ -926,6 +1058,167 @@ export default function ChannelsPage() {
                   여러 소장처에 있는 기록은 <b>카드의 첫 기관</b>을 기준으로 인용하고 나머지는 &lsquo;교차 확인&rsquo;으로 적습니다 — 원 소장처·사본 관계는 태그와 원문 링크로 확인하세요.
                   인용 전 원문에서 서지사항을 대조하세요. 생성: {KST_FULL(sd.measuredAt)} KST
                 </p>
+              </>
+            )}
+          </div>
+        </section>
+
+        <section className="block" id="compare">
+          <h2 className="sec">📊 다중 키워드 비교 &amp; 📄 연구 조사 보고서(.doc)</h2>
+          <p className="sec-sub">
+            최대 <b>3개 키워드</b>를 등록된 전 채널에 <b>차례로</b> 조회해 <b>채널별·키워드별 회신 건수 비교표</b>를 만들고,
+            검색 결과와 <b>3종 인용 각주</b>를 묶은 <b>Word 보고서(.doc)</b>를 브라우저에서 바로 내려받습니다.
+            보고서는 이 브라우저가 만들며 <b>어디로도 보내지 않습니다</b>.
+          </p>
+          <div className="cmp-box">
+            <div className="cmp-form">
+              <div className="cmp-kws">
+                {cmpKws.map((v, i) => (
+                  <label className="cmp-kw" key={i}>
+                    <span>키워드 {i + 1}{i === 0 ? ' (필수)' : ''}</span>
+                    <input
+                      type="search"
+                      value={v}
+                      maxLength={80}
+                      onChange={(e) => setCmpKws((arr) => arr.map((x, j) => (j === i ? e.target.value : x)))}
+                      placeholder={['예: 유관순', '예: 의궤', '예: 독도'][i]}
+                      aria-label={`비교 키워드 ${i + 1}`}
+                    />
+                  </label>
+                ))}
+              </div>
+              <button type="button" className="cmp-go" onClick={runCompare} disabled={cmp.state === 'loading'}>
+                {cmp.state === 'loading' ? `비교 중 ${cmp.done}/${cmp.keywords.length}` : '키워드 비교 실행'}
+              </button>
+            </div>
+            <div className="cmp-presets">
+              <span className="f-lab">프리셋</span>
+              {COMPARE_PRESETS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className="preset"
+                  aria-pressed={p.kws.every((k, i) => cmpKws[i] === k)}
+                  onClick={() => setCmpKws([...p.kws, ...Array(Math.max(0, MAX_KEYWORDS - p.kws.length)).fill('')])}
+                >
+                  {p.label}<b>{p.kws.join(' · ')}</b>
+                </button>
+              ))}
+              <div className="s-scope" role="group" aria-label="비교 검색 범위">
+                {SEARCH_SCOPES.map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    className="chip"
+                    aria-pressed={cmpScope === o.id}
+                    onClick={() => setCmpScope(o.id)}
+                  >
+                    {o.label} <b>{scopeCounts[o.id]}</b>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {cmp.err && <p className="err" style={{ marginTop: 12 }}>{cmp.err}</p>}
+
+            {cmp.keywords.length > 0 && cmp.state !== 'idle' && (
+              <div className="cmp-prog" aria-live="polite">
+                {cmp.keywords.map((k, i) => {
+                  const r = cmp.results[i];
+                  const st = r ? (r.ok ? 'ok' : 'fail') : (cmp.state === 'loading' && cmp.done === i ? 'running' : 'wait');
+                  const txt = r ? (r.ok ? `${r.total}건 · ${(r.elapsedMs / 1000).toFixed(1)}초` : '조회 실패') : (st === 'running' ? '검색 중…' : '대기');
+                  return <span className={`cmp-st ${st}`} key={`${k}-${i}`}><b>{k}</b> {txt}</span>;
+                })}
+              </div>
+            )}
+
+            {cmp.state === 'idle' && (
+              <p className="empty">키워드 2~3개를 넣고 〈키워드 비교 실행〉을 누르면, 키워드마다 전 채널에 실호출해 비교표를 그리고 보고서를 만들 수 있습니다. 프리셋으로 바로 시작해도 됩니다.</p>
+            )}
+            {cmp.state === 'loading' && !cmp.results.length && (
+              <p className="s-note">첫 키워드부터 차례로 43개 채널에 질의합니다 — 보통 키워드당 10~20초 걸립니다. 끝난 키워드부터 표에 채웁니다.</p>
+            )}
+            {cmp.state === 'done' && !cmp.results.some((r) => r && r.ok) && (
+              <p className="err">모든 키워드에서 응답을 받지 못했습니다 — 기관 점검·시간 초과일 수 있으니 잠시 후 다시 시도해 주세요. 이는 ‘기록이 없다’는 뜻이 아닙니다.</p>
+            )}
+
+            {cmp.results.some((r) => r && r.ok) && (
+              <>
+                <div className="cmp-head">
+                  <span>채널별·키워드별 회신 건수 — <b>{cmpMatrix.rows.length}</b>개 채널 × <b>{cmp.keywords.length}</b>개 키워드</span>
+                  {cmp.state === 'loading' && <span>· {cmp.done}/{cmp.keywords.length} 완료</span>}
+                  <button
+                    className="btn small"
+                    type="button"
+                    onClick={downloadReport}
+                    disabled={cmp.state === 'loading'}
+                    title="지금 비교 결과와 인용 각주를 Word 호환 .doc 한 파일로 내려받기"
+                  >
+                    📄 연구 보고서(.doc) 내려받기
+                  </button>
+                </div>
+                {cmpFlash && <p className="f-toast" style={{ margin: '0 0 8px' }}>{cmpFlash}</p>}
+                <div className="cmp-sort" role="group" aria-label="비교표 정렬">
+                  <button type="button" className="chip" aria-pressed={cmpSort === 'sum'} onClick={() => setCmpSort('sum')}>합계 순</button>
+                  <button type="button" className="chip" aria-pressed={cmpSort !== 'sum'} onClick={() => setCmpSort('inv')}>채널 등록 순</button>
+                </div>
+                <div className="cmp-scroll" tabIndex={0} role="region" aria-label="채널별·키워드별 건수 비교표">
+                  <table className="cmp">
+                    <thead>
+                      <tr>
+                        <th className="na">채널</th>
+                        {cmp.keywords.map((k, i) => (
+                          <th key={`${k}-${i}`}>
+                            {k}<em>{cmp.results[i] && cmp.results[i].ok ? `병합 ${cmp.results[i].total}건` : '—'}</em>
+                          </th>
+                        ))}
+                        <th>합계</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {cmpRows.map((row) => (
+                        <tr key={row.key}>
+                          <td className="na"><span className="k">{row.key}</span><span className="nm">{row.name}</span></td>
+                          {row.cells.map((c, i) => (
+                            <td
+                              key={i}
+                              className={typeof c.count === 'number' ? (c.count > 0 ? 'hit' : 'zero') : 'none'}
+                              title={`${row.name} · ${cmp.keywords[i]} — ${typeof c.count === 'number' ? `${c.count}건` : '응답 없음(시간 초과·차단·기관 점검)'}`}
+                            >
+                              {typeof c.count === 'number' ? c.count.toLocaleString('ko-KR') : '—'}
+                            </td>
+                          ))}
+                          <td className="sum">{row.responded ? row.sum.toLocaleString('ko-KR') : '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                    <tfoot>
+                      <tr>
+                        <td className="na">합계 (중복 제거 후 병합)</td>
+                        {cmpMatrix.totals.map((t, i) => <td key={i}>{t == null ? '—' : t.toLocaleString('ko-KR')}</td>)}
+                        <td>{cmpMatrix.totals.every((t) => t == null) ? '—' : cmpMatrix.totals.reduce((a, t) => a + (t || 0), 0).toLocaleString('ko-KR')}</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+                <div className="cmp-legend">
+                  <span><i style={{ background: 'var(--green)' }} />건수 있음</span>
+                  <span><i style={{ background: 'var(--amber)' }} />0건(응답함)</span>
+                  <span><i style={{ background: '#b0a696' }} />— 응답 없음(기록 없음과 다름)</span>
+                </div>
+                <p className="cmp-note">
+                  셀 = 그 기관이 돌려준 <b>회신 건수</b>입니다(기관당 최대 2건 요청 — <b>2는 ‘2건 이상’</b>일 수 있음).
+                  0은 응답했지만 0건, —는 응답하지 못한 경우로 ‘기록 없음’과 다릅니다.
+                  행의 ‘합계’는 회신 건수를 더한 값이고, 열 제목 아래 ‘병합’은 같은 원문을 한 건으로 합친 값이라 서로 다릅니다.
+                  보고서(.doc)는 Word에서 바로 열리고, 표·검색 결과·3종 인용 각주가 한 파일에 들어갑니다.
+                </p>
+                {cmp.results.some((r) => r && r.ok && (r.records || []).length < r.total) && (
+                  <p className="s-zero">
+                    📄 보고서 목록: {cmp.results.map((r, i) => (r && r.ok && (r.records || []).length < r.total
+                      ? `‘${cmp.keywords[i]}’ 병합 ${r.total}건 중 ${r.records.length}건` : null)).filter(Boolean).join(' · ')} —
+                    도구 응답의 <b>24KB 상한</b>으로 카드 목록 일부가 잘립니다. 건수 합계는 응답 머리줄 그대로이며, 원문은 기관에서 직접 확인하세요.
+                  </p>
+                )}
               </>
             )}
           </div>
