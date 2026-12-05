@@ -448,7 +448,8 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
   .bk-float .acts{gap:5px}
   .bk-float .acts button{padding:7px 8px;font-size:11.3px}
   .bk-spacer{height:56px}
-  .bk-btn{margin-left:0;width:100%;justify-content:center;padding:9px 10px}
+  .bk-btn{margin-left:0;justify-content:center;padding:9px 6px;font-size:11.6px}
+  .res-tools > .bk-btn{flex:1 1 0;width:auto;min-width:0;white-space:nowrap}
   .view-tabs + .bk-btn{margin-left:0}
   .bk-head{padding:11px 13px}
   .bk-body{padding:11px 13px 16px}
