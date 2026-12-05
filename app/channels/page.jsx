@@ -1544,7 +1544,7 @@ export default function ChannelsPage() {
               </button>
             </form>
             <div className="s-presets">
-              <span className="f-lab">프리셋</span>
+              <span className="f-lab">질의 프리셋</span>
               {SEARCH_PRESETS.map((p) => (
                 <button
                   key={p.q}
