@@ -2,6 +2,7 @@
 // CI 정적 검증: 도구 20종·설명 길이(PlayMCP 1024자)·TOPICS 정규식 컴파일·24KB 가드 존재·
 // MCP 풀스펙(prompts/list·resources/list 등록 — 이름·설명 길이·인자↔스키마 일치·URI·mimeType·텍스트 반환).
 import fs from 'fs';
+import { execFileSync } from 'node:child_process';
 
 const SRC = fs.readFileSync(new URL('../app/api/[transport]/route.js', import.meta.url), 'utf8');
 let fail = 0;
@@ -169,6 +170,16 @@ SRC.includes('const CROSS_GUIDE = ') ? ok('연합 검색 가이드 본문 존재
     ? ok('공문서 — 연대 분포 · 응답 없음(—)을 0으로 바꾸지 않음') : bad('공문서 연대/상태 표기 이상');
   /KOREA_ARCHIVE_조사결과_유관순_\d{8}_\d{6}\.doc/.test(rep.searchDocFileName('유관순', '2026-12-05T04:30:00Z'))
     ? ok('공문서 — 파일 이름(검색어·KST)') : bad('공문서 파일 이름 이상');
+}
+
+// 9) 연표·내보내기·연구 바구니 단위 시험 — 지금까지 CI가 돌리지 않아 손으로만 확인되던 시험(2026-12-05).
+//    실패하면 이 정적 검증도 실패한다(웹 화면과 같은 lib 함수를 검사한다).
+try {
+  const out = execFileSync(process.execPath, [new URL('./ci-web-exports-unit.mjs', import.meta.url).pathname], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const line = (out.match(/연표·내보내기 단위 시험 \d+건 통과/) || [''])[0];
+  line ? ok(line) : bad('연표·내보내기 단위 시험 출력 없음');
+} catch (e) {
+  bad('연표·내보내기 단위 시험 실패 — ' + String((e && e.stdout) || (e && e.message) || e).split('\n').filter(Boolean).slice(-3).join(' / ').slice(0, 300));
 }
 
 process.exit(fail ? 1 : 0);
