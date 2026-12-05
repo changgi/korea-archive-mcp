@@ -129,6 +129,7 @@ t('공문서: 머리 정보 · 채널별 건수 · 항목 표 · KCI 각주', ()
     query: '유관순', scopeLabel: '전체', measuredAt: '2026-12-05T04:34:08.000Z',
     generatedAt: '2026-12-05T04:40:00.000Z', origin: 'https://korea-archive-mcp.vercel.app',
     channels: CHANNELS, tally: { green: 2, amber: 1, red: 1 }, records: RECS2, total: 9, sourcesRequested: 4,
+    timeline: timelineGroups(RECS2),
   });
   assert.match(html, /<meta charset="utf-8">/);
   assert.match(html, /Word\.Document/);

@@ -126,4 +126,49 @@ SRC.includes('const CROSS_GUIDE = ') ? ok('연합 검색 가이드 본문 존재
   /KOREA_ARCHIVE_비교보고서_유관순-의궤_\d{8}_\d{6}\.doc/.test(rep.reportFileName(['유관순', '의궤'], '2026-12-05T01:20:00Z')) ? ok('보고서 — 파일 이름(키워드·KST)') : bad('보고서 파일 이름 이상');
 }
 
+// 10) 연표 보기·일괄 내보내기 — lib/timeline.js · RIS · 조사 결과 공문서(.doc)
+//     연도는 날짜→제목 순으로만 뽑고, 확인할 수 없으면 '연대 미상'으로 남긴다(연도를 지어내지 않는다).
+{
+  const load = async (rel) => {
+    const src = fs.readFileSync(new URL(`../lib/${rel}`, import.meta.url), 'utf8');
+    return import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
+  };
+  const tl = await load('timeline.js');
+  const cite = await load('cite.js');
+  const rep = await load('report_doc.js');
+  const recs = [
+    { node: 'a', sources: ['nlk'], inst: '국립중앙도서관', title: '2000년 자료', date: '2000', id: '1', url: 'https://example.org/a' },
+    { node: 'b', sources: ['indy'], inst: '독립기념관', title: '[판결문]', date: '19190630', id: '2', url: 'https://example.org/b' },
+    { node: 'c', sources: ['jsg'], inst: '장서각', title: '小宅日記', date: '', id: '3', url: '' },
+    { node: 'd', sources: ['gonghun'], inst: '국가보훈부', title: '유관순 1902 ~ 1920', date: '', id: '4', url: '' },
+  ];
+  const t = tl.timelineGroups(recs);
+  JSON.stringify(t.groups.map((g) => g.label)) === JSON.stringify(['1900년대', '1910년대', '2000년대', '연대 미상'])
+    ? ok('연표 — 연대 오름차순 · 연대 미상 마지막') : bad(`연표 연대 순서 이상: ${t.groups.map((g) => g.label)}`);
+  t.dated === 3 && t.undated === 1 && t.earliest === 1902
+    ? ok('연표 — 날짜 우선·제목 보조 · 없는 연도는 미상') : bad(`연표 연도 판정 이상: ${t.dated}/${t.undated}/${t.earliest}`);
+  tl.extractYear({ date: '', title: '국가 기록물 전시회 (1814호)' }).year === null
+    ? ok('연표 — 호수(1814호)를 연도로 오인하지 않는다') : bad('연표가 호수를 연도로 오인');
+
+  const ris = cite.citationsToRis(recs, { accessedAt: '2026-12-05T04:30:00Z', query: '유관순' });
+  (ris.match(/^TY  - GEN$/gm) || []).length === recs.length && (ris.match(/^ER  - /gm) || []).length === recs.length
+    ? ok('RIS — 레코드마다 TY/ER') : bad('RIS 태그 구조 이상');
+  ris.includes('DA  - 1919/06/30') && !/^PY  - /m.test(cite.citationsToRis([recs[2]], {})) && ris.includes('생산연도 미상')
+    ? ok('RIS — 연도만/미상일 때 날짜를 지어내지 않는다') : bad('RIS 날짜 처리 이상');
+
+  const withCite = recs.map((r) => ({ ...r, cite: { kci: `KCI ${r.id}`, doc: `출처: ${r.inst}` } }));
+  const doc = rep.buildSearchDoc({
+    query: '유관순', measuredAt: '2026-12-05T04:30:00Z', channels: [{ key: 'indy', name: '독립기념관', count: 1 }, { key: 'nara', name: 'NARA', count: null }],
+    tally: { green: 1, amber: 0, red: 1 }, records: withCite, total: 4, sourcesRequested: 2, timeline: t,
+  });
+  doc.includes('<meta charset="utf-8">') && doc.includes('Word.Document') && doc.includes('검색 일시')
+    ? ok('공문서 — UTF-8 Word 호환 HTML') : bad('공문서 머리말 이상');
+  (doc.match(/① KCI 학술 각주/g) || []).length === withCite.length && doc.includes('<td class="ch">indy</td>')
+    ? ok('공문서 — 항목별 KCI 각주·채널별 건수') : bad('공문서 각주/채널 표 누락');
+  doc.includes('연대 분포') && doc.includes('연대 미상') && doc.includes('응답 없음')
+    ? ok('공문서 — 연대 분포 · 응답 없음(—)을 0으로 바꾸지 않음') : bad('공문서 연대/상태 표기 이상');
+  /KOREA_ARCHIVE_조사결과_유관순_\d{8}_\d{6}\.doc/.test(rep.searchDocFileName('유관순', '2026-12-05T04:30:00Z'))
+    ? ok('공문서 — 파일 이름(검색어·KST)') : bad('공문서 파일 이름 이상');
+}
+
 process.exit(fail ? 1 : 0);

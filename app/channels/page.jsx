@@ -780,7 +780,7 @@ export default function ChannelsPage() {
       query: d.query, scopeLabel: d.scopeLabel, measuredAt: d.measuredAt, generatedAt: iso,
       origin: typeof window !== 'undefined' ? window.location.origin : '',
       channels: d.channels, tally: d.tally, records: d.records,
-      total: d.total, sourcesRequested: d.sourcesRequested,
+      total: d.total, sourcesRequested: d.sourcesRequested, timeline: tl,
     });
     download(searchDocFileName(d.query, iso), 'application/msword;charset=utf-8', `\uFEFF${html}`);
     setSFlash(`공문서(.doc) 저장됨 · ${d.records.length}건 수록`);
