@@ -300,4 +300,14 @@ try {
   bad('통합 연구 패키지 ZIP 검증 실패 — ' + String((e && e.stderr) || (e && e.message) || e).split('\n').filter(Boolean).slice(-2).join(' / ').slice(0, 300));
 }
 
+// v3.102 NEDB WAF 판별 — 기관이 200 + 에러페이지로 자동 요청을 거부할 때, 그 응답을 '0건'이나 '응답 끊김'으로 오인하지 않는지
+// (외부 차단이 코드 회귀처럼 보이지 않게 하려면 판별식이 한 곳(lib/nedb_waf.js)에 있어야 한다 — 단위 시험이 그 계약을 본다)
+try {
+  const out = execFileSync(process.execPath, [new URL('./ci-nedb-waf-unit.mjs', import.meta.url).pathname], { encoding: 'utf8' });
+  ok('NEDB WAF 판별 단위 시험 통과' + (/(\d+)건/.test(out) ? '' : ''));
+} catch (e) {
+  const said = String((e && e.stdout) || '') + String((e && e.stderr) || '');
+  bad('NEDB WAF 판별 단위 시험 실패 — ' + said.split('\n').filter((l) => l.includes('✗')).join(' / ').slice(0, 300));
+}
+
 process.exit(fail ? 1 : 0);

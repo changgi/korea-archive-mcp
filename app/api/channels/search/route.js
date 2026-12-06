@@ -43,15 +43,15 @@ export async function GET(req) {
   const max = Math.min(3, Math.max(1, Number(p.get('max')) || 2));
   // sources=채널,채널 — 화면의 연구 프리셋·채널 선택과 딥링크(?ch=…)가 같은 자리를 쓴다
   const override = (p.get('sources') || p.get('ch') || '').slice(0, 600);
-  const headers = { 'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1800' };
+  const headers = { 'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1800', 'Access-Control-Allow-Origin': '*' }; // v3.102 공개 읽기 — 웹 콘솔(docs/console.html) 교차 출처 GET
 
   if (query.length < 1) {
-    return Response.json({ ok: false, error: '검색어를 입력해 주세요(1~80자).', query }, { headers: { 'Cache-Control': 'no-store' } });
+    return Response.json({ ok: false, error: '검색어를 입력해 주세요(1~80자).', query }, { headers: { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });
   }
   const keys = sourcesFor(scope, override);
   const selectedOnly = Boolean(override.trim() && keys);
   if (!keys || !keys.length) {
-    return Response.json({ ok: false, error: '검색 범위에 해당하는 채널이 없습니다.', query, scope }, { headers: { 'Cache-Control': 'no-store' } });
+    return Response.json({ ok: false, error: '검색 범위에 해당하는 채널이 없습니다.', query, scope }, { headers: { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });
   }
   const cacheKey = `${scope}|${max}|${query.toLowerCase()}|${keys.join(',')}`;
   const hit = cache.get(cacheKey);

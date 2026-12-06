@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>43채널 헬스체크 · 교차 검색 비교 콘솔 — KOREA ARCHIVE</title>
+<meta name="description" content="전 세계 43개 기록 채널의 실시간 상태를 한 번에 점검해 CSV 리포트로 내려받고, 검색어 3개를 교차 검색해 비교 요약서(.doc)를 만드는 콘솔. 파일은 브라우저에서 직접 생성하며 서버 업로드는 0바이트입니다.">
+<style>
+:root{
+  --paper:#fbfaf7; --card:#ffffff; --ink:#1c1f24; --body:#33383f; --muted:#565d67; --line:#e3ded3;
+  --accent:#8a5a14; --accent-bg:#f6ecd9; --blue:#1a4f9c; --blue-bg:#e8f0fc;
+  --green:#1c6b38; --green-bg:#e4f3e9; --amber:#7a5205; --amber-bg:#fbf0d6;
+  --red:#97231c; --red-bg:#fbe7e4; --gray:#4b525b; --gray-bg:#eeebe4;
+  --serif:'Noto Serif KR','Nanum Myeongjo','AppleMyungjo',serif;
+  --sans:'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  --mono:'D2Coding','SFMono-Regular',Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--paper);color:var(--body);font-family:var(--sans);font-size:18px;line-height:1.72;word-break:keep-all}
+a{color:var(--blue)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 22px}
+
+/* 상단 메뉴 — 링크는 44px 터치 타겟 */
+nav{position:sticky;top:0;z-index:10;background:rgba(251,250,247,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:62px}
+nav .logo{font-weight:800;color:var(--ink);text-decoration:none;font-size:1rem;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px}
+nav .links{display:flex;gap:4px;font-size:.92rem;overflow-x:auto}
+nav .links a{color:var(--body);text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:8px}
+nav .links a:hover{color:var(--accent);background:var(--accent-bg)}
+nav .links a[aria-current="page"]{color:var(--accent);font-weight:800;background:var(--accent-bg)}
+
+/* 첫 화면 */
+.hero{padding:58px 0 40px;border-bottom:1px solid var(--line)}
+.hero .pill{display:inline-block;background:var(--accent-bg);color:var(--accent);font-weight:800;font-size:.85rem;padding:6px 15px;border-radius:999px}
+.hero h1{font-family:var(--serif);color:var(--ink);font-size:clamp(2rem,5.2vw,3.1rem);line-height:1.28;margin:18px 0 14px;font-weight:900;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.sub{font-size:1.1rem;max-width:760px}
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.badges span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:.92rem;color:var(--ink)}
+
+main{padding:30px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;margin:0 0 22px}
+.card h2{font-family:var(--serif);color:var(--ink);font-size:clamp(1.35rem,2.6vw,1.75rem);line-height:1.35;margin:0 0 8px;font-weight:800}
+.card .lead{color:var(--body);font-size:1rem;margin-bottom:18px}
+.card .lead b{color:var(--ink)}
+
+/* 버튼·입력 — 모두 44px 이상 */
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.btn{font:inherit;font-weight:800;font-size:.98rem;min-height:48px;padding:0 22px;border-radius:11px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.main{background:var(--ink);color:#fff}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:focus-visible{outline:3px solid rgba(138,90,20,.45);outline-offset:2px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.state{font-size:.92rem;color:var(--muted)}
+.state b{color:var(--ink)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.chip{font-size:.9rem;font-weight:700;padding:7px 14px;border-radius:999px;border:1px solid transparent}
+.chip.green{background:var(--green-bg);color:var(--green);border-color:#c5e2cf}
+.chip.amber{background:var(--amber-bg);color:var(--amber);border-color:#ecdcb4}
+.chip.red{background:var(--red-bg);color:var(--red);border-color:#efc9c3}
+.chip.gray{background:var(--gray-bg);color:var(--gray);border-color:#dcd6ca}
+.chip.time{background:var(--blue-bg);color:var(--blue);border-color:#cddcf5}
+
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:.94rem}
+caption{text-align:left;padding:12px 14px;color:var(--muted);font-size:.9rem}
+th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f6f3ec;color:var(--ink);font-weight:800;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.k{font-family:var(--mono);font-size:.86rem;color:var(--muted)}
+.st{font-weight:800;white-space:nowrap}
+.st.green{color:var(--green)} .st.amber{color:var(--amber)} .st.red{color:var(--red)} .st.gray{color:var(--gray)}
+
+/* 비교 입력 */
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin-bottom:12px}
+label.f{display:block;font-weight:800;font-size:.9rem;color:var(--ink);margin-bottom:5px}
+input[type=text],select{width:100%;font:inherit;font-size:1rem;min-height:48px;padding:10px 13px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input[type=text]:focus,select:focus{outline:3px solid rgba(138,90,20,.3);outline-offset:1px;border-color:var(--accent)}
+.scoperow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:6px}
+.scoperow .f1{flex:0 1 260px}
+
+.rules{display:grid;gap:10px;margin-top:4px}
+.rules li{list-style:none;background:#faf8f2;border:1px solid var(--line);border-radius:10px;padding:13px 16px;font-size:.95rem}
+.rules b{color:var(--ink)}
+.ok{color:var(--green);font-weight:800}
+.err{color:var(--red);font-weight:800}
+
+footer{padding:40px 0 56px;text-align:center;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);line-height:1.95;margin-top:12px}
+footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hero h1,.hero p.sub,.hero .badges{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media (max-width:600px){
+  body{font-size:17px}
+  .card{padding:20px 16px}
+  nav .links{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="index.html">🏛️ KOREA ARCHIVE</a>
+    <div class="links">
+      <a href="index.html">홈</a>
+      <a href="console.html" aria-current="page">콘솔</a>
+      <a href="examples.html">예제 15선</a>
+      <a href="series.html">30곳 탐방</a>
+      <a href="series100.html">100선</a>
+      <a href="iiif.html">IIIF 갤러리</a>
+      <a href="kv.html">KV</a>
+      <a href="presentation/">발표자료</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="pill">웹 콘솔 · 설치 없이 브라우저에서</span>
+    <h1>43개 채널의 상태와<br>교차 검색 결과를 <em>한 번에</em> 정리합니다</h1>
+    <p class="sub">① 버튼 한 번으로 43개 기록 채널에 대표 질의를 보내 <b>헬스체크 리포트(.csv)</b>를 만들고,
+    ② 검색어 1~3개를 전 채널에 교차 검색해 <b>비교 요약서(.doc)</b>를 만듭니다.
+    두 파일 모두 <b>이 브라우저에서 직접</b> 만들어지며, 서버로 올리는 데이터는 <b>0바이트</b>입니다.</p>
+    <div class="badges">
+      <span>📊 43채널 실측 상태</span>
+      <span>🔒 파일 생성은 브라우저 안에서(업로드 0B)</span>
+      <span>📄 CSV · Word(.doc) 바로 열림</span>
+      <span>🧾 실패·차단·0건을 구분해 적습니다</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="card" id="health">
+    <h2>① 43채널 헬스체크 리포트 (.csv)</h2>
+    <p class="lead">각 채널의 대표 질의를 실제로 보내 <b>응답 여부·건수·응답 시간</b>을 측정합니다.
+      기관이 느리면 20~60초 걸릴 수 있고, 같은 측정을 2분간 재사용합니다.
+      <b>정상 / 연결됐지만 0건 / 조회 실패 / 기관 차단 / 미점검</b>을 서로 다른 값으로 적습니다.</p>
+    <div class="actions">
+      <button class="btn main" id="runHealth" type="button">43채널 헬스체크 실행</button>
+      <button class="btn" id="dlCsv" type="button" disabled>리포트 CSV 내려받기</button>
+      <span class="state" id="healthState" role="status" aria-live="polite">아직 실행하지 않았습니다.</span>
+    </div>
+    <div class="chips" id="hsum"></div>
+    <div class="tablebox">
+      <table id="htable">
+        <caption id="hcap">측정하면 채널별 상태·건수·응답 시간이 여기에 나옵니다.</caption>
+        <thead><tr><th class="num">#</th><th>채널</th><th>유형</th><th>상태</th><th class="num">건수</th><th class="num">응답(ms)</th><th>대표 질의</th><th>메시지</th></tr></thead>
+        <tbody id="hbody"><tr><td colspan="8">—</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="compare">
+    <h2>② 교차 검색 비교 요약서 (.doc)</h2>
+    <p class="lead">검색어를 <b>1~3개</b> 넣으면 범위 안의 모든 채널에 동시에 질의하고, 채널 × 검색어 건수 표와
+      검색어별 상위 기록을 한 장의 요약서로 묶습니다. A4 결재란까지 포함해 Word·한글에서 바로 열립니다(UTF-8).</p>
+    <div class="grid3">
+      <div><label class="f" for="k1">검색어 1</label><input type="text" id="k1" value="유관순" maxlength="80" autocomplete="off"></div>
+      <div><label class="f" for="k2">검색어 2 (선택)</label><input type="text" id="k2" value="의궤" maxlength="80" autocomplete="off"></div>
+      <div><label class="f" for="k3">검색어 3 (선택)</label><input type="text" id="k3" value="Korean armistice" maxlength="80" autocomplete="off"></div>
+    </div>
+    <div class="scoperow">
+      <div class="f1"><label class="f" for="scope">검색 범위</label>
+        <select id="scope">
+          <option value="all">전체 43채널</option>
+          <option value="kr">국내 20채널</option>
+          <option value="intl">국외 21채널</option>
+        </select>
+      </div>
+      <div class="actions" style="margin:0">
+        <button class="btn main" id="runCmp" type="button">교차 검색 비교 실행</button>
+        <button class="btn" id="dlDoc" type="button" disabled>비교 요약서 .doc 내려받기</button>
+      </div>
+    </div>
+    <p class="state" id="cmpState" role="status" aria-live="polite">아직 실행하지 않았습니다.</p>
+    <div class="chips" id="csum"></div>
+    <div class="tablebox">
+      <table id="ctable">
+        <caption id="ccap">실행하면 채널 × 검색어 건수 표가 여기에 나옵니다(0은 응답했으나 0건, —는 이번에 응답하지 못함).</caption>
+        <thead id="chead"><tr><th>채널</th><th class="num">검색어 1</th></tr></thead>
+        <tbody id="cbody"><tr><td colspan="2">—</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="rules">
+    <h2>이 콘솔이 지키는 것</h2>
+    <ul class="rules">
+      <li>🔒 <b>업로드 0바이트</b> — CSV·.doc은 브라우저 메모리에서 만들어 바로 저장합니다. 입력한 검색어는 이 서비스의 공개 검색 API에 조회로만 쓰이고 어디에도 저장되지 않습니다.</li>
+      <li>🧾 <b>‘기록 없음’과 ‘응답 못함’을 구분</b> — 0건은 기관이 0건이라고 답한 경우뿐이고, 조회 실패·기관 차단은 <b>—</b>로 따로 적습니다. 그 기관에 기록이 없다는 뜻이 아닙니다.</li>
+      <li>⛔ <b>차단은 우회하지 않습니다</b> — 기관이 자동 요청을 거부하면 위장·프록시 없이 ‘기관 차단’으로 적고 브라우저 경로를 안내합니다.</li>
+      <li>🕒 <b>측정 시각을 항상 적습니다</b> — 상태 리포트에는 측정 시각과 경과 시간이, 요약서에는 생성 시각이 들어갑니다. 스냅샷(정적 파일)으로 만든 경우에도 그 사실을 파일 안에 적습니다.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  MIT License · 방법론: 송창기 (2026), 국가기록원<br>
+  <a href="index.html">홈</a> ·
+  <a href="examples.html">예제 15선</a> ·
+  <a href="https://github.com/changgi/korea-archive-mcp">원격 서버(GitHub)</a> ·
+  <a href="https://korea-archive-mcp.vercel.app/help.html">사용 안내</a> ·
+  <a href="https://korea-archive-mcp.vercel.app/help-en.html">English</a><br>
+  © 2026 송창기 (Song, Chang-Gi) · KOREA ARCHIVE MCP v2.38 · 콘솔 v1.0 · 최종 갱신 2026-12-06
+</footer>
+
+<script>
+'use strict';
+// ── 서비스 주소 ────────────────────────────────────────────────────────────────
+// 상태·검색은 이 서비스의 공개 읽기 API에서만 가져온다(개인정보 없음). 닿지 않으면 같은 출처의 정적 스냅샷으로 물러난다.
+const API = 'https://korea.archives.ai.kr';
+const SNAP_STATUS = 'channels-health-snapshot.json';
+const SNAP_INV = 'channels-inventory.json';
+const KIND = { domestic: '국내', intl: '국외', aggregator: '집계', intlOrg: '국제기구', self: '자체' };
+const LABEL = { green: '정상', amber: '연결·0건', red: '조회 실패', blocked: '기관 차단', gray: '미점검' };
+const ICON = { green: '🟢', amber: '🟡', red: '🔴', blocked: '⛔', gray: '⚪' };
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// KST 표기 — 서버·브라우저 시간대와 무관하게 같은 형식
+const kst = (d) => { const t = new Date((d instanceof Date ? d : (d ? new Date(d) : new Date())).getTime() + 9 * 3600e3); const p = (n) => String(n).padStart(2, '0'); return `${t.getUTCFullYear()}-${p(t.getUTCMonth() + 1)}-${p(t.getUTCDate())} ${p(t.getUTCHours())}:${p(t.getUTCMinutes())} KST`; };
+const stampName = (d) => kst(d).replace(/[-: ]/g, '').slice(0, 13);
+
+async function getJSON(url, ms) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms || 120000);
+  try {
+    const r = await fetch(url, { signal: c.signal, cache: 'no-store', headers: { Accept: 'application/json' } });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+function save(name, mime, text) {
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+// ── ① 헬스체크 ────────────────────────────────────────────────────────────────
+let health = null;
+
+function buildHealth(inv, st, mode) {
+  const byKey = (st && st.channels) || {};
+  const all = [];
+  for (const g of (inv && inv.groups) || []) for (const c of g.channels || []) all.push(c);
+  const rows = all.map((c, i) => {
+    const h = byKey[c.key] || null;
+    const status = h ? h.status : 'gray';
+    return {
+      no: i + 1, key: c.key, name: c.name || c.key, kind: c.kind || 'intl',
+      country: c.countryKo || '', status,
+      count: h && (h.count != null) ? h.count : null,
+      ms: h && (h.ms != null) ? h.ms : null,
+      query: (h && h.query) || (c.gold || ''),
+      message: (h && h.message) || (h ? '' : '이번 측정에 포함되지 않음(미점검)'),
+    };
+  });
+  for (const [k, h] of Object.entries(byKey)) { // 인벤토리에 없는 채널도 빠뜨리지 않는다
+    if (!all.some((c) => c.key === k)) rows.push({ no: rows.length + 1, key: k, name: k, kind: 'intl', country: '', status: h.status, count: h.count, ms: h.ms, query: h.query || '', message: h.message || '' });
+  }
+  const tally = { green: 0, amber: 0, red: 0, blocked: 0, gray: 0 };
+  for (const r of rows) tally[r.status] = (tally[r.status] || 0) + 1;
+  return {
+    mode, rows, tally,
+    measuredAt: (st && st.measuredAt) || new Date().toISOString(),
+    elapsedMs: (st && st.elapsedMs) || null,
+    total: rows.length,
+    source: mode === 'live' ? 'source_profile(institution=health) 실시간 실측' : '정적 스냅샷(channels-health-snapshot.json)',
+  };
+}
+
+function renderHealth() {
+  if (!health) return;
+  const h = health;
+  const slow = h.rows.filter((r) => r.ms != null && r.ms >= 3000).length;
+  $('hsum').innerHTML = [
+    `<span class="chip time">측정 ${esc(kst(h.measuredAt))}${h.elapsedMs ? ` · ${(h.elapsedMs / 1000).toFixed(1)}초` : ''}</span>`,
+    `<span class="chip green">정상 ${h.tally.green || 0}</span>`,
+    `<span class="chip amber">연결·0건 ${h.tally.amber || 0}</span>`,
+    `<span class="chip red">조회 실패 ${h.tally.red || 0}</span>`,
+    `<span class="chip gray">기관 차단 ${h.tally.blocked || 0}</span>`,
+    `<span class="chip gray">미점검 ${h.tally.gray || 0}</span>`,
+    `<span class="chip gray">지연(3초↑) ${slow}</span>`,
+    `<span class="chip time">${esc(h.mode === 'live' ? '실시간' : '스냅샷')}</span>`,
+  ].join('');
+  $('hcap').textContent = `채널 ${h.total}곳 · ${h.source} · 측정 ${kst(h.measuredAt)} — 0은 응답했으나 0건, —는 이번에 응답하지 못함(부재 아님).`;
+  $('hbody').innerHTML = h.rows.map((r) => `<tr>
+    <td class="num">${r.no}</td>
+    <td><b>${esc(r.name)}</b><br><span class="k">${esc(r.key)}</span></td>
+    <td>${esc(KIND[r.kind] || r.kind)}${r.country ? `<br><span class="k">${esc(r.country)}</span>` : ''}</td>
+    <td class="st ${esc(r.status)}">${ICON[r.status] || ''} ${esc(LABEL[r.status] || r.status)}</td>
+    <td class="num">${r.count == null ? '—' : r.count}</td>
+    <td class="num">${r.ms == null ? '—' : r.ms.toLocaleString()}</td>
+    <td>${esc(r.query)}</td>
+    <td>${esc(r.message)}</td>
+  </tr>`).join('');
+}
+
+async function runHealth() {
+  const btn = $('runHealth'), dl = $('dlCsv');
+  btn.disabled = true; dl.disabled = true;
+  $('healthState').textContent = '43채널에 대표 질의를 보내는 중… (기관 응답에 따라 20~60초)';
+  try {
+    const [inv, st] = await Promise.all([getJSON(API + '/api/channels', 60000), getJSON(API + '/api/channels/status', 180000)]);
+    health = buildHealth(inv, st, 'live');
+    if (!health.tally.green && !health.tally.amber && !health.tally.red && !health.tally.blocked) throw new Error('측정값이 비어 있음');
+    $('healthState').innerHTML = `<b>완료</b> — 실시간 실측 ${health.total}채널. CSV로 내려받을 수 있습니다.`;
+  } catch (e) {
+    try {
+      const [inv, st] = await Promise.all([getJSON(SNAP_INV, 20000), getJSON(SNAP_STATUS, 20000)]);
+      health = buildHealth(inv, st, 'snapshot');
+      $('healthState').innerHTML = `<b>실시간 측정에 닿지 못해 정적 스냅샷으로 만들었습니다</b> (${esc(e.message)}) — 파일에 스냅샷 시각이 적힙니다.`;
+    } catch (e2) {
+      $('healthState').innerHTML = `<span class="err">헬스체크 실패</span> — ${esc(e.message)} / 스냅샷도 읽지 못함(${esc(e2.message)}). 잠시 후 다시 실행해 주세요.`;
+      btn.disabled = false;
+      return;
+    }
+  }
+  renderHealth();
+  dl.disabled = false;
+  btn.disabled = false;
+  btn.textContent = '다시 실행(새로 측정)';
+}
+
+// CSV — UTF-8 BOM + CRLF(엑셀·한글에서 깨지지 않게)
+const csvCell = (v) => { const s = String(v == null ? '' : v); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const csvLine = (arr) => arr.map(csvCell).join(',');
+function csvReport() {
+  const h = health;
+  const t = h.tally;
+  const lines = [];
+  lines.push(csvLine(['KOREA ARCHIVE 43채널 헬스체크 리포트']));
+  lines.push(csvLine(['측정 시각(KST)', kst(h.measuredAt), '경과(ms)', h.elapsedMs == null ? '' : h.elapsedMs, '방식', h.mode === 'live' ? '실시간 실측' : '정적 스냅샷']));
+  lines.push(csvLine(['채널 수', h.total, '정상', t.green || 0, '연결·0건', t.amber || 0, '조회 실패', t.red || 0, '기관 차단', t.blocked || 0, '미점검', t.gray || 0]));
+  lines.push(csvLine(['출처', h.source, '생성(KST)', kst(new Date())]));
+  lines.push(csvLine(['안내', '0 = 응답했으나 0건 · — = 이번에 응답하지 못함(기관 차단·시간 초과 — 기록 부재 아님) · 지연 = 3초 이상']));
+  lines.push('');
+  lines.push(csvLine(['번호', '채널키', '기관명', '유형', '국가', '상태', '건수', '응답ms', '대표질의', '메시지']));
+  for (const r of h.rows) lines.push(csvLine([r.no, r.key, r.name, KIND[r.kind] || r.kind, r.country, LABEL[r.status] || r.status, r.count == null ? '' : r.count, r.ms == null ? '' : r.ms, r.query, r.message]));
+  return '\uFEFF' + lines.join('\r\n') + '\r\n';
+}
+
+// ── ② 교차 검색 비교 ──────────────────────────────────────────────────────────
+let cmp = null;
+
+function collectKeywords() {
+  return [$('k1').value, $('k2').value, $('k3').value].map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 3);
+}
+
+function buildCmp(runs, scope) {
+  const keys = new Map(); // 채널키 → {name, counts:{q:number|null}}
+  for (const run of runs) {
+    for (const c of run.data.channels || []) {
+      if (!keys.has(c.key)) keys.set(c.key, { key: c.key, name: c.name || c.key, counts: {} });
+      keys.get(c.key).counts[run.q] = c.count;
+    }
+  }
+  const rows = [...keys.values()].map((r) => {
+    const vals = runs.map((run) => (Object.prototype.hasOwnProperty.call(r.counts, run.q) ? r.counts[run.q] : null));
+    const sum = vals.reduce((a, v) => a + (typeof v === 'number' ? v : 0), 0);
+    return { ...r, vals, sum, fail: vals.filter((v) => v === null).length };
+  }).sort((a, b) => b.sum - a.sum || a.name.localeCompare(b.name, 'ko'));
+  const found = runs.reduce((a, run) => a + (run.data.total || 0), 0);
+  const failed = runs.reduce((a, run) => a + (run.data.failed || []).length, 0);
+  return { keywords: runs.map((r) => r.q), scope, runs, rows, found, failed, measuredAt: (runs[0] && runs[0].data.measuredAt) || new Date().toISOString() };
+}
+
+function renderCmp() {
+  if (!cmp) return;
+  $('chead').innerHTML = ['<tr><th>채널</th><th class="num">합계</th>', ...cmp.keywords.map((k) => `<th class="num">${esc(k)}</th>`), '</tr>'].join('');
+  $('cbody').innerHTML = cmp.rows.map((r) => `<tr><td><b>${esc(r.name)}</b><br><span class="k">${esc(r.key)}</span></td><td class="num"><b>${r.sum}</b></td>`
+    + r.vals.map((v) => `<td class="num">${v === null ? '—' : v}</td>`).join('') + '</tr>').join('');
+  $('ccap').textContent = `채널 ${cmp.rows.length}곳 × 검색어 ${cmp.keywords.length}개 · 합계 순 · 측정 ${kst(cmp.measuredAt)} — 0은 응답했으나 0건, —는 이번에 응답하지 못함(부재 아님).`;
+  $('csum').innerHTML = [
+    `<span class="chip time">측정 ${esc(kst(cmp.measuredAt))}</span>`,
+    `<span class="chip green">발견 ${cmp.found}건</span>`,
+    `<span class="chip gray">채널 ${cmp.rows.length}곳</span>`,
+    `<span class="chip red">응답 실패 ${cmp.failed}회</span>`,
+    `<span class="chip amber">검색어 ${esc(cmp.keywords.join(' · '))}</span>`,
+  ].join('');
+}
+
+async function runCmp() {
+  const btn = $('runCmp'), dl = $('dlDoc');
+  const keywords = collectKeywords();
+  if (!keywords.length) { $('cmpState').innerHTML = '<span class="err">검색어를 1개 이상 입력해 주세요.</span>'; return; }
+  const scope = $('scope').value;
+  btn.disabled = true; dl.disabled = true;
+  const runs = [];
+  try {
+    for (let i = 0; i < keywords.length; i++) {
+      $('cmpState').textContent = `‘${keywords[i]}’ 교차 검색 중… (${i + 1}/${keywords.length} · 채널 ${scope === 'all' ? 43 : scope === 'kr' ? 20 : 21}곳)`;
+      const data = await getJSON(`${API}/api/channels/search?q=${encodeURIComponent(keywords[i])}&scope=${encodeURIComponent(scope)}&max=2`, 180000);
+      if (!data || data.ok === false) throw new Error((data && data.error) || '검색 실패');
+      runs.push({ q: keywords[i], data });
+    }
+    cmp = buildCmp(runs, scope);
+    renderCmp();
+    dl.disabled = false;
+    $('cmpState').innerHTML = `<b>완료</b> — 검색어 ${keywords.length}개 × 채널 ${cmp.rows.length}곳. 요약서(.doc)를 내려받을 수 있습니다.`;
+  } catch (e) {
+    $('cmpState').innerHTML = `<span class="err">비교 실행 실패</span> — ${esc(e.message)}. 잠시 후 다시 실행해 주세요.`;
+  }
+  btn.disabled = false;
+}
+
+// Word 호환 HTML(.doc) — meta charset + BOM, A4 판형, 결재란. 바깥 참조 0(이미지·스크립트 없음).
+function docHtml() {
+  const c = cmp;
+  const kws = c.keywords;
+  const cell = (v) => (v === null ? '—' : String(v));
+  const head = `<tr><th>채널</th><th>합계</th>${kws.map((k) => `<th>${esc(k)}</th>`).join('')}</tr>`;
+  const body = c.rows.map((r) => `<tr><td>${esc(r.name)} <span class="k">(${esc(r.key)})</span></td><td class="n"><b>${r.sum}</b></td>${r.vals.map((v) => `<td class="n">${cell(v)}</td>`).join('')}</tr>`).join('');
+  const perQ = c.runs.map((run) => {
+    const recs = (run.data.records || []).slice(0, 6);
+    return `<h3>‘${esc(run.q)}’ — ${run.data.total || 0}건</h3>`
+      + (recs.length ? `<ol>${recs.map((x) => `<li><b>${esc(x.title || '(제목 없음)')}</b>${x.date ? ` · ${esc(x.date)}` : ''} · ${esc(x.inst || (x.sources || []).join(', '))}${x.url ? `<br><span class="u">${esc(x.url)}</span>` : ''}</li>`).join('')}</ol>` : '<p class="m">응답한 기록이 없습니다.</p>')
+      + ((run.data.failed || []).length ? `<p class="m">응답하지 못한 채널 ${run.data.failed.length}곳(${(run.data.failed || []).map((f) => esc(f.name || f.key || f)).join(', ')}) — 그 기관에 기록이 없다는 뜻이 아닙니다.</p>` : '');
+  }).join('');
+  const tallyLine = c.runs.map((r) => `‘${esc(r.q)}’ ${r.data.total || 0}건`).join(' · ');
+  return `\uFEFF<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>교차 검색 비교 요약서 — KOREA ARCHIVE</title>
+<style>
+@page{size:A4;margin:18mm 16mm}
+body{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-size:10.5pt;line-height:1.6;color:#1c1f24;margin:0}
+h1{font-size:19pt;margin:0 0 4px;letter-spacing:-.3px}
+.sub{color:#565d67;font-size:9.5pt;margin:0 0 14px}
+h2{font-size:12.5pt;margin:20px 0 8px;padding-bottom:5px;border-bottom:1.5px solid #8a5a14;color:#5d3c0d}
+h3{font-size:11pt;margin:14px 0 5px}
+table{border-collapse:collapse;width:100%;font-size:9.5pt}
+th,td{border:1px solid #cfc7b6;padding:5px 7px;text-align:left;vertical-align:top}
+th{background:#f3eee2}
+td.n,th.n{text-align:right}
+.k{color:#565d67;font-size:8.5pt}
+.u{color:#1a4f9c;font-size:8.5pt;word-break:break-all}
+.m{color:#565d67;font-size:9pt}
+ol{margin:4px 0 0 18px;padding:0}
+li{margin:0 0 5px}
+.sign{margin-top:22px;width:100%;border:1px solid #cfc7b6}
+.sign td{height:44px;text-align:center}
+.sign th{text-align:center;width:20%}
+.foot{margin-top:16px;color:#565d67;font-size:8.7pt;border-top:1px solid #e3ded3;padding-top:8px}
+</style></head><body>
+<h1>교차 검색 비교 요약서</h1>
+<p class="sub">KOREA ARCHIVE 통합검색 · 작성 ${esc(kst(new Date()))} · 범위 ${esc($('scope').selectedOptions[0].textContent)} · 검색어 ${kws.length}개 · 측정 ${esc(kst(c.measuredAt))}</p>
+<h2>1. 요약</h2>
+<table><tr><th style="width:24%">검색어</th><th>응답 채널</th><th class="n" style="width:16%">발견 건수</th></tr>
+${c.runs.map((r) => `<tr><td>${esc(r.q)}</td><td>${(r.data.channels || []).filter((x) => x.count != null).length} / ${(r.data.channels || []).length}곳</td><td class="n">${r.data.total || 0}</td></tr>`).join('')}
+<tr><td><b>합계</b></td><td>—</td><td class="n"><b>${c.found}</b></td></tr></table>
+<p class="m">${tallyLine} · 응답 실패 ${c.failed}회. 0은 기관이 0건이라고 답한 경우이고, —는 이번에 응답하지 못한 경우(시간 초과·기관 차단)로 ‘그 기관에 없다’는 뜻이 아닙니다.</p>
+<h2>2. 채널 × 검색어 비교표</h2>
+<table>${head}${body}</table>
+<h2>3. 검색어별 상위 기록</h2>
+${perQ}
+<h2>4. 출처·이용</h2>
+<p class="m">각 기록의 출처는 표의 기관명과 링크(원 기관 페이지)를 따릅니다. 게재·인용 전 원 기관의 이용 조건(공공누리 유형·CC·PDM 등)을 확인하십시오. 이 요약서는 조회 시점의 응답을 그대로 옮긴 것이며, 값은 기관이 바뀌면 달라질 수 있습니다.</p>
+<table class="sign"><tr><th>담당</th><th>검토</th><th>승인</th></tr><tr><td></td><td></td><td></td></tr></table>
+<p class="foot">KOREA ARCHIVE MCP v2.38 · 교차 검색 비교 요약서(브라우저 생성 · 업로드 0B) · https://korea-archive-mcp-web.archives.ai.kr/console.html</p>
+</body></html>`;
+}
+
+// ── 연결 ──────────────────────────────────────────────────────────────────────
+$('runHealth').addEventListener('click', runHealth);
+$('dlCsv').addEventListener('click', () => { if (health) save(`KOREA_ARCHIVE_헬스체크_${stampName(new Date())}.csv`, 'text/csv;charset=utf-8', csvReport()); });
+$('runCmp').addEventListener('click', runCmp);
+$('dlDoc').addEventListener('click', () => { if (cmp) save(`KOREA_ARCHIVE_비교요약서_${stampName(new Date())}.doc`, 'application/msword;charset=utf-8', docHtml()); });
+</script>
+</body>
+</html>

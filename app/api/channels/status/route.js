@@ -13,7 +13,7 @@ let cache = null; // { at, data }
 export async function GET(req) {
   const fresh = new URL(req.url).searchParams.get('fresh') === '1';
   const now = Date.now();
-  const headers = { 'Cache-Control': fresh ? 'no-store' : 'public, s-maxage=120, stale-while-revalidate=600' };
+  const headers = { 'Cache-Control': fresh ? 'no-store' : 'public, s-maxage=120, stale-while-revalidate=600', 'Access-Control-Allow-Origin': '*' }; // v3.102 공개 읽기 — 웹 콘솔(docs/console.html)이 다른 출처에서 바로 읽는다(개인정보 없음: 기관 공개 상태만)
 
   if (cache && now - cache.at < (fresh ? MIN_RETRY : TTL)) {
     return Response.json({ ...cache.data, cached: true, cacheAgeMs: now - cache.at }, { headers });

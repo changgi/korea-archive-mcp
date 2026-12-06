@@ -11,6 +11,10 @@ ap.add_argument('--md', default='')
 a = ap.parse_args()
 G = json.loads((pathlib.Path(__file__).resolve().parent.parent / 'tests' / 'golden.json').read_text(encoding='utf-8'))
 H = {'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream', 'X-KA-Probe': 'golden'}  # 누적 원장 활용 집계 제외
+# v3.102 외부 기관 WAF 차단은 코드 회귀가 아니다 — 실서비스가 내는 차단 표지(lib/nedb_waf.js WAF_MARK)를 보고
+# '차단'을 따로 센다. 단 '정직한 차단 + 폴백 안내'(waf_must)를 갖춘 경우만 인정하고, 응답 크기·JSON 절단·
+# 금지 패턴 위반은 차단 중에도 그대로 실패로 본다(차단을 빙자한 퇴행을 막는다).
+WAF_RX = re.compile(r'⛔\s*기관 WAF 차단')
 
 
 def post(body, sid=None, t=120):
@@ -24,7 +28,7 @@ def post(body, sid=None, t=120):
 sid, _ = post({'jsonrpc': '2.0', 'id': 1, 'method': 'initialize', 'params': {'protocolVersion': '2025-03-26', 'capabilities': {}, 'clientInfo': {'name': 'golden', 'version': '1'}}})
 post({'jsonrpc': '2.0', 'method': 'notifications/initialized'}, sid)
 only = set(filter(None, a.only.split(',')))
-rows, errs, warns = [], 0, 0
+rows, errs, warns, blocked = [], 0, 0, 0
 for c in G['cases']:
     if only and c['id'] not in only:
         continue
@@ -59,17 +63,24 @@ for c in G['cases']:
     if not txt and not probs:
         probs.append('빈 응답')
     lv = c.get('level', 'error')
+    is_blocked = bool(txt) and bool(c.get('waf_ok')) and bool(WAF_RX.search(txt))
+    if is_blocked:  # 외부 차단 — 결과 기대(must) 불일치는 차단이 설명한다. 정직한 폴백·금지 패턴·크기는 그대로 검사
+        hard = [p for p in probs if p.startswith(('금지 패턴', '응답 ', 'JSON', '호출 실패', '빈 응답'))]
+        miss = [f'차단 폴백 표지 없음: /{rx}/' for rx in c.get('waf_must', []) if not re.search(rx, txt)]
+        probs = hard + miss
     ok = not probs
-    if not ok:
+    if is_blocked and ok:
+        blocked += 1
+    elif not ok:
         if lv == 'error':
             errs += 1
         else:
             warns += 1
-    mark = '✅' if ok else ('❌' if lv == 'error' else '⚠️')
+    mark = '⛔' if (is_blocked and ok) else ('✅' if ok else ('❌' if lv == 'error' else '⚠️'))
     rows.append(f'| {mark} | `{c["id"]}` | {c["tool"]} | {nb}B | {time.time() - t0:.1f}s | {"; ".join(probs)[:300]} |')
     print(f'{mark} {c["id"]:<20} {nb:>6}B {time.time() - t0:5.1f}s {"; ".join(probs)[:200]}')
     time.sleep(1)
-md = f'## 골든 회귀 — error 실패 {errs} · 경고 {warns} · 전체 {len(rows)}\n\n| | 케이스 | 도구 | 크기 | 시간 | 문제 |\n|---|---|---|---|---|---|\n' + '\n'.join(rows) + '\n'
+md = f'## 골든 회귀 — error 실패 {errs} · 경고 {warns} · 외부 기관 차단 {blocked} · 전체 {len(rows)}\n\n' + (f'> ⛔ {blocked}건은 기관 WAF가 자동 요청을 차단한 경우입니다(코드 회귀 아님 — 실서비스가 사실대로 표시하고 대체 경로를 안내).\n\n' if blocked else '') + '| | 케이스 | 도구 | 크기 | 시간 | 문제 |\n|---|---|---|---|---|---|\n' + '\n'.join(rows) + '\n'
 if a.md:
     pathlib.Path(a.md).write_text(md, encoding='utf-8')
 sys.exit(1 if errs else 0)

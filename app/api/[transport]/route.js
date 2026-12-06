@@ -13,6 +13,7 @@ import { tnaUrls } from '../../../lib/tna_iiif.js';
 import { stash, stashCall, argKey, ledgerConf, LEDGER_PAGE } from '../../../lib/ledger.js';
 import { ARCHIVE_META, CH_KEY, CH_NOTE, CH_FLAG, keyOn, GOLD } from '../../../lib/channels.js';
 import { RESEARCH_PRESETS, pickKnown } from '../../../lib/presets.js';
+import { WAF_RX, WAF_MARK, ZERO_RX, classifyNedbPage, isWafPage, wafSummary, stampKst } from '../../../lib/nedb_waf.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
 const REQ = new AsyncLocalStorage(); // v2.7: 요청 맥락 — 자동 검사(X-KA-Probe) 트래픽을 활용 집계에서 제외
 
@@ -1058,8 +1059,9 @@ const COLLECT = {
   nedb: async (q, n) => { // v1.93: 개방파일 인덱스 미설정이면 한국사DB 통합검색 라이브 조회 — 검색어가 등장하는 DB(편찬 자료군)를 기록 단위 진입점으로 수집(0건 고정 해소)
     const recs = await loadNedbIndex(); if (recs) return nedbFileSearch(recs, q, n);
     q = String(q).replace(/(\d)[·.](\d{1,2})\s*(운동|만세|사건|혁명|선거|수복|후퇴|사태)/g, '$1·$2 $3'); // v2.99.6 한국사DB는 '3·1운동'·'3.1운동' 0건, '3·1 운동' 3건(실측) — 숫자 사건명 뒤를 띄운다
-    const all = await nedbLive(q, 2); // v3.33 모든 DB가 '총 N건' 표기 없이(-1) 실패하면 확정 0이 아니라 조회 실패
-    if (all.length && all.every((d) => d.total < 0)) throw new Error(all.every((d) => /WAF/.test(String(d.err || ''))) ? '한국사DB 기관 WAF가 이 서버의 자동 요청을 차단 중(200 에러페이지 — 기록 부재 아님)' : '한국사DB 주요 DB 전부 응답 이상(총 건수 표기 없음)'); // v3.101 WAF 차단은 응답 끊김과 구분
+    // v3.102 교차검색은 캐시 폴백을 쓰지 않는다(stale:false) — 옛 응답을 '오늘 발견'으로 누적 원장에 적으면 발견 기록이 오염된다
+    const all = await nedbLive(q, 2, { stale: false }); // v3.33 모든 DB가 '총 N건' 표기 없이(-1) 실패하면 확정 0이 아니라 조회 실패
+    if (all.length && all.every((d) => d.total < 0)) throw new Error(all.every((d) => /WAF/.test(String(d.err || ''))) ? `${WAF_MARK} — 한국사DB가 이 서버의 자동 요청을 차단 중(200 에러페이지 · 기록 부재 아님). 브라우저로 확인: ${JDB}/search/searchResultList.do?searchKeywordType=BI&searchKeyword=${encodeURIComponent(q)}` : '한국사DB 주요 DB 전부 응답 이상(총 건수 표기 없음)'); // v3.101 WAF 차단은 응답 끊김과 구분
     const dbs = all.filter((d) => d.total > 0).sort((a, b) => b.total - a.total); const out = [];
     for (let k = 0; k < 2; k++) for (const d of dbs) { const r = d.rows[k]; if (r && out.length < n) out.push({ series: `${d.era} › ${d.name}`, title: r.title.slice(0, 140), date: nedbDate(r.id), id: r.id, url: `${JDB}/id/${r.id}` }); }
     return out;
@@ -1700,13 +1702,13 @@ const JDB_HDR = { Referer: JDB + '/' };
 // 그 Content-Length(1,818)가 실제 본문(1,751B)보다 길어 undici에는 'terminated(UND_ERR_RES_CONTENT_LENGTH_MISMATCH)'로만 보인다
 // (2026-12-06 실측: 차단 UA(curl·wget·Go-http-client·빈 UA)로 같은 POST/GET → 1,751B 'This request was blocked by the web application firewall').
 // 본문 표지로 차단을 식별해 '응답 끊김'과 구분하고, 차단은 재시도·우회하지 않고 그대로 보고한다(MAINTAINING.md '접근이 막혔다면 우회하지 않는다').
-const JDB_WAF = /this request was blocked by the web application firewall/i;
+const JDB_WAF = WAF_RX; // v3.102 lib/nedb_waf.js 한 곳에서 판별 — 실서비스·단위 시험·골든이 같은 표지를 쓴다
 // v3.101 기관 WAF가 자동 요청을 거부하기 시작하면 같은 호스트를 10분간 두드리지 않는다(퇴근) — 한 번의 골든 질의가 8개 DB×3회 재시도로
 // 차단을 깊게 만들던 자기증폭을 막는다. 차단은 우회하지 않고 '차단 중'으로 사실대로 보고한다.
 let _jdbBlockedUntil = 0;
 const JDB_COOLDOWN = 10 * 60e3;
 const jdbBlocked = () => _jdbBlockedUntil > Date.now();
-const jdbBlockNote = () => `한국사DB WAF 차단 — ${Math.ceil((_jdbBlockedUntil - Date.now()) / 60000)}분 뒤 자동 재시도(우회하지 않음)`;
+const jdbBlockNote = () => `${WAF_MARK} — ${Math.ceil((_jdbBlockedUntil - Date.now()) / 60000)}분 뒤 자동 재시도(우회하지 않음)`;
 async function jdbPost(url, params, headers = {}) {
   if (jdbBlocked()) throw new Error(jdbBlockNote());
   const body = new URLSearchParams(params).toString();
@@ -1725,12 +1727,13 @@ async function jdbPost(url, params, headers = {}) {
       catch (e) { if (!got || !/terminated|CONTENT_LENGTH|other side closed|socket/i.test(errInfo(e))) throw e; cut = e; }
       const buf = new Uint8Array(got); let off = 0; for (const c of chunks) { buf.set(c, off); off += c.length; }
       const txt = new TextDecoder('utf-8').decode(buf);
-      // v2.46.1 끊긴 본문은 결과 건수(총 N건)가 들어 있을 때만 채택 — 빈 앞부분을 '0건'으로 오인하면 '법전에 없음' 같은 거짓 결론이 나온다(실측)
-      if (cut && !/총[\s\S]{0,40}?[\d,]+[\s\S]{0,20}?건/.test(txt)) {
-        diag.push(`${meta} got=${got}${JDB_WAF.test(txt) ? ' WAF차단' : ''}`);
-        if (JDB_WAF.test(txt)) { const w = new Error(`한국사DB WAF 차단(자동 요청 거부 — 200 에러페이지 ${got}B${r.headers.get('content-length') ? ` · 선언 ${r.headers.get('content-length')}B` : ''})`); w.waf = true; _jdbBlockedUntil = Date.now() + JDB_COOLDOWN; throw w; }
-        throw cut;
+      // v3.102 차단 판별을 본문 길이와 무관하게 — WAF 에러페이지가 잘리지 않고 완전히 와도(200 · 1,751B) 차단으로 읽는다(옛 코드는 끊긴 본문에서만 봤다)
+      if (JDB_WAF.test(txt)) {
+        diag.push(`${meta} got=${got} WAF차단`);
+        const w = new Error(`한국사DB WAF 차단(자동 요청 거부 — 200 에러페이지 ${got}B${r.headers.get('content-length') ? ` · 선언 ${r.headers.get('content-length')}B` : ''})`); w.waf = true; _jdbBlockedUntil = Date.now() + JDB_COOLDOWN; throw w;
       }
+      // v2.46.1 끊긴 본문은 결과 건수(총 N건)가 들어 있을 때만 채택 — 빈 앞부분을 '0건'으로 오인하면 '법전에 없음' 같은 거짓 결론이 나온다(실측)
+      if (cut && !/총[\s\S]{0,40}?[\d,]+[\s\S]{0,20}?건/.test(txt)) { diag.push(`${meta} got=${got}`); throw cut; }
       return txt;
     } catch (e) { lastErr = e; if (e && e.waf) break; if (a < 2) await sleep(a ? 2500 : 800); } // 차단은 재시도하지 않는다(부하·우회 금지)
   }
@@ -1778,6 +1781,7 @@ async function jItemRead(lid, maxChars) {
   let b;
   if (jdbBlocked()) return { lid, status: 'fetch_failed', note: jdbBlockNote() }; // v3.101 차단 쿨다운 — 기관을 두드리지 않는다
   try { b = await gtext(jItemUrl(lid), JDB_HDR); } catch (e) { return { lid, status: /HTTP 404/.test(String(e.message)) ? 'not_found' : 'fetch_failed', note: e.message }; } // v3.54 연결 끊김·시간 초과는 '없음'이 아니라 조회 실패
+  if (isWafPage(b)) { _jdbBlockedUntil = Date.now() + JDB_COOLDOWN; return { lid, status: 'blocked', note: WAF_MARK }; } // v3.102 기관 WAF 에러페이지(200)를 '본문 파싱 실패'가 아니라 차단으로 판별
   const lines = jLines(b);
   const title = lines.find((l) => /啓$|傳敎$|事目|節目|條例|大典|要覽|謄錄/.test(l) && l.length > 8 && l.length < 140) || '';
   let k = null;
@@ -1855,16 +1859,30 @@ const NEDB_DBS = [['joseon', 'bb', '비변사등록', '조선'], ['joseon', 'ks'
   ['modern', 'npda', '동아일보', '근대'], ['contemp', 'dh', '자료대한민국사', '현대'], ['contemp', 'pn', '휴전회담회의록', '현대'], ['ancient', 'sg', '삼국사기', '고대']];
 const nedbDate = (id) => { const m = String(id).match(/_(1[5-9]\d\d|20\d\d)_(\d\d)_(\d\d)/); return m ? `${m[1]}-${m[2]}-${m[3]}` : ''; };
 // v3.78 한국사DB 0건 표지 — 결과가 없으면 '총 0건' 대신 '검색결과 0건 … 에 해당하는 자료를 찾을 수 없습니다'(2026-12-01 실측). 옛 판정: 총 건수 표기 없음 = 응답 이상(-1) → 무의미 질의가 '주요 DB 전부 응답 이상'으로 실패
-const NEDB_ZERO = /검색결과\s*0\s*건|에\s*해당하는\s*자료를\s*찾을\s*수\s*없습니다/;
-async function nedbLive(q, per = 3) {
+const NEDB_ZERO = ZERO_RX; // v3.102 판별식은 lib/nedb_waf.js 하나 — 0건 표지가 바뀌면 거기만 고친다
+// 목록 한 벌의 '모양' 판독 — 건수는 classifyNedbPage(결과·확정 0건·차단·표기 없음) 하나로 가른다
+const nedbRowsOf = (b, per) => {
+  const seen = new Set(); const rows = []; const re = /fnGoItemLevel\('[^']*',\s*'(\w+)'[^)]*\);[^>]*>([\s\S]*?)<\/a>/g; let m;
+  while ((m = re.exec(b)) && rows.length < per) { const t = jStrip(m[2]).replace(/\s+/g, ' ').trim(); if (t && !seen.has(m[1])) { seen.add(m[1]); rows.push({ id: m[1], title: t }); } }
+  return rows;
+};
+const nedbTotalOf = (b) => { const r = classifyNedbPage(jStrip(b)); return r.total === null ? -1 : r.total; }; // 표기 없음·차단 = 확인 불가(-1)
+// v3.102 임시 차단의 폴백 — 같은 질의의 직전 정상 응답(최대 7일)을 '오늘 결과 아님' 표지와 함께 재사용한다.
+function staleText(key, maxAgeMs = 7 * 24 * 3600e3) { const hit = _ttlCache.get(key); return hit && hit.v && Date.now() - hit.t < maxAgeMs ? hit : null; }
+async function nedbLive(q, per = 3, { stale = true } = {}) {
   const one = async ([site, iid, name, era]) => {
     // v3.101 8개 DB를 같은 순간에 쏘면 기관 WAF가 동시 연결 폭주로 보고 막는다 — 150ms씩 엇갈리게 보내고, 차단이 확인된 뒤에는 쿨다운 동안 요청하지 않는다
-    if (jdbBlocked()) throw new Error(jdbBlockNote());
-    const b = await cachedText(`nedbL:${iid}:${per}:${q}`, 6 * 3600e3, () => jdbPost(`${JDB}/${site}/search/searchResultList.do`, { ...J_SEARCH_BASE, searchItemId: iid, pageUnit: String(per), totalWord: q }), '총');
-    const tm0 = jStrip(b).match(/총\s*([\d,]+)\s*건/); const total = tm0 ? parseInt(tm0[1].replace(/,/g, ''), 10) : (NEDB_ZERO.test(jStrip(b)) ? 0 : -1); // v2.47 표기 없음 = 확인 불가(-1) · v3.78 0건 표지('검색결과 0건'·'해당하는 자료를 찾을 수 없습니다')
-    const seen = new Set(); const rows = []; const re = /fnGoItemLevel\('[^']*',\s*'(\w+)'[^)]*\);[^>]*>([\s\S]*?)<\/a>/g; let m;
-    while ((m = re.exec(b)) && rows.length < per) { const t = jStrip(m[2]).replace(/\s+/g, ' ').trim(); if (t && !seen.has(m[1])) { seen.add(m[1]); rows.push({ id: m[1], title: t }); } }
-    return { site, iid, name, era, total, rows };
+    const ck = `nedbL:${iid}:${per}:${q}`;
+    try {
+      if (jdbBlocked()) throw Object.assign(new Error(jdbBlockNote()), { waf: true }); // v3.102 쿨다운 중에도 캐시 폴백은 살린다(기관을 두드리지 않으면서 직전 정상을 보여준다)
+      const b = await cachedText(ck, 6 * 3600e3, () => jdbPost(`${JDB}/${site}/search/searchResultList.do`, { ...J_SEARCH_BASE, searchItemId: iid, pageUnit: String(per), totalWord: q }), '총');
+      return { site, iid, name, era, total: nedbTotalOf(b), rows: nedbRowsOf(b, per) };
+    } catch (e) {
+      if (!(e && (e.waf || /WAF/.test(String(e.message))))) throw e;
+      const st = stale ? staleText(ck) : null; // 차단 중에도 '그때는 무엇이 있었는지'는 보여준다 — 단 오늘 결과로 위장하지 않는다
+      if (!st) throw e;
+      return { site, iid, name, era, total: nedbTotalOf(st.v), rows: nedbRowsOf(st.v, per), stale: true, staleAt: st.t };
+    }
   };
   const rs = await Promise.allSettled(NEDB_DBS.map((db, i) => (i ? sleep(i * 150).then(() => one(db)) : one(db))));
   return rs.map((r, i) => (r.status === 'fulfilled' ? r.value : { site: NEDB_DBS[i][0], iid: NEDB_DBS[i][1], name: NEDB_DBS[i][2], era: NEDB_DBS[i][3], total: -1, rows: [], err: String((r.reason && r.reason.message) || r.reason).slice(0, 90) })); // v3.101 90자 — 진단(HTTP 상태·Content-Length·수신 바이트)이 잘리지 않게
@@ -3475,6 +3493,7 @@ const JB_CROSS = `국내외 대조 절차 — 순서를 틀리면 헛수고한�
           if (r.status === 'ok') return text(`[${q}] ${r.title || ''}\n${(r.meta || []).length ? r.meta.map(([kk, v]) => `${kk}: ${v}`).join(' · ') + '\n' : ''}${r.body}\n(${r.chars}자) ${jCite(q)}\n※ ${r.isLaw ? '한문 원문 제공 — 인용 가능(표점 DB 형태)' : r.era && r.era !== 'joseon' ? `원문 수록(${r.era === 'contemp' ? '현대' : r.era === 'modern' ? '근대' : '고대'} 자료) — 출전을 병기해 인용` : (r.meta || []).length ? '원문 수록(등록류 장계 등) — 출전·발신일 병기 인용' : '국역만 제공 — 역구성 한문은 학술 인용 불가'}. 조문이면 mode=sibling으로 형제 조 확인.`);
           if (r.status === 'image_only') return text(`[${q}] ${r.title}\n${(r.meta || []).map(([kk, v]) => `${kk}: ${v}`).join(' · ')}\n본문 텍스트 없음 — 원문 이미지(지면)로만 제공됩니다(미공개 아님). 원문 열람: ${jCite(q)}`);
           if (r.status === 'not_published') return text(`[${q}] ${r.title}\n본문이 공개되지 않았습니다 — 항목은 존재하고 URL도 유효하나 공개 범위 문제입니다. 재시도로 해결되지 않으며 국사편찬위원회 문의 대상. ${jCite(q)}`);
+          if (r.status === 'blocked') return text(wafSummary({ browse: jItemUrl(q) })); // v3.102 기관 WAF 에러페이지 — '본문 파싱 실패'가 아니라 차단
           if (r.status === 'fetch_failed') return text(`[${q}] 조회 실패(기관 응답 끊김·지연: ${String(r.note || '').slice(0, 60)}) — 식별자 형식 문제가 아닌 일시 장애입니다(같은 주소가 다른 망에서는 열릴 수 있음). 잠시 후 재시도하거나 브라우저로 원문 열람: ${jItemUrl(q)} · 부재로 단정하지 마십시오.` + await ledgerTail(`nedb:${q}`)); // v3.54 · v3.72 원장 축적본
           return text(`[${q}] 조회 실패(${r.status}${r.note ? ': ' + r.note : ''}) — levelId와 경로(jlaw*=item/level.do)를 확인하십시오.`);
         }
@@ -3547,7 +3566,7 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
 ★반드시 첫 장 URL을 실제로 받아 패턴 확정 후 순회 — 추정 순회는 전부 실패한다(200 OK·0바이트 함정 포함). 게재는 소장기관 허가 확인(02-880-5316).`;
           return text(out);
         }
-      } catch (e) { return text(`조선 심층 판독(${mode}) 실패: ${e.message} — 한국사DB 응답이 끊겨 결과 건수를 확인하지 못했습니다(POST·GET 모두 시도 — 0건으로 단정하지 않음). 잠시 후 재시도.`); }
+      } catch (e) { return text(/WAF/.test(String(e.message)) ? wafSummary({ browse: JDB + '/search/searchResultList.do' }) : `조선 심층 판독(${mode}) 실패: ${e.message} — 한국사DB 응답이 끊겨 결과 건수를 확인하지 못했습니다(POST·GET 모두 시도 — 0건으로 단정하지 않음). 잠시 후 재시도.`); }
       // mode=total — 기존 통합검색
       const browse = 'https://db.history.go.kr/search/searchResultList.do?searchKeywordType=BI&searchKeyword=' + encodeURIComponent(query);
       const idx = await loadNedbIndex();
@@ -3559,20 +3578,23 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
       }
       try {
         const dbs = await nedbLive(query, 3); const hit = dbs.filter((d) => d.total > 0).sort((a, b) => b.total - a.total);
+        const stl = dbs.filter((d) => d.stale); const stAt = stl.length ? Math.min(...stl.map((d) => d.staleAt)) : 0;
+        // v3.102 차단 중 재사용한 캐시는 '오늘 결과 아님'을 첫 줄에 밝힌다(부분 재사용도 구분)
+        const stNote = stl.length ? `\n${WAF_MARK} 중 — ${stl.length}개 DB는 마지막 정상 응답(${stampKst(stAt)})을 재사용했습니다(오늘 조회 결과 아님 · 원문에서 재확인).` : '';
         if (hit.length) return text(`한국사DB '${query}' — 주요 ${NEDB_DBS.length}개 DB 직접 검색(시대별 하위 DB POST): 검색어가 나오는 DB ${hit.length}종\n`
           + hit.map((d) => `■ [${d.era}] ${d.name} — ${d.total.toLocaleString()}건\n` + d.rows.map((r) => `  - ${r.title.slice(0, 90)}${nedbDate(r.id) ? ' (' + nedbDate(r.id) + ')' : ''} → ${JDB}/id/${r.id}`).join('\n')).join('\n')
-          + (dbs.some((d) => d.total < 0) ? `\n(조회 실패: ${dbs.filter((d) => d.total < 0).map((d) => d.name).join('·')})` : '')
+          + (dbs.some((d) => !d.stale && d.total < 0) ? `\n(조회 실패: ${dbs.filter((d) => !d.stale && d.total < 0).map((d) => d.name).join('·')})` : '')
+          + stNote
           + `\n※ 인용은 db.history.go.kr/id/<levelId>(고정 URL). 비변사등록 座目 제외·형제 조: mode=record·sibling. 그 밖의 DB(실록·승정원일기 등 100여 종): 통합검색(브라우저) ${browse}`);
         const failed = dbs.filter((d) => d.total < 0), zero = dbs.filter((d) => d.total === 0);
         const waf = failed.filter((d) => /WAF/.test(String(d.err || '')));
         // v2.47 '0건'은 확정 0 DB만. 조회 실패가 섞이면 부재로 단정하지 않고 실패 DB를 밝힌다
-        // v3.101 기관 WAF가 자동 요청을 거부한 경우는 '응답 끊김'과 구분해 그대로 밝힌다(우회하지 않음)
+        // v3.102 기관 WAF가 자동 요청을 거부한 경우는 '응답 끊김'과 구분해 그대로 밝히고 대체 경로를 안내한다(우회하지 않음)
+        if (waf.length === NEDB_DBS.length) return text(wafSummary({ browse }));
         return text(agentBrowse('한국사DB', query, browse, failed.length
-          ? (waf.length === failed.length && failed.length === NEDB_DBS.length
-            ? `주요 ${NEDB_DBS.length}개 DB 모두 기관 WAF 차단(자동 요청 거부 — 200 에러페이지) — 기록 부재가 아닙니다. 이 서버 망에서 차단 중이니 브라우저로 여십시오: ${browse}`
-            : `주요 DB 확정 0건 ${zero.length}종 · 조회 실패 ${failed.length}종(${failed.map((d) => d.name).join('·')})${waf.length ? ` — 그중 ${waf.length}종은 기관 WAF 차단` : ''} — 부재로 단정하지 마십시오(응답 끊김·지연). 잠시 후 재시도`)
+          ? `주요 DB 확정 0건 ${zero.length}종 · 조회 실패 ${failed.length}종(${failed.map((d) => d.name).join('·')})${waf.length ? ` — 그중 ${waf.length}종은 기관 WAF 차단` : ''} — 부재로 단정하지 마십시오(응답 끊김·지연). 잠시 후 재시도`
           : '주요 DB 모두 확정 0건 — 한자 원표기·다른 표기로 재시도'));
-      } catch (e) { return text(agentBrowse('한국사DB', query, browse, `자동조회 실패(${e.message})`)); }
+      } catch (e) { return text(e && (e.waf || /WAF/.test(String(e.message))) ? wafSummary({ browse }) : agentBrowse('한국사DB', query, browse, `자동조회 실패(${e.message})`)); }
     });
 
   server.tool('archives_search',
