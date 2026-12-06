@@ -2108,7 +2108,7 @@ export default function ChannelsPage() {
                             <i
                               key={b.label}
                               style={{ flex: `${b.count} 1 0`, background: INST_COLORS[i % INST_COLORS.length] }}
-                              title={`${b.label} — ${b.count}${lang === 'en' ? ' records' : '건'} (${b.pct}%)`}
+                              title={`${typeLabel(lang, b.label)} — ${b.count}${lang === 'en' ? ' records' : '건'} (${b.pct}%)`}
                             />
                           ))}
                         </div>
@@ -2118,10 +2118,10 @@ export default function ChannelsPage() {
                           <span
                             className={`dist-chip${b.other ? ' more' : ''}`}
                             key={b.label}
-                            title={`${b.label} — ${b.count}${lang === 'en' ? ' / ' : '건 / '}${dist.total}${lang === 'en' ? ' records' : '건'} (${b.pct}%)`}
+                            title={`${typeLabel(lang, b.label)} — ${b.count}${lang === 'en' ? ' / ' : '건 / '}${dist.total}${lang === 'en' ? ' records' : '건'} (${b.pct}%)`}
                           >
                             <i className="sw" style={{ background: INST_COLORS[i % INST_COLORS.length] }} />
-                            <span className="nm">{b.label}</span><b>{b.count}</b><em>{b.pct}%</em>
+                            <span className="nm">{typeLabel(lang, b.label)}</span><b>{b.count}</b><em>{b.pct}%</em>
                           </span>
                         ))}
                       </div>
