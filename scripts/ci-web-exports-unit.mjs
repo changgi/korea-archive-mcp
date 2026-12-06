@@ -8,6 +8,8 @@ import { citationsToBib, citationsToRis, citationBundle, buildCitations } from '
 import { buildSearchDoc, searchDocFileName, buildResearchReport, buildCompareCsv, compareCsvFileName, compareMatrix } from '../lib/report_doc.js';
 import { distribution, distributionLabel, recordType, mediaType, sharePercent, TYPE_UNKNOWN } from '../lib/distribution.js';
 import { basketKey, mergeBasket, removeFromBasket, basketStats, buildBasketDoc, basketDocFileName, basketMeta, BASKET_DOC_TITLE } from '../lib/basket.js';
+import { buildRecordsCsv, recordsCsvFileName, RECORD_CSV_HEADER } from '../lib/record_export.js';
+import { RECENT_MAX, recentEntry, recentKey, pushRecent, parseRecent, recentLabel } from '../lib/search_history.js';
 
 let pass = 0;
 const t = (name, fn) => { fn(); pass += 1; console.log(`✓ ${name}`); };
@@ -486,6 +488,96 @@ t('비교표 CSV: 파일 이름 — 키워드·KST·안전한 문자', () => {
   assert.ok(n.includes('20261205_1900'));
   assert.ok(!/[\\/:*?"<>|]/.test(n));
   assert.equal(compareCsvFileName([], '2026-12-05T10:00:00.000Z').startsWith('KOREA_ARCHIVE_비교표_keywords_'), true);
+});
+
+// ── 11. 검색 결과 CSV — 화면 '일괄 내보내기' 4종 중 하나(UTF-8 BOM)
+const CSV_RECS = [
+  { node: 'a', sources: ['gonghun'], inst: '국가보훈부 공훈전자사료관', title: '안중근(安重根), 거사 기록', date: '1962', id: '3150', url: 'https://example.org/a', partOf: '운열투쟁', cite: { kci: '국가보훈부, 〈안중근〉, 1962. 1. 1. 접속.', doc: '출처: 국가보훈부, 식별번호 3150' } },
+  { node: 'b', sources: ['indy', 'nlk'], inst: '', title: '링크 없는 자료', date: '', id: '', url: '', cite: {} },
+];
+
+t('검색결과 CSV: UTF-8 BOM · RFC4180 따옴표 · 열 순서', () => {
+  const csv = buildRecordsCsv({
+    query: '유관순', scopeLabel: '전체', measuredAt: '2026-12-05T10:00:00.000Z', generatedAt: '2026-12-05T10:01:00.000Z',
+    origin: 'https://korea-archive-mcp.vercel.app', records: CSV_RECS, total: 12,
+  });
+  assert.ok(csv.startsWith('\uFEFF'), 'BOM — 엑셀 한글');
+  assert.ok(csv.includes('\r\n'), 'CRLF');
+  const lines = csv.replace(/^\uFEFF/, '').split('\r\n');
+  assert.equal(lines[0], 'KOREA ARCHIVE — 통합검색 결과 목록');
+  assert.ok(lines.includes('검색어,유관순'));
+  assert.ok(lines.includes('생성,2026-12-05 19:01:00 KST'), 'KST 생성 시각');
+  assert.ok(lines.includes('수록,응답 병합 12건 중 2건'), '전체와 다르면 병합 건수를 사실대로');
+  assert.equal(lines[7], RECORD_CSV_HEADER.join(','));
+  assert.ok(lines.some((l) => l.startsWith('1,gonghun,국가보훈부 공훈전자사료관,"안중근(安重根), 거사 기록",1962,3150,운열투쟁,https://example.org/a,')), '쉼표는 따옴표로 감싸고 원문 URL을 남긴다');
+  assert.ok(csv.includes('식별번호 3150'), 'KCI·공문서 각주를 서버 값 그대로');
+  assert.ok(lines.some((l) => l.startsWith('2,indy+nlk,')), '교차 소장은 채널키를 +로 잇는다');
+  assert.ok(lines.some((l) => l.includes('연도 미상')), '없는 연도를 지어내지 않는다');
+  assert.ok(csv.includes('외부 전송') === false && !csv.includes('undefined'), 'undefined가 새지 않는다');
+  const subset = buildRecordsCsv({ query: '유관순', records: [CSV_RECS[0]], total: 12, note: '카드에서 체크한 1건만 수록했습니다(응답 병합 12건).' });
+  assert.ok(subset.includes('체크한 1건만'), '체크 내보내기는 이유를 문서에 남긴다');
+  assert.equal(buildRecordsCsv({ query: '', records: [] }).replace(/^\uFEFF/, '').split('\r\n')[7], RECORD_CSV_HEADER.join(','), '빈 결과도 머리줄이 성립한다');
+});
+
+t('검색결과 CSV: 파일 이름(검색어·KST·금지 문자)', () => {
+  const n = recordsCsvFileName('유관순 / 3.1운동', '2026-12-05T10:00:00.000Z');
+  assert.ok(n.startsWith('KOREA_ARCHIVE_검색결과_유관순_3_1운동_'));
+  assert.ok(n.endsWith('_20261205_190000.csv'));
+  assert.ok(!/[\\/:*?"<>|]/.test(n));
+  assert.equal(recordsCsvFileName('', '2026-12-05T10:00:00.000Z').startsWith('KOREA_ARCHIVE_검색결과_query_'), true);
+});
+
+// ── 12. 최근 검색 히스토리 — 검색어·범위·선택 채널 조합(이 브라우저에만, 최대 10건)
+const H = (q, scope = 'all', channels = []) => ({ q, scope, channels });
+
+t('검색 히스토리: 새 검색이 앞 · 같은 조합은 하나로', () => {
+  let list = [];
+  list = pushRecent(list, H('유관순'), { at: '2026-12-05T01:00:00.000Z' });
+  list = pushRecent(list, H('의궤', 'kr'), { at: '2026-12-05T02:00:00.000Z' });
+  list = pushRecent(list, H('유관순'), { at: '2026-12-05T03:00:00.000Z' });
+  assert.equal(list.length, 2);
+  assert.equal(list[0].q, '유관순');
+  assert.equal(list[0].at, '2026-12-05T03:00:00.000Z', '다시 찾으면 시각만 새로');
+  assert.equal(recentKey(list[0]) === recentKey(list[1]), false);
+});
+
+t('검색 히스토리: 조합이 다르면 따로 — 채널 순서는 무시', () => {
+  let list = pushRecent([], H('유관순', 'all', ['a', 'b']));
+  list = pushRecent(list, H('유관순', 'all', ['b', 'a', 'a']));
+  assert.equal(list.length, 1, '같은 채널 묶음(순서·중복 무시)은 하나');
+  assert.deepEqual(list[0].channels, ['b', 'a']);
+  list = pushRecent(list, H('유관순', 'kr', ['a', 'b']));
+  list = pushRecent(list, H('유관순', 'all'));
+  assert.equal(list.length, 3, '범위·채널 조합이 다르면 각각 남는다');
+});
+
+t('검색 히스토리: 최대 10건 · 빈 검색어는 버린다', () => {
+  let list = [];
+  for (let i = 0; i < 14; i++) list = pushRecent(list, H(`질의${i}`));
+  assert.equal(list.length, RECENT_MAX);
+  assert.equal(list[0].q, '질의13');
+  assert.equal(list.at(-1).q, '질의4');
+  const kept = pushRecent(list, H('   '));
+  assert.deepEqual(kept, list, '빈 검색어는 목록을 바꾸지 않는다');
+});
+
+t('검색 히스토리: localStorage 손상·옛 모양은 있는 것만', () => {
+  assert.deepEqual(parseRecent('{망가진'), []);
+  assert.deepEqual(parseRecent('null'), []);
+  const old = parseRecent(JSON.stringify([{ q: '유관순', scope: '??' }, { q: '' }, { q: '의궤', channels: ['x', 'x'] }]));
+  assert.equal(old.length, 2);
+  assert.equal(old[0].scope, 'all', '모르는 범위는 전체로');
+  assert.deepEqual(old[1].channels, ['x']);
+  const capped = parseRecent(JSON.stringify(Array.from({ length: 20 }, (_, i) => ({ q: `q${i}` }))));
+  assert.equal(capped.length, RECENT_MAX);
+  assert.equal(parseRecent(JSON.stringify({ items: [{ q: '유관순', at: 'not-a-date' }] }))[0].at, '', '잘못된 시각은 비운다');
+});
+
+t('검색 히스토리: 칩 문구', () => {
+  assert.equal(recentLabel({ q: '유관순', channels: [] }, '전체'), '유관순 · 전체');
+  assert.equal(recentLabel({ q: 'Korea armistice', channels: ['a', 'b'] }, '국내'), 'Korea armistice · 선택 2곳');
+  assert.equal(recentLabel(null), '');
+  assert.equal(recentEntry({ q: '  유관순  ', scope: 'intl' }).q, '유관순');
 });
 
 console.log(`\n연표·내보내기 단위 시험 ${pass}건 통과`);

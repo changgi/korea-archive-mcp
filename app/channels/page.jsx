@@ -14,12 +14,15 @@ import { RESEARCH_PRESETS } from '../../lib/presets.js';
 import { buildLink, parseLink, linkLabel } from '../../lib/channel_link.js';
 import { summarizeHealth } from '../../lib/health_summary.js';
 import { channelRows, themeRows, channelSummary, buildChannelStrategyDoc, strategyDocFileName } from '../../lib/channel_strategy.js';
+import { buildRecordsCsv, recordsCsvFileName } from '../../lib/record_export.js';
+import { RECENT_MAX, pushRecent, parseRecent, recentLabel, recentWhen, recentKey } from '../../lib/search_history.js';
 
 const SNAP = '/channels-status-snapshot.json'; // 저장소에 커밋된 직전 실측(첫 화면용)
 const LS = 'ka-channels-status-v1'; // 이 브라우저가 마지막으로 본 실측 — 다음 방문에 즉시 표시
 const BASKET_LS = 'ka-basket-v1'; // 연구 바구니 — 여러 검색에 걸쳐 담은 기록(브라우저 밖으로 나가지 않는다)
 const BASKET_META_LS = 'ka-basket-meta-v1'; // 📌 공문서 머리 정보(문서 제목·소속 기관명·작성자) — 이 브라우저에만
 const BASKET_MAX = 200; // localStorage를 지키는 상한 — 넘으면 담지 않고 이유를 알린다
+const RECENT_LS = 'ka-recent-search-v1'; // 🕘 최근 검색 히스토리(검색어·범위·선택 채널) — 이 브라우저에만, 최대 10건
 
 const STATUS_LABEL = { green: '정상', amber: '연결·0건', red: '조회 실패', blocked: '기관 차단', self: '자체 저장소', none: '미점검' };
 // 📊 분포 막대 색 — 막대와 칩이 같은 색을 쓰도록 한 곳에서 정한다
@@ -420,13 +423,31 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
 .dist-note{margin:9px 0 0;font-size:11px;line-height:1.7;color:var(--sub);word-break:keep-all}
 .dist-note b{color:var(--ink2)}
 .dist-no{margin:2px 0 0;font-size:12px;color:var(--sub);line-height:1.65}
-/* 검색 결과 상단 — 일괄 내보내기 3종 + 목록/연표 전환 */
+/* 검색 결과 상단 — 일괄 내보내기 4종(RIS·BibTeX·CSV·.doc) + 범위(전체/체크) + 목록·연표 전환 */
 .res-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 4px;padding:9px 12px;background:#f8f3e7;border:1px solid var(--line);border-radius:10px;min-width:0}
 .exp-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
 .exp-lab{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--sub);white-space:nowrap}
 .exp-bar .btn{padding:7px 11px;font-size:12px;background:#fff;border:1px solid var(--line2);color:var(--ink);font-weight:700}
 .exp-bar .btn:hover{border-color:var(--crimson);color:var(--crimson)}
 .exp-bar .btn[disabled]{opacity:.45;cursor:not-allowed}
+/* ⤵ 내보낼 범위 — '이번 결과 전체'와 '체크한 카드'를 한 번에 고른다 */
+.exp-scope{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#fff;flex:0 0 auto}
+.exp-scope button{font:inherit;font-size:11.5px;font-weight:800;padding:6px 10px;border:0;background:transparent;color:var(--ink2);cursor:pointer;white-space:nowrap;font-family:inherit;font-variant-numeric:tabular-nums}
+.exp-scope button + button{border-left:1px solid var(--line2)}
+.exp-scope button:hover{background:#f4ecdc;color:var(--crimson)}
+.exp-scope button[aria-pressed="true"]{background:var(--crimson);color:#fff}
+.exp-scope button[aria-pressed="true"]:hover{background:var(--crimson-d);color:#fff}
+.exp-scope button[disabled]{opacity:.45;cursor:not-allowed;background:transparent;color:var(--ink2)}
+.exp-n small{font-size:10.5px;font-weight:700;color:var(--sub)}
+/* 🕘 최근 검색 히스토리 — 칩 한 번으로 같은 조건을 다시 조회한다 */
+.recent-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:11px;padding:9px 11px;background:#f8f3e7;border:1px dashed var(--line2);border-radius:10px;min-width:0}
+.recent-row .f-lab{font-size:11px}
+.recent-row .f-lab b{color:var(--crimson);font-variant-numeric:tabular-nums}
+.recent-chip em{font-style:normal;font-weight:600;font-size:11px;color:var(--sub);margin-left:2px}
+.recent-chip[aria-pressed="true"] em{color:#f8e6d2}
+.recent-chip.cur{border-color:var(--crimson);color:var(--crimson-d);background:#f7ece9}
+.recent-clear{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--sub);background:none;border:1px solid var(--line);border-radius:99px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.recent-clear:hover{color:var(--red);border-color:#e0b9b3;background:#fbeeec}
 .exp-n{font-size:11.5px;color:var(--sub);white-space:nowrap}
 .view-tabs{display:inline-flex;margin-left:auto;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#fff;flex:0 0 auto}
 .view-tabs button{font:inherit;font-size:12.5px;font-weight:700;padding:7px 13px;border:0;background:transparent;color:var(--ink2);cursor:pointer;white-space:nowrap;font-family:inherit}
@@ -571,9 +592,12 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
   .dist-chip .nm{max-width:38vw}
   .exp-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
   .exp-lab{grid-column:1 / -1}
+  .exp-scope{grid-column:1 / -1;width:100%}
+  .exp-scope button{flex:1 1 0;padding:9px 6px;font-size:11.8px;min-height:44px}
   .exp-bar .btn{flex:none;justify-content:center;padding:9px 6px;font-size:12px;white-space:nowrap}
-  .exp-bar .btn:nth-of-type(3){grid-column:1 / -1}
   .exp-bar .f-toast,.exp-n{grid-column:1 / -1}
+  .recent-row{padding:9px 10px}
+  .recent-clear{margin-left:0;min-height:44px}
   .view-tabs{width:100%;margin-left:0}
   .view-tabs button{flex:1 1 0;padding:8px 10px}
   .tl-item{gap:8px;padding-left:12px}
@@ -696,6 +720,9 @@ export default function ChannelsPage() {
   const [basketOpen, setBasketOpen] = useState(false);
   const [basketFlash, setBasketFlash] = useState('');
   const [bMeta, setBMeta] = useState({ title: '', org: '', author: '' }); // 📌 공문서 머리 정보
+  const [recent, setRecent] = useState([]); // 🕘 최근 검색 히스토리 — 검색어·범위·선택 채널 조합(최대 10)
+  const [recentReady, setRecentReady] = useState(false); // 복원 완료 전에는 저장하지 않는다(빈 값으로 덮어쓰지 않게)
+  const [expScope, setExpScope] = useState('all'); // ⤵ 내보낼 범위 — all(이번 결과 전체) | picked(체크한 카드)
   const [sel, setSel] = useState([]); // 🎯 선택한 채널 키 — 비어 있으면 범위(scope) 전체
   const [linkNote, setLinkNote] = useState({ msg: '', ok: true }); // 🔗 링크 복사 피드백
   const [stFlash, setStFlash] = useState(''); // 📄 채널 전략서 저장 결과(BOM·바이트·외부 전송 0B)
@@ -735,6 +762,15 @@ export default function ChannelsPage() {
         if (!dead && (v.title || v.org || v.author)) setBMeta(v);
       }
     } catch { /* 저장소를 못 쓰는 브라우저 */ }
+    // 🕘 최근 검색 히스토리 복원 — 지난번에 찾은 검색어·선택 채널 조합
+    try {
+      const raw = window.localStorage.getItem(RECENT_LS);
+      if (raw) {
+        const items = parseRecent(raw);
+        if (!dead && items.length) setRecent(items);
+      }
+    } catch { /* 손상된 값·사생활 모드 — 히스토리 없이 시작한다 */ }
+    setRecentReady(true);
     setBasketReady(true);
     return () => { dead = true; };
   }, []);
@@ -744,6 +780,12 @@ export default function ChannelsPage() {
     if (!basketReady) return;
     try { window.localStorage.setItem(BASKET_LS, JSON.stringify({ v: 1, savedAt: new Date().toISOString(), items: basket })); } catch { /* 저장 불가 */ }
   }, [basket, basketReady]);
+
+  // 🕘 최근 검색 히스토리 저장 — 이 브라우저에만. 쿼터 초과·사생활 모드면 조용히 넘어간다
+  useEffect(() => {
+    if (!recentReady) return;
+    try { window.localStorage.setItem(RECENT_LS, JSON.stringify({ v: 1, savedAt: new Date().toISOString(), items: recent })); } catch { /* 저장 불가 */ }
+  }, [recent, recentReady]);
 
   // 📌 머리 정보 저장 — 입력하는 대로 이 브라우저에만 남긴다(다음 내보내기에 그대로)
   useEffect(() => {
@@ -805,6 +847,12 @@ export default function ChannelsPage() {
       const d = await r.json();
       if (searchRunRef.current !== token) return; // 앞서 시작한 검색의 응답 — 버린다
       if (d && d.ok) {
+        // 🕘 최근 검색 히스토리 — 실제로 응답이 온 검색만 남긴다(실패·부분 재검색은 제외)
+        if (!opts.retry) {
+          setRecent((list) => pushRecent(list, {
+            q: query, scope, channels: picked ? picked.split(',') : [], at: new Date().toISOString(),
+          }));
+        }
         setSearch((s) => {
           if (!opts.retry || !s.data) return { q: query, scope, state: 'done', data: d, err: '' };
           // 실패 채널만 재검색 — 같은 기록은 node로 한 번만, 채널 상태는 새 실측으로 교체
@@ -1097,6 +1145,18 @@ export default function ChannelsPage() {
     runSearch(q, 'all', { sources: keys.join(',') });
   };
 
+  // 🕘 최근 검색 칩 — 같은 검색어·범위·선택 채널 조합으로 바로 다시 조회한다(저장은 이 브라우저에만)
+  const applyRecent = (item) => {
+    const e = parseRecent([item])[0];
+    if (!e) return;
+    const chans = e.channels || [];
+    setSel(chans);
+    setSInput(e.q);
+    setLinkNote({ msg: '', ok: true });
+    runSearch(e.q, e.scope, { sources: chans.join(',') });
+  };
+  const clearRecent = () => setRecent([]);
+
   // 🔗 검색 조건 링크 복사 — 지금 검색어와 선택 채널을 주소로 만든다(클립보드까지 브라우저 안, 외부 전송 0B)
   const copyLink = async () => {
     // 지금 진행 중이거나 마지막으로 요청한 검색어를 쓴다 — 늦게 도착한 예전 결과가 아니라
@@ -1150,51 +1210,85 @@ export default function ChannelsPage() {
     else { setSFlash('클립보드가 막혔습니다 — 카드별 미리보기에서 복사해 주세요.'); setTimeout(() => setSFlash(''), 4000); }
   };
 
-  // 내보내기용 레코드 — 인용 3종은 서버가 붙인 값 그대로, 교차 소장처 이름만 화면 인벤토리에서 채운다
-  const exportRecords = (d) => (d.records || []).map((r) => ({
+  // 내보내기용 레코드 — 인용 3종(cite)은 서버가 붙인 값 그대로, 소장기관·교차 소장처 이름만 화면 인벤토리에서 채운다
+  const exportRecords = (list) => (list || []).map((r) => ({
     ...r,
+    inst: r.inst || nameOf[(r.sources || [])[0]] || '',
     otherInst: Object.fromEntries((r.sources || []).slice(1).map((s) => [s, nameOf[s] || ''])),
   }));
 
+  // ⤵ 내보낼 레코드 — '이번 결과 전체' 또는 카드의 ☑ 체크로 고른 것만.
+  //   체크는 🧺 바구니와 같은 표시를 쓴다(카드마다 같은 체크박스) — 화면에서 체크가 두 가지로 갈리지 않게.
+  const exportSet = (d) => {
+    const all = (d && d.records) || [];
+    if (expScope === 'picked') {
+      const picked = all.filter(isPicked);
+      return { records: exportRecords(picked), picked: picked.length };
+    }
+    return { records: exportRecords(all), picked: 0 };
+  };
+  const expTag = (set) => (set.picked ? ' · 체크' : '');
+
   // .bib — lib/cite.js의 citationsToBib. 키가 겹치면 a·b·c… 로 분리한다
   const downloadBib = (d) => {
-    if (!d || !d.records.length) return;
-    const entries = citationsToBib(exportRecords(d), { accessedAt: d.measuredAt });
+    const set = exportSet(d);
+    if (!set.records.length) return;
+    const entries = citationsToBib(set.records, { accessedAt: d.measuredAt });
     const safe = d.query.replace(/[^0-9A-Za-z가-힣_-]+/g, '_').slice(0, 24) || 'query';
     download(
       `korea-archive_${safe}.bib`,
       'application/x-bibtex;charset=utf-8',
-      `% KOREA ARCHIVE 통합검색 '${d.query}' — ${d.records.length}건 · ${KST_FULL(d.measuredAt)} KST\n`
+      `% KOREA ARCHIVE 통합검색 '${d.query}' — ${set.records.length}건${set.picked ? ' (카드에서 체크한 것만)' : ''} · ${KST_FULL(d.measuredAt)} KST\n`
       + `% 재현: cross_search(query='${d.query}', sources=${d.sourcesRequested}채널(${d.scopeLabel}), max_per_source=2, format='csv') → ${typeof window !== 'undefined' ? window.location.origin : ''}/api/channels/search\n`
       + `% 한글 필드는 XeLaTeX/LuaLaTeX + kotex(또는 BibLaTeX)에서 읽습니다.\n\n`
       + entries,
     );
-    setSFlash(`BibTeX 저장됨 · ${d.records.length}건`);
+    setSFlash(`BibTeX 저장됨 · ${set.records.length}건${expTag(set)}`);
     setTimeout(() => setSFlash(''), 2600);
   };
 
   // .ris — EndNote·Zotero·RefWorks가 읽는 표준 태그 형식(lib/cite.js)
   const downloadRis = (d) => {
-    if (!d || !d.records.length) return;
-    const text = citationsToRis(exportRecords(d), { accessedAt: d.measuredAt, query: d.query });
+    const set = exportSet(d);
+    if (!set.records.length) return;
+    const text = citationsToRis(set.records, { accessedAt: d.measuredAt, query: d.query });
     const safe = d.query.replace(/[^0-9A-Za-z가-힣_-]+/g, '_').slice(0, 24) || 'query';
     download(`korea-archive_${safe}.ris`, 'application/x-research-info-systems;charset=utf-8', text);
-    setSFlash(`RIS 저장됨 · ${d.records.length}건`);
+    setSFlash(`RIS 저장됨 · ${set.records.length}건${expTag(set)}`);
+    setTimeout(() => setSFlash(''), 2600);
+  };
+
+  // .csv — 화면이 받은 레코드를 엑셀이 바로 읽는 표로(UTF-8 BOM · lib/record_export.js)
+  const downloadRecordsCsv = (d) => {
+    const set = exportSet(d);
+    if (!set.records.length) return;
+    const iso = new Date().toISOString();
+    const text = buildRecordsCsv({
+      query: d.query, scopeLabel: d.scopeLabel, measuredAt: d.measuredAt, generatedAt: iso,
+      origin: typeof window !== 'undefined' ? window.location.origin : '',
+      records: set.records, total: d.total, nameOf,
+      note: set.picked ? `카드에서 체크한 ${set.picked}건만 수록했습니다(응답 병합 ${d.total}건).` : '',
+    });
+    download(recordsCsvFileName(d.query, iso), 'text/csv;charset=utf-8', text);
+    setSFlash(`CSV 저장됨 · ${set.records.length}건${expTag(set)}`);
     setTimeout(() => setSFlash(''), 2600);
   };
 
   // .doc — 검색어·검색 일시·채널별 건수·항목 표·KCI 각주를 담은 조사 결과 공문서
   const downloadSearchDoc = (d) => {
     if (!d) return;
+    const set = exportSet(d);
+    if (!set.records.length) return;
     const iso = new Date().toISOString();
     const html = buildSearchDoc({
       query: d.query, scopeLabel: d.scopeLabel, measuredAt: d.measuredAt, generatedAt: iso,
       origin: typeof window !== 'undefined' ? window.location.origin : '',
-      channels: d.channels, tally: d.tally, records: d.records,
-      total: d.total, sourcesRequested: d.sourcesRequested, timeline: tl,
+      channels: d.channels, tally: d.tally, records: set.records,
+      total: set.picked ? set.records.length : d.total, sourcesRequested: d.sourcesRequested, timeline: set.picked ? null : tl,
+      selection: set.picked ? `카드에서 체크한 ${set.picked}건만 수록 — 응답 병합 ${d.total}건 중` : '',
     });
     download(searchDocFileName(d.query, iso), 'application/msword;charset=utf-8', `\uFEFF${html}`);
-    setSFlash(`공문서(.doc) 저장됨 · ${d.records.length}건 수록`);
+    setSFlash(`연구 요약서(.doc) 저장됨 · ${set.records.length}건${expTag(set)}`);
     setTimeout(() => setSFlash(''), 2800);
   };
 
@@ -1267,6 +1361,12 @@ export default function ChannelsPage() {
     return [...m.entries()].map(([q, rows]) => ({ q, rows }));
   }, [basket]);
   const isPicked = (r) => pickedKeys.has(basketKey(r));
+  // ⤵ 내보낼 건수 — 지금 고른 범위 그대로(체크 모드에선 체크된 수). 0이면 내보내기 버튼을 잠근다.
+  const expCount = expScope === 'picked' ? viewPicked : ((sd && sd.records) || []).length;
+  // 새 결과가 오면 체크할 것이 없는데 '체크' 모드로 남지 않게 한다 — 버튼이 이유 없이 잠기던 자리
+  useEffect(() => {
+    if (expScope === 'picked' && sd && viewPicked === 0) setExpScope('all');
+  }, [sd, viewPicked, expScope]);
 
   const flashBasket = (msg) => { setBasketFlash(msg); setTimeout(() => setBasketFlash(''), 2800); };
 
@@ -1660,7 +1760,8 @@ export default function ChannelsPage() {
             <b>① KCI 학술 각주 · ② 공문서 출처 표기 · ③ BibTeX · ④ RIS</b>를 만들고,
             카드의 <b>「📋 인용 복사 (KCI · BibTeX · RIS)」</b> 한 번으로 세 형식을 클립보드에 함께 담습니다.
             응답하지 못한 채널은 숨기지 않고 <b>빨간 칩</b>으로 남겨 &lsquo;0건&rsquo;과 &lsquo;못 물어봄&rsquo;을 구분합니다.
-            결과는 <b>목록 보기</b>와 <b>연표 보기</b>(연대별)로 나눠 보고, <b>BibTeX(.bib) · RIS(.ris) · 조사 결과 공문서(.doc)</b>로 한 번에 내려받습니다.
+            결과는 <b>목록 보기</b>와 <b>연표 보기</b>(연대별)로 나눠 보고, <b>RIS(.ris) · BibTeX(.bib) · CSV(.csv, UTF-8 BOM) · 연구 요약서(.doc)</b> 네 형식으로 <b>이번 결과 전체</b>나 <b>카드의 ☑ 체크로 고른 것만</b> 한 번에 내려받습니다(모두 이 브라우저에서 만들며 외부 전송 0B).
+            찾은 검색어·채널 조합은 <b>🕘 최근 검색 히스토리</b>에 최대 10건 남아 칩 하나로 다시 조회됩니다.
             결과 위에는 이번 응답의 <b>소장기관·자료유형 분포</b>를 100% 누적 막대와 상위 기관 칩으로 함께 보여 줍니다.
             여러 번 다른 검색어로 찾아본 기록은 카드의 <b>🧺 바구니 담기</b>로 모아 두고, <b>담은 것만</b> 같은 3종으로 한 번에 내려받을 수 있습니다.
           </p>
@@ -1728,6 +1829,33 @@ export default function ChannelsPage() {
                 {search.state === 'loading' ? `검색 중 ${sElapsed.toFixed(1)}초` : '통합검색'}
               </button>
             </form>
+            {/* 🕘 최근 검색 히스토리 — 칩 한 번으로 같은 검색어·채널 조합을 다시 조회한다(이 브라우저에만, 최대 10건) */}
+            {recent.length > 0 && (
+              <div className="recent-row" role="group" aria-label="최근 검색 히스토리">
+                <span className="f-lab">🕘 최근 검색 <b>{recent.length}</b>/{RECENT_MAX}</span>
+                {recent.map((it) => {
+                  const k = recentKey(it);
+                  const cur = search.state !== 'idle' && search.q === it.q
+                    && (it.channels.length
+                      ? sel.length === it.channels.length && it.channels.every((x) => sel.includes(x))
+                      : sel.length === 0);
+                  const when = recentWhen(it);
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      className={`chip recent-chip${cur ? ' cur' : ''}`}
+                      aria-pressed={cur}
+                      onClick={() => applyRecent(it)}
+                      title={`${recentLabel(it, SCOPE_LABEL[it.scope] || '전체')}${when ? ` · ${when}` : ''} — 누르면 같은 조건으로 다시 조회합니다`}
+                    >
+                      {recentLabel(it, SCOPE_LABEL[it.scope] || '전체')}
+                    </button>
+                  );
+                })}
+                <button type="button" className="recent-clear" onClick={clearRecent}>히스토리 지우기</button>
+              </div>
+            )}
             <div className="s-presets">
               <span className="f-lab">질의 프리셋</span>
               {SEARCH_PRESETS.map((p) => (
@@ -1788,14 +1916,33 @@ export default function ChannelsPage() {
                   {sd.cached ? ' · 캐시' : ''}{sd.stale ? ' · 직전 응답(점검 실패)' : ''}
                   <button className="btn small" type="button" onClick={() => runSearch(sd.query, sd.scope, { sources: (sd.selected || []).join(',') })} disabled={search.state === 'loading'}>다시 검색</button>
                 </div>
-                {/* 일괄 내보내기 3종 + 목록/연표 전환 — 결과 상단에 고정한다 */}
+                {/* 일괄 내보내기 4종(체크한 카드 / 이번 결과 전체) + 목록·연표 전환 — 결과 상단에 고정한다 */}
                 <div className="res-tools">
                   <div className="exp-bar" role="group" aria-label="검색 결과 일괄 내보내기">
                     <span className="exp-lab">일괄 내보내기</span>
-                    <button className="btn" type="button" onClick={() => downloadBib(sd)} disabled={!sd.records.length} title="모든 카드의 BibTeX를 한 파일로 (lib/cite.js)">📚 BibTeX (.bib)</button>
-                    <button className="btn" type="button" onClick={() => downloadRis(sd)} disabled={!sd.records.length} title="EndNote·Zotero·RefWorks가 읽는 RIS 표준 형식">📖 RIS (.ris)</button>
-                    <button className="btn" type="button" onClick={() => downloadSearchDoc(sd)} title="검색어·검색 일시·채널별 건수·항목 표·KCI 각주를 담은 Word 호환 문서">📝 조사 결과 공문서 (.doc)</button>
-                    <span className="exp-n">결과 {sd.records.length}건</span>
+                    <div className="exp-scope" role="group" aria-label="내보낼 범위">
+                      <button
+                        type="button"
+                        aria-pressed={expScope === 'all'}
+                        onClick={() => setExpScope('all')}
+                        title="이번 응답의 카드 전부를 내보냅니다"
+                      >전체 {sd.records.length}</button>
+                      <button
+                        type="button"
+                        aria-pressed={expScope === 'picked'}
+                        onClick={() => setExpScope('picked')}
+                        disabled={!viewPicked}
+                        title={viewPicked ? `카드의 ☑ 체크로 고른 ${viewPicked}건만 내보냅니다` : '카드의 ☑ 체크로 고른 항목이 없습니다'}
+                      >체크 {viewPicked}</button>
+                    </div>
+                    <button className="btn" type="button" onClick={() => downloadRis(sd)} disabled={!expCount} title="EndNote·Zotero·RefWorks가 읽는 RIS 표준 형식">📖 RIS (.ris)</button>
+                    <button className="btn" type="button" onClick={() => downloadBib(sd)} disabled={!expCount} title="인용 관리·논문에 붙이는 BibTeX 한 파일 (lib/cite.js)">📚 BibTeX (.bib)</button>
+                    <button className="btn" type="button" onClick={() => downloadRecordsCsv(sd)} disabled={!expCount} title="엑셀·구글 시트에서 바로 여는 CSV (UTF-8 BOM · 소장기관·자료명·연대·원문 URL·KCI 각주)">📊 CSV (.csv)</button>
+                    <button className="btn" type="button" onClick={() => downloadSearchDoc(sd)} disabled={!expCount} title="검색어·검색 일시·채널별 건수·항목 표·KCI 각주를 담은 Word 호환 문서">📝 연구 요약서 (.doc)</button>
+                    <span className="exp-n">
+                      {expScope === 'picked' ? <>체크 <b>{viewPicked}</b>건</> : <>결과 <b>{sd.records.length}</b>건</>}
+                      {' · '}<small>외부 전송 0B — 이 브라우저에서 만듭니다</small>
+                    </span>
                     {sFlash && <span className="f-toast">{sFlash}</span>}
                   </div>
                   <div className="view-tabs" role="group" aria-label="검색 결과 보기 방식">
@@ -2054,7 +2201,7 @@ export default function ChannelsPage() {
                     <button className="btn small" type="button" onClick={() => copyAllKci(sd)} title="번호를 붙인 KCI 각주 목록을 복사 — 논문 각주에 그대로 붙여넣기">
                       {copiedKey === 'ALL:kci' ? '✓ 각주 목록 복사됨' : '각주 목록 복사 (KCI 번호순)'}
                     </button>
-                    <span className="f-toast">일괄 내보내기(.bib · .ris · .doc)는 결과 위쪽에 있습니다.</span>
+                    <span className="f-toast">일괄 내보내기(RIS · BibTeX · CSV · .doc)는 결과 위쪽에 있습니다.</span>
                   </div>
                 )}
                 <p className="s-note" style={{ marginTop: 10 }}>
