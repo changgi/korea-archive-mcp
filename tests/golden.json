@@ -2177,13 +2177,18 @@
     "max_per_source": 2
    },
    "must": [
-    "채널별 \\["
+    "채널별 \\[foia:0\\]"
    ],
    "must_not": [
-    "opengov\\.seoul\\.go\\.kr/sanction/"
+    "opengov\\.seoul\\.go\\.kr/sanction/",
+    "조회 실패 채널"
    ],
-   "level": "warn",
-   "note": "v3.60.1 정정 — 순수 무의미 질의(라틴 문자)에는 결과 링크가 없어야 한다. v3.60이 '거짓 결과'로 적은 '존재하지않는키워드테스트12345'→sanction/14564648은 다른 질의에 한 번도 반복되지 않아 고정 장식 링크라는 근거가 없고, 본문 전문 검색이 한국어 낱말(키워드·테스트)과 실제 일치했을 수 있어 거짓으로 단정하지 않는다"
+   "block_ok": true,
+   "block_must": [
+    "0건 아님"
+   ],
+   "level": "error",
+   "note": "v5.2 확정 0 승격(2026-12-07 실측) — 무의미 질의(zqxjvwkpq·qxzvbnmwpl)에 서울정보소통광장은 결과 목록 자리에 '등록된 문서가 없습니다'를 내고, 결과가 있는 질의(청계천)에는 그 문구가 없다(두 망에서 같은 응답). 이제 foia의 0은 실측 표지로만 확정된다 — 표지가 바뀌면 '판독 불가'로 실패한다(0건으로 지어내지 않음). 기관이 응답하지 않으면 '0건 아님'을 명시한 일시 조회 불가로 ⛔(코드 회귀 아님). v3.60.1 정정 — 순수 무의미 질의(라틴 문자)에는 결과 링크가 없어야 한다. v3.60이 '거짓 결과'로 적은 '존재하지않는키워드테스트12345'→sanction/14564648은 다른 질의에 한 번도 반복되지 않아 고정 장식 링크라는 근거가 없고, 본문 전문 검색이 한국어 낱말(키워드·테스트)과 실제 일치했을 수 있어 거짓으로 단정하지 않는다"
   },
   {
    "id": "nara-iiif-video-canvas",
@@ -2396,6 +2401,10 @@
     "↳ 원장: 같은 기록 \\d+곳\\(다른 소장처\\)",
     "query_bank\\(topic='record:nara:NAID \\d+'\\)"
    ],
+   "block_ok": true,
+   "block_must": [
+    "일시 조회 불가"
+   ],
    "level": "error",
    "note": "v3.80 교차검색 결과 줄에 원장 맥락(같은 기록 N곳·날짜 교차·관련 수) — ctx.json(원장 산출). warn: Pages 게시 후 error 승격 · 2026-12-01 운영 게시 확인(Hungnam → 75390 같은 기록 2곳·날짜 교차 일치) → error 승격"
   },
@@ -2472,6 +2481,10 @@
     "node,sources,title,date,id,url,partOf,media,sameAs,ledger_same,ledger_related,ledger_date_cross",
     "\"[1-9]\",\"\\d+\",\"(일치|불일치|)\""
    ],
+   "block_ok": true,
+   "block_must": [
+    "일시 조회 불가"
+   ],
    "level": "error",
    "note": "v3.83 CSV에 원장 맥락 열 3개(기존 열 뒤) — 데이터화"
   },
@@ -2489,6 +2502,10 @@
     "\"basis\":\"",
     "\"type\":\"ledger_record\""
    ],
+   "block_ok": true,
+   "block_must": [
+    "일시 조회 불가"
+   ],
    "level": "error",
    "note": "v3.84 KARDA 그래프에 원장 같은 기록(다른 소장처) 간선(근거 포함)"
   },
@@ -2504,6 +2521,10 @@
    "must": [
     "\"seeAlso\":\\[\\{\"id\":\"https://changgi\\.github\\.io/korea-archive-mcp/data/r/[0-9a-f]{12}\\.json\"",
     "KOREA ARCHIVE 원장 맥락"
+   ],
+   "block_ok": true,
+   "block_must": [
+    "일시 조회 불가"
    ],
    "level": "error",
    "note": "v3.85 IIIF 컬렉션 매니페스트 참조에 원장 기록 JSON seeAlso"
@@ -2521,6 +2542,10 @@
     "\"ledgerMatch\":\\{\"known\":\\d+,\"new\":\\d+",
     "원장 재확인\\(이전 발견\\)",
     "\"record\":\"https://changgi\\.github\\.io/korea-archive-mcp/data/r/[0-9a-f]{12}\\.json\""
+   ],
+   "block_ok": true,
+   "block_must": [
+    "일시 조회 불가"
    ],
    "level": "error",
    "note": "v3.86 발굴 매니페스트 원장 대조(재확인/신규·맥락 수)"

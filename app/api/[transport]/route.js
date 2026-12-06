@@ -634,7 +634,8 @@ async function ehistorySearchIn(L, q, n) {
 const ktvTotalSearch = (q, n) => COLLECT._ktvLegacy(q, n);
 
 async function collectMerged(collectors) {
-  const boxed = (fn) => Promise.race([fn(), new Promise((_, rej) => setTimeout(() => rej(new Error('timebox 12s')), SOURCE_TIMEBOX_MS))]);
+  // v5.2 타임박스로 끊긴 채널은 '판독 실패'가 아니라 일시 지연이다 — 사유에 그렇게 적어야 골든·헬스가 기관 순간 지연을 파서 회귀와 가른다(2026-12-06 22:39Z NARA 실측)
+  const boxed = (fn) => Promise.race([fn(), new Promise((_, rej) => setTimeout(() => rej(new Error(`timebox ${SOURCE_TIMEBOX_MS / 1000}s — 일시 조회 불가: 응답 지연(기관 혼잡 또는 외부 기관 점검) · 0건 아님 · 잠시 후 재시도`)), SOURCE_TIMEBOX_MS))]);
   const settled = await Promise.allSettled(collectors.map((c) => boxed(c.fn)));
   const map = new Map(); const stats = []; const failReasons = [];
   settled.forEach((r, i) => {
@@ -1028,8 +1029,32 @@ const COLLECT = {
   nara: async (q, n) => {
     q = koToEn(q) || q;
     const key = process.env.NARA_API_KEY; if (!key) throw new Error('NARA_API_KEY 미설정 — 0건이 아니라 조회 불가'); // v3.33 키 없음을 확정 0으로 보고하던 결함
-    const d = await jget(`https://catalog.archives.gov/api/v2/records/search?q=${encodeURIComponent(q)}&limit=${n}&page=1`, { 'x-api-key': key });
-    return ((((d.body || {}).hits || {}).hits) || []).map((h) => { const rec = (h._source || {}).record || {}; const po = naraChain(rec); const d0u = String((((rec.digitalObjects || [])[0]) || {}).objectUrl || ''); return { title: rec.title || '', date: naraDate(rec), id: rec.naId ? `NAID ${rec.naId}` : '', ...(rec.localIdentifier ? { lid: `NARA ${String(rec.localIdentifier).toUpperCase()}` } : {}), ...(po ? { series: po } : {}), ...(d0u ? { media: d0u } : {}), url: `https://catalog.archives.gov/id/${rec.naId}` }; });
+    // v5.2 기관의 '순간' 오류를 파서 회귀와 가른다 — 2026-12-06 22:39Z 골든에서 karda-same-record가 452B(채널별 [nara:—])·csv-ledger-columns가 원장 열 없이 실패했는데
+    //   코드 회귀는 없었다(NARA 응답이 그 순간 12초 타임박스 안에 오지 않았다). ① 늦춰 1~2회 다시 시도(우회 아님 — 같은 요청) ② 그래도 안 되면 '일시 조회 불가' 표지로
+    //   ③ 응답이 JSON인데 구조가 다르면(hits 없음) 재시도 없이 '판독 불가'로 — 기관 API 개편은 우리가 고칠 몫이라 재시도로 덮지 않는다.
+    const url = `https://catalog.archives.gov/api/v2/records/search?q=${encodeURIComponent(q)}&limit=${n}&page=1`;
+    const once = async () => {
+      // 6s — 교차검색의 12s 타임박스 안에 재시도가 들어가야 채널이 제 사유로 실패한다(20s timeout은 항상 타임박스에 잘려 'timebox'만 남았다)
+      const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json', 'x-api-key': key }, signal: AbortSignal.timeout(6000) });
+      const body = await r.text(); const nb = Buffer.byteLength(body);
+      if (!r.ok) {
+        const hard = [401, 403, 404, 410].includes(r.status); // 키 거부·주소 변경은 재시도로 풀리지 않는다(사실대로 표시, 우회 없음)
+        throw Object.assign(new Error(`HTTP ${r.status} · 응답 ${nb}B${hard ? (r.status === 401 || r.status === 403 ? ' — 접근 거부(서버 API 키·기관 정책 확인, 우회하지 않음)' : ' — 주소·API 변경 의심(기관 카탈로그 확인)') : ''}`), { hard });
+      }
+      let d; try { d = JSON.parse(body); } catch { throw new Error(`응답이 JSON 아님(${nb}B — 기관 오류페이지 추정)`); } // HTML 오류페이지(452B 실측 유형) — 우리 파서 문제가 아니다
+      const hits = d && d.body && d.body.hits;
+      if (!hits || !Array.isArray(hits.hits)) throw Object.assign(new Error(`응답 구조 판독 불가(hits 없음 · ${nb}B — 기관 API 개편 의심)`), { hard: true });
+      const tot = typeof hits.total === 'number' ? hits.total : (hits.total && typeof hits.total.value === 'number' ? hits.total.value : null);
+      if (!hits.hits.length && tot !== 0) throw Object.assign(new Error(`총 건수 표기 없이 결과 0(hits.total ${tot == null ? '없음' : tot}) — 확정 0 아님`), { hard: true }); // v2.47 확정 0 원칙
+      return hits.hits;
+    };
+    let hs, e0;
+    for (let k = 0; k < 3; k++) {
+      try { hs = await once(); break; }
+      catch (e) { e0 = e; if (e && e.hard) throw e; if (k < 2) await sleep(700 * (k + 1)); }
+    }
+    if (!hs) throw new Error(`미국 NARA 일시 조회 불가 — 외부 기관 점검·과부하(${String((e0 && e0.message) || e0).slice(0, 90)}) · 0건 아님 · 잠시 후 재시도`);
+    return hs.map((h) => { const rec = (h._source || {}).record || {}; const po = naraChain(rec); const d0u = String((((rec.digitalObjects || [])[0]) || {}).objectUrl || ''); return { title: rec.title || '', date: naraDate(rec), id: rec.naId ? `NAID ${rec.naId}` : '', ...(rec.localIdentifier ? { lid: `NARA ${String(rec.localIdentifier).toUpperCase()}` } : {}), ...(po ? { series: po } : {}), ...(d0u ? { media: d0u } : {}), url: `https://catalog.archives.gov/id/${rec.naId}` }; });
   },
   archives: async (q, n) => {
     const key = process.env.ARCHIVES_API_KEY; if (!key) throw new Error('ARCHIVES_API_KEY 미설정 — 0건이 아니라 조회 불가'); // v3.33
@@ -1632,13 +1657,18 @@ const COLLECT = {
     // 기지 차단(연결 리셋 ~11s×2회 재시도=21s 소모 실측) — 단발 6s fail-fast로 health·연합 탐침 시간 보호. 복구 시 자동 정상화
     let r;
     try { r = await fetch('https://opengov.seoul.go.kr/sanction/list?searchKeyword=' + encodeURIComponent(q), { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(6000) }); }
-    catch (e) { const st = await openGoStatus(q); throw new Error(`서울정보소통광장 연결 실패(${e.name === 'TimeoutError' ? '시간 초과' : e.message})${st.msg ? ' · ' + st.msg : ''} → foia_search로 청구 경로 안내`); }
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    catch (e) { const st = await openGoStatus(q); throw new Error(`서울정보소통광장 일시 조회 불가 — 외부 기관 점검·회선(연결 실패: ${e.name === 'TimeoutError' ? '시간 초과' : e.message}) · 0건 아님${st.msg ? ' · ' + st.msg : ''} · 잠시 후 재시도 → foia_search로 청구 경로 안내`); }
+    // v5.2 응답 이상도 이름 붙인다 — 'HTTP 404'만으로는 주소 변경인지 기관 장애인지 알 수 없다
+    if (!r.ok) throw new Error((r.status === 429 || r.status >= 500)
+      ? `서울정보소통광장 일시 조회 불가 — 외부 기관 점검(HTTP ${r.status}) · 0건 아님 · 잠시 후 재시도`
+      : `서울정보소통광장 응답 이상(HTTP ${r.status} — 주소·정책 변경 의심 · 무결과 아님 · 우회하지 않음)`);
     const b = await r.text();
     const seen = new Set(); const out = [];
     const re = /<a[^>]+href="(\/sanction\/\d+)"[^>]*>([\s\S]*?)<\/a>/g; let m;
     while ((m = re.exec(b)) && out.length < n) { const t = norm(m[2]).replace(/^제목\s*:\s*/, ''); if (t && !seen.has(m[1])) { seen.add(m[1]); out.push({ title: t, date: '', id: '', url: 'https://opengov.seoul.go.kr' + m[1] }); } }
-    return zeroOr(out, b, /검색\s*결과가 없습니다|검색된 (결과|문서)가 없습니다|조회된 (결과|자료|문서)가 없습니다|총\s*0\s*건/, '서울정보소통광장'); // v3.45 복구 대비 — 0건 표지 미실측(국내 리전에서도 연결 실패 중), 표지 없으면 본문 동봉 조회 실패
+    // v5.2 확정 0 표지 실측 확정(2026-12-07, 무의미 질의 zqxjvwkpq·qxzvbnmwpl — 두 망에서 같은 응답): 결과 목록 자리에 `<div class="table-list-wrap"><ul><li>등록된 문서가 없습니다.</li></ul></div>`.
+    //   결과가 있는 질의(청계천)에는 이 문구가 없다(실측). 옛 후보(건수·'검색 결과가 없습니다')는 남겨 두되, 실측 표지가 1순위 — 표지가 사라지면 본문 동봉 조회 실패로 남는다.
+    return zeroOr(out, b, /등록된\s*문서가\s*없습니다|검색\s*결과가 없습니다|검색된 (결과|문서)가 없습니다|조회된 (결과|자료|문서)가 없습니다|총\s*0\s*건/, '서울정보소통광장');
   },
   gallery: async (q, n) => { // v1.97.1: 우리 IIIF 갤러리 — 30곳 탐방·100선 실물 기록 800장(권리 확인·출처 대장 완비)을 연합 검색에 합류. index.json 6h 캐시
     const GB = 'https://changgi.github.io/korea-archive-mcp/';
@@ -4053,7 +4083,7 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
           out = Buffer.byteLength(cut2, 'utf8') > 23000 ? cut2.replace(/\n③ [\s\S]*?(?=\n※ 보기)/, '\n③ 목록 — 크기 상한으로 생략(KV 컬렉션에 전체 포함)\n') : cut2;
         }
         if (Buffer.byteLength(out, 'utf8') > 23000) out = out.split('\n① ')[0] + '\n※ 24KB 상한 — 위 KV 링크에 검색 결과 전체(컬렉션 JSON)가 담겨 있습니다(max_per_source를 줄이면 본문으로도 받습니다).';
-        return text(out);
+        return text(out + keptNote); // v5.2 형식과 무관하게 채널 실패 사유를 함께 — KARDA·CSV·매니페스트만 '왜 0건인지' 설명이 빠져 있었다
       }
       if (format === 'manifest') { // 발굴 수집기록 매니페스트 — 발굴 행위 자체를 맥락·증거성 갖춘 현용기록으로(ISAD(G)·RiC 지향)
         const recs = items.slice(0, 30);
@@ -4112,7 +4142,8 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
           + '\n공개 지문 원장(골든 기록 주간 감시·개정 이력): https://korea-archive-mcp.vercel.app/fixity-ledger.json'
           + '\n※ 현용기록물로서의 발굴기록: provenance(질의·소스·시각·재현 호출)=증거성 · heldBy·식별자=맥락 · fixity=고정성. 이 JSON을 그대로 기록관리시스템·KARDA에 등재.'
           + "\n※ 다매체 변환 사슬: 이 매니페스트 → report_template(kind=report/carousel/full_package)=보고서·카드뉴스 · format='karda'=지식그래프 · format='csv'=데이터셋 · media 필드=원본 매체 직링크(게재 소싱)."
-          + '\n※ 지속가능성: 영속 식별자(archRfcd·NAID·levelId·R번호) 우선 인용 — URL이 썩어도 재발굴 가능. 채널 생존은 source_profile(health)·일일 CI가 감시. 권리는 judge_rights로 기록 단위 표시.');
+          + '\n※ 지속가능성: 영속 식별자(archRfcd·NAID·levelId·R번호) 우선 인용 — URL이 썩어도 재발굴 가능. 채널 생존은 source_profile(health)·일일 CI가 감시. 권리는 judge_rights로 기록 단위 표시.'
+          + keptNote); // v5.2 조회 실패 채널 사유 동봉(KARDA·CSV와 동일)
       }
       if (format === 'karda') { // 온톨로지 직출력 — 로컬 스킬 전용이던 KARDA 노드·엣지 지식의 서버화(웹·모바일 동등성)
         const all = items.slice(0, 30);
@@ -4154,7 +4185,8 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
         const recs = all.slice(0, keep);
         return text(`교차수집 '${query}' KARDA 온톨로지 — 채널별 [${stats.join(' · ')}] → 노드 ${g.nodes.length}·엣지 ${g.edges.length} (레코드 ${recs.length}건${keep < all.length ? ` — 병합 ${all.length}건 중 앞 ${recs.length}건(24KB 한도)` : ''}, 상한 30):\n`
           + '```json\n' + gj + '\n```'
-          + '\n※ 그대로 KARDA·지식그래프 도구(Gephi·Neo4j·vis.js)에 투입. 한 레코드의 복수 HELD_BY=기관 교차확인. 권리 초판정: judge_rights. 인물 중심 그래프는 nedb_search(mode=gonghun, \'종합:이름\')과 결합.');
+          + '\n※ 그대로 KARDA·지식그래프 도구(Gephi·Neo4j·vis.js)에 투입. 한 레코드의 복수 HELD_BY=기관 교차확인. 권리 초판정: judge_rights. 인물 중심 그래프는 nedb_search(mode=gonghun, \'종합:이름\')과 결합.'
+          + keptNote); // v5.2 조회 실패 채널 사유 동봉 — 종전엔 '채널별 [nara:—]'만 남아 사용자가 이유를 알 수 없었다
       }
       if (format === 'csv') { // 분석 투입용 구조화 출력 — "자료로써 분석할 수 있게". node=karda·manifest와 동일 조인 키(v1.71)
         const esc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;

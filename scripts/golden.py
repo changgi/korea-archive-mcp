@@ -33,14 +33,13 @@ def post(body, sid=None, t=120):
     return r.headers.get('mcp-session-id'), r.read().decode('utf-8', 'replace')
 
 
-sid, _ = post({'jsonrpc': '2.0', 'id': 1, 'method': 'initialize', 'params': {'protocolVersion': '2025-03-26', 'capabilities': {}, 'clientInfo': {'name': 'golden', 'version': '1'}}})
-post({'jsonrpc': '2.0', 'method': 'notifications/initialized'}, sid)
-only = set(filter(None, a.only.split(',')))
-rows, errs, warns, blocked = [], 0, 0, 0
-for c in G['cases']:
-    if only and c['id'] not in only:
-        continue
-    t0 = time.time(); probs = []; txt = ''
+# v5.2 외부 응답 변동 방어 — 실패한 케이스는 한 번 더 부른다(기관의 순간 지연·차단은 몇 초 뒤 풀린다).
+#   같은 실패가 재시도에서도 나오면 그대로 회귀다. 채널 실패 표지(기관:—·조회 실패 채널·일시 조회 불가)가 보인 경우만 한 번 더(최대 2회).
+#   2026-12-06 22:39Z 실행에서 NARA가 순간적으로 응답하지 않아 karda-same-record·csv-ledger-columns가 코드 회귀 없이 실패했다(실측).
+CHFAIL_RX = re.compile(r'\b[a-z0-9_]+:—|조회 실패 채널|일시 조회 불가')
+
+def call_case(c):
+    probs, txt = [], ''
     try:
         _, raw = post({'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call', 'params': {'name': c['tool'], 'arguments': c['args']}}, sid)
         line = next((ln[6:] if ln.startswith('data: ') else ln for ln in raw.splitlines() if ln.lstrip('data: ').startswith('{')), '{}')
@@ -50,26 +49,45 @@ for c in G['cases']:
         txt = ((j.get('result') or {}).get('content') or [{}])[0].get('text', '')
     except Exception as e:
         probs.append(f'호출 실패 {type(e).__name__}: {str(e)[:100]}')
-    nb = len(txt.encode('utf-8'))
-    if txt and nb > G['max_bytes']:
-        probs.append(f'응답 {nb}B > {G["max_bytes"]}B(PlayMCP 24KB 상한)')
-    for rx in c.get('must', []):
-        if txt and not re.search(rx, txt):
-            probs.append(f'없음: /{rx}/')
-    for rx in c.get('must_not', []):
-        if txt and re.search(rx, txt):
-            probs.append(f'금지 패턴 출현: /{rx}/')
-    if c.get('json_fence') and txt:  # v3.58 코드펜스 안 JSON이 실제로 파싱되는지 — 24KB 가드가 문자열을 자르면 json.loads가 실패한다(정규식만큼는 못 잡는 결함)
-        m = re.search(r'```json\n([\s\S]*?)\n```', txt)
-        if not m:
-            probs.append('JSON 코드펜스 없음(절단 의심)')
-        else:
-            try:
-                json.loads(m.group(1))
-            except Exception as e:  # noqa: BLE001
-                probs.append(f'JSON 파싱 실패: {str(e)[:80]}')
-    if not txt and not probs:
-        probs.append('빈 응답')
+    return txt, probs
+
+sid, _ = post({'jsonrpc': '2.0', 'id': 1, 'method': 'initialize', 'params': {'protocolVersion': '2025-03-26', 'capabilities': {}, 'clientInfo': {'name': 'golden', 'version': '1'}}})
+post({'jsonrpc': '2.0', 'method': 'notifications/initialized'}, sid)
+only = set(filter(None, a.only.split(',')))
+rows, errs, warns, blocked = [], 0, 0, 0
+for c in G['cases']:
+    if only and c['id'] not in only:
+        continue
+    t0 = time.time(); probs = []; txt = ''; tries = 0
+    while True:
+        txt, probs = call_case(c)
+        nb = len(txt.encode('utf-8'))
+        if txt and nb > G['max_bytes']:
+            probs.append(f'응답 {nb}B > {G["max_bytes"]}B(PlayMCP 24KB 상한)')
+        for rx in c.get('must', []):
+            if txt and not re.search(rx, txt):
+                probs.append(f'없음: /{rx}/')
+        for rx in c.get('must_not', []):
+            if txt and re.search(rx, txt):
+                probs.append(f'금지 패턴 출현: /{rx}/')
+        if c.get('json_fence') and txt:  # v3.58 코드펜스 안 JSON이 실제로 파싱되는지 — 24KB 가드가 문자열을 자르면 json.loads가 실패한다(정규식만큼는 못 잡는 결함)
+            m = re.search(r'```json\n([\s\S]*?)\n```', txt)
+            if not m:
+                probs.append('JSON 코드펜스 없음(절단 의심)')
+            else:
+                try:
+                    json.loads(m.group(1))
+                except Exception as e:  # noqa: BLE001
+                    probs.append(f'JSON 파싱 실패: {str(e)[:80]}')
+        if not txt and not probs:
+            probs.append('빈 응답')
+        # v5.2 재시도 — 외부 채널이 흔들려 실패했으면 몇 초 뒤 같은 요청을 다시 한다(재시도로 통과하면 그 사실을 표에 남긴다: 숨기지 않음)
+        chfail = bool(txt) and bool(CHFAIL_RX.search(txt))
+        if probs and tries < (2 if chfail else 1):
+            tries += 1
+            time.sleep(8 if chfail else 4)
+            continue
+        break
     # v5.1 "또는" 계약 — 기관 접근 거부(403)처럼 **둘 중 하나면 정상**인 경우를 한 케이스로 적는다(연 결된 기관에는 진짜 0, 막힌 기관에는 이름 붙은 접근 거부).
     #   alt: [[rx, rx], …] — 어느 한 묶음이 전부 맞으면 통과(하나도 안 맞으면 실패).
     alts = c.get('alt', [])
@@ -90,8 +108,10 @@ for c in G['cases']:
         else:
             warns += 1
     mark = '⛔' if (is_blocked and ok) else ('✅' if ok else ('❌' if lv == 'error' else '⚠️'))
-    rows.append(f'| {mark} | `{c["id"]}` | {c["tool"]} | {nb}B | {time.time() - t0:.1f}s | {"; ".join(probs)[:300]} |')
-    print(f'{mark} {c["id"]:<20} {nb:>6}B {time.time() - t0:5.1f}s {"; ".join(probs)[:200]}')
+    retry_note = f'↻ 재시도 {tries}회 후 {"통과" if ok else "같은 실패"}' if tries else ''
+    detail = '; '.join(filter(None, [retry_note, "; ".join(probs)[:300]]))
+    rows.append(f'| {mark} | `{c["id"]}` | {c["tool"]} | {nb}B | {time.time() - t0:.1f}s | {detail} |')
+    print(f'{mark} {c["id"]:<20} {nb:>6}B {time.time() - t0:5.1f}s {detail[:200]}')
     time.sleep(1)
 md = f'## 골든 회귀 — error 실패 {errs} · 경고 {warns} · 외부 기관 차단 {blocked} · 전체 {len(rows)}\n\n' + (f'> ⛔ {blocked}건은 기관 WAF·자체 점검으로 응답할 수 없어 구조 검증을 건너뛴 경우입니다(코드 회귀 아님 — 실서비스가 사실대로 표시하고 대체 경로를 안내). 표지가 사라지면 같은 케이스가 다시 채점됩니다.\n\n' if blocked else '') + '| | 케이스 | 도구 | 크기 | 시간 | 문제 |\n|---|---|---|---|---|---|\n' + '\n'.join(rows) + '\n'
 if a.md:
