@@ -17,7 +17,12 @@ H = {'Content-Type': 'application/json', 'Accept': 'application/json, text/event
 # v5.1 기관 자체 점검·장애로 응답할 수 없는 경우도 같은 원리로 '차단'에 넣는다 — 국가기록원 포털이
 # '시스템 점검(Service Failure)'을 내는 동안(2026-11-28~12-07)은 파서 회귀를 검증할 수 없고,
 # 실서비스는 '0건 아님'을 명시한다. 표지가 없는데 같은 케이스가 실패하면 그대로 회귀로 남는다.
-BLOCK_RX = re.compile(r'⛔\s*기관 WAF 차단|일시 조회 불가[^\n]*외부 기관 점검')
+WAF_RX = re.compile(r'⛔\s*기관 WAF 차단')
+# v5.1 기관 자체 점검·장애로 응답할 수 없는 경우도 같은 원리로 '차단'에 넣는다 — 국가기록원 포털이
+# '시스템 점검(Service Failure)'을 내는 동안(2026-11-28~12-07)은 파서 회귀를 검증할 수 없고,
+# 실서비스는 '0건 아님'을 명시한다. 표지가 없는데 같은 케이스가 실패하면 그대로 회귀로 남는다.
+OUTAGE_RX = re.compile(r'일시 조회 불가[^\n]*외부 기관 점검')
+BLOCK_RX = re.compile(WAF_RX.pattern + '|' + OUTAGE_RX.pattern)
 
 
 def post(body, sid=None, t=120):

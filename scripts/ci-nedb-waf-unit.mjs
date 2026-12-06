@@ -55,6 +55,9 @@ if (/request was blocked by the web application firewall/i.test(route.match(/con
 const golden = fs.readFileSync(new URL('../scripts/golden.py', import.meta.url), 'utf8');
 if (/WAF_RX = re\.compile\(r'⛔\\s\*기관 WAF 차단'\)/.test(golden) && WAF_RX.test('This request was blocked by the web application firewall.')) console.log('✓ 골든 차단 판별과 표지 일치');
 else { console.error('✗ 골든(golden.py) 차단 판별이 WAF_MARK와 어긋남'); fail++; }
+// v5.1 기관 자체 점검(외부 장애)도 골든이 같은 문구로 판별해야 한다 — 실서비스 cross_search 실패 사유의 표지 그대로.
+if (/OUTAGE_RX = re\.compile\(/.test(golden) && /OUTAGE_RX/.test(golden) && /외부 기관 점검/.test(golden)) console.log('✓ 골든 외부 점검(장애) 판별 표지');
+else { console.error('✗ 골든에 외부 기관 점검 판별이 없음'); fail++; }
 if (/waf_ok/.test(golden) && /waf_must/.test(golden)) console.log('✓ 골든 waf_ok·waf_must 계약'); else { console.error('✗ 골든에 waf_ok/waf_must 계약 없음'); fail++; }
 
 console.log(fail ? `\nNEDB WAF 판별 — 실패 ${fail}` : '\nNEDB WAF 판별 — 전부 통과');
