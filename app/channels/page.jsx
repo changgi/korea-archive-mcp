@@ -13,6 +13,7 @@ import { basketKey, mergeBasket, removeFromBasket, basketStats, buildBasketDoc, 
 import { RESEARCH_PRESETS } from '../../lib/presets.js';
 import { buildLink, parseLink, linkLabel } from '../../lib/channel_link.js';
 import { summarizeHealth } from '../../lib/health_summary.js';
+import { channelRows, themeRows, channelSummary, buildChannelStrategyDoc, strategyDocFileName } from '../../lib/channel_strategy.js';
 
 const SNAP = '/channels-status-snapshot.json'; // 저장소에 커밋된 직전 실측(첫 화면용)
 const LS = 'ka-channels-status-v1'; // 이 브라우저가 마지막으로 본 실측 — 다음 방문에 즉시 표시
@@ -597,6 +598,46 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
   .top .wrap{gap:10px;height:auto;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
 }
 /* 터치 타겟 44px — 손가락으로 누르는 것은 전부 44 이상(BeUI·Mobbin) */
+/* 📊 기관·주제별 채널 전략 */
+#strategy{scroll-margin-top:78px}
+.st-sum{display:flex;flex-wrap:wrap;align-items:center;gap:8px 9px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:0 0 14px}
+.st-b{display:inline-flex;align-items:baseline;gap:5px;font-size:13.5px;color:var(--ink2);border:1px solid var(--line);border-radius:99px;padding:4px 11px;background:#fffdf8;line-height:1.5}
+.st-b b{font-family:var(--serif);font-size:15px;color:var(--ink)}
+.st-b.ok b{color:#255f3e} .st-b.slow b{color:var(--gold-ink)} .st-b.zero b{color:var(--amber)} .st-b.down b{color:var(--red)}
+.st-sum .btn.p{margin-left:auto}
+.st-flash{margin:0 0 14px;font-size:13.5px;font-weight:700;color:#255f3e;line-height:1.6}
+.st-themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(336px,1fr));gap:12px}
+.st-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 13px;min-width:0;display:flex;flex-direction:column;gap:9px}
+.st-card .st-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.st-card .st-no{font-family:var(--serif);font-size:13px;font-weight:700;color:var(--gold-ink)}
+.st-card h3{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.005em}
+.st-card .st-q{font-size:13px;color:var(--crimson);font-weight:700}
+.st-card .st-line{margin:0;font-size:14.5px;color:var(--ink2);line-height:1.68;word-break:keep-all}
+.st-rowc{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}
+.st-rowc .st-lab{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--sub);margin-right:2px}
+.st-c{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:3px 8px;background:#f8f3e7;color:var(--ink2);white-space:nowrap}
+.st-c em{font-style:normal;font-weight:600;font-size:11px;color:var(--sub)}
+.st-c.down{color:#8a2f2b;background:#fbeeec;border-color:#e8c7c3}
+.st-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:9px;border-top:1px dashed var(--line2)}
+.st-f .st-m{font-size:12.5px;color:var(--sub);line-height:1.6;min-width:0}
+.st-f .btn{margin-left:auto;padding:9px 13px;font-size:12.5px;background:#f1e9d9;color:var(--ink);border:1px solid var(--line2)}
+.st-f .btn:hover{background:#e9dfcb}
+.st-detail{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 16px}
+.st-detail summary{cursor:pointer;padding:13px 0;font-size:14px;font-weight:800;color:var(--ink)}
+.st-detail summary:hover{color:var(--crimson)}
+.st-note{margin:0 0 14px;font-size:12.5px;color:var(--sub);line-height:1.75;word-break:keep-all}
+.st-note code{background:#f1e9d9;padding:1px 5px;border-radius:4px;font-size:12px}
+
+/* 화면에서 넘치는 표는 컨테이너 안에서만 스크롤한다 — 페이지 가로 넘침 0 유지 */
+.tbl-wrap{overflow-x:auto;margin:0 0 14px}
+.st-t{border-collapse:collapse;width:100%;min-width:700px;font-size:12.5px}
+.st-t th,.st-t td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:middle}
+.st-t th{font-size:11.5px;letter-spacing:.04em;color:var(--sub);background:#f6f1e6;white-space:nowrap}
+.st-t td.k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;color:var(--crimson);white-space:nowrap}
+.st-t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st-t td.yn{text-align:center;font-weight:700}
+.st-t tr.down td.k{color:#8a2f2b}
+
 @media (max-width:820px){
   .brand,.top nav a{min-height:44px;display:inline-flex;align-items:center}
   .top nav a{padding-top:0;padding-bottom:0}
@@ -657,6 +698,7 @@ export default function ChannelsPage() {
   const [bMeta, setBMeta] = useState({ title: '', org: '', author: '' }); // 📌 공문서 머리 정보
   const [sel, setSel] = useState([]); // 🎯 선택한 채널 키 — 비어 있으면 범위(scope) 전체
   const [linkNote, setLinkNote] = useState({ msg: '', ok: true }); // 🔗 링크 복사 피드백
+  const [stFlash, setStFlash] = useState(''); // 📄 채널 전략서 저장 결과(BOM·바이트·외부 전송 0B)
   const cmpRunRef = useRef(0);
   const searchRunRef = useRef(0); // 늦게 도착한 예전 검색 응답이 새 결과를 덮지 않게
   const bootRef = useRef(false);
@@ -946,6 +988,15 @@ export default function ChannelsPage() {
     () => summarizeHealth(allRows.map((r) => ({ key: r.key, name: r.name, kind: r.kind, status: r.status, ms: r.st ? r.st.ms : null }))),
     [allRows],
   );
+
+  // 📊 기관·주제별 채널 전략 — 실측 상태·응답시간 + 지원 기능(IIIF·원문링크·3종 인용)을 주제 조합으로 접는다.
+  // 계산은 lib/channel_strategy.js 하나 — 화면과 .doc 전략서가 같은 값을 쓴다.
+  const stratRows = useMemo(() => channelRows(
+    allRows.map((r) => ({ key: r.key, name: r.name, kind: r.kind, countryKo: r.countryKo, gold: r.gold, note: r.note, self: r.self })),
+    Object.fromEntries(allRows.map((r) => [r.key, r.st || { status: r.status, ms: null, count: null, message: '' }])),
+  ), [allRows]);
+  const stratSum = useMemo(() => channelSummary(stratRows), [stratRows]);
+  const stratThemes = useMemo(() => themeRows(stratRows), [stratRows]);
 
   // 상태·권역·검색어 — 하나라도 걸리면 그룹도 함께 걸러진다(칩의 숫자는 다른 조건을 반영한 잔여 수)
   const { shown, fGroups, statusCount, regionCount } = useMemo(() => {
@@ -1321,6 +1372,37 @@ export default function ChannelsPage() {
     flashBasket(`공문서(.doc) 저장됨 · ${basket.length}건`);
   };
 
+  // 📄 채널 전략·탐색 결과서(.doc) — 이 브라우저가 만들고, 내려받기 전에 바이트로 BOM·UTF-8을 검사한다.
+  // 서버 저장·외부 전송 없음(0B). 검사한 그 바이트를 그대로 내려받는다(검사와 파일이 다르지 않게).
+  const downloadStrategyDoc = () => {
+    if (!stratRows.length) { setStFlash('채널 인벤토리를 아직 받지 못했습니다 — 잠시 후 다시 시도해 주세요.'); return; }
+    const iso = new Date().toISOString();
+    const html = buildChannelStrategyDoc({
+      channels: stratRows, themes: stratThemes, summary: stratSum,
+      search: search.data && search.data.ok ? search.data : null,
+      meta: bMeta,
+      measuredAt: (cur && cur.measuredAt) || '', generatedAt: iso,
+      origin: typeof window !== 'undefined' ? window.location.origin : '',
+      sourceLabel: curKind === 'live' ? '방금 실측' : curKind === 'local' ? '이 브라우저 최근 실측' : '직전 자동 실측(저장 스냅샷)',
+    });
+    const bytes = new TextEncoder().encode(`\uFEFF${html}`);
+    const bom = bytes.length > 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF;
+    let utf8 = false;
+    try { utf8 = new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(3)) === html; } catch { utf8 = false; }
+    const bad = (html.match(/\uFFFD/g) || []).length;
+    download(strategyDocFileName(iso), 'application/msword;charset=utf-8', bytes);
+    setStFlash(`전략서 저장됨 · ${(bytes.length / 1024).toFixed(1)}KB · UTF-8 BOM ${bom ? '확인' : '없음'} · UTF-8 ${utf8 ? '검증 통과' : '검증 실패'} · 깨진 문자 ${bad}건 · 외부 전송 0B`);
+    setTimeout(() => setStFlash(''), 7000);
+  };
+
+  // 주제 조합 → 그 채널들만 선택하고 대표 질의로 바로 조회(결과는 아래 통합검색에 그려진다)
+  const runStrategy = (t) => {
+    setSel(t.keys);
+    runSearch(t.q, 'all', { sources: t.keys.join(',') });
+    setFlash(`‘${t.label}’ 조합 ${t.keys.length}곳으로 ‘${t.q}’ 조회 — 결과는 아래 통합검색에`);
+    setTimeout(() => setFlash(''), 4600);
+  };
+
   return (
     <main>
       <style>{css}</style>
@@ -1332,6 +1414,7 @@ export default function ChannelsPage() {
             <a href="/help.html">사용 안내</a>
             <a href="/help-en.html">English</a>
             <a href="#search">통합검색</a>
+            <a href="#strategy">채널 전략</a>
             <a href="#compare">다중 비교</a>
             <a href="#demo">1클릭 체험</a>
             <a href="https://github.com/changgi/korea-archive-mcp">GitHub</a>
@@ -1357,6 +1440,7 @@ export default function ChannelsPage() {
           <div className="hero-links">
             <a className="btn p" href="#search">43채널 통합검색 + 인용 각주 →</a>
             <a className="btn p" href="#compare">📊 다중 키워드 비교 + .doc 보고서</a>
+            <a className="btn g" href="#strategy">🧭 채널 전략·탐색 결과서(.doc)</a>
             <a className="btn g" href="#demo">대표 질의 3종 체험</a>
             <a className="btn g" href="#channels">채널 43개 보기</a>
             <a className="btn g" href="/help.html">MCP 연결 방법</a>
@@ -1465,6 +1549,107 @@ export default function ChannelsPage() {
               ))}
             </div>
           )}
+        </section>
+
+        <section className="block" id="strategy">
+          <h2 className="sec">📊 기관·주제별 채널 전략 &amp; 📄 전략·탐색 결과서(.doc)</h2>
+          <p className="sec-sub">
+            지금 실측한 <b>상태·응답시간</b>과 채널이 내놓는 <b>원문 링크·IIIF·3종 인용</b>을 한 장에 접었습니다.
+            주제를 고르면 <b>1차·교차 채널</b>이 그대로 선택되어 대표 질의로 조회하고, 같은 내용을 <b>A4 결재란 포함 .doc</b>으로 내려받습니다 —
+            브라우저에서만 만들고 어디로도 보내지 않습니다(외부 전송 0B).
+          </p>
+          <div className="st-sum" role="group" aria-label={`채널 전략 요약 — 정상 ${stratSum.ok} · 지연 ${stratSum.slow} · 응답 0건 ${stratSum.zero} · 점검 중 ${stratSum.down}`}>
+            <span className="st-b">기준 <b>{cur && mounted ? KST(cur.measuredAt) : '—'}</b></span>
+            <span className="st-b ok">정상 <b>{stratSum.ok}</b></span>
+            <span className="st-b slow">지연 <b>{stratSum.slow}</b></span>
+            <span className="st-b zero">응답·0건 <b>{stratSum.zero}</b></span>
+            <span className="st-b down">점검 중 <b>{stratSum.down}</b></span>
+            <span className="st-b">평균 <b>{stratSum.avgMs != null ? msTxt(stratSum.avgMs) : '—'}</b></span>
+            <span className="st-b">IIIF <b>{stratSum.iiif}</b>곳</span>
+            <span className="st-b">인용 <b>3종</b> 전 채널</span>
+            <button
+              type="button"
+              className="btn p"
+              onClick={downloadStrategyDoc}
+              disabled={!stratRows.length}
+              title="채널 현황·주제별 조합·이번 탐색 결과·결재란을 담은 Word 호환 .doc (UTF-8 BOM · A4 · 외부 전송 0B)"
+            >
+              📄 전략·탐색 결과서(.doc)
+            </button>
+          </div>
+          {stFlash && <p className="st-flash" role="status" aria-live="polite">{stFlash}</p>}
+          <div className="st-themes">
+            {stratThemes.map((t, i) => (
+              <article className="st-card" key={t.id}>
+                <div className="st-h">
+                  <span className="st-no">{String(i + 1).padStart(2, '0')}</span>
+                  <h3>{t.label}</h3>
+                  <span className="st-q">&lsquo;{t.q}&rsquo;</span>
+                </div>
+                <p className="st-line">{t.strategy}</p>
+                <div className="st-rowc">
+                  <span className="st-lab">1차</span>
+                  {t.primary.map((r) => (
+                    <span className={`st-c ${r.bucket}`} key={r.key} title={`${r.name} — ${r.label}${r.ms != null ? ` · ${r.ms.toLocaleString('ko-KR')}ms` : ''}`}>
+                      <i className={`dot ${r.bucket === 'ok' ? 'green' : r.bucket === 'down' ? 'red' : r.bucket === 'self' ? 'self' : 'amber'}`} />
+                      {r.key}{r.ms != null ? <em>{msTxt(r.ms)}</em> : null}
+                    </span>
+                  ))}
+                </div>
+                <div className="st-rowc">
+                  <span className="st-lab">교차</span>
+                  {t.secondary.map((r) => (
+                    <span className={`st-c ${r.bucket}`} key={r.key} title={`${r.name} — ${r.label}${r.ms != null ? ` · ${r.ms.toLocaleString('ko-KR')}ms` : ''}`}>
+                      <i className={`dot ${r.bucket === 'ok' ? 'green' : r.bucket === 'down' ? 'red' : r.bucket === 'self' ? 'self' : 'amber'}`} />
+                      {r.key}{r.ms != null ? <em>{msTxt(r.ms)}</em> : null}
+                    </span>
+                  ))}
+                </div>
+                <div className="st-f">
+                  <span className="st-m">
+                    조합 {t.count}곳 · 정상 {t.ok} · 지연 {t.slow} · 0건 {t.zero} · 점검 중 {t.down}
+                    {t.avgMs != null ? ` · 평균 ${msTxt(t.avgMs)}` : ''} · IIIF {t.iiif}
+                  </span>
+                  <button type="button" className="btn" onClick={() => runStrategy(t)} title={`${t.keys.length}개 채널을 선택하고 ‘${t.q}’로 통합검색합니다`}>
+                    이 조합으로 검색 →
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+          <details className="st-detail">
+            <summary>43채널 상세표 펼치기 — 상태 · 응답시간 · 원문링크 · IIIF · 인용</summary>
+            <div className="tbl-wrap">
+              <table className="st-t">
+                <thead>
+                  <tr>
+                    <th>채널</th><th>기관</th><th>권역</th><th>상태</th>
+                    <th className="n">응답</th><th className="n">건수</th>
+                    <th className="yn">원문링크</th><th className="yn">IIIF</th><th className="yn">인용</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {stratRows.map((r) => (
+                    <tr key={r.key} className={r.bucket === 'down' ? 'down' : ''}>
+                      <td className="k">{r.key}</td>
+                      <td>{r.name}</td>
+                      <td>{r.countryKo}</td>
+                      <td>{r.label}</td>
+                      <td className="n">{r.ms != null ? `${r.ms.toLocaleString('ko-KR')}ms` : '—'}</td>
+                      <td className="n">{r.count != null ? r.count : '—'}</td>
+                      <td className="yn">✓</td>
+                      <td className="yn">{r.iiif ? '✓' : '—'}</td>
+                      <td className="yn">✓</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="st-note">
+              원문링크 = 기관이 준 기록마다 원문 URL · IIIF = 자체 매니페스트 브리지(<code>/iiif/…</code>) · 인용 = 카드마다 1클릭 3종 각주(KCI · 공문서 · BibTeX).
+              <b>0건</b>은 응답했지만 결과가 없는 것이고, <b>—</b>는 응답하지 못한 것입니다(기록 없음과 다름).
+            </p>
+          </details>
         </section>
 
         <section className="block" id="search">
@@ -2264,7 +2449,7 @@ export default function ChannelsPage() {
               상태·건수는 도구 호출 원문에서만 가져옵니다.
             </p>
             <p className="fine">Methodology: Song, Chang-Gi (2026), National Archives of Korea · MIT</p>
-            <p className="fine">© 2026 송창기 (Song, Chang-Gi) · KOREA ARCHIVE MCP v2.37 · 데이터 출처: 43개 소장기관 원문 · 최종 갱신 2026-12-05</p>
+            <p className="fine">© 2026 송창기 (Song, Chang-Gi) · KOREA ARCHIVE MCP v2.38 · 데이터 출처: 43개 소장기관 원문 · 최종 갱신 2026-12-06</p>
           </div>
         </div>
       </footer>

@@ -226,7 +226,7 @@ export default function Home() {
           </div>
           <div>
             <p>출처: 국가기록원·해외 43개 소장기관 원문 · 라이선스: MIT (공공누리 원문은 기관 조건 따름)</p>
-            <p>© 2026 송창기 (Song, Chang-Gi) · KOREA ARCHIVE MCP v2.37 · 최종 갱신 2026-12-05</p>
+            <p>© 2026 송창기 (Song, Chang-Gi) · KOREA ARCHIVE MCP v2.38 · 최종 갱신 2026-12-06</p>
           </div>
         </div>
       </footer>

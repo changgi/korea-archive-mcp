@@ -172,6 +172,91 @@ SRC.includes('const CROSS_GUIDE = ') ? ok('연합 검색 가이드 본문 존재
     ? ok('공문서 — 파일 이름(검색어·KST)') : bad('공문서 파일 이름 이상');
 }
 
+// 12) 기관·주제별 채널 전략 + 전략·탐색 결과서(.doc) — lib/channel_strategy.js
+//     주제 조합의 채널 키는 lib/channels.js 등록분만, 상태 접기는 0건/—를 섞지 않고,
+//     문서는 A4·결재란·UTF-8을 갖추되 바깥으로 나가는 참조(script·img·link·@import)를 두지 않는다.
+{
+  const stratSrc = fs.readFileSync(new URL('../lib/channel_strategy.js', import.meta.url), 'utf8');
+  const cs = await import('data:text/javascript;base64,' + Buffer.from(stratSrc).toString('base64'));
+  const chSrc = fs.readFileSync(new URL('../lib/channels.js', import.meta.url), 'utf8');
+  const meta = (chSrc.match(/export const ARCHIVE_META = \{([\s\S]*?)\n\};/) || [])[1] || '';
+  const known = new Set([...meta.matchAll(/([a-z][a-z0-9_]*):\s*\{\s*n:/g)].map((m) => m[1]));
+  const themeKeys = cs.STRATEGY_THEMES.flatMap((t) => [...t.primary, ...t.secondary]);
+  const unknown = [...new Set(themeKeys.filter((k) => !known.has(k)))];
+  known.size >= 43 && unknown.length === 0
+    ? ok(`채널 전략 — 주제 ${cs.STRATEGY_THEMES.length}종 · 채널 키 ${themeKeys.length}개 모두 등록분`)
+    : bad(`전략 주제에 미등록 채널 키: ${unknown.join(',')} (등록 ${known.size})`);
+  const dup = cs.STRATEGY_THEMES.filter((t) => new Set([...t.primary, ...t.secondary]).size !== [...t.primary, ...t.secondary].length);
+  dup.length === 0 ? ok('채널 전략 — 한 주제 안에 같은 채널이 두 번 없음') : bad(`전략 주제 중복 키: ${dup.map((t) => t.id).join(',')}`);
+  const iiifBad = cs.IIIF_KEYS.filter((k) => !known.has(k));
+  iiifBad.length === 0 ? ok(`채널 전략 — IIIF 브리지 ${cs.IIIF_KEYS.length}곳 모두 등록분`) : bad(`IIIF 목록에 미등록 키: ${iiifBad.join(',')}`);
+
+  const S = (status, ms) => ({ status, ms: ms === undefined ? null : ms, count: null, message: '' });
+  cs.strategyStatus(S('green', 1200)) === 'ok' && cs.strategyStatus(S('green', 4000)) === 'slow'
+    ? ok('전략 상태 — 정상/지연을 3초 실측으로 가른다') : bad('전략 상태 정상/지연 판정 이상');
+  cs.strategyStatus(S('amber', 900)) === 'zero' && cs.strategyStatus(S('red', 600)) === 'down'
+    && cs.strategyStatus(S('blocked', 604)) === 'down' && cs.strategyStatus(null) === 'down' && cs.strategyStatus(S('self')) === 'self'
+    ? ok('전략 상태 — 0건과 점검 중(차단·미점검)을 섞지 않는다') : bad('전략 상태 접기 이상');
+
+  const rows = cs.channelRows(
+    [
+      { key: 'a', name: 'A관', kind: 'domestic', countryKo: '대한민국', gold: '유관순' },
+      { key: 'b', name: 'B관', kind: 'intl', countryKo: '미국', gold: 'Korea' },
+      { key: 'c', name: 'C관', kind: 'intl', countryKo: '영국', gold: 'Korea' },
+    ],
+    { a: { status: 'green', ms: 1200, count: 3 }, b: { status: 'amber', ms: 900, count: 0 }, c: { status: 'blocked', ms: 604, count: null } },
+  );
+  rows[2].ms === null && rows[2].count === null
+    ? ok('전략 표 — 점검 중 채널의 시도 시간을 응답시간으로 쓰지 않는다') : bad('점검 중 채널에 응답시간이 남음');
+  rows[0].iiif === false && rows[0].link === true && rows[0].cite === true
+    ? ok('전략 표 — 지원 기능(IIIF·원문링크·인용) 표기') : bad('전략 표 지원 기능 표기 이상');
+  const sum = cs.channelSummary(rows);
+  sum.ok === 1 && sum.zero === 1 && sum.down === 1 && sum.measured === 2 && sum.iiif === 0
+    ? ok('전략 요약 — 정상·0건·점검 중 합계') : bad(`전략 요약 합계 이상: ${JSON.stringify({ ok: sum.ok, zero: sum.zero, down: sum.down, measured: sum.measured })}`);
+
+  const themes = cs.themeRows(rows);
+  themes.length === cs.STRATEGY_THEMES.length && themes.every((t) => t.count >= 0)
+    ? ok(`전략 주제 요약 ${themes.length}종 계산`) : bad('전략 주제 요약 계산 실패');
+
+  const search = {
+    ok: true, query: '유관순 <script>x</script>', scopeLabel: '전체', sourcesRequested: 3, total: 7, measuredAt: '2026-12-06T00:40:00Z',
+    channels: [
+      { key: 'a', name: 'A관', count: 5, status: 'green' },
+      { key: 'b', name: 'B관', count: 0, status: 'amber' },
+      { key: 'c', name: 'C관', count: null, status: 'red' },
+    ],
+    records: [
+      { sources: ['a'], inst: 'A관', title: '유관순 <b>자료</b>', date: '1919', id: '1', url: 'https://example.org/a', cite: { kci: 'KCI', doc: '출처: A관', bibtex: '@misc{a1,}' } },
+      { sources: ['a'], inst: 'A관', title: '링크 없는 자료', date: '', id: '2', url: '', cite: { kci: 'KCI2', doc: '출처: A관', bibtex: '@misc{a2,}' } },
+    ],
+  };
+  const doc = cs.buildChannelStrategyDoc({
+    channels: cs.channelRows([
+      { key: 'a', name: 'A관', kind: 'domestic', countryKo: '대한민국', gold: '유관순' },
+      { key: 'b', name: 'B관', kind: 'intl', countryKo: '미국', gold: 'Korea' },
+      { key: 'c', name: 'C관', kind: 'intl', countryKo: '영국', gold: 'Korea' },
+    ], { a: S('green', 1200), b: S('amber', 900), c: S('blocked', 604) }),
+    themes, summary: sum, search, meta: { org: '기록관리교육센터', author: '송창기' },
+    measuredAt: '2026-12-06T00:40:00Z', generatedAt: '2026-12-06T00:41:00Z', origin: 'https://korea-archive-mcp.vercel.app',
+  });
+  doc.startsWith('<!DOCTYPE html>') && doc.includes('WordSection1') && doc.includes('21.0cm 29.7cm')
+    ? ok('전략서 — Word 호환 HTML(.doc) · A4 판형') : bad('전략서 머리말/A4 판형 이상');
+  doc.includes('>담당</th>') && doc.includes('>검토</th>') && doc.includes('>승인</th>')
+    ? ok('전략서 — 결재란(담당·검토·승인)') : bad('전략서 결재란 누락');
+  doc.includes('&lt;script&gt;') && !doc.includes('<script>') && doc.includes('&lt;b&gt;')
+    ? ok('전략서 — 제목·검색어 HTML 이스케이프') : bad('전략서에 원문 HTML이 그대로 들어감');
+  !/<script|<img|<link|@import|url\(https?:/i.test(doc)
+    ? ok('전략서 — 바깥을 부르는 참조 0(외부 전송 0B)') : bad('전략서에 외부 참조(script·img·link·@import)가 있음');
+  doc.includes('병합 <b>7</b>건') && doc.includes('0건(확정)') && doc.includes('응답 없음')
+    ? ok('전략서 — 탐색 결과: 병합 건수 · 0건 · 응답 없음 구분') : bad('전략서 탐색 결과 표기 이상');
+  doc.includes('2</b>건 중 <b>1</b>건에 원문 링크') ? ok('전략서 — 원문 링크 보유 수를 실측대로 적는다') : bad('전략서 원문 링크 실측 문장 이상');
+  doc.includes('@misc{a1,}') && doc.includes('출처: A관') ? ok('전략서 — 인용 예시 포함') : bad('전략서 인용 예시 누락');
+  const noSearch = cs.buildChannelStrategyDoc({ channels: rows, themes, summary: sum, meta: {} });
+  noSearch.includes('통합검색 결과가 없었습니다') ? ok('전략서 — 탐색 전에는 결과 절을 비우고 이유를 적는다') : bad('전략서 탐색 결과 없음 표기 이상');
+  /KOREA_ARCHIVE_채널전략_탐색결과서_20261206_094000\.doc/.test(cs.strategyDocFileName('2026-12-06T00:40:00Z'))
+    ? ok('전략서 — 파일 이름(KST)') : bad(`전략서 파일 이름 이상: ${cs.strategyDocFileName('2026-12-06T00:40:00Z')}`);
+}
+
 // 9) 연표·내보내기·연구 바구니 단위 시험 — 지금까지 CI가 돌리지 않아 손으로만 확인되던 시험(2026-12-05).
 //    실패하면 이 정적 검증도 실패한다(웹 화면과 같은 lib 함수를 검사한다).
 try {
