@@ -1519,7 +1519,7 @@ const COLLECT = {
     if (!out.length) { if (rs.every((r) => r.status === 'fulfilled' && r.value.zero)) return out;
       // v5.1 어느 미술관이 왜 실패했는지 이름을 남긴다 — '3곳 일부 실패'만 보이면 어느 기관을 확인해야 할지 알 수 없다(기관 장애를 우리 회귀로 오인하지 않게).
       const NM = ['Met', 'AIC', 'Cleveland'];
-      const bad = rs.map((r, i) => (r.status === 'rejected' ? `${NM[i]} ${String((r.reason && r.reason.message) || r.reason || '실패').slice(0, 70)}` : '')).filter(Boolean);
+      const bad = rs.map((r, i) => (r.status === 'rejected' ? `${NM[i]} ${/HTTP 403/.test(String((r.reason && r.reason.message) || r.reason)) ? '접근 거부(HTTP 403 — 기관이 이 서버 망 요청을 거부, 우회하지 않음)' : String((r.reason && r.reason.message) || r.reason || '실패').slice(0, 70)}` : '')).filter(Boolean);
       throw new Error(bad.length ? `미술관 3곳 일부 조회 실패(${bad.join(' · ')}) — 0건 단정 불가` : '미술관 3곳 결과 판독 불가'); }
     return out;
   },

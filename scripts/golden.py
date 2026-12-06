@@ -70,6 +70,11 @@ for c in G['cases']:
                 probs.append(f'JSON 파싱 실패: {str(e)[:80]}')
     if not txt and not probs:
         probs.append('빈 응답')
+    # v5.1 "또는" 계약 — 기관 접근 거부(403)처럼 **둘 중 하나면 정상**인 경우를 한 케이스로 적는다(연 결된 기관에는 진짜 0, 막힌 기관에는 이름 붙은 접근 거부).
+    #   alt: [[rx, rx], …] — 어느 한 묶음이 전부 맞으면 통과(하나도 안 맞으면 실패).
+    alts = c.get('alt', [])
+    if alts and txt and not any(all(re.search(rx, txt) for rx in grp) for grp in alts):
+        probs.append('대안 불충족: ' + ' | '.join(' + '.join(f'/{x}/' for x in grp) for grp in alts))
     lv = c.get('level', 'error')
     is_blocked = bool(txt) and bool(c.get('waf_ok') or c.get('block_ok')) and bool(BLOCK_RX.search(txt))
     if is_blocked:  # 외부 차단 — 결과 기대(must) 불일치는 차단이 설명한다. 정직한 폴백·금지 패턴·크기는 그대로 검사
