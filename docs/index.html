@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KOREA ARCHIVE 통합검색 — 전 세계 문서고의 한국 기록을 한국어 한 문장으로</title>
-<meta name="description" content="미국·영국·프랑스·일본 등 9개국 30개 문서고에서 한국 관련 기록을 한국어 한 문장으로 찾고, 원문·출처·이용 권리까지 정리해 주는 무료 AI 도구.">
+<meta name="description" content="미국·영국·프랑스·일본 등 8개국 43개 채널(EU 집계·국제기구·자체 자산 포함)의 문서고에서 한국 관련 기록을 한국어 한 문장으로 찾고, 원문·출처·이용 권리까지 정리해 주는 무료 AI 도구.">
 <style>
 :root{
   --paper:#fbfaf7; --card:#ffffff; --ink:#1c1f24; --body:#3a3f47; --muted:#5a616b; --line:#e6e2d9;
@@ -86,6 +86,8 @@ h2{font-family:var(--serif);color:var(--ink);font-size:clamp(1.6rem,3.6vw,2.2rem
 .region h3{color:var(--ink);font-size:1.02rem;margin:8px 0 4px}
 .region p{font-size:.92rem;color:var(--body);line-height:1.6}
 .region.home{grid-column:1/-1;background:var(--accent-bg);border-color:#ead7b4}
+.region h3 .cnt{font-size:.78rem;font-weight:800;color:var(--accent);margin-left:6px}
+.where-note{font-size:.95rem;margin-top:20px;color:var(--body)}
 
 /* 기능 */
 .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px}
@@ -167,7 +169,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   <div class="wrap">
     <span class="pill">설치 없이 · 무료 · AI 비서에 연결해서 쓰는 도구</span>
     <h1>전 세계 문서고에 흩어진<br><em>한국의 기록</em>을<br>한국어 한 문장으로 찾습니다</h1>
-    <p class="sub">미국·영국·프랑스·일본 등 <b>9개국 30곳</b>의 문서고를 동시에 찾고,
+    <p class="sub">미국·영국·프랑스·일본 등 <b>8개국 43개 채널</b>의 문서고를 동시에 찾고,
     찾은 기록의 <b>원문·출처·이용 권리</b>까지 정리해 드립니다.</p>
     <div class="buttons">
       <a class="btn main" href="#start">3분 만에 시작하기</a>
@@ -175,7 +177,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
       <a class="btn sub" href="series.html">30곳 탐방 시리즈</a> <a class="btn sub" href="series100.html">신규 100선</a> <a class="btn sub" href="iiif.html">IIIF 갤러리</a>
     </div>
     <div class="facts">
-      <span>🌏 문서고 <b>30곳</b></span>
+      <span>🌏 채널 <b>43개</b> · 8개국</span>
       <span>📖 원문까지 읽는 곳 <b>14곳</b></span>
       <span>🤝 6·25전쟁 아카이브센터 <b>협약</b></span>
     </div>
@@ -312,23 +314,26 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 <section id="where">
   <div class="wrap">
     <div class="kicker">찾는 곳</div>
-    <h2>9개국 30곳을 동시에 찾습니다</h2>
-    <p class="intro">한 번 물으면 아래 기관을 한꺼번에 찾아 결과를 합쳐 드립니다.</p>
+    <h2>8개국 43개 채널을 동시에 찾습니다</h2>
+    <p class="intro">한 번 물으면 아래 기관을 한꺼번에 찾아 결과를 합쳐 드립니다. 목록은 등록 원본(<code>lib/channels.js</code>)에서 계산합니다 — 채널이 늘면 화면도 따라갑니다.</p>
     <div class="regions">
-      <div class="region"><div class="flag">🇺🇸</div><h3>미국</h3><p>국립기록관리청(NARA) · 인터넷 아카이브</p></div>
-      <div class="region"><div class="flag">🇬🇧</div><h3>영국</h3><p>국립기록관(TNA)</p></div>
-      <div class="region"><div class="flag">🇫🇷</div><h3>프랑스</h3><p>국립도서관(Gallica)</p></div>
-      <div class="region"><div class="flag">🇪🇺</div><h3>유럽 전역</h3><p>유로피아나 — 유럽 4,000여 기관 통합</p></div>
-      <div class="region"><div class="flag">🇳🇱</div><h3>네덜란드</h3><p>국립문서보관소</p></div>
-      <div class="region"><div class="flag">🇯🇵</div><h3>일본</h3><p>아시아역사자료센터 · 국립국회도서관</p></div>
-      <div class="region"><div class="flag">🇦🇺</div><h3>호주</h3><p>전쟁기념관</p></div>
-      <div class="region"><div class="flag">🇳🇿</div><h3>뉴질랜드</h3><p>국립기록원 · 디지털NZ</p></div>
-      <div class="region"><div class="flag">🌐</div><h3>국제</h3><p>UN 디지털도서관 · 위키미디어 공용(저작권 만료 사진)</p></div>
-      <div class="region home"><div class="flag">🇰🇷</div><h3>한국</h3>
-        <p><b>6·25전쟁 아카이브센터(협약기관)</b> · 국가기록원 · 국립중앙도서관 · 대한민국신문아카이브 · 서울기록원 ·
-        국사편찬위원회 · 공훈전자사료관 · 독립기념관 · 독립운동판결문 · 국가유산포털 · 대한민국역사박물관 ·
-        KTV 영상역사관 · 장서각 · 규장각 · 한국고문서자료관 · 정보공개포털</p></div>
+      <div class="region home"><div class="flag">🇰🇷</div><h3>대한민국<span class="cnt">20개 채널</span></h3>
+        <p><b>6·25전쟁 아카이브센터(협약기관)</b> · 국가기록원 · 국가기록원 개방데이터 · 국립중앙도서관 · 대한민국신문아카이브 ·
+        국사편찬위원회 전자사료관 · 독립기념관 · 공훈전자사료관 · 독립운동판결문 · 국가유산포털 · 대한민국역사박물관 ·
+        KTV 영상역사관 · 규장각 · 장서각 · 한국고전종합DB · 한국고문서자료관 · 서울기록원 · 정보공개포털·서울소통광장 ·
+        국외소재문화유산재단 · 국립문화유산연구원</p></div>
+      <div class="region"><div class="flag">🇺🇸</div><h3>미국<span class="cnt">6개 채널</span></h3><p>국립기록관리청(NARA) · 스미스소니언 · DPLA · 미국 미술관 3곳(메트로폴리탄·시카고·클리블랜드) · 국무부 외교문서(FRUS) · 의회도서관 사진·판화</p></div>
+      <div class="region"><div class="flag">🇬🇧</div><h3>영국<span class="cnt">2개 채널</span></h3><p>국립기록관(TNA) · 웰컴 컬렉션</p></div>
+      <div class="region"><div class="flag">🇫🇷</div><h3>프랑스<span class="cnt">1개 채널</span></h3><p>국립도서관(Gallica)</p></div>
+      <div class="region"><div class="flag">🇳🇱</div><h3>네덜란드<span class="cnt">2개 채널</span></h3><p>국립문서보관소 · 왕립도서관 Delpher(신문·ANP)</p></div>
+      <div class="region"><div class="flag">🇯🇵</div><h3>일본<span class="cnt">3개 채널</span></h3><p>아시아역사자료센터(JACAR) · 국립공문서관 · 국립국회도서관</p></div>
+      <div class="region"><div class="flag">🇦🇺</div><h3>호주<span class="cnt">1개 채널</span></h3><p>전쟁기념관</p></div>
+      <div class="region"><div class="flag">🇳🇿</div><h3>뉴질랜드<span class="cnt">2개 채널</span></h3><p>국립기록원 · 디지털NZ</p></div>
+      <div class="region"><div class="flag">🇪🇺</div><h3>유럽 집계<span class="cnt">1개 채널</span></h3><p>유로피아나 — 유럽 4,000여 기관 통합</p></div>
+      <div class="region"><div class="flag">🌐</div><h3>국제기구<span class="cnt">3개 채널</span></h3><p>UN 디지털도서관 · 인터넷 아카이브 · 위키미디어 공용(저작권 만료 사진)</p></div>
+      <div class="region"><div class="flag">◆</div><h3>자체 자산<span class="cnt">2개 채널</span></h3><p>발견 누적 원장(사용자들이 찾은 기록) · IIIF 갤러리(30곳 탐방·100선 실물 기록 800장)</p></div>
     </div>
+    <p class="where-note">합계 <b>43개 채널</b> — 국내 20 · 국외 21(8개국 + EU 집계 1 + 국제기구 3) · 자체 자산 2. 실시간 상태는 <a href="https://korea.archives.ai.kr/channels">43개 채널 라이브 현황</a>에서 봅니다.</p>
   </div>
 </section>
 
@@ -384,7 +389,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
       <li><b>실제 기록만 씁니다.</b> AI가 그린 인물이나 장면은 쓰지 않습니다.</li>
       <li><b>직접 확인한 정보만 씁니다.</b> 모든 주소와 수치는 각 기관 시스템을 실제로 조회한 결과입니다.</li>
       <li><b>원문이 바뀌면 알아챕니다.</b> 주요 기록 8건의 확인값을 <a href="https://korea-archive-mcp.vercel.app/fixity-ledger.json">공개 장부</a>에 올려 두고 매주 다시 대조합니다.</li>
-      <li><b>매주 스스로 점검합니다.</b> 30개 문서고가 정상 작동하는지 자동으로 확인합니다.</li>
+      <li><b>매일 스스로 점검합니다.</b> 43개 채널이 정상 작동하는지 골든 질의로 자동 확인합니다.</li>
       <li><b>출처를 밝힙니다.</b> 협약기관인 6·25전쟁 아카이브센터 기록에는 출처를 반드시 함께 적습니다.</li>
     </ul>
   </div>
@@ -412,7 +417,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
     <details><summary>영어나 일본어를 몰라도 되나요?</summary>
       <div class="ans">네. 한국어로 물으면 각 문서고의 언어로 바꿔 찾고, 결과도 한국어 설명과 함께 보여 줍니다. 원문 제목은 원래 언어 그대로 보여 드려 출처를 정확히 남길 수 있게 합니다.</div></details>
     <details><summary>어떤 문서고가 지금 작동하는지 알 수 있나요?</summary>
-      <div class="ans">"채널 상태 점검해줘"라고 하면 30곳을 실제로 조회해 정상(🟢)·주의(🟡)·차단(🔴)으로 보여 줍니다. 외부 기관 사정으로 막힌 곳은 그 사실과 대신 찾는 방법을 함께 안내합니다.</div></details>
+      <div class="ans">"채널 상태 점검해줘"라고 하면 43개 채널을 실제로 조회해 정상(🟢)·주의(🟡)·차단(🔴)으로 보여 줍니다. 외부 기관 사정으로 막힌 곳은 그 사실과 대신 찾는 방법을 함께 안내합니다. 파일로 받으려면 <a href="console.html">콘솔</a>에서 헬스체크 리포트(.csv)를 내려받습니다.</div></details>
     <details><summary>컴퓨터에 설치해서 쓰고 싶어요</summary>
       <div class="ans">Claude 데스크톱·Claude Code용 플러그인 버전이 있습니다. <a href="https://github.com/changgi/korea-archive-marketplace">korea-archive-marketplace</a>에서 설치 방법을 확인하세요.</div></details>
   </div>

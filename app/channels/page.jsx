@@ -1,7 +1,7 @@
 'use client';
 // 43개 채널 라이브 현황 + 1클릭 대표 질의 체험 — 값은 전부 실측이다.
 // · 인벤토리: /api/channels (lib/channels.js 원본, MCP resource ka://channels와 같은 계산)
-// · 상태: /api/channels/status → MCP source_profile('health') 실호출(42개 채널 골든 질의)
+// · 상태: /api/channels/status → MCP source_profile('health') 실호출(43개 채널 골든 질의)
 // · 질의: /api/channels/demo → MCP cross_search(format='csv') 실호출
 // 화면에 채널·건수를 굳히지 않는다 — 서버가 주는 값만 그린다.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';

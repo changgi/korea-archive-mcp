@@ -1,5 +1,7 @@
 # KOREA ARCHIVE 통합검색 — 종합 현황 (v1.58, 2026-11-21)
 
+> **2026-12-06 기준 안내** — 이 문서는 2026-11-21 시점의 기록입니다(당시 30채널). 지금은 **43채널**(8개국 + EU 집계 1 + 국제기구 3 + 자체 자산 2)이며, 현재 목록·상태는 [README](README.md)와 [/channels](https://korea.archives.ai.kr/channels)를 봅니다. 아래 수치는 적힌 날짜의 실측입니다.
+
 Vercel 원격 MCP 서버(Node `app/api/[transport]/route.js`, 리전 icn1) + 자매 Python 플러그인(`korea-archive-marketplace`).
 도구 **20개 정확히**(PlayMCP 준수 — 확장은 전부 파라미터 모드), 응답 24KB 가드, 전 도구 read-only.
 

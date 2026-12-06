@@ -310,4 +310,15 @@ try {
   bad('NEDB WAF 판별 단위 시험 실패 — ' + said.split('\n').filter((l) => l.includes('✗')).join(' / ').slice(0, 300));
 }
 
+// 43채널 표기 정합 — 랜딩·콘솔·안내·README·i18n의 채널/국가 수를 등록 원본(lib/channels.js)과 대조한다.
+// (2026-12-06: 43채널로 늘린 뒤 정적 랜딩이 '9개국 30곳'을 계속 보여 준 사고를 되풀이하지 않는다)
+try {
+  const out = execFileSync(process.execPath, [new URL('./ci-counts.mjs', import.meta.url).pathname], { encoding: 'utf8' });
+  const n = (out.match(/✓/g) || []).length;
+  ok(`채널 수 표기 정합 ${n}항목(등록 원본 대조)`);
+} catch (e) {
+  const said = String((e && e.stdout) || '') + String((e && e.stderr) || '');
+  bad('채널 수 표기 정합 실패 — ' + said.split('\n').filter((l) => l.includes('✗')).join(' / ').slice(0, 300));
+}
+
 process.exit(fail ? 1 : 0);
