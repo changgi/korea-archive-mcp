@@ -612,7 +612,7 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
 .st-card .st-no{font-family:var(--serif);font-size:13px;font-weight:700;color:var(--gold-ink)}
 .st-card h3{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.005em}
 .st-card .st-q{font-size:13px;color:var(--crimson);font-weight:700}
-.st-card .st-line{margin:0;font-size:14.5px;color:var(--ink2);line-height:1.68;word-break:keep-all}
+.st-card .st-line{margin:0;font-size:16px;color:var(--ink2);line-height:1.68;word-break:keep-all}
 .st-rowc{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}
 .st-rowc .st-lab{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--sub);margin-right:2px}
 .st-c{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:3px 8px;background:#f8f3e7;color:var(--ink2);white-space:nowrap}
