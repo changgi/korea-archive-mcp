@@ -771,6 +771,12 @@ export default function ChannelsPage() {
     if (!mounted) return;
     try { window.localStorage.setItem(LANG_STORAGE_KEY, lang); } catch { /* 저장 불가 */ }
     try { document.documentElement.lang = lang; } catch { /* noop */ }
+    // 탭 제목도 화면 언어를 따른다(정적 metadata는 한국어라 영어 화면에서 제목만 한글로 남던 결함)
+    try {
+      document.title = lang === 'en'
+        ? '43 channels live status — KOREA ARCHIVE integrated search'
+        : '43개 채널 라이브 현황 — KOREA ARCHIVE 통합검색';
+    } catch { /* noop */ }
   }, [lang, mounted]);
 
   useEffect(() => {
@@ -1612,7 +1618,9 @@ export default function ChannelsPage() {
   const runStrategy = (t) => {
     setSel(t.keys);
     runSearch(t.q, 'all', { sources: t.keys.join(',') });
-    setFlash(`‘${t.label}’ 조합 ${t.keys.length}곳으로 ‘${t.q}’ 조회 — 결과는 아래 통합검색에`);
+    setFlash(lang === 'en'
+      ? `Querying ‘${t.q}’ across ${t.keys.length} channels of the “${t.labelEn || t.label}” set — results appear in the search below`
+      : `‘${t.label}’ 조합 ${t.keys.length}곳으로 ‘${t.q}’ 조회 — 결과는 아래 통합검색에`);
     setTimeout(() => setFlash(''), 4600);
   };
 
@@ -1796,10 +1804,10 @@ export default function ChannelsPage() {
               <article className="st-card" key={t.id}>
                 <div className="st-h">
                   <span className="st-no">{String(i + 1).padStart(2, '0')}</span>
-                  <h3>{t.label}</h3>
+                  <h3>{lang === 'en' && t.labelEn ? t.labelEn : t.label}</h3>
                   <span className="st-q">&lsquo;{t.q}&rsquo;</span>
                 </div>
-                <p className="st-line">{t.strategy}</p>
+                <p className="st-line">{lang === 'en' && t.strategyEn ? t.strategyEn : t.strategy}</p>
                 <div className="st-rowc">
                   <span className="st-lab">{L.stPickPrimary}</span>
                   {t.primary.map((r) => (
@@ -1902,7 +1910,7 @@ export default function ChannelsPage() {
                 const on = sel.length === p.keys.length && p.keys.every((k) => sel.includes(k));
                 return (
                   <button key={p.id} type="button" className="preset pset" aria-pressed={on} onClick={() => applyPreset(p)} title={p.note}>
-                    {p.label}<b>{p.keys.length}곳</b><em>&lsquo;{p.q}&rsquo;</em>
+                    {lang === 'en' && p.labelEn ? p.labelEn : p.label}<b>{p.keys.length}{lang === 'en' ? ' channels' : '곳'}</b><em>&lsquo;{p.q}&rsquo;</em>
                   </button>
                 );
               })}

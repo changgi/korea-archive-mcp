@@ -113,4 +113,17 @@ for (const p of ['docs/channels-inventory.json', 'public/channels-status-snapsho
   }
 }
 
+// 8) KO/EN — 사전 키 누락 0, 채널 전략 주제·프리셋마다 영문 이름이 있는지(영어 화면에 한글 제목이 남지 않게)
+{
+  const { STR } = await import('../lib/i18n.js');
+  const { STRATEGY_THEMES } = await import('../lib/channel_strategy.js');
+  const { RESEARCH_PRESETS } = await import('../lib/presets.js');
+  const miss = Object.keys(STR.ko).filter((k) => !(k in STR.en));
+  miss.length === 0 ? ok(`KO/EN 사전 — ${Object.keys(STR.ko).length}키 모두 영문 있음`) : bad(`영문 누락 키 ${miss.length}: ${miss.slice(0, 6).join(',')}`);
+  const noEn = STRATEGY_THEMES.filter((t) => !t.labelEn || !t.strategyEn).map((t) => t.id);
+  noEn.length === 0 ? ok(`전략 주제 ${STRATEGY_THEMES.length}종 — 영문 이름·설명 있음`) : bad(`전략 주제 영문 없음: ${noEn.join(',')}`);
+  const pNo = RESEARCH_PRESETS.filter((p) => !p.labelEn).map((p) => p.id);
+  pNo.length === 0 ? ok(`프리셋 ${RESEARCH_PRESETS.length}종 — 영문 이름 있음`) : bad(`프리셋 영문 없음: ${pNo.join(',')}`);
+}
+
 process.exit(fail ? 1 : 0);
