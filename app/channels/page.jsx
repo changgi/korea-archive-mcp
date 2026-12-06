@@ -104,14 +104,15 @@ a{color:inherit}
 .hero::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:38px 38px;pointer-events:none}
 .hero .wrap{position:relative;z-index:2}
 .kick{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#c8b594;font-weight:700}
-.kick .live-dot{width:8px;height:8px;border-radius:50%;background:#5fd08a;box-shadow:0 0 0 4px rgba(95,208,138,.16);animation:pulse 2.4s infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(95,208,138,.18)}50%{box-shadow:0 0 0 8px rgba(95,208,138,.04)}}
+.kick .live-dot{width:8px;height:8px;border-radius:50%;background:#5fd08a;box-shadow:0 0 0 4px rgba(95,208,138,.16);animation:pulse 2.4s infinite}@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(95,208,138,.18)}50%{box-shadow:0 0 0 8px rgba(95,208,138,.04)}}
 /* 막대는 transform(scaleX)으로만 움직인다 — width 트랜지션은 레이아웃을 매 프레임 다시 계산한다 */
 @keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .hero h1{margin:16px 0 14px;font-size:clamp(29px,4.1vw,50px);line-height:1.22;letter-spacing:-.015em;font-weight:800;color:#fbf6ea}
 .hero h1 span{color:var(--gold-l)}
 .hero .lede{max-width:760px;margin:0;color:#cdc1ad;line-height:1.8;font-size:16px;word-break:keep-all}
 .hero .lede b{color:#f3e7cf}
+/* EN 안내 — UI·배지·안내문만 번역하고 값은 원문 그대로 둡니다 */
+.lang-note{max-width:760px;margin:14px 0 0;font-size:12.5px;line-height:1.7;color:#c8baa2;word-break:keep-all}
 .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .stat{background:rgba(255,255,255,.05);border:1px solid rgba(232,180,90,.24);border-radius:10px;padding:11px 15px;min-width:132px}
 .stat b{display:block;font-family:var(--serif);font-size:23px;color:var(--gold-l);line-height:1.1}
@@ -1659,6 +1660,7 @@ export default function ChannelsPage() {
             <a className="btn g" href="#channels">{L.heroBtnChannels}</a>
             <a className="btn g" href={lang === 'en' ? '/help-en.html' : '/help.html'}>{L.heroBtnMcp}</a>
           </div>
+          {lang === 'en' && <p className="lang-note">{L.langNote}</p>}
         </div>
       </section>
 
