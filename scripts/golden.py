@@ -55,6 +55,7 @@ sid, _ = post({'jsonrpc': '2.0', 'id': 1, 'method': 'initialize', 'params': {'pr
 post({'jsonrpc': '2.0', 'method': 'notifications/initialized'}, sid)
 only = set(filter(None, a.only.split(',')))
 rows, errs, warns, blocked = [], 0, 0, 0
+retry_left = 10  # v5.2 전체 재시도 예산 — 회귀가 넓게 터진 날 재시도가 실행 시간(15분 상한)을 잡아먹지 않게
 for c in G['cases']:
     if only and c['id'] not in only:
         continue
@@ -83,8 +84,8 @@ for c in G['cases']:
             probs.append('빈 응답')
         # v5.2 재시도 — 외부 채널이 흔들려 실패했으면 몇 초 뒤 같은 요청을 다시 한다(재시도로 통과하면 그 사실을 표에 남긴다: 숨기지 않음)
         chfail = bool(txt) and bool(CHFAIL_RX.search(txt))
-        if probs and tries < (2 if chfail else 1):
-            tries += 1
+        if probs and tries < (2 if chfail else 1) and retry_left > 0:
+            tries += 1; retry_left -= 1
             time.sleep(8 if chfail else 4)
             continue
         break
