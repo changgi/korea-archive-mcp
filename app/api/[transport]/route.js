@@ -1495,25 +1495,32 @@ const COLLECT = {
   artmus: async (q, n) => { // v4.3 미국 미술관 3곳 공개 API(무키) — 메트로폴리탄(검색 v1.1 + 상세 v1)·시카고미술관(AIC — IIIF 매니페스트)·클리블랜드미술관(CC0). 2026-12-01 실측.
     // 0건: Met total 0·Cleveland total 0·AIC는 관련성 점수 1 이상 없음(AIC 검색은 무의미 질의에도 전체 목록을 저점수로 반환 — 실측 2.6e-5).
     const en = koToEn(q) || q; const per = Math.max(1, Math.ceil(n / 3)); const H = { 'User-Agent': UA };
+    // v5.1 한 곳이 일시 오류(429·5xx·연결 끊김)면 같은 요청을 늦춰 1~2회 더 시도한다 — 3곳 중 하나가 흔들리면 채널 전체가 '0건 단정 불가'로 떨어지던 실측(골든 artmus-true-zero, 2026-12-06~07).
+    // 403처럼 기관이 거부한 경우는 재시도하지 않는다(우회 아님 — 사실대로 표시).
+    const jget2 = async (url) => { let e0; for (let k = 0; k < 3; k++) { try { return await jget(url, H); } catch (e) { e0 = e; const m = String((e && e.message) || e); if (!/HTTP (429|5\d\d)|fetch failed|terminated|ECONNRESET|other side closed|UND_ERR_SOCKET/i.test(m)) break; await sleep(400 * (k + 1)); } } throw e0; };
     const KO = /Korea|Korean|Joseon|Chos[oŏ]n|Goryeo|Kory[oŏ]|Silla|Baekje|Paekche|Gaya|Kaya|Balhae|조선|한국|고려|신라/i; // v4.3 한국 관련만(기관 메타 문화권·출처지·작가·제목·연대) — 'dynasty' 등으로 이집트 유물이 섞이던 실측
-    const met = (async () => { const s = await jget(`https://collectionapi.metmuseum.org/public/collection/v1.1/search?hasImages=true&q=${encodeURIComponent(en)}`, H); const ids = (s.objectIDs || []).slice(0, per * 3);
+    const met = (async () => { const s = await jget2(`https://collectionapi.metmuseum.org/public/collection/v1.1/search?hasImages=true&q=${encodeURIComponent(en)}`); const ids = (s.objectIDs || []).slice(0, per * 3);
       const os = await Promise.all(ids.map((i) => jget(`https://collectionapi.metmuseum.org/public/collection/v1/objects/${i}`, H).catch(() => null)));
       return { zero: s.total === 0 || !os.some((o) => o && KO.test([o.culture, o.title, o.department, o.objectDate, o.country].join(' '))), items: os.filter((o) => o && o.title && KO.test([o.culture, o.title, o.department, o.objectDate, o.country].join(' '))).slice(0, per).map((o) => ({ title: norm(o.title).slice(0, 150), date: norm(o.objectDate || ''), id: `met:${o.objectID}`,
         series: ['Met', o.department, o.classification].filter(Boolean).join(' › '), url: o.objectURL, ...(o.primaryImageSmall ? { media: o.primaryImageSmall } : {}),
         note: [o.culture, o.accessionNumber && `소장번호 ${o.accessionNumber}`, o.isPublicDomain ? '권리(기관): Public Domain(Open Access)' : '권리(기관): 저작권 확인 필요'].filter(Boolean).join(' · ') })) }; })();
-    const aic = (async () => { const d = await jget(`https://api.artic.edu/api/v1/artworks/search?q=${encodeURIComponent(en)}&limit=${per * 4}&fields=id,title,date_display,artist_display,image_id,is_public_domain,main_reference_number,department_title,place_of_origin`, H);
+    const aic = (async () => { const d = await jget2(`https://api.artic.edu/api/v1/artworks/search?q=${encodeURIComponent(en)}&limit=${per * 4}&fields=id,title,date_display,artist_display,image_id,is_public_domain,main_reference_number,department_title,place_of_origin`);
       const it = (d.data || []).filter((x) => (x._score || 0) >= 1 && KO.test([x.place_of_origin, x.artist_display, x.title, x.date_display].join(' '))).slice(0, per); const iu = (d.config || {}).iiif_url || 'https://www.artic.edu/iiif/2';
       return { zero: !it.length, items: it.map((x) => ({ title: norm(x.title).slice(0, 150), date: norm(x.date_display || ''), id: `aic:${x.id}`, series: ['AIC', x.department_title].filter(Boolean).join(' › '),
         url: `https://www.artic.edu/artworks/${x.id}`, iiif: `https://api.artic.edu/api/v1/artworks/${x.id}/manifest.json`, ...(x.image_id ? { media: `${iu}/${x.image_id}/full/843,/0/default.jpg` } : {}),
         note: [norm(x.artist_display || ''), x.main_reference_number && `소장번호 ${x.main_reference_number}`, x.is_public_domain ? '권리(기관): Public Domain(CC0)' : '권리(기관): 저작권 확인 필요'].filter(Boolean).join(' · ') })) }; })();
-    const cma = (async () => { const d = await jget(`https://openaccess-api.clevelandart.org/api/artworks/?q=${encodeURIComponent(en)}&limit=${per * 4}&has_image=1`, H);
+    const cma = (async () => { const d = await jget2(`https://openaccess-api.clevelandart.org/api/artworks/?q=${encodeURIComponent(en)}&limit=${per * 4}&has_image=1`);
       const cl = (d.data || []).filter((x) => KO.test([...(x.culture || []), x.title, x.department].join(' '))).slice(0, per);
       return { zero: (d.info || {}).total === 0 || !cl.length, items: cl.map((x) => ({ title: norm(x.title).slice(0, 150), date: norm(x.creation_date || ''), id: `cma:${x.accession_number}`,
         series: ['Cleveland', x.department, x.type].filter(Boolean).join(' › '), url: x.url, ...(((x.images || {}).web || {}).url ? { media: x.images.web.url } : {}),
         note: [(x.culture || []).join('; '), `권리(기관): ${x.share_license_status || '확인 필요'}`].filter(Boolean).join(' · ') })) }; })();
     const rs = await Promise.allSettled([met, aic, cma]); const lists = rs.filter((r) => r.status === 'fulfilled').map((r) => r.value.items);
     const out = []; for (let i = 0; out.length < n && lists.some((l) => l[i]); i++) for (const l of lists) if (l[i] && out.length < n) out.push(l[i]);
-    if (!out.length) { if (rs.every((r) => r.status === 'fulfilled' && r.value.zero)) return out; throw new Error('미술관 3곳 ' + (rs.some((r) => r.status !== 'fulfilled') ? '일부 조회 실패(0건 단정 불가)' : '결과 판독 불가')); }
+    if (!out.length) { if (rs.every((r) => r.status === 'fulfilled' && r.value.zero)) return out;
+      // v5.1 어느 미술관이 왜 실패했는지 이름을 남긴다 — '3곳 일부 실패'만 보이면 어느 기관을 확인해야 할지 알 수 없다(기관 장애를 우리 회귀로 오인하지 않게).
+      const NM = ['Met', 'AIC', 'Cleveland'];
+      const bad = rs.map((r, i) => (r.status === 'rejected' ? `${NM[i]} ${String((r.reason && r.reason.message) || r.reason || '실패').slice(0, 70)}` : '')).filter(Boolean);
+      throw new Error(bad.length ? `미술관 3곳 일부 조회 실패(${bad.join(' · ')}) — 0건 단정 불가` : '미술관 3곳 결과 판독 불가'); }
     return out;
   },
   itkc: async (q, n) => { // v4.2 한국고전번역원 한국고전종합DB — 공식 OpenAPI(/openapi/search, 무키 XML, 2026-12-01 실측 1.7s). 고전번역서·한국문집총간(원문)·조선왕조실록·승정원일기·일성록·고전원문을 묶음별 동시 조회.
@@ -3031,7 +3038,11 @@ const JB_CROSS = `국내외 대조 절차 — 순서를 틀리면 헛수고한�
               if (title) {
                 const sym = (df('191')[0] || {}).a || (df('791')[0] || {}).a || '';
                 const date = (df('269')[0] || {}).a || (df('992')[0] || {}).a || (df('260')[0] || {}).c || '';
-                const typ = { VOT: '표결 기록', RES: '결의', DOC: '문서', MTG: '회의록', SPE: '발언' }[(df('930')[0] || {}).a] || (df('930')[0] || {}).a || '';
+                // v5.1 문서유형은 930$a가 1순위이나, 930이 빠진 레코드가 있다(2026-12-07 실측 4132698 — 039$a=VOT만 있고 930 없음).
+                // 039$a로 폴백하고, 둘 다 없으면 590$a('Vote' 등)로 표결 기록을 판별한다(같은 레코드 590$a=Vote).
+                const TYPE_MAP = { VOT: '표결 기록', RES: '결의', DOC: '문서', MTG: '회의록', SPE: '발언' };
+                const typCode = (df('930')[0] || {}).a || (df('039')[0] || {}).a || '';
+                const typ = TYPE_MAP[typCode] || typCode || (df('590').some((z) => /^vote/i.test(z.a || '')) ? '표결 기록' : '');
                 const agenda = df('991').map((z) => [z.a, z.c].filter(Boolean).join(' ')).filter(Boolean).slice(0, 3).join('; ');
                 const rel = df('993').map((z) => z.a).filter(Boolean).slice(0, 6).join(', ');
                 const subs = df('650').map((z) => z.a).filter(Boolean).slice(0, 8).join('; ');
