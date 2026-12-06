@@ -772,11 +772,18 @@ export default function ChannelsPage() {
     try { window.localStorage.setItem(LANG_STORAGE_KEY, lang); } catch { /* 저장 불가 */ }
     try { document.documentElement.lang = lang; } catch { /* noop */ }
     // 탭 제목도 화면 언어를 따른다(정적 metadata는 한국어라 영어 화면에서 제목만 한글로 남던 결함)
+    // 초기 수화(hydration) 직후 Next가 metadata의 title을 한 번 다시 붙이므로, 짧게 한 번 더 덮어쓴다.
+    let tm = null;
     try {
-      document.title = lang === 'en'
-        ? '43 channels live status — KOREA ARCHIVE integrated search'
-        : '43개 채널 라이브 현황 — KOREA ARCHIVE 통합검색';
+      const setTitle = () => {
+        document.title = lang === 'en'
+          ? '43 channels live status — KOREA ARCHIVE integrated search'
+          : '43개 채널 라이브 현황 — KOREA ARCHIVE 통합검색';
+      };
+      setTitle();
+      tm = setTimeout(setTitle, 500);
     } catch { /* noop */ }
+    return () => { if (tm) clearTimeout(tm); };
   }, [lang, mounted]);
 
   useEffect(() => {
