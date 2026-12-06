@@ -42,6 +42,7 @@ nav .links a[aria-current="page"]{color:var(--accent);font-weight:800;background
 main{padding:30px 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;margin:0 0 22px}
 .card h2{font-family:var(--serif);color:var(--ink);font-size:clamp(1.35rem,2.6vw,1.75rem);line-height:1.35;margin:0 0 8px;font-weight:800}
+.card h3{font-family:var(--serif);color:var(--ink);font-size:1.15rem;line-height:1.4;margin:4px 0 6px;font-weight:800}
 .card .lead{color:var(--body);font-size:1rem;margin-bottom:18px}
 .card .lead b{color:var(--ink)}
 
@@ -89,7 +90,7 @@ input[type=text]:focus,select:focus{outline:3px solid rgba(138,90,20,.3);outline
 .err{color:var(--red);font-weight:800}
 
 footer{padding:40px 0 56px;text-align:center;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);line-height:1.95;margin-top:12px}
-footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+footer a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 10px}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .hero h1,.hero p.sub,.hero .badges{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -146,6 +147,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
       <button class="btn" id="dlCsv" type="button" disabled>리포트 CSV 내려받기</button>
       <span class="state" id="healthState" role="status" aria-live="polite">아직 실행하지 않았습니다.</span>
     </div>
+    <h3>측정 결과 요약</h3>
     <div class="chips" id="hsum"></div>
     <div class="tablebox">
       <table id="htable">
@@ -179,6 +181,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
       </div>
     </div>
     <p class="state" id="cmpState" role="status" aria-live="polite">아직 실행하지 않았습니다.</p>
+    <h3>비교 결과</h3>
     <div class="chips" id="csum"></div>
     <div class="tablebox">
       <table id="ctable">
@@ -226,7 +229,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // KST 표기 — 서버·브라우저 시간대와 무관하게 같은 형식
 const kst = (d) => { const t = new Date((d instanceof Date ? d : (d ? new Date(d) : new Date())).getTime() + 9 * 3600e3); const p = (n) => String(n).padStart(2, '0'); return `${t.getUTCFullYear()}-${p(t.getUTCMonth() + 1)}-${p(t.getUTCDate())} ${p(t.getUTCHours())}:${p(t.getUTCMinutes())} KST`; };
-const stampName = (d) => kst(d).replace(/[-: ]/g, '').slice(0, 13);
+const stampName = (d) => { const s = kst(d); return `${s.slice(0, 4)}${s.slice(5, 7)}${s.slice(8, 10)}_${s.slice(11, 13)}${s.slice(14, 16)}`; }; // 20261206_1845 (파일 이름용)
 
 async function getJSON(url, ms) {
   const c = new AbortController();
