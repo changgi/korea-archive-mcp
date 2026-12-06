@@ -34,7 +34,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh label create auto-health --color B60205 --description "자동 감시가 발견한 장애" 2>/dev/null || true
-          num=$(gh issue list --label auto-health --state open --search "골든 회귀" --json number -q '.[0].number')
+          num=$(gh issue list --label auto-health --state open --limit 100 --json number,title \
+            -q '[.[] | select(.title | startswith("골든 회귀"))][0].number // ""')
           if [ "${{ steps.run.outputs.rc }}" != "0" ]; then
             body="$(cat /tmp/golden.md)
 
