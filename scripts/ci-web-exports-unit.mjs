@@ -10,6 +10,9 @@ import { distribution, distributionLabel, recordType, mediaType, sharePercent, T
 import { basketKey, mergeBasket, removeFromBasket, basketStats, buildBasketDoc, basketDocFileName, basketMeta, BASKET_DOC_TITLE } from '../lib/basket.js';
 import { buildRecordsCsv, recordsCsvFileName, RECORD_CSV_HEADER } from '../lib/record_export.js';
 import { RECENT_MAX, recentEntry, recentKey, pushRecent, parseRecent, recentLabel } from '../lib/search_history.js';
+import { crc32, zipStore, zipEntries, dosDateTime, ZIP_FLAG_UTF8 } from '../lib/zip.js';
+import { buildResearchPackage, buildChannelsStatusCsv, buildPackageGuide, packageFileName, packageFileNames, PACKAGE_FILES } from '../lib/research_package.js';
+import { pickLang, withLang, normalizeLang, statusLabel, kindLabel, typeLabel, scopeLabel as i18nScope, dict, STR } from '../lib/i18n.js';
 
 let pass = 0;
 const t = (name, fn) => { fn(); pass += 1; console.log(`✓ ${name}`); };
@@ -581,3 +584,191 @@ t('검색 히스토리: 칩 문구', () => {
 });
 
 console.log(`\n연표·내보내기 단위 시험 ${pass}건 통과`);
+
+// ── 통합 연구 패키지(.zip) — 2026-12-06 ────────────────────────────────────────
+// 브라우저가 만드는 그 바이트를 node에서 그대로 검사한다. CI의 verify는 이 시험이 실패하면 멈춘다.
+const bom = (s) => String(s).slice(0, 1) === '\uFEFF';
+const PKG_RECS = [
+  { title: '유관순(柳寬順) 1902 ~ 1920 · 3.1운동', date: '19190630', id: 'DL-1', inst: '국가보훈부 공훈전자사료관', sources: ['gonghun'], url: 'https://e-gonghun.mpva.go.kr/x', partOf: '공훈록', cite: { kci: 'A각주', doc: 'B출처' } },
+  { title: 'Second record', date: '', id: '', inst: '', sources: ['nara'], url: '' },
+];
+const PKG_ARGS = {
+  query: '유관순', scope: 'all', measuredAt: '2026-12-06T06:00:00Z', generatedAt: '2026-12-06T06:10:00Z',
+  origin: 'https://korea-archive-mcp.vercel.app', records: PKG_RECS, total: 2, sourcesRequested: 43,
+  tally: { green: 1, amber: 0, red: 1 },
+  channels: [{ key: 'gonghun', name: '공훈전자사료관', count: 1 }, { key: 'nara', name: 'NARA', count: null }],
+  channelRows: [
+    { key: 'gonghun', name: '공훈전자사료관', countryKo: '대한민국', countryEn: 'Republic of Korea', kind: 'domestic', status: 'green', statusLabel: '정상', count: 5, ms: 800, gold: '안중근', keyEnv: '', keyOn: false, message: '' },
+    { key: 'nara', name: 'U.S. National Archives', countryKo: '미국', countryEn: 'United States', kind: 'intl', status: 'red', statusLabel: '조회 실패', count: null, ms: null, gold: 'Korea', keyEnv: 'NARA_API_KEY', keyOn: false, message: 'timeout' },
+  ],
+  channelMeta: { source: 'live', basis: 'live', total: 43 },
+};
+
+t('ZIP: CRC-32 표준 시험값', () => {
+  assert.equal(crc32(new TextEncoder().encode('123456789')), 0xcbf43926);
+  assert.equal(crc32(new Uint8Array(0)), 0);
+});
+
+t('ZIP: store 무압축 · UTF-8 플래그 · 항목 이름·CRC·바이트가 그대로', () => {
+  const files = [
+    { name: '00-안내.txt', data: '안녕하세요 KOREA ARCHIVE' },
+    { name: '01-조사결과.csv', data: '\uFEFF"가,나",다\r\n' },
+  ];
+  const bytes = zipStore(files, { date: '2026-12-06T06:10:00Z' });
+  assert.equal(bytes[0], 0x50); assert.equal(bytes[1], 0x4b); // PK
+  const ents = zipEntries(bytes);
+  assert.equal(ents.length, 2);
+  assert.deepEqual(ents.map((e) => e.name), files.map((f) => f.name));
+  for (const e of ents) {
+    assert.equal(e.flag, ZIP_FLAG_UTF8, '일반 플래그 0x0800(UTF-8 파일 이름)');
+    assert.equal(e.method, 0, '압축 방식 0 — store');
+    assert.equal(e.size, e.compSize, 'store는 크기가 같다');
+    assert.equal(e.crc, crc32(e.data), '헤더 CRC가 데이터와 일치');
+  }
+  assert.equal(new TextDecoder('utf-8', { ignoreBOM: true }).decode(ents[0].data), files[0].data);
+  // TextDecoder는 기본적으로 BOM을 지운다 — 바이트를 그대로 보려면 ignoreBOM
+  assert.equal(new TextDecoder('utf-8', { ignoreBOM: true }).decode(ents[1].data), files[1].data);
+  assert.deepEqual(Array.from(ents[1].data.slice(0, 3)), [0xef, 0xbb, 0xbf], 'CSV 첫 3바이트 BOM');
+});
+
+t('ZIP: 빈 목록·빈 이름은 조용히 넘기지 않는다', () => {
+  assert.throws(() => zipStore([]), /묶을 파일이 없습니다/);
+  assert.throws(() => zipStore([{ name: '', data: 'x' }]), /파일 이름이 빈/);
+  assert.throws(() => zipEntries(new Uint8Array(10)), /EOCD/);
+});
+
+t('ZIP: 날짜·시각은 KST DOS 형식', () => {
+  const dt = dosDateTime('2026-12-06T15:30:00Z'); // KST 2026-12-07 00:30
+  const year = ((dt.date >> 9) & 0x7f) + 1980;
+  const month = (dt.date >> 5) & 0x0f;
+  const day = dt.date & 0x1f;
+  const hour = (dt.time >> 11) & 0x1f;
+  const min = (dt.time >> 5) & 0x3f;
+  assert.deepEqual([year, month, day, hour, min], [2026, 12, 7, 0, 30]);
+  const old = dosDateTime('1970-01-01T00:00:00Z'); // 1980 하한
+  assert.equal(((old.date >> 9) & 0x7f) + 1980, 1980);
+});
+
+t('패키지: 파일 이름 6종(KO/EN) — 계획서와 같은 이름', () => {
+  assert.deepEqual(Object.values(PACKAGE_FILES.ko), ['00-안내.txt', '01-조사결과.csv', '02-서지.bib', '03-서지.ris', '04-연구-요약서.doc', '05-43채널-현황.csv']);
+  assert.equal(packageFileName({ query: '유관순', iso: '2026-12-06T06:10:00Z', lang: 'ko' }), 'KOREA_ARCHIVE_통합연구패키지_유관순_20261206_151000.zip');
+  assert.equal(packageFileName({ query: '유관순', iso: '2026-12-06T06:10:00Z', lang: 'en' }), 'KOREA_ARCHIVE_research-package_유관순_20261206_151000.zip');
+  assert.equal(packageFileName({ query: '', iso: '2026-12-06T06:10:00Z' }), 'KOREA_ARCHIVE_통합연구패키지_query_20261206_151000.zip');
+  assert.deepEqual(packageFileNames('en'), PACKAGE_FILES.en);
+});
+
+t('패키지: ZIP 6종 · BOM · CRC · 안내문 — KO', () => {
+  const pkg = buildResearchPackage(PKG_ARGS);
+  assert.equal(pkg.files.length, 6);
+  const ents = zipEntries(pkg.bytes);
+  assert.deepEqual(ents.map((e) => e.name), Object.values(PACKAGE_FILES.ko));
+  for (const e of ents) {
+    assert.equal(e.flag, ZIP_FLAG_UTF8);
+    assert.equal(e.crc, crc32(e.data), `${e.name} CRC`);
+  }
+  const by = Object.fromEntries(ents.map((e) => [e.name, new TextDecoder('utf-8', { ignoreBOM: true }).decode(e.data)]));
+  assert.ok(bom(by['00-안내.txt']), '안내문 UTF-8 BOM');
+  assert.ok(bom(by['01-조사결과.csv']), 'CSV UTF-8 BOM');
+  assert.ok(bom(by['04-연구-요약서.doc']), 'DOC UTF-8 BOM');
+  assert.ok(bom(by['05-43채널-현황.csv']), '채널 CSV UTF-8 BOM');
+  assert.ok(by['01-조사결과.csv'].includes('채널키,소장기관,자료명'), 'CSV 열 이름(한국어)');
+  assert.ok(by['01-조사결과.csv'].includes('유관순(柳寬順) 1902 ~ 1920 · 3.1운동'), '값은 기관 원문 그대로');
+  assert.ok(/^@misc\{/m.test(by['02-서지.bib']), 'BibTeX 항목');
+  assert.ok(by['03-서지.ris'].includes('TY  - GEN') && by['03-서지.ris'].includes('ER  - '), 'RIS 머리·끝');
+  assert.ok(by['04-연구-요약서.doc'].includes('<!DOCTYPE html>'), '.doc은 Word 호환 HTML');
+  assert.ok(by['05-43채널-현황.csv'].includes('채널키,기관명'), '채널 CSV 열 이름');
+  assert.ok(by['05-43채널-현황.csv'].includes('미설정'), '키 미설정은 0건이 아니라 미설정');
+  assert.ok(by['00-안내.txt'].includes('유관순') && by['00-안내.txt'].includes('외부 전송 0B'), '안내문에 검색어·원칙');
+  assert.ok(by['00-안내.txt'].includes('05-43채널-현황.csv'), '안내문이 파일 이름을 그대로 적는다');
+});
+
+t('패키지: EN — 파일 이름·열 이름·안내문은 영어, 값은 원문', () => {
+  const pkg = buildResearchPackage({ ...PKG_ARGS, lang: 'en' });
+  const by = Object.fromEntries(zipEntries(pkg.bytes).map((e) => [e.name, new TextDecoder('utf-8', { ignoreBOM: true }).decode(e.data)]));
+  assert.deepEqual(Object.keys(by), Object.values(PACKAGE_FILES.en));
+  assert.ok(by['01-records.csv'].includes('Channel,Holding institution,Title'), 'EN CSV 열 이름');
+  assert.ok(by['01-records.csv'].includes('유관순(柳寬順) 1902 ~ 1920 · 3.1운동'), '제목은 번역하지 않는다');
+  assert.ok(by['05-43-channels-status.csv'].includes('Republic of Korea'), '권역은 영어 이름');
+  assert.ok(by['05-43-channels-status.csv'].includes('not set'), '키 미설정 영어');
+  assert.ok(by['00-README.txt'].includes('research package') && by['00-README.txt'].includes('0 bytes were sent'), 'EN 안내문');
+  assert.ok(by['00-README.txt'].includes('04-research-summary.doc'));
+});
+
+t('패키지: 기록 0건·채널 없음 처리', () => {
+  assert.throws(() => buildResearchPackage({ ...PKG_ARGS, records: [] }), /기록이 없습니다/);
+  const pkg = buildResearchPackage({ ...PKG_ARGS, channelRows: [] });
+  assert.equal(pkg.files.length, 5, '채널 인벤토리가 없으면 05를 넣지 않는다');
+  assert.equal(pkg.channelsIncluded, false);
+  assert.ok(pkg.guide.includes('넣지 못했습니다'), '왜 빠졌는지 안내문에 적는다');
+});
+
+t('채널 현황 CSV: BOM · 열 · 값 · 키 상태', () => {
+  const ko = buildChannelsStatusCsv({ ...PKG_ARGS, rows: PKG_ARGS.channelRows, lang: 'ko' });
+  assert.ok(bom(ko));
+  assert.ok(ko.includes('채널키,기관명,국가·권역,구분,상태,응답건수'));
+  assert.ok(ko.includes('gonghun,공훈전자사료관,대한민국,국내,정상,5,800,안중근,,무키'));
+  assert.ok(ko.includes('nara,U.S. National Archives,미국,국외,조회 실패,,,Korea,NARA_API_KEY,미설정,timeout'));
+  const en = buildChannelsStatusCsv({ ...PKG_ARGS, rows: PKG_ARGS.channelRows, lang: 'en' });
+  assert.ok(en.includes('Channel key,Institution,Country / region,Type,Status,Hits'));
+  assert.ok(en.includes('Republic of Korea'));
+});
+
+t('안내문: 수록 범위를 속이지 않는다(병합 N건 중 M건)', () => {
+  const g = buildPackageGuide({ lang: 'ko', query: '유관순', records: 2, total: 9, channels: 43, channelsIncluded: true, measuredAt: '2026-12-06T06:00:00Z' });
+  assert.ok(g.includes('응답 병합 9건 중 2건'));
+  assert.ok(g.includes('43개 채널 상태표'));
+});
+
+// ── KO / EN 문구 ────────────────────────────────────────────────────────────────
+t('언어: 주소 → 저장 → 한국어 순, 모르는 값은 한국어', () => {
+  assert.equal(pickLang({ search: '?q=x&lang=en', stored: 'ko' }), 'en');
+  assert.equal(pickLang({ search: '?lang=ko', stored: 'en' }), 'ko');
+  assert.equal(pickLang({ search: '?q=x', stored: 'en' }), 'en');
+  assert.equal(pickLang({ search: '', stored: '' }), 'ko');
+  assert.equal(pickLang({ search: '?lang=xx', stored: '' }), 'ko');
+  assert.equal(normalizeLang('en-US'), 'en');
+  assert.equal(normalizeLang('KO'), 'ko');
+  assert.equal(normalizeLang('fr'), '');
+});
+
+t('언어: 링크에 lang을 싣고 지운다(해시 보존)', () => {
+  assert.equal(withLang('/channels', 'en'), '/channels?lang=en');
+  assert.equal(withLang('/channels?q=%EC%9C%A0&lang=en', 'ko'), '/channels?q=%EC%9C%A0');
+  assert.equal(withLang('/channels?q=x#demo', 'en'), '/channels?q=x&lang=en#demo');
+  assert.equal(withLang('#demo', 'en'), '#demo');
+});
+
+t('배지: 상태·구분·자료유형·범위', () => {
+  assert.equal(statusLabel('ko', 'blocked'), '기관 차단');
+  assert.equal(statusLabel('en', 'blocked'), 'Blocked by institution');
+  assert.equal(statusLabel('en', '???'), '???', '모르는 키는 그대로');
+  assert.equal(kindLabel('en', 'intlOrg'), 'International org.');
+  assert.equal(typeLabel('en', '신문'), 'Newspapers');
+  assert.equal(typeLabel('en', '기타 12곳'), 'Other 12');
+  assert.equal(typeLabel('ko', '신문'), '신문');
+  assert.equal(i18nScope('en', 'intl'), 'Overseas & international');
+});
+
+t('문구: KO·EN 사전 키가 서로 어긋나지 않는다', () => {
+  // …En 키는 영어 전용 긴 문단(한국어 원문은 화면 JSX에 있다) — 대칭 검사에서 뺀다
+  const ko = Object.keys(STR.ko).filter((k) => !k.endsWith('En'));
+  const en = Object.keys(STR.en).filter((k) => !k.endsWith('En'));
+  assert.ok(Object.keys(STR.en).every((k) => k in STR.ko || k.endsWith('En')), 'EN 전용 키는 …En 문단뿐');
+  const missingEn = ko.filter((k) => !en.includes(k));
+  const missingKo = en.filter((k) => !ko.includes(k));
+  assert.deepEqual(missingEn, [], `KO에만 있는 키: ${missingEn.join(',')}`);
+  assert.deepEqual(missingKo, [], `EN에만 있는 키: ${missingKo.join(',')}`);
+  assert.ok(en.length > 120, `문구 ${en.length}개`);
+  assert.equal(dict('en').navSearch, 'Search');
+  assert.equal(dict('ko').navSearch, '통합검색');
+});
+
+t('내려받기 이름·히스토리 칩도 언어를 따른다', () => {
+  assert.equal(recordsCsvFileName('유관순', '2026-12-06T06:10:00Z'), 'KOREA_ARCHIVE_검색결과_유관순_20261206_151000.csv');
+  assert.equal(recordsCsvFileName('유관순', '2026-12-06T06:10:00Z', 'en'), 'KOREA_ARCHIVE_records_유관순_20261206_151000.csv');
+  assert.equal(searchDocFileName('유관순', '2026-12-06T06:10:00Z', 'en'), 'KOREA_ARCHIVE_search-summary_유관순_20261206_151000.doc');
+  assert.equal(recentLabel({ q: '유관순', channels: ['a', 'b'] }, 'All', { lang: 'en' }), '유관순 · 2 selected');
+  assert.equal(recentLabel({ q: '유관순', channels: [] }, 'All', { lang: 'en' }), '유관순 · All');
+});
+
+console.log(`\n통합 연구 패키지·KO/EN 시험까지 ${pass}건 통과`);

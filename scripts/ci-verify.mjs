@@ -267,4 +267,37 @@ try {
   bad('연표·내보내기 단위 시험 실패 — ' + String((e && e.stdout) || (e && e.message) || e).split('\n').filter(Boolean).slice(-3).join(' / ').slice(0, 300));
 }
 
+// 10) 통합 연구 패키지(.zip) — 화면이 만드는 바로 그 바이트를 파이썬 표준 zipfile로 검사한다(2026-12-06).
+//     zipfile.testzip()이 None이어야 하고, 6개 파일 전부 UTF-8 플래그(0x0800)·store(0)여야 한다.
+try {
+  const { buildResearchPackage } = await import('../lib/research_package.js');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const pkg = buildResearchPackage({
+    query: '유관순', scope: 'all', measuredAt: '2026-12-06T06:00:00Z', generatedAt: '2026-12-06T06:10:00Z',
+    origin: 'https://korea-archive-mcp.vercel.app', total: 1, sourcesRequested: 43, tally: { green: 1, amber: 0, red: 0 },
+    records: [{ title: '유관순 3·1운동 기록', date: '19190630', id: 'X1', inst: '국가보훈부 공훈전자사료관', sources: ['gonghun'], url: 'https://e-gonghun.mpva.go.kr/', cite: { kci: 'k', doc: 'd' } }],
+    channels: [{ key: 'gonghun', name: '공훈전자사료관', count: 1 }],
+    channelRows: [{ key: 'gonghun', name: '공훈전자사료관', countryKo: '대한민국', countryEn: 'Republic of Korea', kind: 'domestic', status: 'green', statusLabel: '정상', count: 1, ms: 700, gold: '안중근', keyEnv: '', keyOn: false, message: '' }],
+  });
+  const zipPath = path.join(os.tmpdir(), 'ka-research-package.zip');
+  fs.writeFileSync(zipPath, pkg.bytes);
+  const py = execFileSync('python3', ['-c', [
+    'import sys,zipfile',
+    'z=zipfile.ZipFile(sys.argv[1])',
+    'bad=z.testzip()',
+    'names=[i.filename for i in z.infolist()]',
+    'flags={i.filename:i.flag_bits for i in z.infolist()}',
+    'methods={i.filename:i.compress_type for i in z.infolist()}',
+    'assert bad is None, bad',
+    'assert len(names)==6, names',
+    'assert all(f & 0x800 for f in flags.values()), flags',
+    'assert all(m==0 for m in methods.values()), methods',
+    'print(len(names), names[0])',
+  ].join('\n'), zipPath], { encoding: 'utf8' });
+  ok(`통합 연구 패키지 — zipfile.testzip() None · ${py.trim()}`);
+} catch (e) {
+  bad('통합 연구 패키지 ZIP 검증 실패 — ' + String((e && e.stderr) || (e && e.message) || e).split('\n').filter(Boolean).slice(-2).join(' / ').slice(0, 300));
+}
+
 process.exit(fail ? 1 : 0);

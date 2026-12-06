@@ -16,6 +16,9 @@ import { summarizeHealth } from '../../lib/health_summary.js';
 import { channelRows, themeRows, channelSummary, buildChannelStrategyDoc, strategyDocFileName } from '../../lib/channel_strategy.js';
 import { buildRecordsCsv, recordsCsvFileName } from '../../lib/record_export.js';
 import { RECENT_MAX, pushRecent, parseRecent, recentLabel, recentWhen, recentKey } from '../../lib/search_history.js';
+import { pickLang, withLang, LANG_STORAGE_KEY, dict, statusLabel, kindLabel, typeLabel, scopeLabel as scopeLabelOf } from '../../lib/i18n.js';
+import { buildResearchPackage } from '../../lib/research_package.js';
+import { zipEntries, crc32 } from '../../lib/zip.js';
 
 const SNAP = '/channels-status-snapshot.json'; // 저장소에 커밋된 직전 실측(첫 화면용)
 const LS = 'ka-channels-status-v1'; // 이 브라우저가 마지막으로 본 실측 — 다음 방문에 즉시 표시
@@ -24,23 +27,22 @@ const BASKET_META_LS = 'ka-basket-meta-v1'; // 📌 공문서 머리 정보(문�
 const BASKET_MAX = 200; // localStorage를 지키는 상한 — 넘으면 담지 않고 이유를 알린다
 const RECENT_LS = 'ka-recent-search-v1'; // 🕘 최근 검색 히스토리(검색어·범위·선택 채널) — 이 브라우저에만, 최대 10건
 
-const STATUS_LABEL = { green: '정상', amber: '연결·0건', red: '조회 실패', blocked: '기관 차단', self: '자체 저장소', none: '미점검' };
-// 📊 분포 막대 색 — 막대와 칩이 같은 색을 쓰도록 한 곳에서 정한다
-const INST_COLORS = ['#8a3033', '#b8892f', '#2f7d4f', '#4a5d73', '#6d4c7d', '#a9771b', '#5a6b7a'];
-const TYPE_COLORS = { 문서: '#4a5d73', 사진: '#b8892f', 신문: '#8a3033', 영상: '#2f7d4f', 음성: '#6d4c7d', 유물: '#8a6a3f', 미상: '#b3a894' };
-const KIND_LABEL = { domestic: '국내', intl: '국외', aggregator: '집계', intlOrg: '국제기구', self: '자체' };
 const STATUS_FILTERS = [
-  { id: 'all', label: '전체' },
-  { id: 'ok', label: '정상' },
-  { id: 'bad', label: '점검·차단' },
-  { id: 'none', label: '미점검' },
+  { id: 'all', key: 'filterAll' },
+  { id: 'ok', key: 'filterOk' },
+  { id: 'bad', key: 'filterBad' },
+  { id: 'none', key: 'filterNone' },
 ];
 const REGION_FILTERS = [
-  { id: 'all', label: '전체' },
-  { id: 'domestic', label: '국내' },
-  { id: 'intl', label: '해외·국제기구' },
-  { id: 'self', label: '자체' },
-];
+  { id: 'all', key: 'filterAll' },
+  { id: 'domestic', key: '' },
+  { id: 'intl', key: 'filterRegionIntl' },
+  { id: 'self', key: '' },
+];// 📊 분포 막대 색 — 막대와 칩이 같은 색을 쓰도록 한 곳에서 정한다
+const INST_COLORS = ['#8a3033', '#b8892f', '#2f7d4f', '#4a5d73', '#6d4c7d', '#a9771b', '#5a6b7a'];
+const TYPE_COLORS = { 문서: '#4a5d73', 사진: '#b8892f', 신문: '#8a3033', 영상: '#2f7d4f', 음성: '#6d4c7d', 유물: '#8a6a3f', 미상: '#b3a894' };
+const KIND_LABEL = { domestic: '국내', intl: '국외', aggregator: '집계', intlOrg: '국제기구', self: '자체' }; // KO 기본값(화면은 lib/i18n.js kindLabel)
+
 // 내보내기 열 — 화면과 같은 값만 쓴다(가공·추정 없음)
 const EXPORT_FIELDS = [
   ['key', '채널키'], ['name', '기관명'], ['countryKo', '국가·권역'], ['kindKo', '구분'],
@@ -54,12 +56,8 @@ const SEARCH_PRESETS = [
   { q: '의궤', t: '고문서·왕실' },
   { q: 'Korea armistice', t: '국제기구·정전' },
 ];
-const SEARCH_SCOPES = [
-  { id: 'all', label: '전체' },
-  { id: 'kr', label: '국내' },
-  { id: 'intl', label: '국외·국제기구' },
-];
-const SCOPE_LABEL = Object.fromEntries(SEARCH_SCOPES.map((o) => [o.id, o.label]));
+const SEARCH_SCOPE_IDS = ['all', 'kr', 'intl'];
+const scopeMap = (lang) => Object.fromEntries(SEARCH_SCOPE_IDS.map((id) => [id, scopeLabelOf(lang, id)]));
 // 다중 키워드 비교 — 최대 3개. 기본값은 서로 다른 성격의 세 기록군(독립운동·왕실 고문서·영토)
 const COMPARE_PRESETS = [
   { id: 'default', label: '독립운동·고문서·영토', kws: ['유관순', '의궤', '독도'] },
@@ -93,6 +91,14 @@ a{color:inherit}
 .top nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 .top nav a{font-size:13px;font-weight:600;text-decoration:none;color:var(--ink2);padding:8px 11px;border-radius:7px}
 .top nav a:hover{background:#efe7d6;color:var(--crimson)}
+/* KO / EN — 두 버튼 한 벌, 터치 44px, 선택된 언어는 진홍색 */
+.lang-sw{display:inline-flex;align-self:center;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#fff;margin-left:2px}
+.lang-sw button{font:inherit;font-size:12px;font-weight:800;letter-spacing:.02em;min-width:44px;min-height:44px;padding:0 11px;border:0;background:transparent;color:var(--ink2);cursor:pointer;font-family:inherit;white-space:nowrap}
+.lang-sw button + button{border-left:1px solid var(--line2)}
+.lang-sw button:hover{background:#f4ecdc;color:var(--crimson)}
+.lang-sw button[aria-pressed="true"]{background:var(--crimson);color:#fff}
+.lang-sw button[aria-pressed="true"]:hover{background:var(--crimson-d);color:#fff}
+.lang-sw button:focus-visible{outline:2px solid rgba(138,48,51,.45);outline-offset:-3px}
 
 .hero{background:radial-gradient(1200px 420px at 78% -10%,#3a2a22 0%,#171412 55%,#12100e 100%);color:#efe6d6;padding:64px 0 54px;position:relative;overflow:hidden}
 .hero::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:38px 38px;pointer-events:none}
@@ -194,7 +200,8 @@ p.sec-sub{margin:0 0 20px;color:var(--sub);font-size:16px;line-height:1.75;max-w
 .tag{font-size:10.5px;font-weight:700;letter-spacing:.02em;border-radius:4px;padding:2px 7px;background:#f1e9d9;color:var(--ink2)}
 .tag.cross{background:#e6f0e8;color:var(--green)}
 .rec h4{margin:0;font-size:13.6px;line-height:1.5;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
-.rec h4 a{text-decoration:none}
+/* 제목 링크도 터치 44px — 좁은 화면에서 한 줄 제목을 노리기 쉬운 크기로 둔다(감사 ⑥) */
+.rec h4 a{display:inline-block;min-height:44px;min-width:44px;padding:10px 0;margin:-10px 0;text-decoration:none}
 .rec h4 a:hover{color:var(--crimson);text-decoration:underline}
 .rec-meta{font-size:11.5px;color:var(--sub);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
 .empty{padding:26px 4px;color:var(--sub);font-size:15.5px;line-height:1.7}
@@ -430,6 +437,10 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
 .exp-bar .btn{padding:7px 11px;font-size:12px;background:#fff;border:1px solid var(--line2);color:var(--ink);font-weight:700}
 .exp-bar .btn:hover{border-color:var(--crimson);color:var(--crimson)}
 .exp-bar .btn[disabled]{opacity:.45;cursor:not-allowed}
+/* 🗜️ 통합 연구 패키지 — 다섯 개 파일을 한 번에 묶는 주 동작이라 진홍색으로 둔다 */
+.exp-bar .btn.zip{background:var(--crimson);border-color:var(--crimson);color:#fff;font-weight:800}
+.exp-bar .btn.zip:hover{background:var(--crimson-d);border-color:var(--crimson-d);color:#fff}
+.exp-bar .btn.zip::before{content:'⬇';font-size:11px;opacity:.9}
 /* ⤵ 내보낼 범위 — '이번 결과 전체'와 '체크한 카드'를 한 번에 고른다 */
 .exp-scope{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#fff;flex:0 0 auto}
 .exp-scope button{font:inherit;font-size:11.5px;font-weight:800;padding:6px 10px;border:0;background:transparent;color:var(--ink2);cursor:pointer;white-space:nowrap;font-family:inherit;font-variant-numeric:tabular-nums}
@@ -474,20 +485,22 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
 .tl-year{flex:0 0 46px;font-family:var(--serif);font-size:12.5px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;padding-top:1px}
 .tl-body{flex:1 1 auto;min-width:0}
 .tl-body h4{margin:0;font-size:13.4px;font-weight:700;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
-.tl-body h4 a{text-decoration:none}
+.tl-body h4 a{text-decoration:none;display:inline-block;min-height:44px;min-width:44px;padding:10px 0;margin:-10px 0}
 .tl-body h4 a:hover{color:var(--crimson);text-decoration:underline}
 .tl-meta{margin:3px 0 0;font-size:11.5px;color:var(--sub);line-height:1.55;overflow-wrap:anywhere}
 .tl-src{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
 /* 🧺 연구 바구니 — 카드 담기 · 플로팅 바 · 큐레이션 패널 */
-.bk-pick{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font:inherit;font-size:11.3px;font-weight:700;color:var(--ink2);background:#f8f3e7;border:1px solid var(--line2);border-radius:99px;padding:3px 9px;cursor:pointer;user-select:none;white-space:nowrap;flex:0 0 auto}
-.bk-pick input{appearance:none;-webkit-appearance:none;width:14px;height:14px;border:1.5px solid #a99a80;border-radius:4px;background:#fff;margin:0;position:relative;cursor:pointer;flex:0 0 auto}
-.bk-pick input:checked{background:var(--crimson);border-color:var(--crimson)}
-.bk-pick input:checked::after{content:'✓';position:absolute;inset:0;color:#fff;font-size:9.5px;line-height:11px;text-align:center;font-weight:900}
-.bk-pick input:focus-visible{outline:2px solid rgba(138,48,51,.35);outline-offset:2px}
+.bk-pick{position:relative;display:inline-flex;align-items:center;gap:6px;margin-left:auto;font:inherit;font-size:11.3px;font-weight:700;color:var(--ink2);background:#f8f3e7;border:1px solid var(--line2);border-radius:99px;padding:3px 9px;cursor:pointer;user-select:none;white-space:nowrap;flex:0 0 auto}
+/* 손가락 타겟 = 라벨 전체 — 체크박스는 라벨을 덮는 투명한 입력으로 두고, 보이는 사각형은 span이 그린다(감사 ⑥) */
+.bk-pick input{appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;border:0;background:transparent;cursor:pointer}
+.bk-pick .bx{width:14px;height:14px;border:1.5px solid #a99a80;border-radius:4px;background:#fff;position:relative;flex:0 0 auto;pointer-events:none}
+.bk-pick input:checked + .bx{background:var(--crimson);border-color:var(--crimson)}
+.bk-pick input:checked + .bx::after{content:'✓';position:absolute;inset:0;color:#fff;font-size:9.5px;line-height:11px;text-align:center;font-weight:900}
+.bk-pick input:focus-visible + .bx{outline:2px solid rgba(138,48,51,.35);outline-offset:2px}
 .bk-pick:hover{border-color:var(--crimson);color:var(--crimson)}
 .bk-pick.on{background:#f7ece9;border-color:#e0b9b3;color:var(--crimson-d);font-weight:800}
 .rec.picked{border-color:#d9b7b1;box-shadow:inset 0 0 0 2px rgba(138,48,51,.09)}
-.bk-btn{margin-left:auto;font:inherit;font-size:12px;font-weight:800;padding:7px 12px;border-radius:8px;border:1px solid var(--crimson);background:var(--crimson);color:#fff;cursor:pointer;white-space:nowrap}
+.bk-btn{margin-left:auto;font:inherit;font-size:12px;font-weight:800;min-height:44px;padding:7px 12px;border-radius:8px;border:1px solid var(--crimson);background:var(--crimson);color:#fff;cursor:pointer;white-space:nowrap}
 .bk-btn:hover{background:var(--crimson-d);border-color:var(--crimson-d)}
 .bk-btn.ghost{background:#fff;color:var(--crimson);border-color:var(--line2)}
 .bk-btn.ghost:hover{background:#f7ece9;border-color:var(--crimson);color:var(--crimson)}
@@ -569,7 +582,8 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
   .bk-body{padding:11px 13px 16px}
   .bk-foot{padding:10px 13px 12px}
   .bk-exp .btn{font-size:11.8px;padding:9px 6px}
-  .bk-pick{font-size:10.8px;padding:3px 8px;gap:5px}
+  .bk-pick{min-height:44px;padding:0 12px}
+  .bk-pick{font-size:10.8px;gap:5px}
 }
 @media (max-width:820px){
   .cmp-kws{grid-template-columns:1fr;flex:1 1 100%}
@@ -591,6 +605,7 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
   .dist-chips{margin-left:0}
   .dist-chip .nm{max-width:38vw}
   .exp-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+  .exp-bar .btn.zip{grid-column:1 / -1}
   .exp-lab{grid-column:1 / -1}
   .exp-scope{grid-column:1 / -1;width:100%}
   .exp-scope button{flex:1 1 0;padding:9px 6px;font-size:11.8px;min-height:44px}
@@ -615,6 +630,11 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
   .tab{flex:1 1 100%}
   .top nav a{padding:6px 8px;font-size:12px}
   .brand em{display:none}
+  /* 좁은 화면 — 메뉴는 한 줄로 가로 스크롤, 언어 전환은 오른쪽에 고정한다 */
+  .top nav{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .top nav::-webkit-scrollbar{display:none}
+  .top nav a{flex:0 0 auto}
+  .lang-sw{position:sticky;right:0;flex:0 0 auto;background:rgba(246,241,230,.98);box-shadow:-9px 0 10px rgba(246,241,230,.95);margin-left:0}
 }
 @media (max-width:420px){
   .stat{flex:1 1 calc(50% - 5px);min-width:0}
@@ -689,6 +709,11 @@ const KST_FULL = (iso) => {
 };
 
 export default function ChannelsPage() {
+  // KO / EN — 주소(?lang=en) → 이 브라우저(localStorage) → 한국어. 마운트 뒤에 정한다(서버·클라이언트 그림이
+  // 어긋나지 않게). 값(기관 원문)은 번역하지 않고, UI·배지·안내문·파일 이름만 바뀐다.
+  const [lang, setLang] = useState('ko');
+  const L = dict(lang);
+  const S = scopeMap(lang);
   const [inv, setInv] = useState(null);
   const [snap, setSnap] = useState(null);
   const [last, setLast] = useState(null);
@@ -733,7 +758,19 @@ export default function ChannelsPage() {
 
   useEffect(() => { selRef.current = sel; }, [sel]);
 
-  useEffect(() => { setMounted(true); }, []);
+  useEffect(() => {
+    setMounted(true);
+    let stored = '';
+    try { stored = window.localStorage.getItem(LANG_STORAGE_KEY) || ''; } catch { /* 저장소를 못 쓰는 브라우저 */ }
+    setLang(pickLang({ search: window.location.search, stored }));
+  }, []);
+
+  // 언어를 바꾸면 이 브라우저에 남기고(localStorage) 문서 언어도 바꾼다 — 낭독기·번역기가 같이 따라온다
+  useEffect(() => {
+    if (!mounted) return;
+    try { window.localStorage.setItem(LANG_STORAGE_KEY, lang); } catch { /* 저장 불가 */ }
+    try { document.documentElement.lang = lang; } catch { /* noop */ }
+  }, [lang, mounted]);
 
   useEffect(() => {
     let dead = false;
@@ -940,7 +977,7 @@ export default function ChannelsPage() {
   const downloadReport = () => {
     if (!cmp.results.length || cmp.state === 'loading') return;
     const iso = new Date().toISOString();
-    const scopeLabel = (SEARCH_SCOPES.find((s) => s.id === cmpScope) || {}).label || '전체';
+    const scopeLabel = scopeLabelOf(lang, cmpScope);
     const html = buildResearchReport({
       keywords: cmp.keywords, results: cmp.results, scopeLabel,
       origin: typeof window !== 'undefined' ? window.location.origin : '', generatedAt: iso,
@@ -956,7 +993,7 @@ export default function ChannelsPage() {
   const downloadCompareCsv = () => {
     if (cmp.state === 'loading' || !cmp.results.some((r) => r && r.ok)) return;
     const iso = new Date().toISOString();
-    const scopeLabel = (SEARCH_SCOPES.find((s) => s.id === cmpScope) || {}).label || '전체';
+    const scopeLabel = scopeLabelOf(lang, cmpScope);
     const channelMeta = {};
     if (inv) for (const g of inv.groups) for (const c of g.channels) channelMeta[c.key] = { name: c.name, countryKo: c.countryKo };
     const text = buildCompareCsv({
@@ -983,13 +1020,14 @@ export default function ChannelsPage() {
     else runSearch('유관순', 'all');
   }, [runStatus, runDemo, runSearch]);
 
-  // 주소 동기화 — 검색어·선택 채널을 ?q=…&ch=… 로 되적어 두면 복사만 해도 같은 조건이 열린다(외부 전송 없음, history만 교체)
+  // 주소 동기화 — 검색어·선택 채널·표시 언어를 ?q=…&ch=…&lang=… 로 되적어 두면 복사만 해도 같은 조건이 열린다
+  // (외부 전송 없음, history만 교체)
   useEffect(() => {
     if (!mounted) return;
     const q = (search.data && search.data.query) || (search.state !== 'idle' ? search.q : '');
-    const url = buildLink({ q, channels: sel, scope: search.scope });
+    const url = buildLink({ q, channels: sel, scope: search.scope, lang });
     try { window.history.replaceState(null, '', url + (window.location.hash || '')); } catch { /* 주소를 바꾸지 못하는 환경 */ }
-  }, [mounted, sel, search]);
+  }, [mounted, sel, search, lang]);
 
   const cur = live && live.ok ? live : last && last.channels ? last : snap && snap.channels ? snap : null;
   const curKind = live && live.ok ? 'live' : last && last.channels ? 'local' : snap && snap.channels ? 'snap' : 'none';
@@ -1013,11 +1051,11 @@ export default function ChannelsPage() {
       for (const c of g.channels) {
         const st = channels[c.key] || null;
         const status = st ? st.status : (c.self && !c.gold ? 'self' : 'none');
-        out.push({ ...c, st, status, statusLabel: STATUS_LABEL[status] || status, kindKo: KIND_LABEL[c.kind] || c.kind });
+        out.push({ ...c, countryEn: g.en || '', st, status, statusLabel: statusLabel(lang, status), kindKo: kindLabel(lang, c.kind) });
       }
     }
     return out;
-  }, [inv, channels]);
+  }, [inv, channels, lang]);
 
   // 바 길이의 기준은 '이번 실측 최대' — 필터와 상관없이 고정해 채널끼리 비교된다
   const maxMs = useMemo(() => {
@@ -1081,6 +1119,13 @@ export default function ChannelsPage() {
     return m;
   }, [inv]);
 
+  // 권역의 영어 이름(국가 코드 → 영문명) — 영어 화면에서만 쓴다(값은 lib/channels.js의 COUNTRY.en)
+  const countryEnOf = useMemo(() => {
+    const m = {};
+    if (inv) for (const g of inv.groups) for (const c of g.channels) m[c.key] = g.en || '';
+    return m;
+  }, [inv]);
+
   // 딥링크·선택 목록에 남은 '없는 채널 키'는 인벤토리가 도착하면 걷어낸다
   useEffect(() => {
     if (!inv || !sel.length) return;
@@ -1103,6 +1148,16 @@ export default function ChannelsPage() {
 
   const copy = async (text) => {
     try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch { /* 브라우저가 막으면 선택 복사 */ }
+  };
+
+  // KO ↔ EN — 화면 상태는 그대로 두고 문구만 바꾼다(검색 결과·바구니를 잃지 않게). 주소에도 실린다.
+  const switchLang = (next) => {
+    const n = next === 'en' ? 'en' : 'ko';
+    if (n === lang) return;
+    setLang(n);
+    const M = dict(n);
+    setSFlash(n === 'en' ? M.langSwitchedTo : M.langSwitchedKo);
+    setTimeout(() => setSFlash(''), 4600);
   };
 
   const download = (name, mime, text) => {
@@ -1164,8 +1219,8 @@ export default function ChannelsPage() {
     const url = buildLink({ origin: typeof window !== 'undefined' ? window.location.origin : '', q, channels: sel, scope: search.scope });
     const ok = await writeClip(url);
     setLinkNote(ok
-      ? { ok: true, msg: `🔗 링크를 복사했습니다 — ${linkLabel({ q, channels: sel, scope: search.scope, scopeLabel: SCOPE_LABEL })} (외부 전송 0B)` }
-      : { ok: false, msg: '브라우저가 클립보드를 막았습니다 — 주소창의 주소를 그대로 복사해 주세요(같은 조건이 담겨 있습니다).' });
+      ? { ok: true, msg: `${lang === 'en' ? '🔗 Link copied' : '🔗 링크를 복사했습니다'} — ${linkLabel({ q, channels: sel, scope: search.scope, scopeLabel: S, lang })} (${lang === 'en' ? '0B outbound' : '외부 전송 0B'})` }
+      : { ok: false, msg: lang === 'en' ? 'The browser blocked the clipboard — please copy the address bar (it holds the same conditions).' : '브라우저가 클립보드를 막았습니다 — 주소창의 주소를 그대로 복사해 주세요(같은 조건이 담겨 있습니다).' });
     setTimeout(() => setLinkNote({ msg: '', ok: true }), 5200);
   };
 
@@ -1227,7 +1282,7 @@ export default function ChannelsPage() {
     }
     return { records: exportRecords(all), picked: 0 };
   };
-  const expTag = (set) => (set.picked ? ' · 체크' : '');
+  const expTag = (set) => (set.picked ? (lang === 'en' ? ' · checked only' : ' · 체크') : ''); // eslint-disable-line
 
   // .bib — lib/cite.js의 citationsToBib. 키가 겹치면 a·b·c… 로 분리한다
   const downloadBib = (d) => {
@@ -1235,15 +1290,20 @@ export default function ChannelsPage() {
     if (!set.records.length) return;
     const entries = citationsToBib(set.records, { accessedAt: d.measuredAt });
     const safe = d.query.replace(/[^0-9A-Za-z가-힣_-]+/g, '_').slice(0, 24) || 'query';
+    const en = lang === 'en';
     download(
       `korea-archive_${safe}.bib`,
       'application/x-bibtex;charset=utf-8',
-      `% KOREA ARCHIVE 통합검색 '${d.query}' — ${set.records.length}건${set.picked ? ' (카드에서 체크한 것만)' : ''} · ${KST_FULL(d.measuredAt)} KST\n`
-      + `% 재현: cross_search(query='${d.query}', sources=${d.sourcesRequested}채널(${d.scopeLabel}), max_per_source=2, format='csv') → ${typeof window !== 'undefined' ? window.location.origin : ''}/api/channels/search\n`
-      + `% 한글 필드는 XeLaTeX/LuaLaTeX + kotex(또는 BibLaTeX)에서 읽습니다.\n\n`
+      (en
+        ? `% KOREA ARCHIVE search '${d.query}' — ${set.records.length} records${set.picked ? ' (only cards checked)' : ''} · ${KST_FULL(d.measuredAt)} KST\n`
+          + `% Reproduce: cross_search(query='${d.query}', sources=${d.sourcesRequested} channels(${d.scopeLabel}), max_per_source=2, format='csv') → ${typeof window !== 'undefined' ? window.location.origin : ''}/api/channels/search\n`
+          + '% Korean fields are read by XeLaTeX/LuaLaTeX + kotex (or BibLaTeX).\n\n'
+        : `% KOREA ARCHIVE 통합검색 '${d.query}' — ${set.records.length}건${set.picked ? ' (카드에서 체크한 것만)' : ''} · ${KST_FULL(d.measuredAt)} KST\n`
+          + `% 재현: cross_search(query='${d.query}', sources=${d.sourcesRequested}채널(${d.scopeLabel}), max_per_source=2, format='csv') → ${typeof window !== 'undefined' ? window.location.origin : ''}/api/channels/search\n`
+          + '% 한글 필드는 XeLaTeX/LuaLaTeX + kotex(또는 BibLaTeX)에서 읽습니다.\n\n')
       + entries,
     );
-    setSFlash(`BibTeX 저장됨 · ${set.records.length}건${expTag(set)}`);
+    setSFlash(`${en ? 'BibTeX saved' : 'BibTeX 저장됨'} · ${set.records.length}${en ? ' records' : '건'}${set.picked ? (en ? ' · checked only' : ' · 체크') : ''}`);
     setTimeout(() => setSFlash(''), 2600);
   };
 
@@ -1254,7 +1314,7 @@ export default function ChannelsPage() {
     const text = citationsToRis(set.records, { accessedAt: d.measuredAt, query: d.query });
     const safe = d.query.replace(/[^0-9A-Za-z가-힣_-]+/g, '_').slice(0, 24) || 'query';
     download(`korea-archive_${safe}.ris`, 'application/x-research-info-systems;charset=utf-8', text);
-    setSFlash(`RIS 저장됨 · ${set.records.length}건${expTag(set)}`);
+    setSFlash(`${lang === 'en' ? 'RIS saved' : 'RIS 저장됨'} · ${set.records.length}${lang === 'en' ? ' records' : '건'}${expTag(set)}`);
     setTimeout(() => setSFlash(''), 2600);
   };
 
@@ -1266,11 +1326,13 @@ export default function ChannelsPage() {
     const text = buildRecordsCsv({
       query: d.query, scopeLabel: d.scopeLabel, measuredAt: d.measuredAt, generatedAt: iso,
       origin: typeof window !== 'undefined' ? window.location.origin : '',
-      records: set.records, total: d.total, nameOf,
-      note: set.picked ? `카드에서 체크한 ${set.picked}건만 수록했습니다(응답 병합 ${d.total}건).` : '',
+      records: set.records, total: d.total, nameOf, lang,
+      note: set.picked
+        ? (lang === 'en' ? `Only the ${set.picked} cards checked are included (${d.total} merged in the response).` : `카드에서 체크한 ${set.picked}건만 수록했습니다(응답 병합 ${d.total}건).`)
+        : '',
     });
-    download(recordsCsvFileName(d.query, iso), 'text/csv;charset=utf-8', text);
-    setSFlash(`CSV 저장됨 · ${set.records.length}건${expTag(set)}`);
+    download(recordsCsvFileName(d.query, iso, lang), 'text/csv;charset=utf-8', text);
+    setSFlash(`${lang === 'en' ? 'CSV saved' : 'CSV 저장됨'} · ${set.records.length}${lang === 'en' ? ' records' : '건'}${expTag(set)}`);
     setTimeout(() => setSFlash(''), 2600);
   };
 
@@ -1285,11 +1347,61 @@ export default function ChannelsPage() {
       origin: typeof window !== 'undefined' ? window.location.origin : '',
       channels: d.channels, tally: d.tally, records: set.records,
       total: set.picked ? set.records.length : d.total, sourcesRequested: d.sourcesRequested, timeline: set.picked ? null : tl,
-      selection: set.picked ? `카드에서 체크한 ${set.picked}건만 수록 — 응답 병합 ${d.total}건 중` : '',
+      selection: set.picked
+        ? (lang === 'en' ? `Only the ${set.picked} cards checked are included — of ${d.total} merged in the response` : `카드에서 체크한 ${set.picked}건만 수록 — 응답 병합 ${d.total}건 중`)
+        : '',
     });
-    download(searchDocFileName(d.query, iso), 'application/msword;charset=utf-8', `\uFEFF${html}`);
-    setSFlash(`연구 요약서(.doc) 저장됨 · ${set.records.length}건${expTag(set)}`);
+    download(searchDocFileName(d.query, iso, lang), 'application/msword;charset=utf-8', `\uFEFF${html}`);
+    setSFlash(`${lang === 'en' ? 'Research summary (.doc) saved' : '연구 요약서(.doc) 저장됨'} · ${set.records.length}${lang === 'en' ? ' records' : '건'}${expTag(set)}`);
     setTimeout(() => setSFlash(''), 2800);
+  };
+
+  // 🗜️ 통합 연구 패키지(.zip) — 위 4종 + 안내문 + 43채널 현황을 한 파일로. ZIP은 브라우저 안에서
+  // 무압축(store)·UTF-8 파일 이름으로 만들고(lib/zip.js), 내려받기 전에 바이트로 검사한다:
+  //   ZIP 서명·항목 수·각 파일 CRC·BOM·UTF-8 — 검사한 그 바이트를 그대로 내려받는다(검사와 파일이 다르지 않게).
+  const downloadPackage = (d) => {
+    if (!d) return;
+    const set = exportSet(d);
+    if (!set.records.length) { setSFlash(L.pkgNeedDocs); setTimeout(() => setSFlash(''), 3200); return; }
+    const iso = new Date().toISOString();
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    let pkg;
+    try {
+      pkg = buildResearchPackage({
+        lang, query: d.query, scope: d.scope, scopeText: d.scopeLabel,
+        measuredAt: d.measuredAt, generatedAt: iso, origin,
+        records: set.records, total: d.total, nameOf,
+        channels: d.channels, tally: d.tally, sourcesRequested: d.sourcesRequested,
+        timeline: set.picked ? null : tl,
+        selection: set.picked
+          ? (lang === 'en' ? `only ${set.picked} checked cards` : `카드에서 체크한 ${set.picked}건만`)
+          : '',
+        channelRows: allRows.map((r) => ({
+          key: r.key, name: r.name, countryKo: r.countryKo, countryEn: r.countryEn, kind: r.kind,
+          status: r.status, statusLabel: r.statusLabel, count: r.st && r.st.count != null ? r.st.count : null,
+          ms: r.st && typeof r.st.ms === 'number' ? r.st.ms : null, gold: r.gold,
+          keyEnv: r.keyEnv, keyOn: r.keyOn, message: (r.st && r.st.message) || '',
+        })),
+        channelMeta: {
+          source: (cur && cur.source) || 'public/channels-status-snapshot.json',
+          basis: curKind, total: totalCh,
+        },
+      });
+    } catch (e) {
+      setSFlash(`${lang === 'en' ? 'Could not build the package' : '패키지를 만들지 못했습니다'} — ${String(e.message || e)}`);
+      setTimeout(() => setSFlash(''), 4200);
+      return;
+    }
+    // 내려받기 전 바이트 검사 — 크기·CRLF가 아니라 구조로 확인한다
+    const sigOK = pkg.bytes.length > 22 && pkg.bytes[0] === 0x50 && pkg.bytes[1] === 0x4b;
+    const entries = (() => { try { return zipEntries(pkg.bytes); } catch { return []; } })();
+    const crcOK = entries.length === pkg.files.length && entries.every((e, i) => e.crc === crc32(e.data) && e.name === pkg.files[i].name);
+    download(pkg.name, 'application/zip', pkg.bytes);
+    const kb = (pkg.bytes.length / 1024).toFixed(1);
+    setSFlash(lang === 'en'
+      ? `${L.pkgSaved} · ${pkg.files.length} files · ${kb}KB · ZIP ${sigOK ? 'OK' : 'BAD'} · CRC ${crcOK ? 'OK' : 'BAD'} · 0B outbound`
+      : `${L.pkgSaved} · 파일 ${pkg.files.length}종 · ${kb}KB · ZIP ${sigOK ? '확인' : '이상'} · CRC ${crcOK ? '확인' : '이상'} · 외부 전송 0B`);
+    setTimeout(() => setSFlash(''), 5200);
   };
 
   // 상태표 내보내기 — 화면이 보여주는 '현재 필터의 행'만, 값은 실측 그대로
@@ -1300,7 +1412,7 @@ export default function ChannelsPage() {
     const stamp = `${at.getFullYear()}${pad(at.getMonth() + 1)}${pad(at.getDate())}_${pad(at.getHours())}${pad(at.getMinutes())}`;
     const measuredAt = (cur && cur.measuredAt) || at.toISOString();
     const meta = {
-      title: 'KOREA ARCHIVE — 43개 채널 상태표',
+      title: lang === 'en' ? 'KOREA ARCHIVE — channel status (43 channels)' : 'KOREA ARCHIVE — 43개 채널 상태표',
       generatedAt: at.toISOString(),
       measuredAt,
       source: (cur && cur.source) || 'public/channels-status-snapshot.json',
@@ -1315,7 +1427,7 @@ export default function ChannelsPage() {
       count: r.st && r.st.count != null ? r.st.count : null,
       ms: r.st && typeof r.st.ms === 'number' ? r.st.ms : null,
       message: (r.st && r.st.message) || '',
-      keyOnLabel: r.keyEnv ? (r.keyOn ? '설정' : '미설정') : '무키',
+      keyOnLabel: r.keyEnv ? (r.keyOn ? (lang === 'en' ? 'set' : '설정') : (lang === 'en' ? 'not set' : '미설정')) : (lang === 'en' ? 'no key' : '무키'),
     }));
     const name = `korea-archive_channels_${stamp}`;
     if (kind === 'json') {
@@ -1354,12 +1466,12 @@ export default function ChannelsPage() {
   const basketGroups = useMemo(() => {
     const m = new Map();
     basket.forEach((it, i) => {
-      const q = it.query || '(검색어 미기록)';
+      const q = it.query || L.basketNoTitle;
       if (!m.has(q)) m.set(q, []);
       m.get(q).push({ it, no: i + 1 });
     });
     return [...m.entries()].map(([q, rows]) => ({ q, rows }));
-  }, [basket]);
+  }, [basket, lang]); // eslint-disable-line react-hooks/exhaustive-deps
   const isPicked = (r) => pickedKeys.has(basketKey(r));
   // ⤵ 내보낼 건수 — 지금 고른 범위 그대로(체크 모드에선 체크된 수). 0이면 내보내기 버튼을 잠근다.
   const expCount = expScope === 'picked' ? viewPicked : ((sd && sd.records) || []).length;
@@ -1509,41 +1621,43 @@ export default function ChannelsPage() {
 
       <header className="top">
         <div className="wrap">
-          <a className="brand" href="/"><span className="seal">K</span>KOREA ARCHIVE<em>통합검색</em></a>
+          <a className="brand" href={withLang('/', lang)}><span className="seal">K</span>KOREA ARCHIVE<em>{L.brandSub}</em></a>
           <nav>
-            <a href="/help.html">사용 안내</a>
-            <a href="/help-en.html">English</a>
-            <a href="#search">통합검색</a>
-            <a href="#strategy">채널 전략</a>
-            <a href="#compare">다중 비교</a>
-            <a href="#demo">1클릭 체험</a>
+            <a href={lang === 'en' ? '/help-en.html' : '/help.html'}>{L.navHelp}</a>
+            <a href={lang === 'en' ? '/help.html' : '/help-en.html'}>{lang === 'en' ? '한국어' : 'English'}</a>
+            <a href="#search">{L.navSearch}</a>
+            <a href="#strategy">{L.navStrategy}</a>
+            <a href="#compare">{L.navCompare}</a>
+            <a href="#demo">{L.navDemo}</a>
             <a href="https://github.com/changgi/korea-archive-mcp">GitHub</a>
+            <span className="lang-sw" role="group" aria-label={L.langAria}>
+              <button type="button" aria-pressed={lang === 'ko'} onClick={() => switchLang('ko')} lang="ko">한국어</button>
+              <button type="button" aria-pressed={lang === 'en'} onClick={() => switchLang('en')} lang="en">EN</button>
+            </span>
           </nav>
         </div>
       </header>
 
       <section className="hero">
         <div className="wrap">
-          <div className="kick"><span className="live-dot" />Live channel status · 8개국 43개 채널</div>
-          <h1>지금 이 순간,<br /><span>43개 기록관이 대답하고 있습니다</span></h1>
+          <div className="kick"><span className="live-dot" />{L.heroKick}</div>
+          <h1>{L.heroH1a}<br /><span>{L.heroH1b}</span></h1>
           <p className="lede">
-            국내 <b>20</b> · 국외 <b>21</b> · 자체 <b>2</b> — 8개국 43개 채널(EU 집계·국제기구 3곳 포함)입니다.
-            화면의 상태는 장식이 아니라 <b>42개 채널에 대표 질의를 실제로 보내</b> 받은 응답입니다.
-            0건과 조회 불가를 구분하고, 기관이 거부하면 <b>우회하지 않고 그대로</b> 표시합니다.
+            {L.ledeA}<b>20</b>{L.ledeB}<b>21</b>{L.ledeC}<b>2</b>{L.ledeD}<b>{L.ledeE}</b>{L.ledeF}<b>{L.ledeG}</b>{L.ledeH}
           </p>
           <div className="stats">
-            <div className="stat"><b>{totalCh}</b><span>채널 (국내 20·국외 21·자체 2)</span></div>
-            <div className="stat"><b>{inv ? inv.countries : 8}개국</b><span>+ EU 집계·국제기구 3곳</span></div>
-            <div className="stat"><b>{measured || '—'}</b><span>이번 실측 채널</span></div>
-            <div className="stat"><b>{cur && cur.elapsedMs ? `${(cur.elapsedMs / 1000).toFixed(1)}s` : '—'}</b><span>병렬 점검 소요</span></div>
+            <div className="stat"><b>{totalCh}</b><span>{L.statChannels}</span></div>
+            <div className="stat"><b>{inv ? inv.countries : 8}{(lang === 'en' ? ' countries' : '개국')}</b><span>{L.statCountries}</span></div>
+            <div className="stat"><b>{measured || '—'}</b><span>{L.statMeasured}</span></div>
+            <div className="stat"><b>{cur && cur.elapsedMs ? `${(cur.elapsedMs / 1000).toFixed(1)}s` : '—'}</b><span>{L.statElapsed}</span></div>
           </div>
           <div className="hero-links">
-            <a className="btn p" href="#search">43채널 통합검색 + 인용 각주 →</a>
-            <a className="btn p" href="#compare">📊 다중 키워드 비교 + .doc 보고서</a>
-            <a className="btn g" href="#strategy">🧭 채널 전략·탐색 결과서(.doc)</a>
-            <a className="btn g" href="#demo">대표 질의 3종 체험</a>
-            <a className="btn g" href="#channels">채널 43개 보기</a>
-            <a className="btn g" href="/help.html">MCP 연결 방법</a>
+            <a className="btn p" href="#search">{L.heroBtnSearch}</a>
+            <a className="btn p" href="#compare">{L.heroBtnCompare}</a>
+            <a className="btn g" href="#strategy">{L.heroBtnStrategy}</a>
+            <a className="btn g" href="#demo">{L.heroBtnDemo}</a>
+            <a className="btn g" href="#channels">{L.heroBtnChannels}</a>
+            <a className="btn g" href={lang === 'en' ? '/help-en.html' : '/help.html'}>{L.heroBtnMcp}</a>
           </div>
         </div>
       </section>
@@ -1551,20 +1665,20 @@ export default function ChannelsPage() {
       <div className="wrap">
         <section className="live" aria-live="polite">
           <div className="live-h">
-            <h2>채널 상태</h2>
+            <h2>{L.liveH2}</h2>
             <span className="when">
               {liveState === 'loading'
-                ? <>점검 중 · <b>{elapsed.toFixed(1)}초</b> · 42개 기관에 골든 질의 발송</>
+                ? <>{L.liveChecking}<b>{elapsed.toFixed(1)}{lang === 'en' ? 's' : '초'}</b>{L.liveCheckingTail}</>
                 : cur
-                  ? <>{curKind === 'live' ? '방금 실측' : curKind === 'local' ? '이 브라우저의 최근 실측' : '직전 자동 실측'} · <b>{mounted ? KST(cur.measuredAt) : ''}</b> KST{cur.cached ? ' · 서버 캐시' : ''}</>
-                  : '아직 실측 없음'}
+                  ? <>{curKind === 'live' ? L.liveJustNow : curKind === 'local' ? L.liveThisBrowser : L.liveSnapshot} · <b>{mounted ? KST(cur.measuredAt) : ''}</b> KST{cur.cached ? L.liveServerCache : ''}</>
+                  : L.liveNone}
             </span>
             <button className="btn small" onClick={() => runStatus(true)} disabled={liveState === 'loading'}>
-              {liveState === 'loading' ? '점검 중…' : '지금 다시 점검'}
+              {liveState === 'loading' ? L.liveRechecking : L.liveRecheck}
             </button>
           </div>
 
-          <div className="meter" role="img" aria-label={`정상 ${totals.green} · 연결·0건 ${totals.amber} · 조회 실패 ${totals.red} · 기관 차단 ${totals.blocked}`}>
+          <div className="meter" role="img" aria-label={`${statusLabel(lang, 'green')} ${totals.green} · ${statusLabel(lang, 'amber')} ${totals.amber} · ${statusLabel(lang, 'red')} ${totals.red} · ${statusLabel(lang, 'blocked')} ${totals.blocked}`}>
             {liveState === 'loading' && !measured
               ? <i className="none" style={{ width: '100%' }} />
               : <>
@@ -1576,53 +1690,52 @@ export default function ChannelsPage() {
           </div>
 
           <div className="tally">
-            <span><i className="dot green" />정상 <b>{totals.green}</b></span>
-            <span><i className="dot amber" />연결·0건 <b>{totals.amber}</b></span>
-            <span><i className="dot red" />조회 실패 <b>{totals.red}</b></span>
-            <span><i className="dot blocked" />기관 차단 <b>{totals.blocked}</b></span>
-            <span><i className="dot" />미점검 <b>{Math.max(totalCh - measured, 0)}</b></span>
+            <span><i className="dot green" />{L.tallyNormal} <b>{totals.green}</b></span>
+            <span><i className="dot amber" />{L.tallyAmber} <b>{totals.amber}</b></span>
+            <span><i className="dot red" />{L.tallyRed} <b>{totals.red}</b></span>
+            <span><i className="dot blocked" />{L.tallyBlocked} <b>{totals.blocked}</b></span>
+            <span><i className="dot" />{L.tallyUnmeasured} <b>{Math.max(totalCh - measured, 0)}</b></span>
           </div>
 
           {/* 📡 유형별 가용성·응답속도 요약 — 정상/주의/지연 세 숫자와 유형별 내역(실측 ms 기준) */}
           {inv && (
-            <div className="msum" role="group" aria-label={`유형별 요약 — 정상 ${hs.normal} · 주의 ${hs.caution} · 지연 ${hs.slow} · ${hs.measured}곳 실측`}>
+            <div className="msum" role="group" aria-label={`${L.msumTitle} — ${L.msumOk} ${hs.normal} · ${L.msumCaution} ${hs.caution} · ${L.msumSlow} ${hs.slow} · ${hs.measured}${L.msumMeasured}`}>
               <div className="msum-h">
-                <span className="msum-t">📡 유형별 요약</span>
+                <span className="msum-t">{L.msumTitle}</span>
                 <span className="msum-at">
-                  최근 점검 {cur ? <b>{mounted ? KST(cur.measuredAt) : '—'}</b> : '—'} KST · <b>{hs.measured}</b>곳 실측 · 평균 <b>{hs.avgMs != null ? msTxt(hs.avgMs) : '—'}</b>
+                  {L.msumLast} {cur ? <b>{mounted ? KST(cur.measuredAt) : '—'}</b> : '—'} KST · <b>{hs.measured}</b>{L.msumMeasured} · {L.msumAvg} <b>{hs.avgMs != null ? msTxt(hs.avgMs) : '—'}</b>
                 </span>
-                <span className="msum-b ok">정상 <b>{hs.normal}</b></span>
-                <span className="msum-b caution">주의 <b>{hs.caution}</b></span>
-                <span className="msum-b slow">지연 <b>{hs.slow}</b></span>
-                {hs.unmeasured > 0 && <span className="msum-b">미점검 <b>{hs.unmeasured}</b></span>}
+                <span className="msum-b ok">{L.msumOk} <b>{hs.normal}</b></span>
+                <span className="msum-b caution">{L.msumCaution} <b>{hs.caution}</b></span>
+                <span className="msum-b slow">{L.msumSlow} <b>{hs.slow}</b></span>
+                {hs.unmeasured > 0 && <span className="msum-b">{L.tallyUnmeasured} <b>{hs.unmeasured}</b></span>}
               </div>
               <div className="msum-kinds">
                 {hs.kinds.map((k) => (
                   <span className="msum-kd" key={k.kind}>
-                    {k.label} <b>{k.normal}</b>/<b>{k.count}</b> 정상
-                    {k.caution ? ` · 주의 ${k.caution}` : ''}
-                    {k.slow ? ` · 지연 ${k.slow}` : ''}
-                    {k.avgMs != null ? <em>평균 {msTxt(k.avgMs)}</em> : null}
+                    {kindLabel(lang, k.kind)} <b>{k.normal}</b>/<b>{k.count}</b> {L.msumOk.toLowerCase()}
+                    {k.caution ? ` · ${L.msumCaution} ${k.caution}` : ''}
+                    {k.slow ? ` · ${L.msumSlow} ${k.slow}` : ''}
+                    {k.avgMs != null ? <em>{L.msumAvg} {msTxt(k.avgMs)}</em> : null}
                   </span>
                 ))}
               </div>
               <p className="msum-note">
-                <b>주의</b> = 연결·0건 {hs.cautionBreak.zero} · 기관 차단 {hs.cautionBreak.blocked} · 조회 실패 {hs.cautionBreak.failed} — 우회하지 않고 그대로 셉니다.
-                {' '}<b>지연</b> = 응답 {Math.round(hs.slowMs / 1000)}초 초과 {hs.slow}곳
+                <b>{L.msumCaution}</b>{L.msumNoteA}{hs.cautionBreak.zero}{L.msumNoteB}{hs.cautionBreak.blocked}{L.msumNoteC}{hs.cautionBreak.failed}{L.msumNoteD}
+                <b>{L.msumSlow}</b>{L.msumNoteE}{Math.round(hs.slowMs / 1000)}{L.msumNoteF}{hs.slow}{lang === 'en' ? '' : '곳'}
                 {hs.slowest.length ? ` (${hs.slowest.map((s) => `${s.key} ${msTxt(s.ms)}`).join(' · ')})` : ''}.
-                값은 <code>source_profile(&apos;health&apos;)</code> 실측에서만 계산합니다.
+                {L.msumNoteG}<code>source_profile(&apos;health&apos;)</code> {lang === 'en' ? 'results only.' : '실측에서만 계산합니다.'}
               </p>
             </div>
           )}
 
           <p className="legend">
-            <code>골든 질의</code> = 그 기관에서 실제로 결과가 나오는 대표 질의(예: i815 <code>안중근</code> · gallica <code>Corée</code>).
-            <br /><b>🟡</b> 연결은 정상인데 0건(질의·파서 점검 대상) · <b>⛔</b> 기관이 이 서버 망을 거부(우회하지 않음, 고장 아님) · <b>🔴</b> 타임아웃·기관 점검·파싱 실패. 
-            상태는 <code>source_profile(institution=&apos;health&apos;)</code> 실호출 결과 그대로입니다.
+            <code>{lang === 'en' ? 'Golden query' : '골든 질의'}</code>{L.legendA}<code>안중근</code>{L.legendB}<code>Corée</code>{L.legendC}
+            <br /><b>🟡</b>{L.legendD}<b>⛔</b>{L.legendE}<b>🔴</b>{L.legendF}<code>source_profile(institution=&apos;health&apos;)</code>{L.legendG}
           </p>
 
           {liveState === 'error' && (
-            <p className="err">라이브 점검이 응답하지 않았습니다 — {liveErr}. 직전 실측값을 그대로 보여주고 있습니다. 잠시 후 &lsquo;지금 다시 점검&rsquo;을 눌러 주세요.</p>
+            <p className="err">{L.liveErrorA}{liveErr}{L.liveErrorB}</p>
           )}
 
           {cur && cur.pipelines && cur.pipelines.length > 0 && (
@@ -1636,8 +1749,8 @@ export default function ChannelsPage() {
           {slowest.length > 0 && (
             <div className="slow">
               <div className="slow-h">
-                응답 시간 — 가장 느린 {slowest.length}곳
-                <em>이번 실측 · 바 기준 최대 {maxMs.toLocaleString('ko-KR')}ms · 각 채널 대표 질의 실호출</em>
+                {L.slowTitle}{slowest.length}{L.slowTail}
+                <em>{L.slowNotePre}{maxMs.toLocaleString(lang === 'en' ? 'en-US' : 'ko-KR')}{L.slowNotePost}</em>
               </div>
               {slowest.map((r) => (
                 <div className="slow-row" key={r.key}>
@@ -1652,29 +1765,27 @@ export default function ChannelsPage() {
         </section>
 
         <section className="block" id="strategy">
-          <h2 className="sec">📊 기관·주제별 채널 전략 &amp; 📄 전략·탐색 결과서(.doc)</h2>
+          <h2 className="sec">{L.strategyH2}</h2>
           <p className="sec-sub">
-            지금 실측한 <b>상태·응답시간</b>과 채널이 내놓는 <b>원문 링크·IIIF·3종 인용</b>을 한 장에 접었습니다.
-            주제를 고르면 <b>1차·교차 채널</b>이 그대로 선택되어 대표 질의로 조회하고, 같은 내용을 <b>A4 결재란 포함 .doc</b>으로 내려받습니다 —
-            브라우저에서만 만들고 어디로도 보내지 않습니다(외부 전송 0B).
+            {L.strategySubA}<b>{L.strategySubB}</b>{L.strategySubC}<b>{L.strategySubD}</b>{L.strategySubE}<b>{L.strategySubF}</b>{L.strategySubG}<b>{L.strategySubH}</b>{L.strategySubI}
           </p>
-          <div className="st-sum" role="group" aria-label={`채널 전략 요약 — 정상 ${stratSum.ok} · 지연 ${stratSum.slow} · 응답 0건 ${stratSum.zero} · 점검 중 ${stratSum.down}`}>
-            <span className="st-b">기준 <b>{cur && mounted ? KST(cur.measuredAt) : '—'}</b></span>
-            <span className="st-b ok">정상 <b>{stratSum.ok}</b></span>
-            <span className="st-b slow">지연 <b>{stratSum.slow}</b></span>
-            <span className="st-b zero">응답·0건 <b>{stratSum.zero}</b></span>
-            <span className="st-b down">점검 중 <b>{stratSum.down}</b></span>
-            <span className="st-b">평균 <b>{stratSum.avgMs != null ? msTxt(stratSum.avgMs) : '—'}</b></span>
-            <span className="st-b">IIIF <b>{stratSum.iiif}</b>곳</span>
-            <span className="st-b">인용 <b>3종</b> 전 채널</span>
+          <div className="st-sum" role="group" aria-label={`${L.navStrategy} — ${L.msumOk} ${stratSum.ok} · ${L.msumSlow} ${stratSum.slow} · ${L.stZero} ${stratSum.zero} · ${L.stDown} ${stratSum.down}`}>
+            <span className="st-b">{L.stBasis} <b>{cur && mounted ? KST(cur.measuredAt) : '—'}</b></span>
+            <span className="st-b ok">{L.msumOk} <b>{stratSum.ok}</b></span>
+            <span className="st-b slow">{L.msumSlow} <b>{stratSum.slow}</b></span>
+            <span className="st-b zero">{L.stZero} <b>{stratSum.zero}</b></span>
+            <span className="st-b down">{L.stDown} <b>{stratSum.down}</b></span>
+            <span className="st-b">{L.msumAvg} <b>{stratSum.avgMs != null ? msTxt(stratSum.avgMs) : '—'}</b></span>
+            <span className="st-b">IIIF <b>{stratSum.iiif}</b>{L.stIifPlaces}</span>
+            <span className="st-b">{L.stCiteAll} <b>{L.stCiteAllV}</b>{L.stCiteAllTail}</span>
             <button
               type="button"
               className="btn p"
               onClick={downloadStrategyDoc}
               disabled={!stratRows.length}
-              title="채널 현황·주제별 조합·이번 탐색 결과·결재란을 담은 Word 호환 .doc (UTF-8 BOM · A4 · 외부 전송 0B)"
+              title={L.stDocBtn}
             >
-              📄 전략·탐색 결과서(.doc)
+              {L.stDocBtn}
             </button>
           </div>
           {stFlash && <p className="st-flash" role="status" aria-live="polite">{stFlash}</p>}
@@ -1688,7 +1799,7 @@ export default function ChannelsPage() {
                 </div>
                 <p className="st-line">{t.strategy}</p>
                 <div className="st-rowc">
-                  <span className="st-lab">1차</span>
+                  <span className="st-lab">{L.stPickPrimary}</span>
                   {t.primary.map((r) => (
                     <span className={`st-c ${r.bucket}`} key={r.key} title={`${r.name} — ${r.label}${r.ms != null ? ` · ${r.ms.toLocaleString('ko-KR')}ms` : ''}`}>
                       <i className={`dot ${r.bucket === 'ok' ? 'green' : r.bucket === 'down' ? 'red' : r.bucket === 'self' ? 'self' : 'amber'}`} />
@@ -1697,7 +1808,7 @@ export default function ChannelsPage() {
                   ))}
                 </div>
                 <div className="st-rowc">
-                  <span className="st-lab">교차</span>
+                  <span className="st-lab">{L.stPickCross}</span>
                   {t.secondary.map((r) => (
                     <span className={`st-c ${r.bucket}`} key={r.key} title={`${r.name} — ${r.label}${r.ms != null ? ` · ${r.ms.toLocaleString('ko-KR')}ms` : ''}`}>
                       <i className={`dot ${r.bucket === 'ok' ? 'green' : r.bucket === 'down' ? 'red' : r.bucket === 'self' ? 'self' : 'amber'}`} />
@@ -1707,25 +1818,25 @@ export default function ChannelsPage() {
                 </div>
                 <div className="st-f">
                   <span className="st-m">
-                    조합 {t.count}곳 · 정상 {t.ok} · 지연 {t.slow} · 0건 {t.zero} · 점검 중 {t.down}
-                    {t.avgMs != null ? ` · 평균 ${msTxt(t.avgMs)}` : ''} · IIIF {t.iiif}
+                    {L.stCardLine} {t.count}{lang === 'en' ? '' : '곳'} · {L.msumOk} {t.ok} · {L.msumSlow} {t.slow} · {lang === 'en' ? '0 hits' : '0건'} {t.zero} · {L.stDown} {t.down}
+                    {t.avgMs != null ? ` · ${L.msumAvg} ${msTxt(t.avgMs)}` : ''} · IIIF {t.iiif}
                   </span>
-                  <button type="button" className="btn" onClick={() => runStrategy(t)} title={`${t.keys.length}개 채널을 선택하고 ‘${t.q}’로 통합검색합니다`}>
-                    이 조합으로 검색 →
+                  <button type="button" className="btn" onClick={() => runStrategy(t)} title={`${t.keys.length}${L.stRunTitle}${t.q}${L.stRunTitleTail}`}>
+                    {L.stRun}
                   </button>
                 </div>
               </article>
             ))}
           </div>
           <details className="st-detail">
-            <summary>43채널 상세표 펼치기 — 상태 · 응답시간 · 원문링크 · IIIF · 인용</summary>
+            <summary>{L.stDetail}</summary>
             <div className="tbl-wrap">
               <table className="st-t">
                 <thead>
                   <tr>
-                    <th>채널</th><th>기관</th><th>권역</th><th>상태</th>
-                    <th className="n">응답</th><th className="n">건수</th>
-                    <th className="yn">원문링크</th><th className="yn">IIIF</th><th className="yn">인용</th>
+                    <th>{L.thChannel}</th><th>{L.thInst}</th><th>{L.thRegion}</th><th>{L.thStatus}</th>
+                    <th className="n">{L.thResp}</th><th className="n">{L.thCount}</th>
+                    <th className="yn">{L.thLink}</th><th className="yn">{L.thIif}</th><th className="yn">{L.thCite}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1733,9 +1844,9 @@ export default function ChannelsPage() {
                     <tr key={r.key} className={r.bucket === 'down' ? 'down' : ''}>
                       <td className="k">{r.key}</td>
                       <td>{r.name}</td>
-                      <td>{r.countryKo}</td>
-                      <td>{r.label}</td>
-                      <td className="n">{r.ms != null ? `${r.ms.toLocaleString('ko-KR')}ms` : '—'}</td>
+                      <td>{lang === 'en' ? (countryEnOf[r.key] || r.countryKo) : r.countryKo}</td>
+                      <td>{r.bucket === 'ok' ? L.msumOk : r.bucket === 'slow' ? L.msumSlow : r.bucket === 'zero' ? L.stZero : r.bucket === 'self' ? statusLabel(lang, 'self') : L.stDown}</td>
+                      <td className="n">{r.ms != null ? `${r.ms.toLocaleString(lang === 'en' ? 'en-US' : 'ko-KR')}ms` : '—'}</td>
                       <td className="n">{r.count != null ? r.count : '—'}</td>
                       <td className="yn">✓</td>
                       <td className="yn">{r.iiif ? '✓' : '—'}</td>
@@ -1746,14 +1857,14 @@ export default function ChannelsPage() {
               </table>
             </div>
             <p className="st-note">
-              원문링크 = 기관이 준 기록마다 원문 URL · IIIF = 자체 매니페스트 브리지(<code>/iiif/…</code>) · 인용 = 카드마다 1클릭 3종 각주(KCI · 공문서 · BibTeX).
-              <b>0건</b>은 응답했지만 결과가 없는 것이고, <b>—</b>는 응답하지 못한 것입니다(기록 없음과 다름).
+              {L.stNoteA}<code>/iiif/…</code>{L.stNoteB}<b>{lang === 'en' ? '0 hits' : '0건'}</b>{L.stNoteC}<b>—</b>{L.stNoteD}
             </p>
           </details>
         </section>
 
         <section className="block" id="search">
-          <h2 className="sec">🔍 43채널 실시간 통합검색 &amp; 📝 3종 인용 각주 자동 생성기</h2>
+          <h2 className="sec">{L.searchH2}</h2>
+          {lang === 'en' ? <p className="sec-sub">{L.searchSubEn}</p> : (
           <p className="sec-sub">
             <b>연구 목적별 채널 묶음</b>(독립운동·근현대사 / 고문서·족보·왕실 / 공공기록·행정 / 해외 소재 한국학 / 국제기구·정전)을 누르면
             <b>그 목적의 채널만</b> 골라 바로 조회합니다. 검색어 하나를 선택 채널에 <b>동시에</b> 보냅니다(<code>cross_search</code> 실호출). 돌아온 카드마다
@@ -1765,22 +1876,23 @@ export default function ChannelsPage() {
             결과 위에는 이번 응답의 <b>소장기관·자료유형 분포</b>를 100% 누적 막대와 상위 기관 칩으로 함께 보여 줍니다.
             여러 번 다른 검색어로 찾아본 기록은 카드의 <b>🧺 바구니 담기</b>로 모아 두고, <b>담은 것만</b> 같은 3종으로 한 번에 내려받을 수 있습니다.
           </p>
+          )}
 
           {/* 🎯 연구 목적별 채널 묶음 — 버튼 한 번으로 그 목적의 채널만 골라 바로 조회하고, 조건은 링크로 복사된다 */}
-          <div className="picker" role="group" aria-label="연구 목적별 채널 묶음과 검색 조건 링크">
+          <div className="picker" role="group" aria-label={L.pickerTitle}>
             <div className="picker-h">
-              <span className="picker-t">🎯 연구 목적별 채널 묶음</span>
+              <span className="picker-t">{L.pickerTitle}</span>
               <span className="picker-n">
-                {sel.length ? <>선택 <b>{sel.length}</b>곳만 조회</> : <>전체 <b>{scopeCounts[search.scope]}</b>곳 조회</>}
-                {' · '}누르면 그 채널만 바로 검색합니다
+                {sel.length ? <>{L.pickerSelOnlyA}<b>{sel.length}</b>{L.pickerSelOnlyB}</> : <>{L.pickerAllA}<b>{scopeCounts[search.scope]}</b>{L.pickerAllB}</>}
+                {' · '}{L.pickerHint}
               </span>
               <button
                 className="btn picker-copy"
                 type="button"
                 onClick={copyLink}
-                title="지금 검색어와 선택 채널을 주소(?q=…&ch=…)로 복사합니다 — 브라우저 밖으로 나가지 않습니다"
+                title={L.pickerCopyTitle}
               >
-                🔗 검색 조건 링크 복사
+                {L.pickerCopy}
               </button>
             </div>
             <div className="picker-row">
@@ -1800,18 +1912,20 @@ export default function ChannelsPage() {
               <div className="picker-sel" role="group" aria-label={`선택한 채널 ${sel.length}곳`}>
                 <span className="f-lab">선택 {sel.length}</span>
                 {sel.map((k) => (
-                  <button key={k} type="button" className="chip" aria-pressed="true" onClick={() => toggleSel(k)} title={`${nameOf[k] || k} — 선택에서 빼기`}>
+                  <button key={k} type="button" className="chip" aria-pressed="true" onClick={() => toggleSel(k)} title={`${nameOf[k] || k} — ${L.pickerRemove}`}>
                     {k} <span className="x" aria-hidden="true">✕</span>
                   </button>
                 ))}
               </div>
             )}
             {linkNote.msg && <p className={`picker-flash${linkNote.ok ? '' : ' bad'}`} role="status" aria-live="polite">{linkNote.msg}</p>}
+            {lang === 'en' ? <p className="picker-note">{L.pickerNoteEn}</p> : (
             <p className="picker-note">
               프리셋은 <b>그 목적의 기관과 대표 질의</b>로 바로 조회합니다 — 검색어를 직접 넣었다면 그 검색어로 조회하고, 43곳 전부보다 빠릅니다.
               채널 카드의 <b>＋ 선택</b>으로 직접 고를 수도 있습니다. 검색어와 선택 채널은 주소(<code>?q=…&amp;ch=…</code>)에 담기며,
               링크를 열면 <b>같은 조건이 그대로 되살아납니다</b> — 서버 저장·외부 전송 0B.
             </p>
+            )}
           </div>
 
           <div className="search-box">
@@ -1821,25 +1935,25 @@ export default function ChannelsPage() {
                 type="search"
                 value={sInput}
                 onChange={(e) => setSInput(e.target.value)}
-                placeholder="검색어 — 예: 유관순, 의궤, Korea armistice, 안중근, 한강"
-                aria-label="43채널 통합검색어"
+                placeholder={L.searchPlaceholder}
+                aria-label={L.searchAria}
                 maxLength={80}
               />
               <button className="s-go" type="submit" disabled={search.state === 'loading'}>
-                {search.state === 'loading' ? `검색 중 ${sElapsed.toFixed(1)}초` : '통합검색'}
+                {search.state === 'loading' ? `${L.searchGoing}${sElapsed.toFixed(1)}${lang === 'en' ? 's' : '초'}` : L.searchGo}
               </button>
             </form>
             {/* 🕘 최근 검색 히스토리 — 칩 한 번으로 같은 검색어·채널 조합을 다시 조회한다(이 브라우저에만, 최대 10건) */}
             {recent.length > 0 && (
-              <div className="recent-row" role="group" aria-label="최근 검색 히스토리">
-                <span className="f-lab">🕘 최근 검색 <b>{recent.length}</b>/{RECENT_MAX}</span>
+              <div className="recent-row" role="group" aria-label={L.recentLabel}>
+                <span className="f-lab">{L.recentLabel}<b>{recent.length}</b>/{RECENT_MAX}</span>
                 {recent.map((it) => {
                   const k = recentKey(it);
                   const cur = search.state !== 'idle' && search.q === it.q
                     && (it.channels.length
                       ? sel.length === it.channels.length && it.channels.every((x) => sel.includes(x))
                       : sel.length === 0);
-                  const when = recentWhen(it);
+                  const when = recentWhen(it, lang === 'en' ? 'en-GB' : 'ko-KR');
                   return (
                     <button
                       key={k}
@@ -1847,17 +1961,17 @@ export default function ChannelsPage() {
                       className={`chip recent-chip${cur ? ' cur' : ''}`}
                       aria-pressed={cur}
                       onClick={() => applyRecent(it)}
-                      title={`${recentLabel(it, SCOPE_LABEL[it.scope] || '전체')}${when ? ` · ${when}` : ''} — 누르면 같은 조건으로 다시 조회합니다`}
+                      title={`${recentLabel(it, scopeLabelOf(lang, it.scope), { lang })}${when ? ` · ${when}` : ''} — ${L.recentReopen}`}
                     >
-                      {recentLabel(it, SCOPE_LABEL[it.scope] || '전체')}
+                      {recentLabel(it, scopeLabelOf(lang, it.scope), { lang })}
                     </button>
                   );
                 })}
-                <button type="button" className="recent-clear" onClick={clearRecent}>히스토리 지우기</button>
+                <button type="button" className="recent-clear" onClick={clearRecent}>{L.recentClear}</button>
               </div>
             )}
             <div className="s-presets">
-              <span className="f-lab">질의 프리셋</span>
+              <span className="f-lab">{L.presetLabel}</span>
               {SEARCH_PRESETS.map((p) => (
                 <button
                   key={p.q}
@@ -1869,124 +1983,130 @@ export default function ChannelsPage() {
                   {p.t}<b>&lsquo;{p.q}&rsquo;</b>
                 </button>
               ))}
-              <div className="s-scope" role="group" aria-label="검색 범위">
-                {SEARCH_SCOPES.map((o) => (
+              <div className="s-scope" role="group" aria-label={L.scopeAria}>
+                {SEARCH_SCOPE_IDS.map((id) => (
                   <button
-                    key={o.id}
+                    key={id}
                     type="button"
                     className="chip"
-                    aria-pressed={search.scope === o.id && !sel.length}
+                    aria-pressed={search.scope === id && !sel.length}
                     onClick={() => {
                       setSel([]); // 범위를 고르면 채널 선택은 풀린다(주소가 두 말을 하지 않게)
-                      if (search.q && search.state !== 'idle') runSearch(search.q, o.id, { sources: '' });
-                      else setSearch((s) => ({ ...s, scope: o.id }));
+                      if (search.q && search.state !== 'idle') runSearch(search.q, id, { sources: '' });
+                      else setSearch((s) => ({ ...s, scope: id }));
                     }}
                   >
-                    {o.label} <b>{scopeCounts[o.id]}</b>
+                    {scopeLabelOf(lang, id)} <b>{scopeCounts[id]}</b>
                   </button>
                 ))}
               </div>
             </div>
             <p className="s-note">
-              범위는 <code>lib/channels.js</code>의 채널 정의에서 그대로 계산합니다(전체 {scopeCounts.all} · 국내 {scopeCounts.kr} · 국외·국제기구 {scopeCounts.intl}).
-              기관 상태를 기다리지 않고 돌아온 것부터 그리며, 늦거나 막힌 채널은 결과 아래에 이름으로 남깁니다.
+              {lang === 'en'
+                ? <>Scope is computed from the channel definitions in <code>lib/channels.js</code> (all {scopeCounts.all} · domestic {scopeCounts.kr} · overseas & international {scopeCounts.intl}). Results are drawn as they arrive without waiting for the health check; late or blocked channels stay named under the results.</>
+                : <>범위는 <code>lib/channels.js</code>의 채널 정의에서 그대로 계산합니다(전체 {scopeCounts.all} · 국내 {scopeCounts.kr} · 국외·국제기구 {scopeCounts.intl}). 기관 상태를 기다리지 않고 돌아온 것부터 그리며, 늦거나 막힌 채널은 결과 아래에 이름으로 남깁니다.</>}
             </p>
           </div>
 
           <div className="panel" style={{ marginTop: 14 }}>
-            {search.state === 'idle' && <p className="empty">검색어를 넣거나 프리셋을 누르면 실제 MCP 응답이 여기에 그려집니다.</p>}
+            {search.state === 'idle' && <p className="empty">{L.searchIdle}</p>}
             {search.state === 'loading' && (
               <>
                 <div className="s-head">
-                  <span className="idx">검색 중</span><b>&lsquo;{search.q}&rsquo;</b> ·
-                  <b>{sel.length || scopeCounts[search.scope]}</b>개 기관에 동시 질의 · <b>{sElapsed.toFixed(1)}초</b>
+                  <span className="idx">{L.searchingA}</span><b>&lsquo;{search.q}&rsquo;</b> ·
+                  <b>{sel.length || scopeCounts[search.scope]}</b>{L.searchingB}<b>{sElapsed.toFixed(1)}{lang === 'en' ? 's' : '초'}</b>
                 </div>
-                <p className="s-note">전 채널 병렬 수집 — 보통 10~20초 걸립니다. 응답하지 않은 채널은 실패로 표시하고 숨기지 않습니다.</p>
+                <p className="s-note">{L.searchingNote}</p>
                 <div className="recs">{[0, 1, 2].map((i) => <div className="skel" key={i} />)}</div>
               </>
             )}
             {search.state === 'error' && (
-              <p className="err">통합검색이 응답하지 않았습니다 — {search.err}. 기관 점검·시간 초과일 수 있으니 잠시 후 다시 시도해 주세요.</p>
+              <p className="err">{L.searchErrA}{search.err}{L.searchErrB}</p>
             )}
             {sd && sd.ok && (
               <>
                 <div className="s-head">
-                  <span className="idx">질의</span><b>&lsquo;{sd.query}&rsquo;</b> · {sd.selected ? <>선택 <b>{sd.sourcesRequested}</b>곳</> : <>{sd.scopeLabel} 채널 <b>{sd.sourcesRequested}</b>곳</>} 실호출 ·
-                  병합 <b>{sd.total}건</b>{sd.ledgerMerged ? ` (원장 재확인 ${sd.ledgerMerged}건 합침)` : ''} · {((sd.elapsedMs || 0) / 1000).toFixed(1)}초
-                  {sd.cached ? ' · 캐시' : ''}{sd.stale ? ' · 직전 응답(점검 실패)' : ''}
-                  <button className="btn small" type="button" onClick={() => runSearch(sd.query, sd.scope, { sources: (sd.selected || []).join(',') })} disabled={search.state === 'loading'}>다시 검색</button>
+                  <span className="idx">{L.qLabel}</span><b>&lsquo;{sd.query}&rsquo;</b> · {sd.selected ? <>{L.qSelected}<b>{sd.sourcesRequested}</b>{L.qSelectedTail}</> : <>{scopeLabelOf(lang, sd.scope)}{L.qScopeTail}<b>{sd.sourcesRequested}</b>{L.qSelectedTail}</>}{L.qLive}
+                  {L.qMerged}<b>{sd.total}{lang === 'en' ? ' records' : '건'}</b>{sd.ledgerMerged ? `${L.qLedger}${sd.ledgerMerged}${L.qLedgerTail}` : ''} · {((sd.elapsedMs || 0) / 1000).toFixed(1)}{lang === 'en' ? 's' : '초'}
+                  {sd.cached ? L.qCached : ''}{sd.stale ? L.qStale : ''}
+                  <button className="btn small" type="button" onClick={() => runSearch(sd.query, sd.scope, { sources: (sd.selected || []).join(',') })} disabled={search.state === 'loading'}>{L.researchAgain}</button>
                 </div>
-                {/* 일괄 내보내기 4종(체크한 카드 / 이번 결과 전체) + 목록·연표 전환 — 결과 상단에 고정한다 */}
+                {/* 일괄 내보내기 5종(체크한 카드 / 이번 결과 전체) + 목록·연표 전환 — 결과 상단에 고정한다 */}
                 <div className="res-tools">
-                  <div className="exp-bar" role="group" aria-label="검색 결과 일괄 내보내기">
-                    <span className="exp-lab">일괄 내보내기</span>
-                    <div className="exp-scope" role="group" aria-label="내보낼 범위">
+                  <div className="exp-bar" role="group" aria-label={L.expGroup}>
+                    <span className="exp-lab">{L.expLabel}</span>
+                    <div className="exp-scope" role="group" aria-label={L.expScopeGroup}>
                       <button
                         type="button"
                         aria-pressed={expScope === 'all'}
                         onClick={() => setExpScope('all')}
-                        title="이번 응답의 카드 전부를 내보냅니다"
-                      >전체 {sd.records.length}</button>
+                        title={L.expAllTitle}
+                      >{L.expAll}{sd.records.length}</button>
                       <button
                         type="button"
                         aria-pressed={expScope === 'picked'}
                         onClick={() => setExpScope('picked')}
                         disabled={!viewPicked}
-                        title={viewPicked ? `카드의 ☑ 체크로 고른 ${viewPicked}건만 내보냅니다` : '카드의 ☑ 체크로 고른 항목이 없습니다'}
-                      >체크 {viewPicked}</button>
+                        title={viewPicked ? `${L.expPickedTitle}${viewPicked}${L.expPickedTitleTail}` : L.expAllTitleZero}
+                      >{L.expPicked}{viewPicked}</button>
                     </div>
-                    <button className="btn" type="button" onClick={() => downloadRis(sd)} disabled={!expCount} title="EndNote·Zotero·RefWorks가 읽는 RIS 표준 형식">📖 RIS (.ris)</button>
-                    <button className="btn" type="button" onClick={() => downloadBib(sd)} disabled={!expCount} title="인용 관리·논문에 붙이는 BibTeX 한 파일 (lib/cite.js)">📚 BibTeX (.bib)</button>
-                    <button className="btn" type="button" onClick={() => downloadRecordsCsv(sd)} disabled={!expCount} title="엑셀·구글 시트에서 바로 여는 CSV (UTF-8 BOM · 소장기관·자료명·연대·원문 URL·KCI 각주)">📊 CSV (.csv)</button>
-                    <button className="btn" type="button" onClick={() => downloadSearchDoc(sd)} disabled={!expCount} title="검색어·검색 일시·채널별 건수·항목 표·KCI 각주를 담은 Word 호환 문서">📝 연구 요약서 (.doc)</button>
+                    <button className="btn" type="button" onClick={() => downloadRis(sd)} disabled={!expCount} title={L.expRisTitle}>{L.expRis}</button>
+                    <button className="btn" type="button" onClick={() => downloadBib(sd)} disabled={!expCount} title={L.expBibTitle}>{L.expBib}</button>
+                    <button className="btn" type="button" onClick={() => downloadRecordsCsv(sd)} disabled={!expCount} title={L.expCsvTitle}>{L.expCsv}</button>
+                    <button className="btn" type="button" onClick={() => downloadSearchDoc(sd)} disabled={!expCount} title={L.expDocTitle}>{L.expDoc}</button>
+                    <button className="btn zip" type="button" onClick={() => downloadPackage(sd)} disabled={!expCount} title={L.expPackageTitle}>{L.expPackage}</button>
                     <span className="exp-n">
-                      {expScope === 'picked' ? <>체크 <b>{viewPicked}</b>건</> : <>결과 <b>{sd.records.length}</b>건</>}
-                      {' · '}<small>외부 전송 0B — 이 브라우저에서 만듭니다</small>
+                      {expScope === 'picked'
+                        ? (lang === 'en' ? <>checked <b>{viewPicked}</b></> : <>체크 <b>{viewPicked}</b>건</>)
+                        : (lang === 'en' ? <><b>{sd.records.length}</b> results</> : <>결과 <b>{sd.records.length}</b>건</>)}
+                      {' · '}<small>{L.expNoteLocal}</small>
                     </span>
                     {sFlash && <span className="f-toast">{sFlash}</span>}
                   </div>
-                  <div className="view-tabs" role="group" aria-label="검색 결과 보기 방식">
-                    <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>목록 보기</button>
-                    <button type="button" aria-pressed={view === 'timeline'} onClick={() => setView('timeline')}>연표 보기</button>
+                  <div className="view-tabs" role="group" aria-label={L.viewAria}>
+                    <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>{L.viewList}</button>
+                    <button type="button" aria-pressed={view === 'timeline'} onClick={() => setView('timeline')}>{L.viewTimeline}</button>
                   </div>
                   <button
                     type="button"
                     className="bk-btn ghost"
                     onClick={toggleAllInView}
                     disabled={!sd.records.length}
-                    title="이번 검색 결과 카드를 전부 담거나(이미 다 담겼다면) 전부 뺍니다"
+                    title={L.basketAddAllTitle}
                   >
-                    {sd.records.length > 0 && sd.records.every(isPicked) ? '☑ 이 결과 전체 해제' : '☑ 이 결과 전체 담기'}
+                    {sd.records.length > 0 && sd.records.every(isPicked) ? L.basketRemoveAll : L.basketAddAll}
                   </button>
                   <button
                     type="button"
                     className="bk-btn"
                     onClick={() => setBasketOpen(true)}
-                    aria-label={`연구 바구니 열기 — 담긴 ${basket.length}건`}
+                    aria-label={`${L.basketOpenAria}${basket.length}${lang === 'en' ? ' records' : '건'}`}
                   >
-                    🧺 바구니 {basket.length}건
+                    {L.basketOpenA}{basket.length}{lang === 'en' ? ' records' : '건'}
                   </button>
                 </div>
                 {/* 📊 이번 응답의 소장기관·자료유형 분포 — 100% 누적 막대 + 상위 기관 칩 */}
-                <div className="dist" role="group" aria-label="검색 결과 분포 요약">
+                <div className="dist" role="group" aria-label={L.distGroup}>
                   <div className="dist-h">
-                    <span className="dist-t">📊 결과 분포</span>
+                    <span className="dist-t">{L.distTitle}</span>
                     <span className="dist-n">
-                      이번 응답 카드 <b>{dist.total}</b>건 · 소장기관 <b>{dist.inst.kinds}</b>곳 · 자료유형 <b>{dist.type.buckets.length}</b>종
+                      {lang === 'en'
+                        ? <>cards in this response <b>{dist.total}</b> · <b>{dist.inst.kinds}</b> holding institutions · <b>{dist.type.buckets.length}</b> record types</>
+                        : <>이번 응답 카드 <b>{dist.total}</b>건 · 소장기관 <b>{dist.inst.kinds}</b>곳 · 자료유형 <b>{dist.type.buckets.length}</b>종</>}
                     </span>
                   </div>
                   {dist.total === 0 ? (
-                    <p className="dist-no">분포를 셀 기록이 없습니다 — 0건은 &lsquo;그 기관에 기록이 없다&rsquo;는 뜻이 아닙니다.</p>
+                    <p className="dist-no">{L.distEmpty}</p>
                   ) : (
                     <>
                       <div className="dist-row">
-                        <span className="dist-lab">소장기관</span>
+                        <span className="dist-lab">{L.distInstLabel}</span>
                         <div className="dist-bar" role="img" aria-label={distLabel}>
                           {dist.inst.bar.map((b, i) => (
                             <i
                               key={b.label}
                               style={{ flex: `${b.count} 1 0`, background: INST_COLORS[i % INST_COLORS.length] }}
-                              title={`${b.label} — ${b.count}건 (${b.pct}%)`}
+                              title={`${b.label} — ${b.count}${lang === 'en' ? ' records' : '건'} (${b.pct}%)`}
                             />
                           ))}
                         </div>
@@ -1996,7 +2116,7 @@ export default function ChannelsPage() {
                           <span
                             className={`dist-chip${b.other ? ' more' : ''}`}
                             key={b.label}
-                            title={`${b.label} — ${b.count}건 / ${dist.total}건 (${b.pct}%)`}
+                            title={`${b.label} — ${b.count}${lang === 'en' ? ' / ' : '건 / '}${dist.total}${lang === 'en' ? ' records' : '건'} (${b.pct}%)`}
                           >
                             <i className="sw" style={{ background: INST_COLORS[i % INST_COLORS.length] }} />
                             <span className="nm">{b.label}</span><b>{b.count}</b><em>{b.pct}%</em>
@@ -2004,13 +2124,13 @@ export default function ChannelsPage() {
                         ))}
                       </div>
                       <div className="dist-row">
-                        <span className="dist-lab">자료유형</span>
-                        <div className="dist-bar" role="img" aria-label={dist.type.buckets.map((b) => `${b.label} ${b.count}건(${b.pct}%)`).join(' · ')}>
+                        <span className="dist-lab">{L.distTypeLabel}</span>
+                        <div className="dist-bar" role="img" aria-label={dist.type.buckets.map((b) => `${typeLabel(lang, b.label)} ${b.count}${lang === 'en' ? ` (${b.pct}%) ` : `건(${b.pct}%) `}`).join(' · ')}>
                           {dist.type.buckets.map((b) => (
                             <i
                               key={b.label}
                               style={{ flex: `${b.count} 1 0`, background: TYPE_COLORS[b.label] || '#b3a894' }}
-                              title={`${b.label} — ${b.count}건 (${b.pct}%)`}
+                              title={`${typeLabel(lang, b.label)} — ${b.count}${lang === 'en' ? ' records' : '건'} (${b.pct}%)`}
                             />
                           ))}
                         </div>
@@ -2020,46 +2140,45 @@ export default function ChannelsPage() {
                           <span
                             className="dist-chip"
                             key={b.label}
-                            title={`${b.label} — ${b.count}건 (${b.pct}%)${b.channels.length ? ` · ${b.channels.join(', ')}` : ''}`}
+                            title={`${typeLabel(lang, b.label)} — ${b.count}${lang === 'en' ? ' records' : '건'} (${b.pct}%)${b.channels.length ? ` · ${b.channels.join(', ')}` : ''}`}
                           >
                             <i className="sw" style={{ background: TYPE_COLORS[b.label] || '#b3a894' }} />
-                            <span className="nm">{b.label}</span><b>{b.count}</b><em>{b.pct}%</em>
+                            <span className="nm">{typeLabel(lang, b.label)}</span><b>{b.count}</b><em>{b.pct}%</em>
                           </span>
                         ))}
                       </div>
                       <p className="dist-note">
-                        소장기관은 기관이 준 소장처(없으면 첫 채널)입니다. 자료유형은 ① 원문 파일 형식(media) ② 채널 대표 매체 순으로 판정하고,
-                        근거가 없으면 <b>미상</b>으로 남깁니다 — 문서로 지어내지 않습니다. 막대는 이번에 표시된 카드 <b>{dist.total}</b>건 기준 100% 누적입니다.
+                        {L.distNoteA}<b>{L.distNoteB}</b>{L.distNoteC}<b>{dist.total}</b>{L.distNoteD}
                       </p>
                     </>
                   )}
                 </div>
                 <div className="s-chan">
                   {sd.channels.map((c) => (
-                    <span className={`s-chip ${c.status}`} key={c.key} title={`${c.name} — ${c.status === 'red' ? '응답 없음(시간 초과·차단·기관 점검)' : `${c.count}건`}`}>
-                      {c.key} <b>{c.status === 'red' ? '—' : `${c.count}건`}</b>
+                    <span className={`s-chip ${c.status}`} key={c.key} title={`${c.name} — ${c.status === 'red' ? L.noRecordsShort : `${c.count}${lang === 'en' ? ' records' : '건'}`}`}>
+                      {c.key} <b>{c.status === 'red' ? '—' : `${c.count}${lang === 'en' ? '' : '건'}`}</b>
                     </span>
                   ))}
                 </div>
                 <div className="tally" style={{ marginTop: 4 }}>
-                  <span><i className="dot green" />응답 있음 <b>{sd.tally.green}</b></span>
-                  <span><i className="dot amber" />0건(확정) <b>{sd.tally.amber}</b></span>
-                  <span><i className="dot red" />응답 없음·지연 <b>{sd.tally.red}</b></span>
+                  <span><i className="dot green" />{L.tallyHas} <b>{sd.tally.green}</b></span>
+                  <span><i className="dot amber" />{L.tallyZero} <b>{sd.tally.amber}</b></span>
+                  <span><i className="dot red" />{L.tallyFail} <b>{sd.tally.red}</b></span>
                 </div>
                 {sd.failed.length > 0 && (
                   <div className="s-fail">
                     <span>
-                      🔴 <b>{sd.failed.length}곳</b>이 이번에 응답하지 않았습니다({sd.failed.join(', ')}) — 시간 초과·차단·기관 점검이며
-                      <b> &lsquo;그 기관에 기록이 없다&rsquo;는 뜻이 아닙니다</b>.
+                      🔴 <b>{sd.failed.length}{L.failedA}</b>{L.failedB}{sd.failed.join(', ')}{L.failedC}
+                      <b> {L.failedD}</b>.
                     </span>
                     <button className="btn small" type="button" onClick={retryFailed} disabled={retry === 'loading'}>
-                      {retry === 'loading' ? '재검색 중…' : retry === 'done' ? '✓ 반영됨' : '실패 채널만 다시'}
+                      {retry === 'loading' ? L.failedRetrying : retry === 'done' ? L.failedDone : L.failedRetry}
                     </button>
                   </div>
                 )}
                 {sd.zero.length > 0 && (
                   <p className="s-zero">
-                    🟡 <b>{sd.zero.length}곳</b>은 응답했지만 이 검색어로 0건입니다 — 기관 색인·표기 차이일 수 있으니 다른 표기로도 시도해 보세요.
+                    🟡 <b>{sd.zero.length}{L.zeroA}</b>{L.zeroB}
                   </p>
                 )}
                 {view === 'list' && (
@@ -2068,16 +2187,17 @@ export default function ChannelsPage() {
                     <article className={`rec${isPicked(r) ? ' picked' : ''}`} key={r.node || `${r.sources[0]}-${i}`}>
                       <div className="rec-tags">
                         {r.sources.map((s) => <span className="tag" key={s} title={nameOf[s] || s}>{s}</span>)}
-                        {r.sources.length > 1 && <span className="tag cross">교차확인</span>}
+                        {r.sources.length > 1 && <span className="tag cross">{L.crossCheck}</span>}
                         {r.cite && r.cite.host ? <span className="tag">{r.cite.host}</span> : null}
-                        <label className={`bk-pick${isPicked(r) ? ' on' : ''}`} title="이 기록을 연구 바구니에 담아 둡니다 — 다른 검색에서 더 담은 뒤 한 번에 내보냅니다">
+                        <label className={`bk-pick${isPicked(r) ? ' on' : ''}`} title={L.pickTitle}>
                           <input
                             type="checkbox"
                             checked={isPicked(r)}
                             onChange={() => toggleBasket(r)}
-                            aria-label={`바구니 담기 — ${r.title || '(제목 없음)'}`}
+                            aria-label={`${L.pickLabel} — ${r.title || L.untitled}`}
                           />
-                          🧺 바구니 담기
+                          <span className="bx" aria-hidden="true" />
+                          {L.pickLabel}
                         </label>
                       </div>
                       <h4>{r.url ? <a href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a> : r.title}</h4>
@@ -2086,15 +2206,15 @@ export default function ChannelsPage() {
                         {r.partOf ? ` › ${r.partOf}` : ''}{r.id ? ` · ${r.id}` : ''}
                       </div>
                       <div className="cite-bar">
-                        <span className="cite-lab">인용 복사</span>
+                        <span className="cite-lab">{L.citeCopy}</span>
                         <button
                           type="button"
                           className={`cb primary${copiedKey === `${r.node || i}:bundle` ? ' on' : ''}`}
                           onClick={() => copyCiteBundle(r.node || String(i), r)}
-                          aria-label={`인용 복사 (KCI · BibTeX · RIS) — ${r.title || '(제목 없음)'}`}
-                          title="소장기관·자료명·연도·원문 URL을 KCI · BibTeX · RIS 세 형식으로 한 번에 복사합니다"
+                          aria-label={`${L.citeCopyAll} — ${r.title || L.untitled}`}
+                          title={L.citeCopyTitle}
                         >
-                          {copiedKey === `${r.node || i}:bundle` ? '✓ 3형식 복사됨' : '📋 인용 복사 (KCI · BibTeX · RIS)'}
+                          {copiedKey === `${r.node || i}:bundle` ? L.citeCopied : L.citeCopyAll}
                         </button>
                         {CITE_KINDS.map((k) => (
                           <button
@@ -2115,7 +2235,7 @@ export default function ChannelsPage() {
                           aria-expanded={openCite === (r.node || String(i))}
                           aria-controls={`cite-${r.node || i}`}
                         >
-                          {openCite === (r.node || String(i)) ? '접기' : '인용 미리보기'}
+                          {openCite === (r.node || String(i)) ? L.citeFold : L.citePreview}
                         </button>
                         {citeNote.node === (r.node || String(i)) && (
                           <span className={`cite-flash${citeNote.ok ? '' : ' bad'}`} role="status" aria-live="polite">{citeNote.msg}</span>
@@ -2128,7 +2248,7 @@ export default function ChannelsPage() {
                               <span>
                                 {k.label}
                                 <button type="button" onClick={() => copyOne(r.node || String(i), k.id, r.cite[k.id])}>
-                                  {copiedKey === `${r.node || i}:${k.id}` ? '✓ 복사됨' : '복사'}
+                                {copiedKey === `${r.node || i}:${k.id}` ? L.citeCopiedOne : L.citeCopyShort}
                                 </button>
                               </span>
                               <code>{r.cite[k.id]}</code>
@@ -2138,7 +2258,7 @@ export default function ChannelsPage() {
                             <span>
                               RIS
                               <button type="button" onClick={() => copyOne(r.node || String(i), 'ris', risOf(r))}>
-                                {copiedKey === `${r.node || i}:ris` ? '✓ 복사됨' : '복사'}
+                                {copiedKey === `${r.node || i}:ris` ? L.citeCopiedOne : L.citeCopyShort}
                               </button>
                             </span>
                             <code>{risOf(r)}</code>
@@ -2153,16 +2273,16 @@ export default function ChannelsPage() {
                   tl.total > 0 ? (
                     <div className="tl-wrap">
                       <p className="tl-sum">
-                        <b>연표</b> 연도 확인 {tl.dated}건 · 연대 미상 {tl.undated}건
-                        {tl.earliest != null && <> · {tl.earliest}–{tl.latest}년</>}
-                        <span className="tl-note">연도는 기관이 준 날짜에서 먼저 찾고, 없을 때만 제목의 ‘1902년’·‘1902 ~ 1920’ 표기를 씁니다 — 확인할 수 없는 자료는 ‘연대 미상’으로 남깁니다.</span>
+                        <b>{L.tlSummary}</b> {L.tlDated}{tl.dated}{lang === 'en' ? ' records' : '건'}{L.tlUndated}{tl.undated}{lang === 'en' ? '' : '건'}
+                        {tl.earliest != null && <> · {tl.earliest}–{tl.latest}{lang === 'en' ? '' : '년'}</>}
+                        <span className="tl-note">{L.tlNote}</span>
                       </p>
                       {tl.groups.map((g) => (
-                        <section className={`tl-era${g.from == null ? ' unknown' : ''}`} key={g.id} aria-label={`${g.label} ${g.items.length}건`}>
+                        <section className={`tl-era${g.from == null ? ' unknown' : ''}`} key={g.id} aria-label={`${g.label} ${g.items.length}${lang === 'en' ? ' records' : '건'}`}>
                           <div className="tl-era-h">
                             <span className="tl-era-lab">{g.label}</span>
-                            <span className="tl-era-n">{g.items.length}건</span>
-                            <span className="tl-era-range">{g.from == null ? '연도 확인 불가' : g.from === g.to ? `${g.from}년` : `${g.from}–${g.to}년`}</span>
+                            <span className="tl-era-n">{g.items.length}{lang === 'en' ? '' : '건'}</span>
+                            <span className="tl-era-range">{g.from == null ? L.tlUnknown : g.from === g.to ? `${g.from}${lang === 'en' ? '' : '년'}` : `${g.from}–${g.to}${lang === 'en' ? '' : '년'}`}</span>
                           </div>
                           <ol className="tl-list">
                             {g.items.map((it) => {
@@ -2175,11 +2295,11 @@ export default function ChannelsPage() {
                                     <div className="tl-meta">
                                       {r.date ? `${r.date} · ` : ''}{r.inst || nameOf[r.sources[0]] || r.sources[0]}
                                       {r.partOf ? ` › ${r.partOf}` : ''}{r.id ? ` · ${r.id}` : ''}
-                                      {it.yearFrom === 'title' ? ' · 연도는 제목에서' : ''}
+                                      {it.yearFrom === 'title' ? L.tlFromTitle : ''}
                                     </div>
                                     <div className="tl-src">
                                       {r.sources.map((s) => <span className="tag" key={s} title={nameOf[s] || s}>{s}</span>)}
-                                      {r.sources.length > 1 && <span className="tag cross">교차확인</span>}
+                                      {r.sources.length > 1 && <span className="tag cross">{L.crossCheck}</span>}
                                     </div>
                                   </div>
                                 </li>
@@ -2190,24 +2310,22 @@ export default function ChannelsPage() {
                       ))}
                     </div>
                   ) : (
-                    <p className="empty">연표로 묶을 기록이 없습니다 — 목록 보기에서 채널 상태를 확인해 주세요.</p>
+                    <p className="empty">{L.tlEmpty}</p>
                   )
                 )}
                 {sd.records.length === 0 && (
-                  <p className="empty">이번 응답에는 기록이 없습니다 — 기관 점검·표기 문제일 수 있으니 다른 검색어·범위로 교차하세요(0건은 부재가 아닙니다).</p>
+                  <p className="empty">{L.noRecords}</p>
                 )}
                 {sd.records.length > 0 && (
                   <div className="cite-all">
-                    <button className="btn small" type="button" onClick={() => copyAllKci(sd)} title="번호를 붙인 KCI 각주 목록을 복사 — 논문 각주에 그대로 붙여넣기">
-                      {copiedKey === 'ALL:kci' ? '✓ 각주 목록 복사됨' : '각주 목록 복사 (KCI 번호순)'}
+                    <button className="btn small" type="button" onClick={() => copyAllKci(sd)} title={L.allKciTitle}>
+                      {copiedKey === 'ALL:kci' ? L.allKciDone : L.allKci}
                     </button>
-                    <span className="f-toast">일괄 내보내기(RIS · BibTeX · CSV · .doc)는 결과 위쪽에 있습니다.</span>
+                    <span className="f-toast">{L.allKciNote}</span>
                   </div>
                 )}
                 <p className="s-note" style={{ marginTop: 10 }}>
-                  인용 각주는 <b>기관이 준 값만</b>으로 만듭니다 — 저자·연도를 지어내지 않고, 없는 값은 &lsquo;연도 미상&rsquo;으로 남깁니다.
-                  여러 소장처에 있는 기록은 <b>카드의 첫 기관</b>을 기준으로 인용하고 나머지는 &lsquo;교차 확인&rsquo;으로 적습니다 — 원 소장처·사본 관계는 태그와 원문 링크로 확인하세요.
-                  인용 전 원문에서 서지사항을 대조하세요. 생성: {KST_FULL(sd.measuredAt)} KST
+                  {L.resNoteA}<b>{L.resNoteB}</b>{L.resNoteC}<b>{L.resNoteD}</b>{L.resNoteE}{KST_FULL(sd.measuredAt)} KST
                 </p>
               </>
             )}
@@ -2215,35 +2333,37 @@ export default function ChannelsPage() {
         </section>
 
         <section className="block" id="compare">
-          <h2 className="sec">📊 다중 키워드 비교 &amp; 📄 연구 조사 보고서(.doc)</h2>
+          <h2 className="sec">{L.cmpH2}</h2>
+          {lang === 'en' ? <p className="sec-sub">{L.cmpSubEn}</p> : (
           <p className="sec-sub">
             최대 <b>3개 키워드</b>를 등록된 전 채널에 <b>차례로</b> 조회해 <b>채널별·키워드별 회신 건수 비교표</b>를 만들고,
             검색 결과와 <b>3종 인용 각주</b>를 묶은 <b>Word 보고서(.doc)</b>를 브라우저에서 바로 내려받습니다.
             보고서는 이 브라우저가 만들며 <b>어디로도 보내지 않습니다</b>. 같은 표를 엑셀에서 바로 집계할 수 있도록 <b>UTF-8 BOM CSV</b>로도 내려받습니다.
           </p>
+          )}
           <div className="cmp-box">
             <div className="cmp-form">
               <div className="cmp-kws">
                 {cmpKws.map((v, i) => (
                   <label className="cmp-kw" key={i}>
-                    <span>키워드 {i + 1}{i === 0 ? ' (필수)' : ''}</span>
+                    <span>{L.cmpKw}{i + 1}{i === 0 ? L.cmpKwRequired : ''}</span>
                     <input
                       type="search"
                       value={v}
                       maxLength={80}
                       onChange={(e) => setCmpKws((arr) => arr.map((x, j) => (j === i ? e.target.value : x)))}
-                      placeholder={['예: 유관순', '예: 의궤', '예: 독도'][i]}
-                      aria-label={`비교 키워드 ${i + 1}`}
+                      placeholder={(lang === 'en' ? ['e.g. 유관순', 'e.g. 의궤', 'e.g. 독도'] : ['예: 유관순', '예: 의궤', '예: 독도'])[i]}
+                      aria-label={`${L.cmpKwAria}${i + 1}`}
                     />
                   </label>
                 ))}
               </div>
               <button type="button" className="cmp-go" onClick={runCompare} disabled={cmp.state === 'loading'}>
-                {cmp.state === 'loading' ? `비교 중 ${cmp.done}/${cmp.keywords.length}` : '키워드 비교 실행'}
+                {cmp.state === 'loading' ? `${L.cmpRunning} ${cmp.done}/${cmp.keywords.length}` : L.cmpRun}
               </button>
             </div>
             <div className="cmp-presets">
-              <span className="f-lab">프리셋</span>
+              <span className="f-lab">{L.cmpPreset}</span>
               {COMPARE_PRESETS.map((p) => (
                 <button
                   key={p.id}
@@ -2255,16 +2375,16 @@ export default function ChannelsPage() {
                   {p.label}<b>{p.kws.join(' · ')}</b>
                 </button>
               ))}
-              <div className="s-scope" role="group" aria-label="비교 검색 범위">
-                {SEARCH_SCOPES.map((o) => (
+              <div className="s-scope" role="group" aria-label={L.cmpScopeAria}>
+                {SEARCH_SCOPE_IDS.map((id) => (
                   <button
-                    key={o.id}
+                    key={id}
                     type="button"
                     className="chip"
-                    aria-pressed={cmpScope === o.id}
-                    onClick={() => setCmpScope(o.id)}
+                    aria-pressed={cmpScope === id}
+                    onClick={() => setCmpScope(id)}
                   >
-                    {o.label} <b>{scopeCounts[o.id]}</b>
+                    {scopeLabelOf(lang, id)} <b>{scopeCounts[id]}</b>
                   </button>
                 ))}
               </div>
@@ -2277,64 +2397,64 @@ export default function ChannelsPage() {
                 {cmp.keywords.map((k, i) => {
                   const r = cmp.results[i];
                   const st = r ? (r.ok ? 'ok' : 'fail') : (cmp.state === 'loading' && cmp.done === i ? 'running' : 'wait');
-                  const txt = r ? (r.ok ? `${r.total}건 · ${(r.elapsedMs / 1000).toFixed(1)}초` : '조회 실패') : (st === 'running' ? '검색 중…' : '대기');
+                  const txt = r ? (r.ok ? `${r.total}${lang === 'en' ? ' records · ' : '건 · '}${(r.elapsedMs / 1000).toFixed(1)}${lang === 'en' ? 's' : '초'}` : L.failShort) : (st === 'running' ? `${L.searchingA}…` : L.waitShort);
                   return <span className={`cmp-st ${st}`} key={`${k}-${i}`}><b>{k}</b> {txt}</span>;
                 })}
               </div>
             )}
 
             {cmp.state === 'idle' && (
-              <p className="empty">키워드 2~3개를 넣고 〈키워드 비교 실행〉을 누르면, 키워드마다 전 채널에 실호출해 비교표를 그리고 보고서를 만들 수 있습니다. 프리셋으로 바로 시작해도 됩니다.</p>
+              <p className="empty">{L.cmpIdle}</p>
             )}
             {cmp.state === 'loading' && !cmp.results.length && (
-              <p className="s-note">첫 키워드부터 차례로 43개 채널에 질의합니다 — 보통 키워드당 10~20초 걸립니다. 끝난 키워드부터 표에 채웁니다.</p>
+              <p className="s-note">{L.cmpLoading}</p>
             )}
             {cmp.state === 'done' && !cmp.results.some((r) => r && r.ok) && (
-              <p className="err">모든 키워드에서 응답을 받지 못했습니다 — 기관 점검·시간 초과일 수 있으니 잠시 후 다시 시도해 주세요. 이는 ‘기록이 없다’는 뜻이 아닙니다.</p>
+              <p className="err">{L.cmpAllFail}</p>
             )}
 
             {cmp.results.some((r) => r && r.ok) && (
               <>
                 <div className="cmp-head">
-                  <span>채널별·키워드별 회신 건수 — <b>{cmpMatrix.rows.length}</b>개 채널 × <b>{cmp.keywords.length}</b>개 키워드</span>
-                  {cmp.state === 'loading' && <span>· {cmp.done}/{cmp.keywords.length} 완료</span>}
+                  <span>{L.cmpHeadA}<b>{cmpMatrix.rows.length}</b>{L.cmpHeadB}<b>{cmp.keywords.length}</b>{L.cmpHeadC}</span>
+                  {cmp.state === 'loading' && <span>· {cmp.done}/{cmp.keywords.length}{L.cmpDone}</span>}
                   <span className="cmp-acts">
                   <button
                     className="btn small"
                     type="button"
                     onClick={downloadReport}
                     disabled={cmp.state === 'loading'}
-                    title="지금 비교 결과와 인용 각주를 Word 호환 .doc 한 파일로 내려받기"
+                    title={L.cmpDocTitle}
                   >
-                    📄 연구 보고서(.doc) 내려받기
+                    {L.cmpDoc}
                   </button>
                   <button
                     className="btn small"
                     type="button"
                     onClick={downloadCompareCsv}
                     disabled={cmp.state === 'loading'}
-                    title="화면의 비교표를 엑셀에서 바로 열리는 UTF-8 BOM CSV로 내려받기 — 이 브라우저에서 만들고 어디로도 보내지 않습니다"
+                    title={L.cmpCsvTitle}
                   >
-                    📥 비교표 CSV (.csv)
+                    {L.cmpCsv}
                   </button>
                   </span>
                 </div>
                 {cmpFlash && <p className="f-toast" style={{ margin: '0 0 8px' }}>{cmpFlash}</p>}
-                <div className="cmp-sort" role="group" aria-label="비교표 정렬">
-                  <button type="button" className="chip" aria-pressed={cmpSort === 'sum'} onClick={() => setCmpSort('sum')}>합계 순</button>
-                  <button type="button" className="chip" aria-pressed={cmpSort !== 'sum'} onClick={() => setCmpSort('inv')}>채널 등록 순</button>
+                <div className="cmp-sort" role="group" aria-label={L.cmpSortAria}>
+                  <button type="button" className="chip" aria-pressed={cmpSort === 'sum'} onClick={() => setCmpSort('sum')}>{L.cmpSortSum}</button>
+                  <button type="button" className="chip" aria-pressed={cmpSort !== 'sum'} onClick={() => setCmpSort('inv')}>{L.cmpSortReg}</button>
                 </div>
-                <div className="cmp-scroll" tabIndex={0} role="region" aria-label="채널별·키워드별 건수 비교표">
+                <div className="cmp-scroll" tabIndex={0} role="region" aria-label={L.cmpTableAria}>
                   <table className="cmp">
                     <thead>
                       <tr>
-                        <th className="na">채널</th>
+                        <th className="na">{L.cmpThChannel}</th>
                         {cmp.keywords.map((k, i) => (
                           <th key={`${k}-${i}`}>
-                            {k}<em>{cmp.results[i] && cmp.results[i].ok ? `병합 ${cmp.results[i].total}건` : '—'}</em>
+                            {k}<em>{cmp.results[i] && cmp.results[i].ok ? `${L.cmpThMerged}${cmp.results[i].total}${lang === 'en' ? '' : '건'}` : '—'}</em>
                           </th>
                         ))}
-                        <th>합계</th>
+                        <th>{L.cmpThTotal}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -2345,40 +2465,37 @@ export default function ChannelsPage() {
                             <td
                               key={i}
                               className={typeof c.count === 'number' ? (c.count > 0 ? 'hit' : 'zero') : 'none'}
-                              title={`${row.name} · ${cmp.keywords[i]} — ${typeof c.count === 'number' ? `${c.count}건` : '응답 없음(시간 초과·차단·기관 점검)'}`}
+                              title={`${row.name} · ${cmp.keywords[i]} — ${typeof c.count === 'number' ? `${c.count}${lang === 'en' ? ' records' : '건'}` : L.noRecordsShort}`}
                             >
-                              {typeof c.count === 'number' ? c.count.toLocaleString('ko-KR') : '—'}
+                              {typeof c.count === 'number' ? c.count.toLocaleString(lang === 'en' ? 'en-US' : 'ko-KR') : '—'}
                             </td>
                           ))}
-                          <td className="sum">{row.responded ? row.sum.toLocaleString('ko-KR') : '—'}</td>
+                          <td className="sum">{row.responded ? row.sum.toLocaleString(lang === 'en' ? 'en-US' : 'ko-KR') : '—'}</td>
                         </tr>
                       ))}
                     </tbody>
                     <tfoot>
                       <tr>
-                        <td className="na">합계 (중복 제거 후 병합)</td>
-                        {cmpMatrix.totals.map((t, i) => <td key={i}>{t == null ? '—' : t.toLocaleString('ko-KR')}</td>)}
-                        <td>{cmpMatrix.totals.every((t) => t == null) ? '—' : cmpMatrix.totals.reduce((a, t) => a + (t || 0), 0).toLocaleString('ko-KR')}</td>
+                        <td className="na">{L.cmpFoot}</td>
+                        {cmpMatrix.totals.map((t, i) => <td key={i}>{t == null ? '—' : t.toLocaleString(lang === 'en' ? 'en-US' : 'ko-KR')}</td>)}
+                        <td>{cmpMatrix.totals.every((t) => t == null) ? '—' : cmpMatrix.totals.reduce((a, t) => a + (t || 0), 0).toLocaleString(lang === 'en' ? 'en-US' : 'ko-KR')}</td>
                       </tr>
                     </tfoot>
                   </table>
                 </div>
                 <div className="cmp-legend">
-                  <span><i style={{ background: 'var(--green)' }} />건수 있음</span>
-                  <span><i style={{ background: 'var(--amber)' }} />0건(응답함)</span>
-                  <span><i style={{ background: '#b0a696' }} />— 응답 없음(기록 없음과 다름)</span>
+                  <span><i style={{ background: 'var(--green)' }} />{L.cmpLegendHit}</span>
+                  <span><i style={{ background: 'var(--amber)' }} />{L.cmpLegendZero}</span>
+                  <span><i style={{ background: '#b0a696' }} />{L.cmpLegendNone}</span>
                 </div>
                 <p className="cmp-note">
-                  셀 = 그 기관이 돌려준 <b>회신 건수</b>입니다(기관당 최대 2건 요청 — <b>2는 ‘2건 이상’</b>일 수 있음).
-                  0은 응답했지만 0건, —는 응답하지 못한 경우로 ‘기록 없음’과 다릅니다.
-                  행의 ‘합계’는 회신 건수를 더한 값이고, 열 제목 아래 ‘병합’은 같은 원문을 한 건으로 합친 값이라 서로 다릅니다.
-                  보고서(.doc)는 Word에서 바로 열리고, 표·검색 결과·3종 인용 각주가 한 파일에 들어갑니다.
+                  {L.cmpNoteA}<b>{L.cmpNoteB}</b>{L.cmpNoteC}<b>{L.cmpNoteD}</b>{L.cmpNoteE}
                 </p>
                 {cmp.results.some((r) => r && r.ok && (r.records || []).length < r.total) && (
                   <p className="s-zero">
-                    📄 보고서 목록: {cmp.results.map((r, i) => (r && r.ok && (r.records || []).length < r.total
-                      ? `‘${cmp.keywords[i]}’ 병합 ${r.total}건 중 ${r.records.length}건` : null)).filter(Boolean).join(' · ')} —
-                    도구 응답의 <b>24KB 상한</b>으로 카드 목록 일부가 잘립니다. 건수 합계는 응답 머리줄 그대로이며, 원문은 기관에서 직접 확인하세요.
+                    {L.cmpCut}{cmp.results.map((r, i) => (r && r.ok && (r.records || []).length < r.total
+                      ? (lang === 'en' ? `‘${cmp.keywords[i]}’ ${r.records.length} of ${r.total} merged` : `‘${cmp.keywords[i]}’ 병합 ${r.total}건 중 ${r.records.length}건`) : null)).filter(Boolean).join(' · ')}{L.cmpCutTail}
+                    <b>{L.cmpCutTail2}</b>{L.cmpCutTail3}
                   </p>
                 )}
               </>
@@ -2387,11 +2504,13 @@ export default function ChannelsPage() {
         </section>
 
         <section className="block" id="channels">
-          <h2 className="sec">43개 채널 — 기관·국가별</h2>
+          <h2 className="sec">{L.chH2}</h2>
+          {lang === 'en' ? <p className="sec-sub">{L.chSubEn}</p> : (
           <p className="sec-sub">
             같은 기관의 다른 창구도 따로 셉니다(예: 국가기록원 검색·개방데이터·판결문, 국립중앙도서관 소장·신문). 채널별 <b>대표 질의</b>와 <b>서버 키 설정 여부</b>를 함께 표시합니다 — 키 미설정은 0건이 아니라 &lsquo;조회 불가&rsquo;입니다.
             카드의 <b>＋ 선택</b>으로 원하는 채널만 담아 위 통합검색에서 그 채널만 조회하거나, <b>🔗 검색 조건 링크</b>로 같은 조건을 그대로 건네세요.
           </p>
+          )}
           <div className="filters">
             <div className="f-row">
               <input
@@ -2399,44 +2518,44 @@ export default function ChannelsPage() {
                 type="search"
                 value={filter.q}
                 onChange={(e) => setFilter((f) => ({ ...f, q: e.target.value }))}
-                placeholder="기관명·채널 키·대표 질의 검색 (예: 국가기록원, nara, 의궤)"
-                aria-label="채널 검색어"
+                placeholder={L.filterPlaceholder}
+                aria-label={L.filterAria}
               />
               <div className="f-actions">
-                <button type="button" className="btn" onClick={() => exportRows('json')} disabled={!shown.length} title="지금 화면의 필터 기준 행을 JSON으로 저장">JSON 내려받기</button>
-                <button type="button" className="btn" onClick={() => exportRows('csv')} disabled={!shown.length} title="지금 화면의 필터 기준 행을 CSV(엑셀)로 저장">CSV 내려받기</button>
+                <button type="button" className="btn" onClick={() => exportRows('json')} disabled={!shown.length} title={L.exportJsonTitle}>{L.exportJson}</button>
+                <button type="button" className="btn" onClick={() => exportRows('csv')} disabled={!shown.length} title={L.exportCsvTitle}>{L.exportCsv}</button>
               </div>
             </div>
-            <div className="f-row" role="group" aria-label="상태 필터">
-              <span className="f-lab">상태</span>
+            <div className="f-row" role="group" aria-label={L.filterStatusAria}>
+              <span className="f-lab">{L.filterStatus}</span>
               {STATUS_FILTERS.map((o) => (
                 <button key={o.id} type="button" className="chip" aria-pressed={filter.status === o.id} onClick={() => setFilter((f) => ({ ...f, status: o.id }))}>
-                  {o.label} <b>{statusCount[o.id]}</b>
+                  {L[o.key]} <b>{statusCount[o.id]}</b>
                 </button>
               ))}
             </div>
-            <div className="f-row" role="group" aria-label="권역 필터">
-              <span className="f-lab">권역</span>
+            <div className="f-row" role="group" aria-label={L.filterRegionAria}>
+              <span className="f-lab">{L.filterRegion}</span>
               {REGION_FILTERS.map((o) => (
                 <button key={o.id} type="button" className="chip" aria-pressed={filter.region === o.id} onClick={() => setFilter((f) => ({ ...f, region: o.id }))}>
-                  {o.label} <b>{regionCount[o.id]}</b>
+                  {(o.key ? L[o.key] : kindLabel(lang, o.id))} <b>{regionCount[o.id]}</b>
                 </button>
               ))}
             </div>
             <div className="f-sum" aria-live="polite">
-              <span><b>{shown.length}</b> / {totalCh}개 채널 표시</span>
-              {filterOn && <span>· 필터 적용 중</span>}
+              <span><b>{shown.length}</b>{L.shownA}{totalCh}{L.shownTail}</span>
+              {filterOn && <span>{L.filterOn}</span>}
               {filterOn && (
-                <button type="button" className="f-reset" onClick={() => setFilter({ status: 'all', region: 'all', q: '' })}>필터 초기화</button>
+                <button type="button" className="f-reset" onClick={() => setFilter({ status: 'all', region: 'all', q: '' })}>{L.filterReset}</button>
               )}
               {sel.length > 0 && (
                 <button
                   type="button"
                   className="chip"
                   onClick={() => runSearch(((sd && sd.query) || sInput || '').trim() || '유관순', 'all', { sources: sel.join(',') })}
-                  title="지금 선택한 채널만으로 통합검색을 실행합니다"
+                  title={L.searchSelectedTitle}
                 >
-                  🔍 선택한 {sel.length}곳으로 검색
+                  {L.searchSelectedA}{sel.length}{L.searchSelectedB}
                 </button>
               )}
               {flash && <span className="f-toast">{flash}</span>}
@@ -2445,17 +2564,17 @@ export default function ChannelsPage() {
           {!inv && <div className="cards">{[0, 1, 2, 3].map((i) => <div className="skel" key={i} />)}</div>}
           {inv && fGroups.length === 0 && (
             <p className="empty">
-              조건에 맞는 채널이 없습니다 — 검색어를 짧게 줄이거나 필터를 초기화해 주세요. (전체 {totalCh}개)
-              {filterOn && <button type="button" className="f-reset" style={{ marginLeft: 10 }} onClick={() => setFilter({ status: 'all', region: 'all', q: '' })}>필터 초기화</button>}
+              {L.noMatch}{totalCh}{L.noMatchTail}
+              {filterOn && <button type="button" className="f-reset" style={{ marginLeft: 10 }} onClick={() => setFilter({ status: 'all', region: 'all', q: '' })}>{L.filterReset}</button>}
             </p>
           )}
           {fGroups.map((g) => (
             <div className="grp" key={g.code}>
               <div className="grp-h">
                 <span className="flag">{g.flag}</span>
-                <h3>{g.ko}</h3>
-                <span className="n">{filterOn ? `${g.channels.length}/${g.count}` : g.count}채널</span>
-                <span className="kind">{g.kind === 'domestic' ? '국내' : g.kind === 'self' ? '자체 자산' : g.kind === 'aggregator' ? '집계' : g.kind === 'intlOrg' ? '국제기구' : '국외'}{g.en ? ` · ${g.en}` : ''}</span>
+                <h3>{lang === 'en' ? (g.en || g.ko) : g.ko}</h3>
+                <span className="n">{filterOn ? `${g.channels.length}/${g.count}` : g.count}{L.chansSuffix}</span>
+                <span className="kind">{g.kind === 'self' ? statusLabel(lang, 'self') : kindLabel(lang, g.kind)}{g.en && lang !== 'en' ? ` · ${g.en}` : ''}</span>
               </div>
               <div className="cards">
                 {g.channels.map((c) => {
@@ -2476,15 +2595,15 @@ export default function ChannelsPage() {
                       )}
                       <h4 className="ch-name">{c.name}</h4>
                       <p className="ch-meta">
-                        {c.keyEnv ? <>키 <span className={c.keyOn ? 'k' : 'kx'}>{c.keyEnv} {c.keyOn ? '✓' : '✗'}</span></> : <span className="pill">무키</span>}
-                        {c.gold ? ` · 질의 ‘${c.gold}’` : c.self ? ' · 상시 가동' : ''}
+                        {c.keyEnv ? <>{L.keyLabel}<span className={c.keyOn ? 'k' : 'kx'}>{c.keyEnv} {c.keyOn ? '✓' : '✗'}</span></> : <span className="pill">{L.noKey}</span>}
+                        {c.gold ? `${L.queryLabel}${c.gold}’` : c.self ? L.alwaysOn : ''}
                         {c.note ? ` · ${c.note}` : ''}
                       </p>
                       {st && st.status !== 'green' && st.message && (
                         <p className={`ch-msg ${st.status === 'red' ? 'warn' : st.status === 'blocked' ? 'block' : ''}`}>{st.message}</p>
                       )}
                       {st && st.status === 'green' && st.count != null && (
-                        <p className="ch-msg">{st.count}건 응답 · {STATUS_LABEL[st.status]}</p>
+                        <p className="ch-msg">{st.count}{L.countResp}{statusLabel(lang, st.status)}</p>
                       )}
                       <button
                         type="button"
@@ -2504,20 +2623,25 @@ export default function ChannelsPage() {
         </section>
 
         <section className="block" id="demo">
-          <h2 className="sec">1클릭 대표 질의 — 실제 MCP 도구를 그대로 호출합니다</h2>
+          <h2 className="sec">{L.demoH2}</h2>
           <p className="sec-sub">
-            버튼을 누르면 서버가 <code>cross_search(query, sources, format=&apos;csv&apos;)</code>를 실행하고, 돌아온 CSV를 카드로 그립니다.
-            가공·요약 없이 기관이 준 제목·연대·소장 계열·원문 링크만 보여줍니다.
+            {L.demoSubA}<code>cross_search(query, sources, format=&apos;csv&apos;)</code>{L.demoSubB}
           </p>
           <div className="demo-tabs">
-            {[
-              { id: 'independence', no: '01', t: '독립운동 기록', q: '유관순', d: '독립기념관 신문자료 · 공훈록 · 판결문 · 당대 신문 · 대한뉴스 · 역사박물관' },
-              { id: 'documents', no: '02', t: '고문서·왕실 기록', q: '의궤', d: '장서각 · 규장각 · 한국고전종합DB · 국가유산포털 · 고문서자료관' },
-              { id: 'international', no: '03', t: '국제기구·정전 기록', q: 'Korea armistice', d: 'UN 디지털도서관 · Internet Archive · Wikimedia · NARA · 6·25 아카이브센터' },
-            ].map((x) => (
+            {(lang === 'en'
+              ? [
+                { id: 'independence', no: '01', t: 'Independence movement records', q: '유관순', d: 'Independence Hall newspaper archive · rolls of honour · court records · papers of the day · Korean Newsreel · National Museum of Korean Contemporary History' },
+                { id: 'documents', no: '02', t: 'Old documents & royal records', q: '의궤', d: 'Jangseogak · Gyujanggak · Korean Classics DB · Korea Heritage Service portal · Old Documents Archive' },
+                { id: 'international', no: '03', t: 'International organisations & the armistice', q: 'Korea armistice', d: 'UN Digital Library · Internet Archive · Wikimedia · NARA · Korean War Archives' },
+              ]
+              : [
+                { id: 'independence', no: '01', t: '독립운동 기록', q: '유관순', d: '독립기념관 신문자료 · 공훈록 · 판결문 · 당대 신문 · 대한뉴스 · 역사박물관' },
+                { id: 'documents', no: '02', t: '고문서·왕실 기록', q: '의궤', d: '장서각 · 규장각 · 한국고전종합DB · 국가유산포털 · 고문서자료관' },
+                { id: 'international', no: '03', t: '국제기구·정전 기록', q: 'Korea armistice', d: 'UN 디지털도서관 · Internet Archive · Wikimedia · NARA · 6·25 아카이브센터' },
+              ]).map((x) => (
               <button className="tab" key={x.id} aria-pressed={activeTheme === x.id} onClick={() => runDemo(x.id)}>
                 <span className="t"><span className="no">{x.no}</span>{x.t}</span>
-                <span className="q">질의 &lsquo;{x.q}&rsquo;</span>
+                <span className="q">{L.demoQuery}{x.q}&rsquo;</span>
                 <span className="d">{x.d}</span>
               </button>
             ))}
@@ -2526,23 +2650,23 @@ export default function ChannelsPage() {
           <div className="panel">
             {demo.state === 'loading' && (
               <>
-                <div className="panel-h">MCP 실호출 중 — 채널 5~6곳 병렬 수집 · 보통 2~4초</div>
+                <div className="panel-h">{L.demoRunning}</div>
                 <div className="recs">{[0, 1, 2].map((i) => <div className="skel" key={i} />)}</div>
               </>
             )}
-            {demo.state === 'error' && <p className="err">질의가 응답하지 않았습니다 — {demo.err}</p>}
+            {demo.state === 'error' && <p className="err">{L.demoErrA}{demo.err}</p>}
             {demo.state === 'done' && demoData && (
               <>
                 <div className="panel-h">
-                  <b>{demoData.title}</b> · 질의 <b>&lsquo;{demoData.query}&rsquo;</b> · 채널 {demoData.sources.length}곳 · 병합 <b>{demoData.total}건</b>
-                  {demoData.elapsedMs ? <> · {(demoData.elapsedMs / 1000).toFixed(1)}초</> : null}
-                  {demoData.cached ? ' · 캐시' : ''}
-                  <button className="btn small" onClick={() => runDemo(activeTheme)}>다시 실행</button>
+                  <b>{demoData.title}</b> · {L.demoQuery}<b>&lsquo;{demoData.query}&rsquo;</b> · {demoData.sources.length}{lang === 'en' ? ' channels' : '곳'} · {L.qMerged}<b>{demoData.total}{lang === 'en' ? ' records' : '건'}</b>
+                  {demoData.elapsedMs ? <> · {(demoData.elapsedMs / 1000).toFixed(1)}{lang === 'en' ? 's' : '초'}</> : null}
+                  {demoData.cached ? L.qCached : ''}
+                  <button className="btn small" onClick={() => runDemo(activeTheme)}>{L.demoAgain}</button>
                 </div>
                 <div className="chan-chips">
                   {demoData.channels.map((c) => (
                     <span className={`chan-chip ${c.count ? '' : 'zero'}`} key={c.key} title={nameOf[c.key] || c.key}>
-                      {c.key} <b>{c.count == null ? '—' : `${c.count}건`}</b>
+                      {c.key} <b>{c.count == null ? '—' : `${c.count}${lang === 'en' ? '' : '건'}`}</b>
                     </span>
                   ))}
                 </div>
@@ -2551,52 +2675,51 @@ export default function ChannelsPage() {
                     <article className="rec" key={`${r.node || 'rec'}-${i}`}>
                       <div className="rec-tags">
                         {r.sources.map((s) => <span className="tag" key={s}>{s}</span>)}
-                        {r.sources.length > 1 && <span className="tag cross">교차확인</span>}
+                        {r.sources.length > 1 && <span className="tag cross">{L.crossCheck}</span>}
                       </div>
                       <h4>{r.url ? <a href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a> : r.title}</h4>
                       <div className="rec-meta">
                         {r.date ? `${r.date} · ` : ''}{r.partOf || (nameOf[r.sources[0]] || '')}
-                        {r.url ? '' : ' · 원문 링크 없음(기관 안내 페이지)'}
+                        {r.url ? '' : L.demoNoLink}
                       </div>
                     </article>
                   ))}
                 </div>
-                {demoData.records.length === 0 && <p className="empty">이번 응답에는 기록이 없습니다 — 기관 점검·표기 문제일 수 있으니 다른 채널로 교차하세요(0건은 부재가 아닙니다).</p>}
+                {demoData.records.length === 0 && <p className="empty">{L.demoEmpty}</p>}
               </>
             )}
-            {demo.state === 'idle' && <p className="empty">위 버튼을 누르면 실제 MCP 응답이 여기에 그려집니다.</p>}
+            {demo.state === 'idle' && <p className="empty">{L.demoIdle}</p>}
           </div>
         </section>
 
         <section className="block">
-          <h2 className="sec">이 화면이 증명하는 것</h2>
+          <h2 className="sec">{L.proofH2}</h2>
+          {lang === 'en' ? <p className="sec-sub">{L.proofSubEn}</p> : (
           <p className="sec-sub">
             상태는 <b>골든 질의</b>로 잽니다 — &lsquo;핑이 살아 있나&rsquo;가 아니라 &lsquo;그 기관에서 실제 기록이 나오나&rsquo;를 봅니다.
             그래서 서버 키가 없거나 기관이 개편되면 0건이 아니라 <b>조회 불가·실패</b>로 드러납니다.
             43개 채널의 목록·키 설정·대표 질의는 MCP resource <code>ka://channels</code>와 같은 원본(lib/channels.js)에서 계산하므로, 채널을 추가하면 이 화면도 함께 늘어납니다.
           </p>
+          )}
         </section>
       </div>
 
       <footer>
         <div className="wrap">
           <div>
-            <h3>이대로 연결하면 됩니다 — 로그인·키 없이</h3>
-            <p>Claude(웹·모바일) → 설정 → 커넥터 → 커스텀 커넥터 추가에 아래 주소를 넣으세요. Claude Code는 명령 한 줄이면 됩니다.</p>
+            <h3>{L.footConnect}</h3>
+            <p>{L.footConnectP}</p>
             <div className="snippet">https://korea-archive-mcp.vercel.app/api/mcp</div>
-            <button className="copy" onClick={() => copy('https://korea-archive-mcp.vercel.app/api/mcp')}>{copied ? '복사됨 ✓' : '주소 복사'}</button>
+            <button className="copy" onClick={() => copy('https://korea-archive-mcp.vercel.app/api/mcp')}>{copied ? L.copied : L.copyAddr}</button>
             <p style={{ marginTop: 14 }}>
-              <a href="/help.html">사용 안내</a> · <a href="/help-en.html">English guide</a> · <a href="/ingitda.html">기록잇다 즉석 검색</a> · <a href="https://github.com/changgi/korea-archive-mcp">GitHub</a>
+              <a href={lang === 'en' ? '/help-en.html' : '/help.html'}>{L.footGuides}</a> · <a href={lang === 'en' ? '/help.html' : '/help-en.html'}>{lang === 'en' ? '한국어 안내' : 'English guide'}</a> · <a href="/ingitda.html">{L.footQuick}</a> · <a href="https://github.com/changgi/korea-archive-mcp">GitHub</a>
             </p>
           </div>
           <div>
-            <h3>검증 원칙</h3>
-            <p className="fine">
-              실물 기록만 · 원문 대조 · 출처 명시 · 정정 공개. 기관이 접근을 거부하면 위장·프록시로 우회하지 않고 브라우저 경로를 안내합니다.
-              상태·건수는 도구 호출 원문에서만 가져옵니다.
-            </p>
+            <h3>{L.footPrinciples}</h3>
+            <p className="fine">{L.footPrinciplesP}</p>
             <p className="fine">Methodology: Song, Chang-Gi (2026), National Archives of Korea · MIT</p>
-            <p className="fine">© 2026 송창기 (Song, Chang-Gi) · KOREA ARCHIVE MCP v2.38 · 데이터 출처: 43개 소장기관 원문 · 최종 갱신 2026-12-06</p>
+            <p className="fine">{lang === 'en' ? '© 2026 Song, Chang-Gi · KOREA ARCHIVE MCP v2.38 · data from 43 holding institutions · last updated 2026-12-06' : '© 2026 송창기 (Song, Chang-Gi) · KOREA ARCHIVE MCP v2.38 · 데이터 출처: 43개 소장기관 원문 · 최종 갱신 2026-12-06'}</p>
           </div>
         </div>
       </footer>
@@ -2605,23 +2728,23 @@ export default function ChannelsPage() {
       {basket.length > 0 && (
         <>
           <div className="bk-spacer" aria-hidden="true" />
-          <div className="bk-float" role="region" aria-label="연구 바구니">
+          <div className="bk-float" role="region" aria-label={L.basketTitle}>
             <div className="wrap">
               <span className="cnt">
-                🧺 <b>{basket.length}</b>건 <em>담김 · 검색어 {bStats.queries.length}개 · 소장기관 {bStats.insts.length}곳</em>
+                🧺 <b>{basket.length}</b>{lang === 'en' ? '' : '건'} <em>{L.basketBarA}{bStats.queries.length}{L.basketBarB}{bStats.insts.length}{L.basketBarC}</em>
               </span>
               {basketFlash && <span className="toast" role="status">{basketFlash}</span>}
               <div className="acts">
-                <button type="button" className="b1" onClick={() => setBasketOpen(true)}>바구니 열기</button>
+                <button type="button" className="b1" onClick={() => setBasketOpen(true)}>{L.basketBarOpen}</button>
                 <button
                   type="button"
                   onClick={deselectView}
                   disabled={!viewPicked}
-                  title="이번 검색 결과에서 담은 것을 모두 뺀다 — 다른 검색에서 담은 기록은 남는다"
+                  title={L.basketBarClearTitle}
                 >
-                  전체 해제
+                  {L.basketBarClear}
                 </button>
-                <button type="button" onClick={clearBasket} title="바구니를 전부 비웁니다">비우기</button>
+                <button type="button" onClick={clearBasket} title={L.basketEmptyTitle}>{L.basketEmpty}</button>
               </div>
             </div>
           </div>
@@ -2634,31 +2757,29 @@ export default function ChannelsPage() {
           className="bk-scrim"
           role="dialog"
           aria-modal="true"
-          aria-label="연구 바구니"
+          aria-label={L.basketTitle}
           onClick={(e) => { if (e.target === e.currentTarget) setBasketOpen(false); }}
         >
           <aside className="bk-panel">
             <div className="bk-head">
-              <h3>🧺 연구 바구니</h3>
-              <span className="n">{basket.length}건</span>
-              <button className="bk-x" type="button" onClick={() => setBasketOpen(false)} aria-label="바구니 닫기">✕</button>
+              <h3>{L.basketTitle}</h3>
+              <span className="n">{basket.length}{lang === 'en' ? '' : '건'}</span>
+              <button className="bk-x" type="button" onClick={() => setBasketOpen(false)} aria-label={L.basketClose}>✕</button>
             </div>
             <div className="bk-body">
               <p className="bk-note">
-                여러 검색에 거쳐 <b>직접 고른 기록만</b> 담깁니다 — 번호는 담은 순서입니다. 같은 기록은 다시 담아도 한 건이고,
-                담긴 상태는 <b>이 브라우저(localStorage)</b>에만 남아 서버로 전송되지 않습니다.
+                {L.basketNoteA}<b>{L.basketNoteB}</b>{L.basketNoteC}<b>{L.basketNoteD}</b>{L.basketNoteE}
               </p>
               {basket.length === 0 && (
                 <p className="bk-empty">
-                  아직 담긴 기록이 없습니다 — 통합검색 결과 카드에서 <b>🧺 바구니 담기</b>를 누르거나,
-                  결과 위의 <b>☑ 이 결과 전체 담기</b>로 한 번에 담아 보세요.
+                  {L.basketNoneA}<b>{L.basketNoneB}</b>{L.basketNoneC}<b>{L.basketNoneD}</b>{L.basketNoneE}
                 </p>
               )}
               {basketGroups.map((g) => (
-                <section className="bk-grp" key={g.q} aria-label={`검색어 ${g.q} — ${g.rows.length}건`}>
+                <section className="bk-grp" key={g.q} aria-label={`${L.qLabel} ${g.q} — ${g.rows.length}${lang === 'en' ? ' records' : '건'}`}>
                   <div className="bk-grp-h">
                     <b>&lsquo;{g.q}&rsquo;</b>
-                    <span className="n">{g.rows.length}건</span>
+                    <span className="n">{g.rows.length}{lang === 'en' ? '' : '건'}</span>
                   </div>
                   {g.rows.map(({ it, no }) => {
                     const url = /^https?:\/\//i.test(String(it.url || '')) ? it.url : '';
@@ -2666,20 +2787,20 @@ export default function ChannelsPage() {
                       <div className="bk-item" key={it.key}>
                         <span className="no">{no}</span>
                         <div className="bd">
-                          <h4>{url ? <a href={url} target="_blank" rel="noopener noreferrer">{it.title || '(제목 없음)'}</a> : (it.title || '(제목 없음)')}</h4>
-                          <p className="mt">{[it.date || '연도 미상', it.inst || (it.sources || [])[0] || '', it.id ? `${it.id}` : ''].filter(Boolean).join(' · ')}</p>
+                          <h4>{url ? <a href={url} target="_blank" rel="noopener noreferrer">{it.title || L.untitled}</a> : (it.title || L.untitled)}</h4>
+                          <p className="mt">{[it.date || L.dateUnknown, it.inst || (it.sources || [])[0] || '', it.id ? `${it.id}` : ''].filter(Boolean).join(' · ')}</p>
                           <div className="tags">
                             {(it.sources || []).map((s) => <span className="tag" key={s} title={nameOf[s] || s}>{s}</span>)}
-                            {(it.sources || []).length > 1 && <span className="tag cross">교차확인</span>}
+                            {(it.sources || []).length > 1 && <span className="tag cross">{L.crossCheck}</span>}
                           </div>
                         </div>
                         <button
                           type="button"
                           className="bk-rm"
                           onClick={() => setBasket((b) => removeFromBasket(b, it.key))}
-                          aria-label={`바구니에서 빼기 — ${it.title || '(제목 없음)'}`}
+                          aria-label={`${L.basketRemove} — ${it.title || L.untitled}`}
                         >
-                          빼기
+                          {L.basketRemove}
                         </button>
                       </div>
                     );
@@ -2689,32 +2810,32 @@ export default function ChannelsPage() {
             </div>
             <div className="bk-foot">
               {/* 📌 내보내기 머리 정보 — .doc 공문서에 그대로 적히는 값(제목·소속 기관명·작성자) */}
-              <div className="bk-meta" role="group" aria-label="공문서 머리 정보">
+              <div className="bk-meta" role="group" aria-label={L.basketDocTitle}>
                 <label className="bk-f wide">
-                  <span>문서 제목</span>
+                  <span>{L.basketDocTitle}</span>
                   <input type="text" value={bMeta.title} maxLength={120} placeholder={BASKET_DOC_TITLE}
                     onChange={(e) => setBMeta((m) => ({ ...m, title: e.target.value }))} />
                 </label>
                 <label className="bk-f">
-                  <span>소속 기관명</span>
-                  <input type="text" value={bMeta.org} maxLength={60} placeholder="예: 국가기록원 기록관리교육센터"
+                  <span>{L.basketDocOrg}</span>
+                  <input type="text" value={bMeta.org} maxLength={60} placeholder={L.basketDocOrgPh}
                     onChange={(e) => setBMeta((m) => ({ ...m, org: e.target.value }))} />
                 </label>
                 <label className="bk-f">
-                  <span>작성자 <em>(선택)</em></span>
-                  <input type="text" value={bMeta.author} maxLength={40} placeholder="예: 송창기"
+                  <span>{L.basketDocAuthor}<em>{L.basketDocAuthorOpt}</em></span>
+                  <input type="text" value={bMeta.author} maxLength={40} placeholder={L.basketDocAuthorPh}
                     onChange={(e) => setBMeta((m) => ({ ...m, author: e.target.value }))} />
                 </label>
-                <p className="bk-fine wide">위 값은 <b>.doc 공문서 머리에만</b> 적힙니다 — 비워 두면 기본 제목으로 나가고, 입력한 값은 이 브라우저에만 남습니다(서버 전송 없음).</p>
+                <p className="bk-fine wide">{L.basketMetaNoteA}<b>{L.basketMetaNoteB}</b>{L.basketMetaNoteC}</p>
               </div>
-              <div className="bk-exp" role="group" aria-label="바구니 일괄 내보내기">
-                <button className="btn primary" type="button" onClick={downloadBasketDoc} disabled={!basket.length} title="담은 기록만 담은 큐레이션 조사 결과 공문서(.doc, UTF-8 BOM)">📝 공문서 (.doc)</button>
-                <button className="btn" type="button" onClick={downloadBasketBib} disabled={!basket.length} title="담은 기록만의 BibTeX 파일">📚 BibTeX (.bib)</button>
-                <button className="btn" type="button" onClick={downloadBasketRis} disabled={!basket.length} title="담은 기록만의 RIS 파일 — 레코드마다 담은 검색어를 KW로">📖 RIS (.ris)</button>
+              <div className="bk-exp" role="group" aria-label={L.expGroup}>
+                <button className="btn primary" type="button" onClick={downloadBasketDoc} disabled={!basket.length} title={L.basketDocTitleBtn}>{L.basketDoc}</button>
+                <button className="btn" type="button" onClick={downloadBasketBib} disabled={!basket.length} title={L.basketBibTitle}>{L.basketBib}</button>
+                <button className="btn" type="button" onClick={downloadBasketRis} disabled={!basket.length} title={L.basketRisTitle}>{L.basketRis}</button>
               </div>
               <div className="bk-foot-2">
-                <span className="bk-fine">.doc는 UTF-8 BOM 포함 — Word·한글에서 바로 열립니다. 내보내기는 이 브라우저가 만들고 어디로도 보내지 않습니다.</span>
-                <button className="bk-clear" type="button" onClick={clearBasket} disabled={!basket.length}>비우기</button>
+                <span className="bk-fine">{L.basketFoot}</span>
+                <button className="bk-clear" type="button" onClick={clearBasket} disabled={!basket.length}>{L.basketEmpty}</button>
               </div>
             </div>
           </aside>
