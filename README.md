@@ -300,6 +300,18 @@ Class: A — 이용 제한 없음(Unrestricted) 실확인, 출처 표기 권장
 - 채널 목록의 원본은 `lib/channels.js` 하나입니다 — MCP 리소스 `ka://channels`·`/api/channels`·`/channels` 화면이 같은 계산을 씁니다. 연구 프리셋(`lib/presets.js`)도 인벤토리에 실려 나가고(`/api/channels` → `presets`), 딥링크는 `lib/channel_link.js`가 만들고 읽으며, 상태 요약(정상/주의/지연)은 `lib/health_summary.js`가 실측 ms에서 계산합니다 — 셋 다 `scripts/ci-channels-preset-unit.mjs`가 시험합니다.
 </details>
 
+## 🔗 배포 주소
+
+| 용도 | 주소 | 상태 |
+|---|---|---|
+| 원격 MCP 엔드포인트 | `https://korea.archives.ai.kr/api/mcp` | 라이브 |
+| 43채널 라이브 현황 | <https://korea.archives.ai.kr/channels> | 라이브 |
+| 소개·문서 (GitHub Pages) | <https://korea-archive-mcp-web.archives.ai.kr/> | 라이브 |
+| Vercel 기본 주소 | <https://korea-archive-mcp.vercel.app/> | 라이브 |
+| 별칭 도메인 | `korea-archive-mcp.archives.ai.kr` | **DNS 미등록 (2026-12-07 확인)** — `korea`와 같은 Vercel 프로젝트이므로 `CNAME korea-archive-mcp → 5cb63349ade52c47.vercel-dns-016.com`(TTL 180)을 추가하면 살아납니다 |
+
+- `korea.archives.ai.kr` · `korea-archive-mcp.archives.ai.kr`는 같은 Vercel 프로젝트의 도메인입니다. 지금은 `korea`만 DNS에 등록돼 있습니다(Google DNS `NXDOMAIN` 확인).
+
 ---
 
 <div align="center">
