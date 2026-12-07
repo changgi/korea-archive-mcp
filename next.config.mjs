@@ -14,6 +14,18 @@ const ARTIFACTS = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+
+  // 전시장(정적 문서) 페이지 — 예전부터 안내에 쓰인 /examples.html 같은 주소가 이 도메인에서 404였습니다.
+  // 실제 페이지는 docs/ 사이트(korea-archive-mcp-web.archives.ai.kr)에 있으므로 그리로 넘깁니다(2026-12-07).
+  async redirects() {
+    const DOCS = 'https://korea-archive-mcp-web.archives.ai.kr';
+    return ['/examples.html', '/series.html', '/series100.html', '/console.html', '/iiif.html', '/kv.html'].map((p) => ({
+      source: p,
+      destination: DOCS + p,
+      permanent: false,
+    }));
+  },
+
   async headers() {
     return [
       ...ARTIFACTS.map((source) => ({
