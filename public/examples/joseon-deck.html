@@ -9613,6 +9613,7 @@ a,button,input,select,textarea,summary,[role="button"]{touch-action:manipulation
                    (window.innerHeight-96-fh)/720);
     stage.style.transform='scale('+s+')';
   }
+  window.__deckFit=fit;
   document.getElementById('next').onclick=function(){show(i+1);};
   document.getElementById('prev').onclick=function(){show(i-1);};
   document.getElementById('print').onclick=function(){window.print();};
@@ -9634,7 +9635,7 @@ a,button,input,select,textarea,summary,[role="button"]{touch-action:manipulation
 </script>
 <script>
 (function(){var f=document.querySelector('.deck-foot'); if(!f) return;
- function set(){document.documentElement.style.setProperty('--foot-h', f.offsetHeight+'px'); dispatchEvent(new Event('resize'));}
+ function set(){document.documentElement.style.setProperty('--foot-h', f.offsetHeight+'px'); if(window.__deckFit) window.__deckFit();}
  set(); addEventListener('resize', set); if(window.ResizeObserver) new ResizeObserver(set).observe(f);})();
 </script>
 </body>
