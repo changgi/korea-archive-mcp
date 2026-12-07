@@ -8,7 +8,7 @@
 [![설치 불필요](https://img.shields.io/badge/설치-필요_없음-2da44e?style=for-the-badge)](#-3분-만에-시작하기)
 [![무료](https://img.shields.io/badge/이용-무료-d4a72c?style=for-the-badge)](#-3분-만에-시작하기)
 
-[**소개 페이지**](https://changgi.github.io/korea-archive-mcp/) · [**43개 채널 라이브 현황**](https://korea-archive-mcp.vercel.app/channels) · [**에이전트 웹 (Open Agentic Web)**](https://korea-archive-mcp.vercel.app/agentic-web) · [**예제 15선**](https://changgi.github.io/korea-archive-mcp/examples.html) · [**30곳 탐방 시리즈**](https://changgi.github.io/korea-archive-mcp/series.html) · [**사용 안내**](https://korea-archive-mcp.vercel.app/help.html) · [English](https://korea-archive-mcp.vercel.app/help-en.html) · [플러그인 버전](https://github.com/changgi/korea-archive-marketplace)
+[**소개 페이지**](https://changgi.github.io/korea-archive-mcp/) · [**43개 채널 라이브 현황**](https://korea.archives.ai.kr/channels) · [**에이전트 웹 (Open Agentic Web)**](https://korea-archive-mcp.vercel.app/agentic-web) · [**예제 15선**](https://changgi.github.io/korea-archive-mcp/examples.html) · [**30곳 탐방 시리즈**](https://changgi.github.io/korea-archive-mcp/series.html) · [**사용 안내**](https://korea-archive-mcp.vercel.app/help.html) · [English](https://korea-archive-mcp.vercel.app/help-en.html) · [플러그인 버전](https://github.com/changgi/korea-archive-marketplace)
 
 </div>
 
@@ -52,7 +52,7 @@
 2. 아래 주소를 붙여 넣기
 
 ```
-https://korea-archive-mcp.vercel.app/api/mcp
+https://korea.archives.ai.kr/api/mcp
 ```
 
 3. 대화창에 **"창기창기 도와줘"** 라고 입력하면 사용법을 안내해 줍니다.
@@ -61,7 +61,7 @@ https://korea-archive-mcp.vercel.app/api/mcp
 <summary>Claude Code(개발자용 터미널)를 쓰는 경우</summary>
 
 ```bash
-claude mcp add --transport http korea-archive https://korea-archive-mcp.vercel.app/api/mcp
+claude mcp add --transport http korea-archive https://korea.archives.ai.kr/api/mcp
 ```
 </details>
 
