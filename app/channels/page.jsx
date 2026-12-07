@@ -709,6 +709,8 @@ const KST_FULL = (iso) => {
     return new Date(iso).toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }); // 2026-12-05 07:56:15
   } catch { return String(iso || ''); }
 };
+// MCP 연결 주소 — 대표 도메인(같은 배포). vercel.app 주소도 계속 열려 있지만 안내는 대표 주소로 쓴다.
+const MCP_URL = 'https://korea.archives.ai.kr/api/mcp';
 
 export default function ChannelsPage() {
   // KO / EN — 주소(?lang=en) → 이 브라우저(localStorage) → 한국어. 마운트 뒤에 정한다(서버·클라이언트 그림이
@@ -1055,6 +1057,8 @@ export default function ChannelsPage() {
     return t;
   }, [cur]);
   const measured = totals.green + totals.amber + totals.red + totals.blocked;
+  // 푸터의 '최종 갱신'은 이번 실측 날짜 — 날짜를 굳히면 하루만 지나도 낡는다
+  const footDate = (cur && cur.measuredAt ? KST_FULL(cur.measuredAt).slice(0, 10) : '') || '—';
   const totalCh = inv ? inv.total : 43;
   const pct = (n) => (measured ? (n / measured) * 100 : 0);
   // 파이프라인 신선도 줄을 채널 키로 찾는다 — 자체 자산(원장 등)은 골든 질의가 없어
@@ -2744,8 +2748,8 @@ export default function ChannelsPage() {
           <div>
             <h3>{L.footConnect}</h3>
             <p>{L.footConnectP}</p>
-            <div className="snippet">https://korea-archive-mcp.vercel.app/api/mcp</div>
-            <button className="copy" onClick={() => copy('https://korea-archive-mcp.vercel.app/api/mcp')}>{copied ? L.copied : L.copyAddr}</button>
+            <div className="snippet">{MCP_URL}</div>
+            <button className="copy" onClick={() => copy(MCP_URL)}>{copied ? L.copied : L.copyAddr}</button>
             <p style={{ marginTop: 14 }}>
               <a href={lang === 'en' ? '/help-en.html' : '/help.html'}>{L.footGuides}</a> · <a href={lang === 'en' ? '/help.html' : '/help-en.html'}>{lang === 'en' ? '한국어 안내' : 'English guide'}</a> · <a href="/ingitda.html">{L.footQuick}</a> · <a href="https://github.com/changgi/korea-archive-mcp">GitHub</a>
             </p>
@@ -2754,7 +2758,7 @@ export default function ChannelsPage() {
             <h3>{L.footPrinciples}</h3>
             <p className="fine">{L.footPrinciplesP}</p>
             <p className="fine">Methodology: Song, Chang-Gi (2026), National Archives of Korea · MIT</p>
-            <p className="fine">{lang === 'en' ? '© 2026 Song, Chang-Gi · KOREA ARCHIVE MCP v2.38 · data from 43 holding institutions · last updated 2026-12-06' : '© 2026 송창기 (Song, Chang-Gi) · KOREA ARCHIVE MCP v2.38 · 데이터 출처: 43개 소장기관 원문 · 최종 갱신 2026-12-06'}</p>
+            <p className="fine">{lang === 'en' ? `© 2026 Song, Chang-Gi · KOREA ARCHIVE MCP v2.38 · data from 43 holding institutions · last updated ${footDate}` : `© 2026 송창기 (Song, Chang-Gi) · KOREA ARCHIVE MCP v2.38 · 데이터 출처: 43개 소장기관 원문 · 최종 갱신 ${footDate}`}</p>
           </div>
         </div>
       </footer>
