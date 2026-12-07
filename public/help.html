@@ -73,7 +73,9 @@
   .seal{display:inline-block;background:var(--accent);color:#fff;font:800 12px/1 sans-serif;
     padding:6px 10px;border-radius:4px;letter-spacing:.08em}
 
-  /* ── craft v1.2.1 (2026-12-07) — 접근성·터치·모션 실측 보정 ── */
+  /* 이미지 width/height 속성 + CSS width:100% 조합에서 세로가 늘어나지 않게 */
+.show img,.gal img{height:auto}
+/* ── craft v1.2.1 (2026-12-07) — 접근성·터치·모션 실측 보정 ── */
   a,button,input,select,textarea,summary,[role="button"]{touch-action:manipulation}
   :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
