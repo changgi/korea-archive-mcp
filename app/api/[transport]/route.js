@@ -1094,7 +1094,7 @@ const COLLECT = {
     q = String(q).replace(/(\d)[·.](\d{1,2})\s*(운동|만세|사건|혁명|선거|수복|후퇴|사태)/g, '$1·$2 $3'); // v2.99.6 한국사DB는 '3·1운동'·'3.1운동' 0건, '3·1 운동' 3건(실측) — 숫자 사건명 뒤를 띄운다
     // v3.102 교차검색은 캐시 폴백을 쓰지 않는다(stale:false) — 옛 응답을 '오늘 발견'으로 누적 원장에 적으면 발견 기록이 오염된다
     const all = await nedbLive(q, 2, { stale: false }); // v3.33 모든 DB가 '총 N건' 표기 없이(-1) 실패하면 확정 0이 아니라 조회 실패
-    if (all.length && all.every((d) => d.total < 0)) throw new Error(all.every((d) => /WAF/.test(String(d.err || ''))) ? `${WAF_MARK} — 한국사DB가 이 서버의 자동 요청을 차단 중(200 에러페이지 · 기록 부재 아님). 브라우저로 확인: ${JDB}/search/searchResultList.do?searchKeywordType=BI&searchKeyword=${encodeURIComponent(q)}` : '한국사DB 주요 DB 전부 응답 이상(총 건수 표기 없음)'); // v3.101 WAF 차단은 응답 끊김과 구분
+    if (all.length && all.every((d) => d.total < 0)) throw new Error(all.every((d) => /WAF/.test(String(d.err || ''))) ? `${WAF_MARK} — 한국사DB가 이 서버의 자동 요청을 차단 중(200 에러페이지 · 기록 부재 아님). 잠시 후 자동 재시도(우회하지 않음) · 원문에서 재확인: ${JDB}/search/searchResultList.do?searchKeywordType=BI&searchKeyword=${encodeURIComponent(q)}` : '한국사DB 주요 DB 전부 응답 이상(총 건수 표기 없음)'); // v3.101 WAF 차단은 응답 끊김과 구분 · v5.3 차단 응답에도 대체 경로(골든 waf_must)
     const dbs = all.filter((d) => d.total > 0).sort((a, b) => b.total - a.total); const out = [];
     for (let k = 0; k < 2; k++) for (const d of dbs) { const r = d.rows[k]; if (r && out.length < n) out.push({ series: `${d.era} › ${d.name}`, title: r.title.slice(0, 140), date: nedbDate(r.id), id: r.id, url: `${JDB}/id/${r.id}` }); }
     return out;
@@ -1756,7 +1756,7 @@ const JDB_WAF = WAF_RX; // v3.102 lib/nedb_waf.js 한 곳에서 판별 — 실�
 let _jdbBlockedUntil = 0;
 const JDB_COOLDOWN = 10 * 60e3;
 const jdbBlocked = () => _jdbBlockedUntil > Date.now();
-const jdbBlockNote = () => `${WAF_MARK} — ${Math.ceil((_jdbBlockedUntil - Date.now()) / 60000)}분 뒤 자동 재시도(우회하지 않음)`;
+const jdbBlockNote = () => `${WAF_MARK} — ${Math.ceil((_jdbBlockedUntil - Date.now()) / 60000)}분 뒤 자동 재시도(우회하지 않음) · 기록 부재가 아닙니다 · 원문에서 재확인: ${JDB}/search/searchResultList.do`; // v5.3 차단 응답에도 대체 경로를 붙인다(골든 nedb-item-body-retry waf_must — 차단 문구만 있고 갈 곳이 없던 실측)
 async function jdbPost(url, params, headers = {}) {
   if (jdbBlocked()) throw new Error(jdbBlockNote());
   const body = new URLSearchParams(params).toString();

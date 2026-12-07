@@ -68,6 +68,11 @@ ok(/classifyChannelError\(m\)/.test(route), 'source_profile(health)가 공용 �
 ok(/deadlineOf\(SOURCE_RETRY_BUDGET_MS\)/.test(route), 'NARA·artmus가 예산 시계를 쓴다');
 ok((route.match(/attemptTimeout\(/g) || []).length >= 2, '요청 상한을 예산에서 계산한다(NARA·artmus)');
 ok(/국가기록원 일시 조회 불가 — 응답 지연\(교차검색 예산/.test(route), '국가기록원 지연도 제 사유로 실패한다');
+// WAF 차단 문구에는 반드시 갈 곳(대체 경로·원문 주소)을 붙인다 — 차단만 알리고 끝내면 사용자가 다음 단계를 모른다.
+//   2026-12-07 골든 nedb-item-body-retry가 '차단 폴백 표지 없음' 경고를 냈다(쿨다운 문구에 주소가 없었다).
+const wafLines = route.split('\n').filter((l) => l.includes('WAF_MARK') && !/^import|: WAF_MARK|WAF_MARK \}/.test(l.trim()));
+const noExit = wafLines.filter((l) => !/wafSummary\(|대체 경로|원문에서 재확인|오늘 조회한 결과가 아닙니다/.test(l));
+ok(wafLines.length >= 2 && noExit.length === 0, 'WAF 차단 문구마다 대체 경로가 붙어 있다', noExit.map((l) => l.trim().slice(0, 60)).join(' / '));
 
 console.log(`채널 분류·재시도 예산 시험 — ${pass}항목 통과${fail ? ` · ${fail}항목 실패` : ''}`);
 process.exit(fail ? 1 : 0);
