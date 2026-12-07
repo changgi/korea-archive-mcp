@@ -10,6 +10,7 @@ const req = (headers = {}) => ({ headers: new Headers(headers) });
 
 // ── 1. IP 추출 — Vercel은 x-forwarded-for 첫 값 ─────────────────────
 ok(clientIp(req({ 'x-forwarded-for': '203.0.113.7, 10.0.0.1' })) === '203.0.113.7', '여러 홉이면 첫 값이 클라이언트');
+ok(clientIp(req({ 'x-vercel-forwarded-for': '192.0.2.5', 'x-forwarded-for': '10.0.0.9' })) === '192.0.2.5', 'Vercel 자신의 시야(x-vercel-forwarded-for)를 먼저 본다(앞단 프록시가 XFF를 덮어도 흔들리지 않게)');
 ok(clientIp(req({ 'x-real-ip': '198.51.100.2' })) === '198.51.100.2', 'x-real-ip 폴백');
 ok(clientIp(req({})) === '', 'IP 없음(로컬·내부)은 빈 값 — 제한하지 않는 근거');
 ok(clientIp(req({ 'x-forwarded-for': 'x'.repeat(80) })) === '', '비정상으로 긴 IP는 무시');
