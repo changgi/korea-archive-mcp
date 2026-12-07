@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171412">
 <title>Changgi-Changgi, Help Me — KOREA ARCHIVE Integrated Search Guide</title>
 <style>
   :root{--paper:#f5f1e8;--card:#fffdf7;--ink:#211d18;--sub:#6b6257;--line:#dcd4c5;
@@ -71,6 +72,24 @@
   .foot{margin-top:64px;padding-top:20px;border-top:3px double var(--ink);font-size:13px;color:var(--sub)}
   .seal{display:inline-block;background:var(--accent);color:#fff;font:800 12px/1 sans-serif;
     padding:6px 10px;border-radius:4px;letter-spacing:.08em}
+
+  /* ── craft v1.2.1 (2026-12-07) — 접근성·터치·모션 실측 보정 ── */
+  a,button,input,select,textarea,summary,[role="button"]{touch-action:manipulation}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  .gal figcaption{font-size:15px;line-height:1.5}
+  .site-foot{margin-top:64px;padding:28px 0 8px;border-top:3px double var(--ink);font-size:14px;color:var(--sub)}
+  .site-foot .cols{display:grid;grid-template-columns:1.1fr 1fr 1.2fr;gap:22px}
+  .site-foot b{display:block;color:var(--ink);margin-bottom:6px;font-size:15px}
+  .site-foot a{color:var(--accent);text-decoration:none}
+  .site-foot a:hover{text-decoration:underline}
+  .site-foot p{margin:0 0 6px}
+  @media (max-width:820px){
+    .site-foot .cols{grid-template-columns:1fr}
+    .mast a,.gal-h a,.wrap>div a,.site-foot a,.step a{min-height:44px;display:inline-flex;align-items:center}
+    .site-foot a{margin-right:12px;min-width:44px;justify-content:center;padding:0 4px}
+    summary{min-height:44px;display:flex;align-items:center}
+  }
 </style>
 </head>
 <body>
@@ -142,7 +161,7 @@
 
 <div class="show sans">
   <a class="card" href="/examples/hanriver.html">
-    <img src="/gallery/g43.jpg" alt="Han River report">
+    <img width="560" height="420" src="/gallery/g43.jpg" alt="Han River report">
     <div class="bd">
       <div class="kk">OPEN THE REAL THING · FULL REPORT</div>
       <h3>"A River Crossed by Boat, Boats Bound by Law"<br>Han River vessels, 1485–1986</h3>
@@ -152,7 +171,7 @@
     </div>
   </a>
   <a class="card" href="/examples/joseon-deck.html">
-    <img src="/gallery/g47.jpg" alt="Joseon lecture deck">
+    <img width="560" height="420" src="/gallery/g47.jpg" alt="Joseon lecture deck">
     <div class="bd">
       <div class="kk">OPEN THE REAL THING · FULL DECK</div>
       <h3>"Between Chosen and Joseon"<br>Anyone Can Be a Discoverer — 403 slides</h3>
@@ -166,112 +185,112 @@
 
 <div class="gal-h sans">① Magazine report <span>Journal-grade HTML — cover, filmstrip, verification seal, galleries, annotation appendix</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g01.jpg" alt="Vol.1 magazine cover — Names Left on the Imjin (Gloucestershire Regiment)" loading="lazy"><figcaption>Vol.1 magazine cover — Names Left on the Imjin (Gloucestershire Regiment)</figcaption></figure>
-  <figure><img src="/gallery/g04.jpg" alt="Vol.2 cover — Minus 30°C, the Film Survived in Three Nations (Chosin)" loading="lazy"><figcaption>Vol.2 cover — Minus 30°C, the Film Survived in Three Nations (Chosin)</figcaption></figure>
-  <figure><img src="/gallery/g05.jpg" alt="Vol.2 spread — video filmstrip section" loading="lazy"><figcaption>Vol.2 spread — video filmstrip section</figcaption></figure>
-  <figure><img src="/gallery/g06.jpg" alt="Vol.2 spread — rights & verification seal" loading="lazy"><figcaption>Vol.2 spread — rights & verification seal</figcaption></figure>
-  <figure><img src="/gallery/g15.jpg" alt="Vol.2 spread — card-news gallery in print" loading="lazy"><figcaption>Vol.2 spread — card-news gallery in print</figcaption></figure>
-  <figure><img src="/gallery/g16.jpg" alt="Vol.2 spread — 'Reading the Records' appendix" loading="lazy"><figcaption>Vol.2 spread — 'Reading the Records' appendix</figcaption></figure>
-  <figure><img src="/gallery/g27.jpg" alt="Vol.1 spread — V.C. recommendation原文 preview (TNA)" loading="lazy"><figcaption>Vol.1 spread — V.C. recommendation原文 preview (TNA)</figcaption></figure>
-  <figure><img src="/gallery/g28.jpg" alt="Vol.1 spread — domestic cross-verification (regimental badge carving)" loading="lazy"><figcaption>Vol.1 spread — domestic cross-verification (regimental badge carving)</figcaption></figure>
-  <figure><img src="/gallery/g29.jpg" alt="Vol.1 spread — poster series gallery" loading="lazy"><figcaption>Vol.1 spread — poster series gallery</figcaption></figure>
+  <figure><img width="560" height="420" src="/gallery/g01.jpg" alt="Vol.1 magazine cover — Names Left on the Imjin (Gloucestershire Regiment)" loading="lazy"><figcaption>Vol.1 magazine cover — Names Left on the Imjin (Gloucestershire Regiment)</figcaption></figure>
+  <figure><img width="438" height="560" src="/gallery/g04.jpg" alt="Vol.2 cover — Minus 30°C, the Film Survived in Three Nations (Chosin)" loading="lazy"><figcaption>Vol.2 cover — Minus 30°C, the Film Survived in Three Nations (Chosin)</figcaption></figure>
+  <figure><img width="560" height="462" src="/gallery/g05.jpg" alt="Vol.2 spread — video filmstrip section" loading="lazy"><figcaption>Vol.2 spread — video filmstrip section</figcaption></figure>
+  <figure><img width="560" height="218" src="/gallery/g06.jpg" alt="Vol.2 spread — rights & verification seal" loading="lazy"><figcaption>Vol.2 spread — rights & verification seal</figcaption></figure>
+  <figure><img width="560" height="457" src="/gallery/g15.jpg" alt="Vol.2 spread — card-news gallery in print" loading="lazy"><figcaption>Vol.2 spread — card-news gallery in print</figcaption></figure>
+  <figure><img width="560" height="261" src="/gallery/g16.jpg" alt="Vol.2 spread — 'Reading the Records' appendix" loading="lazy"><figcaption>Vol.2 spread — 'Reading the Records' appendix</figcaption></figure>
+  <figure><img width="560" height="400" src="/gallery/g27.jpg" alt="Vol.1 spread — V.C. recommendation原文 preview (TNA)" loading="lazy"><figcaption>Vol.1 spread — V.C. recommendation原文 preview (TNA)</figcaption></figure>
+  <figure><img width="472" height="560" src="/gallery/g28.jpg" alt="Vol.1 spread — domestic cross-verification (regimental badge carving)" loading="lazy"><figcaption>Vol.1 spread — domestic cross-verification (regimental badge carving)</figcaption></figure>
+  <figure><img width="393" height="560" src="/gallery/g29.jpg" alt="Vol.1 spread — poster series gallery" loading="lazy"><figcaption>Vol.1 spread — poster series gallery</figcaption></figure>
 </div>
 
 <div class="gal-h sans">② Card news (Instagram 1080×1080) <span>8-card narrative arc — real archival images with credits</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g02.jpg" alt="Vol.1 card cover — 'Find my grandfather's regiment'" loading="lazy"><figcaption>Vol.1 card cover — 'Find my grandfather's regiment'</figcaption></figure>
-  <figure><img src="/gallery/g17.jpg" alt="Vol.1 — James P. Carne & the carved badge (real artifact)" loading="lazy"><figcaption>Vol.1 — James P. Carne & the carved badge (real artifact)</figcaption></figure>
-  <figure><img src="/gallery/g07.jpg" alt="Vol.2 card cover — Minus 30°C" loading="lazy"><figcaption>Vol.2 card cover — Minus 30°C</figcaption></figure>
-  <figure><img src="/gallery/g19.jpg" alt="Vol.2 — one film in three archives" loading="lazy"><figcaption>Vol.2 — one film in three archives</figcaption></figure>
-  <figure><img src="/gallery/g30.jpg" alt="Vol.1 — zero hits: the diary without 'Korea'" loading="lazy"><figcaption>Vol.1 — zero hits: the diary without 'Korea'</figcaption></figure>
-  <figure><img src="/gallery/g31.jpg" alt="Vol.2 — anyone can reproduce this" loading="lazy"><figcaption>Vol.2 — anyone can reproduce this</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g02.jpg" alt="Vol.1 card cover — 'Find my grandfather's regiment'" loading="lazy"><figcaption>Vol.1 card cover — 'Find my grandfather's regiment'</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g17.jpg" alt="Vol.1 — James P. Carne & the carved badge (real artifact)" loading="lazy"><figcaption>Vol.1 — James P. Carne & the carved badge (real artifact)</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g07.jpg" alt="Vol.2 card cover — Minus 30°C" loading="lazy"><figcaption>Vol.2 card cover — Minus 30°C</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g19.jpg" alt="Vol.2 — one film in three archives" loading="lazy"><figcaption>Vol.2 — one film in three archives</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g30.jpg" alt="Vol.1 — zero hits: the diary without 'Korea'" loading="lazy"><figcaption>Vol.1 — zero hits: the diary without 'Korea'</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g31.jpg" alt="Vol.2 — anyone can reproduce this" loading="lazy"><figcaption>Vol.2 — anyone can reproduce this</figcaption></figure>
 </div>
 
 <div class="gal-h sans">③ Poster series (1080×1350) <span>Title · people · verification as a set</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g03.jpg" alt="Vol.1 poster — Names Left on the Imjin" loading="lazy"><figcaption>Vol.1 poster — Names Left on the Imjin</figcaption></figure>
-  <figure><img src="/gallery/g18.jpg" alt="Vol.1 poster — 'V.C.' in two handwritten letters" loading="lazy"><figcaption>Vol.1 poster — 'V.C.' in two handwritten letters</figcaption></figure>
-  <figure><img src="/gallery/g08.jpg" alt="Vol.2 poster — Minus 30°C" loading="lazy"><figcaption>Vol.2 poster — Minus 30°C</figcaption></figure>
-  <figure><img src="/gallery/g20.jpg" alt="Vol.2 poster — ×3, one film, three archives" loading="lazy"><figcaption>Vol.2 poster — ×3, one film, three archives</figcaption></figure>
-  <figure><img src="/gallery/g32.jpg" alt="Vol.1 poster — your family is in the records too" loading="lazy"><figcaption>Vol.1 poster — your family is in the records too</figcaption></figure>
-  <figure><img src="/gallery/g33.jpg" alt="Vol.2 poster — that winter's records await you" loading="lazy"><figcaption>Vol.2 poster — that winter's records await you</figcaption></figure>
+  <figure><img width="448" height="560" src="/gallery/g03.jpg" alt="Vol.1 poster — Names Left on the Imjin" loading="lazy"><figcaption>Vol.1 poster — Names Left on the Imjin</figcaption></figure>
+  <figure><img width="448" height="560" src="/gallery/g18.jpg" alt="Vol.1 poster — 'V.C.' in two handwritten letters" loading="lazy"><figcaption>Vol.1 poster — 'V.C.' in two handwritten letters</figcaption></figure>
+  <figure><img width="448" height="560" src="/gallery/g08.jpg" alt="Vol.2 poster — Minus 30°C" loading="lazy"><figcaption>Vol.2 poster — Minus 30°C</figcaption></figure>
+  <figure><img width="448" height="560" src="/gallery/g20.jpg" alt="Vol.2 poster — ×3, one film, three archives" loading="lazy"><figcaption>Vol.2 poster — ×3, one film, three archives</figcaption></figure>
+  <figure><img width="448" height="560" src="/gallery/g32.jpg" alt="Vol.1 poster — your family is in the records too" loading="lazy"><figcaption>Vol.1 poster — your family is in the records too</figcaption></figure>
+  <figure><img width="448" height="560" src="/gallery/g33.jpg" alt="Vol.2 poster — that winter's records await you" loading="lazy"><figcaption>Vol.2 poster — that winter's records await you</figcaption></figure>
 </div>
 
 <div class="gal-h sans">④ Promo cards <span>Showcase built from actual page captures</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g09.jpg" alt="Promo cover — this magazine came from one sentence" loading="lazy"><figcaption>Promo cover — this magazine came from one sentence</figcaption></figure>
-  <figure><img src="/gallery/g21.jpg" alt="Promo — it's not just a report" loading="lazy"><figcaption>Promo — it's not just a report</figcaption></figure>
-  <figure><img src="/gallery/g34.jpg" alt="Promo close — what's your topic?" loading="lazy"><figcaption>Promo close — what's your topic?</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g09.jpg" alt="Promo cover — this magazine came from one sentence" loading="lazy"><figcaption>Promo cover — this magazine came from one sentence</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g21.jpg" alt="Promo — it's not just a report" loading="lazy"><figcaption>Promo — it's not just a report</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g34.jpg" alt="Promo close — what's your topic?" loading="lazy"><figcaption>Promo close — what's your topic?</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑤ Lecture PPTX (16:9) <span>Slides + full speaker script · Canva-editable</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g13.jpg" alt="Lecture PPTX cover (14 slides with speaker notes)" loading="lazy"><figcaption>Lecture PPTX cover (14 slides with speaker notes)</figcaption></figure>
-  <figure><img src="/gallery/g22.jpg" alt="PPTX — embarkation filmstrip slide" loading="lazy"><figcaption>PPTX — embarkation filmstrip slide</figcaption></figure>
-  <figure><img src="/gallery/g23.jpg" alt="PPTX — KARDA research data slide" loading="lazy"><figcaption>PPTX — KARDA research data slide</figcaption></figure>
+  <figure><img width="560" height="315" src="/gallery/g13.jpg" alt="Lecture PPTX cover (14 slides with speaker notes)" loading="lazy"><figcaption>Lecture PPTX cover (14 slides with speaker notes)</figcaption></figure>
+  <figure><img width="560" height="315" src="/gallery/g22.jpg" alt="PPTX — embarkation filmstrip slide" loading="lazy"><figcaption>PPTX — embarkation filmstrip slide</figcaption></figure>
+  <figure><img width="560" height="315" src="/gallery/g23.jpg" alt="PPTX — KARDA research data slide" loading="lazy"><figcaption>PPTX — KARDA research data slide</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑥ Beginner cards <span>'New to ○○?' — one keyword per card, plain language</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g10.jpg" alt="Beginner card — 'New to Chosin?'" loading="lazy"><figcaption>Beginner card — 'New to Chosin?'</figcaption></figure>
-  <figure><img src="/gallery/g24.jpg" alt="Beginner card — triple custody in 3 frames" loading="lazy"><figcaption>Beginner card — triple custody in 3 frames</figcaption></figure>
-  <figure><img src="/gallery/g35.jpg" alt="Beginner card — the verification seal, explained" loading="lazy"><figcaption>Beginner card — the verification seal, explained</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g10.jpg" alt="Beginner card — 'New to Chosin?'" loading="lazy"><figcaption>Beginner card — 'New to Chosin?'</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g24.jpg" alt="Beginner card — triple custody in 3 frames" loading="lazy"><figcaption>Beginner card — triple custody in 3 frames</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g35.jpg" alt="Beginner card — the verification seal, explained" loading="lazy"><figcaption>Beginner card — the verification seal, explained</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑦ Message type (mise-en-scène) <span>One image, one sentence — blackout thesis arc</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g11.jpg" alt="Message card — blackout thesis: records don't vanish" loading="lazy"><figcaption>Message card — blackout thesis: records don't vanish</figcaption></figure>
-  <figure><img src="/gallery/g25.jpg" alt="Message card — today's discovery guards tomorrow's history" loading="lazy"><figcaption>Message card — today's discovery guards tomorrow's history</figcaption></figure>
-  <figure><img src="/gallery/g36.jpg" alt="Message slide — cinematic opener" loading="lazy"><figcaption>Message slide — cinematic opener</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g11.jpg" alt="Message card — blackout thesis: records don't vanish" loading="lazy"><figcaption>Message card — blackout thesis: records don't vanish</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g25.jpg" alt="Message card — today's discovery guards tomorrow's history" loading="lazy"><figcaption>Message card — today's discovery guards tomorrow's history</figcaption></figure>
+  <figure><img width="560" height="315" src="/gallery/g36.jpg" alt="Message slide — cinematic opener" loading="lazy"><figcaption>Message slide — cinematic opener</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑧ Record annotation <span>Dashed-zone reading + metadata table + original/copy lineage</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g12.jpg" alt="Record annotation — one frame, four clues" loading="lazy"><figcaption>Record annotation — one frame, four clues</figcaption></figure>
-  <figure><img src="/gallery/g14.jpg" alt="Annotation slide — dashed zones + legend" loading="lazy"><figcaption>Annotation slide — dashed zones + legend</figcaption></figure>
-  <figure><img src="/gallery/g46.jpg" alt="Yu Gwan-sun prisoner-card annotation" loading="lazy"><figcaption>Yu Gwan-sun prisoner-card annotation</figcaption></figure>
-  <figure><img src="/gallery/g37.jpg" alt="Annotation — metadata table: identity of a film" loading="lazy"><figcaption>Annotation — metadata table: identity of a film</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g12.jpg" alt="Record annotation — one frame, four clues" loading="lazy"><figcaption>Record annotation — one frame, four clues</figcaption></figure>
+  <figure><img width="560" height="315" src="/gallery/g14.jpg" alt="Annotation slide — dashed zones + legend" loading="lazy"><figcaption>Annotation slide — dashed zones + legend</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g46.jpg" alt="Yu Gwan-sun prisoner-card annotation" loading="lazy"><figcaption>Yu Gwan-sun prisoner-card annotation</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g37.jpg" alt="Annotation — metadata table: identity of a film" loading="lazy"><figcaption>Annotation — metadata table: identity of a film</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑨ Research data (KARDA) <span>Ontology CSV · activity log · ZIP package</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g26.jpg" alt="KARDA relation graph — 17 nodes · 14 edges" loading="lazy"><figcaption>KARDA relation graph — 17 nodes · 14 edges</figcaption></figure>
-  <figure><img src="/gallery/g40.jpg" alt="Activity log + ZIP package — audit trail" loading="lazy"><figcaption>Activity log + ZIP package — audit trail</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g26.jpg" alt="KARDA relation graph — 17 nodes · 14 edges" loading="lazy"><figcaption>KARDA relation graph — 17 nodes · 14 edges</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g40.jpg" alt="Activity log + ZIP package — audit trail" loading="lazy"><figcaption>Activity log + ZIP package — audit trail</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑩ Canva editions <span>Second-pass editing on the web</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g38.jpg" alt="Canva journal poster (editable)" loading="lazy"><figcaption>Canva journal poster (editable)</figcaption></figure>
-  <figure><img src="/gallery/g39.jpg" alt="Canva commercial poster (editable)" loading="lazy"><figcaption>Canva commercial poster (editable)</figcaption></figure>
+  <figure><img width="396" height="560" src="/gallery/g38.jpg" alt="Canva journal poster (editable)" loading="lazy"><figcaption>Canva journal poster (editable)</figcaption></figure>
+  <figure><img width="396" height="560" src="/gallery/g39.jpg" alt="Canva commercial poster (editable)" loading="lazy"><figcaption>Canva commercial poster (editable)</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑪ Institutional-history report (Joseon sources) <span>Statute reading → sibling-clause sweep → date verification — <a href="/examples/hanriver.html">open the real report →</a></span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g43.jpg" alt="Han River survey report cover (1485–1986)" loading="lazy"><figcaption>Han River survey report cover (1485–1986)</figcaption></figure>
-  <figure><img src="/gallery/g44.jpg" alt="Han River report — full findings list" loading="lazy"><figcaption>Han River report — full findings list</figcaption></figure>
-  <figure><img src="/gallery/g45.jpg" alt="Han River report — deep-reading section" loading="lazy"><figcaption>Han River report — deep-reading section</figcaption></figure>
-  <figure><img src="/gallery/g42.jpg" alt="Kyujanggak image pipeline (procedure only — rights pending)" loading="lazy"><figcaption>Kyujanggak image pipeline (procedure only — rights pending)</figcaption></figure>
+  <figure><img width="560" height="420" src="/gallery/g43.jpg" alt="Han River survey report cover (1485–1986)" loading="lazy"><figcaption>Han River survey report cover (1485–1986)</figcaption></figure>
+  <figure><img width="490" height="560" src="/gallery/g44.jpg" alt="Han River report — full findings list" loading="lazy"><figcaption>Han River report — full findings list</figcaption></figure>
+  <figure><img width="490" height="560" src="/gallery/g45.jpg" alt="Han River report — deep-reading section" loading="lazy"><figcaption>Han River report — deep-reading section</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g42.jpg" alt="Kyujanggak image pipeline (procedure only — rights pending)" loading="lazy"><figcaption>Kyujanggak image pipeline (procedure only — rights pending)</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑫ Demo videos (GIF·MP4) <span>Your outputs, in motion</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/demo_scroll.gif" alt="scroll demo" loading="lazy"><figcaption>Scroll demo GIF of this page</figcaption></figure>
+  <figure><img width="480" height="360" src="/gallery/demo_scroll.gif" alt="scroll demo" loading="lazy"><figcaption>Scroll demo GIF of this page</figcaption></figure>
   <figure><video src="/gallery/ingitda_demo.mp4" muted loop autoplay playsinline style="width:100%;display:block;border-radius:4px"></video><figcaption>30-second Girokitda service demo (actual contest entry)</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑬ Lecture operations set <span>Full deck · dossier · run-of-show · handout — <a href="/examples/joseon-deck.html">open all 403 slides →</a></span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g47.jpg" alt="Lecture full deck cover — 'Between Chosen and Joseon' (10-layer curriculum)" loading="lazy"><figcaption>Lecture full deck cover — 'Between Chosen and Joseon' (10-layer curriculum)</figcaption></figure>
-  <figure><img src="/gallery/g48.jpg" alt="Full deck — search-barrier layer slide" loading="lazy"><figcaption>Full deck — search-barrier layer slide</figcaption></figure>
-  <figure><img src="/gallery/g49.jpg" alt="Lecture dossier — one-page summary" loading="lazy"><figcaption>Lecture dossier — one-page summary</figcaption></figure>
-  <figure><img src="/gallery/g50.jpg" alt="Run of show — 'Driving 403 slides'" loading="lazy"><figcaption>Run of show — 'Driving 403 slides'</figcaption></figure>
-  <figure><img src="/gallery/g51.jpg" alt="Audience handout — finding Korean records abroad" loading="lazy"><figcaption>Audience handout — finding Korean records abroad</figcaption></figure>
+  <figure><img width="560" height="420" src="/gallery/g47.jpg" alt="Lecture full deck cover — 'Between Chosen and Joseon' (10-layer curriculum)" loading="lazy"><figcaption>Lecture full deck cover — 'Between Chosen and Joseon' (10-layer curriculum)</figcaption></figure>
+  <figure><img width="560" height="420" src="/gallery/g48.jpg" alt="Full deck — search-barrier layer slide" loading="lazy"><figcaption>Full deck — search-barrier layer slide</figcaption></figure>
+  <figure><img width="560" height="420" src="/gallery/g49.jpg" alt="Lecture dossier — one-page summary" loading="lazy"><figcaption>Lecture dossier — one-page summary</figcaption></figure>
+  <figure><img width="560" height="420" src="/gallery/g50.jpg" alt="Run of show — 'Driving 403 slides'" loading="lazy"><figcaption>Run of show — 'Driving 403 slides'</figcaption></figure>
+  <figure><img width="560" height="420" src="/gallery/g51.jpg" alt="Audience handout — finding Korean records abroad" loading="lazy"><figcaption>Audience handout — finding Korean records abroad</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑭ Service prototype <span><a href="/ingitda.html">try Girokitda live →</a></span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g52.jpg" alt="Girokitda web app — 'One name is enough to find a record'" loading="lazy"><figcaption>Girokitda web app — 'One name is enough to find a record'</figcaption></figure>
-  <figure><img src="/gallery/g53.jpg" alt="Girokitda contest deck cover" loading="lazy"><figcaption>Girokitda contest deck cover</figcaption></figure>
+  <figure><img width="560" height="420" src="/gallery/g52.jpg" alt="Girokitda web app — 'One name is enough to find a record'" loading="lazy"><figcaption>Girokitda web app — 'One name is enough to find a record'</figcaption></figure>
+  <figure><img width="560" height="315" src="/gallery/g53.jpg" alt="Girokitda contest deck cover" loading="lazy"><figcaption>Girokitda contest deck cover</figcaption></figure>
 </div>
 
 <h2>7. What makes it different — verification <span class="seal sans">檢證 落款</span></h2>
@@ -306,10 +325,12 @@ the Internet Archive, and 20 Korean channels including the National Archives of 
 the Korean History DB, Kyujanggak, Jangseogak and KOREAN WAR ARCHIVES (MOU partner) — <b>43 channels in all</b>.
 The full list and live status are at <a href="/channels">/channels</a>.</p></details>
 
-<div class="foot sans">
-  KOREA ARCHIVE Integrated Search · real records only, verified only · live outputs: Gloucestershire (Vol.1) · Chosin (Vol.2) · Han River<br>
-  Connector: korea-archive-mcp.vercel.app/api/mcp · 한국어판: <a href="/help.html">/help.html</a> · Girokitda: <a href="/ingitda.html">/ingitda.html</a>
-</div>
+
+<footer class="site-foot" role="contentinfo"><div class="cols">
+<div><b>KOREA ARCHIVE Search</b><p>One Korean sentence across the reading rooms of 43 channels in 8 countries.</p></div>
+<div><b>Shortcuts</b><p><a href="/">Overview</a><a href="/channels">43 channels</a><a href="/examples/hanriver.html">Example — Han River</a><a href="https://github.com/changgi/korea-archive-mcp">GitHub</a><a href="/help.html">한국어</a></p></div>
+<div><b>Sources &amp; version</b><p>National Archives of Korea · NARA · TNA · AWM · NDL · Gallica · Europeana and 43 channels<br>© 2026 Song Chang-Gi · KOREA ARCHIVE MCP v2.38 · last updated 2026-12-07</p></div>
+</div></footer>
 
 </div>
 </body>

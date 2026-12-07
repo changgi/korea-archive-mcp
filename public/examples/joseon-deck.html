@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0C1014">
 <title>Chosen과 Joseon 사이 — 완전판 강연 덱</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -232,14 +233,14 @@ td.k a.rl,.ref a.rl{border-bottom-color:rgba(46,106,99,.35);}
 .nt{display:none;}
 
 /* ui */
-#ui{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;
+#ui{position:fixed;bottom:62px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;
   z-index:99;background:rgba(12,16,20,.92);padding:7px 14px;border:1px solid #333B43;}
 #ui button{background:none;border:1px solid #4A525A;color:#C9CDD1;cursor:pointer;
   font-family:'IBM Plex Mono',monospace;font-size:12.5px;padding:5px 11px;}
 #ui button:hover,#ui button:focus-visible{border-color:var(--mineral-lt);color:var(--mineral-lt);}
 #count{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:#8B9299;min-width:64px;text-align:center;}
 #part{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--mineral-lt);min-width:120px;}
-#bar{position:fixed;left:0;top:0;height:3px;background:var(--mineral);z-index:100;transition:width .2s;}
+#bar{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--mineral);z-index:100;transform:scaleX(0);transform-origin:left center;transition:transform .2s;}
 
 @media print{
   @page{size:1280px 720px;margin:0;}
@@ -249,6 +250,28 @@ td.k a.rl,.ref a.rl{border-bottom-color:rgba(46,106,99,.35);}
   .s{display:flex!important;position:relative;inset:auto;width:1280px;height:720px;page-break-after:always;}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;}}
+
+/* ── craft v1.2.1 (2026-12-07) — 접근성·터치·모션 실측 보정 ── */
+a,button,input,select,textarea,summary,[role="button"]{touch-action:manipulation}
+:focus-visible{outline:3px solid var(--mineral-lt,#8fb7c9);outline-offset:3px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.cover-title{font-size:60px;line-height:1.2;margin-bottom:18px;font-weight:800;letter-spacing:-.02em}
+.cover-title em{font-style:normal;color:var(--mineral-lt);}
+.deck-foot{position:fixed;left:0;right:0;bottom:0;z-index:98;display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  padding:4px 12px;background:rgba(10,13,17,.94);border-top:1px solid #2b333b;font-size:16px;color:#9AA1A8}
+.deck-foot h2{font-size:17px;font-weight:700;color:#E7E5DC;margin:0;letter-spacing:0}
+.deck-foot h3{font-size:15px;font-weight:700;color:var(--mineral-lt);margin:0;letter-spacing:0}
+.deck-foot p{margin:0;line-height:1.35;font-size:16px}
+.deck-foot .grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.deck-foot a{color:var(--mineral-lt);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 6px}
+.deck-foot a:hover{text-decoration:underline}
+@media (max-width:820px){
+  #ui{gap:8px;padding:6px 10px;max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center;bottom:104px}
+  #ui button{min-width:44px;min-height:44px}
+  #part{min-width:0}
+  .deck-foot{gap:8px;padding:4px 10px}
+  .deck-foot .grp{gap:2px}
+}
 </style>
 </head>
 <body>
@@ -9533,7 +9556,7 @@ td.k a.rl,.ref a.rl{border-bottom-color:rgba(46,106,99,.35);}
 
 <section class="s dark cover" data-part="질의응답">
   <div class="tag">감사합니다</div>
-  <h1>Chosen과 Joseon 사이<br><em>누구나 발굴자가 된다</em></h1>
+  <h2 class="cover-title">Chosen과 Joseon 사이<br><em>누구나 발굴자가 된다</em></h2>
   <p class="lead">질문 받겠습니다.</p>
   <div class="meta">
     <div>배포자료<b>검색어 사전 · 3단계 발굴법</b></div>
@@ -9543,6 +9566,12 @@ td.k a.rl,.ref a.rl{border-bottom-color:rgba(46,106,99,.35);}
 </section>
 
 </div>
+
+<footer class="deck-foot" role="contentinfo">
+<div class="grp"><h2>Chosen과 Joseon 사이 — 누구나 발굴자가 된다</h2></div>
+<div class="grp"><h3>바로가기</h3><a href="/">통합검색</a><a href="/channels">43채널</a><a href="/help.html">사용 안내</a><a href="/examples/hanriver.html">예제 — 한강</a><a href="https://github.com/changgi/korea-archive-mcp">GitHub</a></div>
+<div class="grp"><h3>출처</h3><p>국가기록원 · TNA · NARA · AWM · NDL · Gallica · Europeana · © 2026 송창기 · v2.38 · 2026-12-07</p></div>
+</footer>
 
 <div id="notes"><h4>발표 노트</h4><div id="nbody"></div></div>
 
@@ -9567,7 +9596,7 @@ td.k a.rl,.ref a.rl{border-bottom-color:rgba(46,106,99,.35);}
     slides.forEach(function(s,k){s.classList.toggle('on',k===i);});
     count.textContent=(i+1)+' / '+slides.length;
     partEl.textContent=slides[i].dataset.part||'';
-    bar.style.width=((i+1)/slides.length*100)+'%';
+    bar.style.transform='scaleX('+((i+1)/slides.length)+')';
     var a=slides[i].querySelector('.nt');
     nbody.innerHTML=a?a.innerHTML:'<span style="color:#5E656C">이 슬라이드에는 노트가 없습니다.</span>';
     location.hash='p'+(i+1);
