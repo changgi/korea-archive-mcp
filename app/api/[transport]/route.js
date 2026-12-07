@@ -16,6 +16,7 @@ import { RESEARCH_PRESETS, pickKnown } from '../../../lib/presets.js';
 import { WAF_RX, WAF_MARK, ZERO_RX, classifyNedbPage, isWafPage, wafSummary, stampKst } from '../../../lib/nedb_waf.js';
 import { BLOCKED_RX, classifyChannelError } from '../../../lib/health_classify.js';
 import { deadlineOf, canAfford, attemptTimeout, SOURCE_RETRY_BUDGET_MS } from '../../../lib/retry_budget.js';
+import { checkRate, clientIp, costOf, bodyForCost, RL } from '../../../lib/ratelimit.js'; // v5.6 공개 MCP 보호 — IP별 요청 상한(감사 K-2)
 import { AsyncLocalStorage } from 'node:async_hooks';
 const REQ = new AsyncLocalStorage(); // v2.7: 요청 맥락 — 자동 검사(X-KA-Probe) 트래픽을 활용 집계에서 제외
 
@@ -998,6 +999,10 @@ async function coverageHint(q, chans, zeros = [], variants = false) {
 const zeroOr = (out, body, rx, name, raw = false) => { if (!out.length && !rx.test(raw ? String(body) : String(body).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '))) { const plain = String(body).replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim(); const head = plain.slice(0, 70); const cues = [...new Set([...(plain.match(/[가-힣A-Za-z()]{0,8}\s*[\d,]+\s*건/g) || []), ...(plain.match(/[^.。!?]{0,24}(?:없습니다|없음|없어요|존재하지 않|No results|not found)[^.。!?]{0,8}/gi) || [])].map((x) => x.trim()))].slice(0, 4).join(' | ').slice(0, 160); throw new Error(`${name} 결과 판독 불가(0건 표지 없음 — 차단·개편 가능${head ? ` · 본문: ${head}` : ''}${cues ? ` · 표지 후보: ${cues}` : ''})`); } return out; }; // v3.45 본문 앞부분 동봉 · v3.60 건수·'없음' 문구 후보 동봉 — 표지 미실측 기관(foia)의 0건 표지를 운영 응답으로 확보
 // v3.38 JSON API 확정 0 — 결과가 비면 기관이 돌려준 건수 필드가 명시적 0일 때만 0건(오류 본문·키 누락·개편은 조회 실패). 0건 필드는 2026-11-25 무의미 질의 실측.
 const countZero = (out, ok, name) => { if (!out.length && !ok) throw new Error(`${name} 결과 판독 불가(0건 수치 없음 — 오류 응답·개편 가능)`); return out; };
+// v5.6 감사 K-3 — EUROPEANA_API_KEY 미설정이 '성공'처럼 보이던 문제. 공용 demo 키는 그대로 쓰되(키 없이도 동작하는 제품),
+//   교차검색·전용 도구 두 경로 모두에서 'demo 키 사용 중'을 응답에 적는다. 키 설정 여부는 ka://channels·health가 이미 표시한다.
+const euKey = () => { const k = process.env.EUROPEANA_API_KEY; return { key: k || 'api2demo', demo: !k }; };
+const EU_DEMO_NOTE = '\n※ Europeana — EUROPEANA_API_KEY 미설정: 공용 demo 키(공유 스로틀·결과 제한)로 조회했습니다. 무료 키(일 10,000회) 발급 → apis.europeana.eu';
 const COLLECT = {
   tna: async (q, n, yr) => { // v2.99.1 yr = 생산연도 필터(sps.dateFrom/To) — 당대 국호 질의를 연도 문자열 대신 필터로
     q = koToEn(q) || q;
@@ -1024,7 +1029,7 @@ const COLLECT = {
   },
   europeana: async (q, n) => {
     q = koToEn(q) || q;
-    const key = process.env.EUROPEANA_API_KEY || 'api2demo';
+    const { key } = euKey();
     const d = await jget(`https://api.europeana.eu/record/v2/search.json?wskey=${key}&query=${encodeURIComponent(q)}&rows=${n}&profile=standard`);
     return countZero((d.items || []).map((it) => ({ title: (it.title || ['?'])[0], date: (it.year || [''])[0], id: it.id || '', ...(((it.dataProvider || [])[0]) ? { series: (it.dataProvider || [])[0] } : {}), ...(euMedia(it) ? { media: euMedia(it) } : {}), url: String(it.guid || '').split('?')[0] })), d.success === true && d.totalResults === 0, 'Europeana');
   },
@@ -2484,8 +2489,7 @@ const handler = createMcpHandler((server) => {
     'Search Europeana — 4,000+ institutions in 58 countries. Multilingual queries (한국어·日本語·中文 등) auto-translate to English terms. Works out of the box (shared demo key); set EUROPEANA_API_KEY for heavy use. media_type: VIDEO|IMAGE|TEXT|SOUND. 유럽 통합 검색 — 다국어 질의 자동 영문 변환.',
     { query: z.string(), max_results: z.number().int().min(1).max(50).default(15), media_type: z.enum(['VIDEO', 'IMAGE', 'TEXT', 'SOUND']).optional(), year_from: z.number().int().optional().describe('연대 시작 e.g. 1950'), year_to: z.number().int().optional().describe('연대 끝 e.g. 1953'), page: z.number().int().min(1).default(1) },
     async ({ query, max_results, media_type, year_from, year_to, page }) => {
-      const key = process.env.EUROPEANA_API_KEY || 'api2demo';
-      const demo = !process.env.EUROPEANA_API_KEY;
+      const { key, demo } = euKey();
       const en = koToEn(query);
       const eff = en || query;
       const u = new URL('https://api.europeana.eu/record/v2/search.json');
@@ -2499,7 +2503,7 @@ const handler = createMcpHandler((server) => {
       const items = d.items || [];
       const rshort = (r) => { const v = (Array.isArray(r) ? r[0] : r) || ''; const m = String(v).match(/(publicdomain\/(?:mark|zero)|licenses\/[a-z-]+|vocab\/[A-Za-z-]+)/); return m ? m[1].replace('licenses/', 'CC ').replace('vocab/', '') : ''; };
       const ytag = year_from || year_to ? ` [연대 ${year_from || ''}~${year_to || ''}${page > 1 ? ` · p.${page}` : ''}]` : (page > 1 ? ` [p.${page}]` : '');
-      return text(`Europeana '${query}'${en ? ` → 영문 자동 변환 '${eff}'` : ''}${media_type ? ` [${media_type}]` : ''}${ytag} — total ${d.totalResults}:\n` + (items.map((it) => { const rt = rshort(it.rights); return `- ${String((it.title || ['?'])[0]).slice(0, 90)} (${(it.year || [''])[0]}) — ${String((it.dataProvider || [''])[0]).slice(0, 40)}${rt ? ` | 권리:${rt}` : ''} | ${String(it.guid || '').split('?')[0]}${euMedia(it) ? `\n  원본: ${euMedia(it)}` : ''}`; }).join('\n') || '(0)') + '\nTip: multilingual — Corée(fr)·Korea-Krieg(de)·Corea(it/es)' + (demo ? '\n(shared demo key in use — for heavy use, set a free EUROPEANA_API_KEY from apis.europeana.eu)' : ''));
+      return text(`Europeana '${query}'${en ? ` → 영문 자동 변환 '${eff}'` : ''}${media_type ? ` [${media_type}]` : ''}${ytag} — total ${d.totalResults}:\n` + (items.map((it) => { const rt = rshort(it.rights); return `- ${String((it.title || ['?'])[0]).slice(0, 90)} (${(it.year || [''])[0]}) — ${String((it.dataProvider || [''])[0]).slice(0, 40)}${rt ? ` | 권리:${rt}` : ''} | ${String(it.guid || '').split('?')[0]}${euMedia(it) ? `\n  원본: ${euMedia(it)}` : ''}`; }).join('\n') || '(0)') + '\nTip: multilingual — Corée(fr)·Korea-Krieg(de)·Corea(it/es)' + (demo ? EU_DEMO_NOTE : ''));
     });
 
 const JB_RECIPES = `발굴 완주 레시피 — 주제 유형별 발굴→판독→권리 순서 (전 단계 실측 검증, 2026-11-21)
@@ -4222,7 +4226,8 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
       const lines = items.slice(0, 45).map((it) => `- [${it.sources.join('+')}] ${titleCut(it.title)}${it.date ? ` (${it.date})` : ''}${it.url ? ' ' + it.url : ''}${it.altTitle ? `\n  ↔ 동일 기록: ${it.altTitle.slice(0, 80)} (${it.sameAs})` : (it.sameAs ? `\n  ↔ ${it.sources.length > 1 ? '함께 묶인 기록' : '원본'}: ${it.sameAs}` : '')}${it.note ? `\n  ※ ${it.note}` : ''}` + ctxNote(it));
       return text(`교차수집 '${query}' — 채널별 [${stats.join(' · ')}] → 병합 ${items.length}건 (복수출처 우선 정렬):\n` + (lines.join('\n') || '(0)')
         + '\n※ [출처] 복수 표기 = 교차확인된 record. 국내(nara·archives·nlk)는 서버 키, nedb는 NEDB_INDEX_URL(공식 개방파일) 설정 시 포함. open.go.kr 본체(브라우저 전용)는 foia_search 전용 도구로.\n※ 발굴 우선 — 권리는 표시: 게재 전 judge_rights(참조코드·KOGL·naid)로 초판정. variants=true로 당대 표기(Corea·Chosen·Keijo…) 자동 팬아웃.'
-        + keptNote + '\n※ 심층 판독 이어가기: [i815]→nedb_search(mode=i815, 상세URL) · [gonghun]→mode=gonghun(mngNo) · [ktv]→mode=ktv(view URL) · [earchive]→mode=earchive(\'키워드|순번\') · [jacar]→mode=jacar(레퍼런스코드) · [seoul]→seoul_archives_search(상세URL) · [koreanwar]→koreanwar_item(ref_code) · [okchf]→mode=okchf(상세URL·\'보고서:\') · [nrich]→mode=nrich(ov:·rep:·\'보고서:\') · [nara]→judge_rights(naid).');
+        + keptNote + (want.includes('europeana') && !process.env.EUROPEANA_API_KEY ? EU_DEMO_NOTE : '')
+        + '\n※ 심층 판독 이어가기: [i815]→nedb_search(mode=i815, 상세URL) · [gonghun]→mode=gonghun(mngNo) · [ktv]→mode=ktv(view URL) · [earchive]→mode=earchive(\'키워드|순번\') · [jacar]→mode=jacar(레퍼런스코드) · [seoul]→seoul_archives_search(상세URL) · [koreanwar]→koreanwar_item(ref_code) · [okchf]→mode=okchf(상세URL·\'보고서:\') · [nrich]→mode=nrich(ov:·rep:·\'보고서:\') · [nara]→judge_rights(naid).');
     });
 
   server.tool('source_profile',
@@ -5209,5 +5214,19 @@ h2 .no{font-size:64px;position:absolute;top:-14px;left:-6px;opacity:.13}
 [KA 인장 SVG — 그대로 복사]
 <svg class='ka-seal' viewBox='0 0 72 72' width='30' height='30'><path d='M36 1v6M36 65v6M1 36h6M65 36h6' stroke='#8a3033' stroke-width='2.6'/><rect x='9' y='9' width='54' height='54' rx='7' fill='#8a3033'/><rect x='13.5' y='13.5' width='45' height='45' rx='4.5' fill='none' stroke='#f5f1e8' stroke-width='1.6' opacity='.75'/><path d='M22 22v28M22 36l11-14M22 36l11 14' stroke='#f5f1e8' stroke-width='4.6' fill='none' stroke-linecap='square'/><path d='M38 50l7-28 7 28M41 41h8' stroke='#f5f1e8' stroke-width='4.6' fill='none' stroke-linecap='square'/></svg>`;
 
-const wrapped = (req, ctx) => REQ.run({ probe: req.headers.get('x-ka-probe') || '' }, () => handler(req, ctx));
+// v5.6 공개 MCP 보호(감사 K-2) — 인증 없는 공개 엔드포인트에 IP별 요청 상한. source_profile(health)·golden 같은 자동 점검은
+//   X-KA-Probe 자기 신고로 더 높은 상한을 쓴다(무제한 아님). 저장소(Upstash) 장애 시에는 인스턴스 메모리로 계속 센다 —
+//   상한 장치의 고장이 검색 고장이 되면 안 된다. cross_search 한 번이 43개 기관을 두드리므로 20개 이상 동시 조회는 3회로 센다.
+const tooMany = (rl) => new Response(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32000, message: `요청이 너무 잦습니다 — ${RL.windowSec}초 동안 한 IP에서 ${rl.limit}회까지입니다(기관 동시 조회 cross_search는 ${RL.heavyCost}회로 계산). ${rl.retryAfter}초 뒤 다시 시도하세요.`, data: { retryAfter: rl.retryAfter, limit: rl.limit } } }), { status: 429, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Retry-After': String(rl.retryAfter), 'X-RateLimit-Limit': String(rl.limit), 'X-RateLimit-Remaining': '0', 'Access-Control-Allow-Origin': '*' } });
+const wrapped = async (req, ctx) => {
+  const probe = req.headers.get('x-ka-probe') || '';
+  if (req.method === 'POST') {
+    const ip = clientIp(req);
+    if (ip) {
+      const rl = await checkRate({ ip, probe: !!probe, cost: probe ? 1 : costOf(await bodyForCost(req)) });
+      if (!rl.ok) return tooMany(rl);
+    }
+  }
+  return REQ.run({ probe }, () => handler(req, ctx));
+};
 export { wrapped as GET, wrapped as POST, wrapped as DELETE };

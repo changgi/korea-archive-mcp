@@ -350,4 +350,23 @@ try {
   bad('Open Agentic Web 계층 검증 실패 — ' + said.split('\n').filter((l) => l.includes('✗')).join(' / ').slice(0, 300));
 }
 
+// v5.6 공개 MCP 보호(2026-12-07 감사 K-2) — IP별 요청 상한. 정상 발굴을 막지 않고, 자동 점검은 따로 세며,
+// 저장소가 죽으면 통과(fail-open)시키는지 오프라인으로 본다. 43채널 팬아웃(cross_search)의 무게 계산도 함께.
+try {
+  const out = execFileSync(process.execPath, [new URL('./ci-ratelimit-unit.mjs', import.meta.url).pathname], { encoding: 'utf8' });
+  ok(out.trim().split('\n').pop());
+} catch (e) {
+  const said = String((e && e.stdout) || '') + String((e && e.stderr) || '');
+  bad('레이트리밋 단위 시험 실패 — ' + said.split('\n').filter((l) => l.includes('✗')).join(' / ').slice(0, 300));
+}
+
+// v5.6 CSV 내려받기 토큰 팽창 상한(감사 K-1) — 정상 링크는 열리고 압축 폭탄·깨진 토큰은 400인지(오프라인).
+try {
+  const out = execFileSync(process.execPath, [new URL('./ci-export-guard-unit.mjs', import.meta.url).pathname], { encoding: 'utf8' });
+  ok(out.trim().split('\n').pop());
+} catch (e) {
+  const said = String((e && e.stdout) || '') + String((e && e.stderr) || '');
+  bad('CSV 토큰 상한 시험 실패 — ' + said.split('\n').filter((l) => l.includes('✗')).join(' / ').slice(0, 300));
+}
+
 process.exit(fail ? 1 : 0);

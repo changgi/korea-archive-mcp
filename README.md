@@ -317,6 +317,7 @@ npx next build
    - `KOREANWAR_API_TOKEN` — 6·25전쟁 아카이브센터 공식 API
    - `NEDB_INDEX_URL` — 한국사DB 공식 개방 파일 색인 (`scripts/ingest-opendata.mjs`로 생성)
    - `FETCH_PROXY_PREFIX` — 차단 사이트 우회용 프록시 (기본은 꺼져 있음)
+4. **공개 엔드포인트 보호** — `/api/mcp`는 인증 없는 공개 주소라 IP별 요청 상한을 둡니다: 분당 60회(기관 20곳 이상을 한 번에 부르는 `cross_search`는 3회로 계산), 자체 점검 트래픽(`X-KA-Probe` — golden·health·원장 보강)은 분당 400회. `KA_RATE_LIMIT`·`KA_RATE_PROBE_LIMIT`·`KA_RATE_WINDOW_SEC`로 조정하고, Upstash(`KV_REST_API_URL`)가 설정되면 전역으로, 없으면 인스턴스별로 셉니다. 저장소(Upstash)가 응답하지 않아도 검색을 막지 않고 인스턴스 메모리로 계속 셉니다 — 상한 장치의 고장이 검색 고장이 되지 않게. CSV 내려받기 링크(`/export/csv/[tok]`)의 압축 해제도 1MB·토큰 10만 자 상한을 둡니다(정상 링크는 URL 12,000자·CSV 45행 안에서 만들어져 닿지 않습니다).
 </details>
 
 <details>
