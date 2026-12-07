@@ -122,6 +122,9 @@ body > dialog button { margin-right: 8px; }
 .ka-basket-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 12px; }
 .ka-source { margin: 10px 0 0; font-size: 12px; color: #6f6557; }
 
+/* The header is sticky: an anchor link must not land under it. */
+section[id] { scroll-margin-top: 76px; }
+
 @media (max-width: 860px) {
   .ka-search { grid-template-columns: 1fr 1fr; }
   .ka-search .ka-wide { grid-column: 1 / -1; }
