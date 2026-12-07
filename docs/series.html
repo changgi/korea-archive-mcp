@@ -171,6 +171,8 @@ figure.photo figcaption{padding:12px 16px;font-size:.88rem;color:var(--muted);li
 .set{margin-top:6px}.set b{display:block;font-size:.85rem;color:var(--accent);margin-bottom:6px}.set a{display:inline-block;width:calc(20% - 4px);margin:0 4px 4px 0}.set img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:4px;display:block}
 .status{background:#fff7e6;border:1px solid #f0d9a8;border-radius:12px;padding:16px 18px;margin-top:20px;font-size:.95rem}
 
+/* 이미지 width/height 속성 + CSS width:100% 조합에서 세로가 늘어나지 않게 */
+figure.photo img,.cards img,.it img,.set img{height:auto}
 /* ── craft v1.2.1 (2026-12-07) — 접근성·터치·모션 실측 보정 ── */
 a,button,input,select,textarea,summary,[role="button"]{touch-action:manipulation}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
