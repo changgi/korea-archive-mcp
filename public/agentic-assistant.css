@@ -30,6 +30,46 @@
 #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 600px; }
 #agent-app .ns-chat { background: var(--ns-bg); }
 
+/* ---- 44px touch targets for the runtime's own controls ------------------------------
+   The runtime is written for a desktop rail: its toggle is 23px tall, its input 33px,
+   its settings buttons 27–29px, its summaries 20–34px. On a phone that is below the
+   44×44 minimum this site holds itself to everywhere else. These rules only grow the
+   box around the runtime's own markup (no label, no handler, nothing removed), and stay
+   inside #agent-app so the runtime keeps working untouched. */
+#agent-app .ns-devtoggle { min-width: 44px; min-height: 44px; padding: 0 12px; }
+
+#agent-app .ns-inputbar input,
+#agent-app #ns-input { min-height: 44px; font-size: 16px; }
+#agent-app .ns-inputbar button { min-height: 44px; min-width: 44px; padding: 0 16px; font-size: 14px; }
+
+/* The runtime's <summary> rows keep their disclosure affordance: the native marker is
+   replaced by a visible caret that turns when the row opens. */
+#agent-app details > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+}
+#agent-app details > summary::-webkit-details-marker { display: none; }
+#agent-app details > summary::before {
+  content: '';
+  flex: none;
+  width: 0;
+  height: 0;
+  border-left: 5px solid currentColor;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  transition: transform var(--dur, 180ms) var(--ease, ease);
+}
+#agent-app details[open] > summary::before { transform: rotate(90deg); }
+
+#agent-app .ns-settings-body select,
+#agent-app .ns-settings-body input { min-height: 44px; font-size: 15px; }
+#agent-app .ns-settings-body button { min-height: 44px; min-width: 44px; padding: 0 14px; font-size: 14px; }
+#agent-app .ns-key-help > a { display: inline-flex; align-items: center; min-height: 44px; }
+
 /* Site-wide form rules would stretch the runtime's own controls. */
 #agent-app input[type="checkbox"],
 #agent-app input[type="radio"] { width: auto; }
@@ -53,9 +93,9 @@
 #agent-app .ns-consent-actions button { white-space: nowrap; }
 
 /* The runtime adds its confirmation dialog to <body>. This site has no irreversible
-   action, but a partner's action still gets this dialog, so keep it readable. */
+   action, but a partner's action still gets this dialog, so keep it readable and tappable. */
 body > dialog h2 { margin: 0 0 12px; font: 700 1.25em system-ui, sans-serif; }
-body > dialog button { margin-right: 8px; }
+body > dialog button { min-height: 44px; margin-right: 8px; padding: 0 16px; }
 
 @media (max-width: 860px) {
   .assistant-panels { grid-template-columns: 1fr; }
@@ -76,7 +116,7 @@ body > dialog button { margin-right: 8px; }
   background: #fffdf8;
   color: #1a1611;
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
 }
 .ka-search input:focus-visible,
 .ka-search select:focus-visible { outline: 3px solid #8a3033; outline-offset: 2px; }
@@ -95,7 +135,7 @@ body > dialog button { margin-right: 8px; }
 .ka-search button:hover { background: #6d2427; }
 .ka-search button:disabled { opacity: .7; cursor: progress; }
 
-.ka-note { margin: 0 0 14px; font-size: 14px; color: #6f6557; }
+.ka-note { margin: 0 0 14px; font-size: 15px; color: #6f6557; }
 .ka-note[data-state="ok"] { color: #2f5c3a; }
 .ka-note[data-state="error"] { color: #8a3033; }
 .ka-note[data-state="pending"] { color: #8a6218; }
@@ -112,13 +152,16 @@ body > dialog button { margin-right: 8px; }
 .ka-record-n { flex: none; display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 6px; background: #241d15; color: #e8b45a; font-size: 12px; font-weight: 800; }
 .ka-record-title, .ka-basket-title { font-weight: 800; color: #1a1611; text-decoration: none; }
 .ka-record-title:hover, .ka-basket-title:hover { color: #8a3033; text-decoration: underline; text-underline-offset: 3px; }
-.ka-record-meta { margin: 4px 0 0; font-size: 13.5px; color: #3d352b; }
-.ka-record-cite { margin: 4px 0 0; font-size: 12.5px; line-height: 1.6; color: #6f6557; word-break: break-word; }
+.ka-record-meta { margin: 4px 0 0; font-size: 14.5px; color: #3d352b; }
+.ka-record-cite { margin: 4px 0 0; font-size: 13.5px; line-height: 1.6; color: #6f6557; word-break: break-word; }
 .ka-record-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.ka-mini { min-height: 34px; padding: 0 12px; border: 1px solid #cfc3ab; border-radius: 8px; background: #f6f1e6; color: #3d352b; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ka-mini { min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid #cfc3ab; border-radius: 8px; background: #f6f1e6; color: #3d352b; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
 .ka-mini:hover { background: #efe7d8; color: #6d2427; }
 .ka-mini:disabled { opacity: .75; cursor: default; }
-.ka-empty { margin: 6px 0 12px; font-size: 14px; color: #6f6557; line-height: 1.7; }
+.ka-empty { margin: 6px 0 12px; font-size: 15px; color: #6f6557; line-height: 1.7; }
+/* The basket's buttons carry the hidden attribute until something is in it; a display
+   rule on the flex row would otherwise show them over an empty basket. */
+.ka-basket-actions[hidden] { display: none; }
 .ka-basket-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 12px; }
 .ka-source { margin: 10px 0 0; font-size: 12px; color: #6f6557; }
 

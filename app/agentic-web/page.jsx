@@ -60,28 +60,28 @@ h2{margin:0 0 12px;font-size:clamp(1.3rem,2.3vw,1.6rem);line-height:1.35;font-we
 h3{margin:0 0 6px;font-size:1.02rem;line-height:1.45;font-weight:800}
 p{margin:0 0 12px;font-size:16px;line-height:1.75}
 .lead{color:var(--ink2);max-width:76ch}
-.fine{font-size:14px;line-height:1.72;color:var(--sub)}
+.fine{font-size:15px;line-height:1.72;color:var(--sub)}
 code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13.5px}
 
-.note{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:12px 14px;border-radius:10px;background:#fff6e3;border:1px solid #ecd9a8;font-size:14.5px;color:#5a4413}
+.note{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:12px 14px;border-radius:10px;background:#fff6e3;border:1px solid #ecd9a8;font-size:15px;color:#5a4413}
 .note b{color:#6d2427}
-.status{margin:0 0 10px;font-size:14px;color:var(--sub)}
+.status{margin:0 0 10px;font-size:15px;color:var(--sub)}
 .status[role="status"]{min-height:22px}
 
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
 .cell{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow-1)}
 .cell h3{display:flex;align-items:center;gap:8px}
 .cell .tag{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 7px;border-radius:7px;background:var(--crimson);color:#fff;font-size:12px;font-weight:800}
-.cell p{font-size:15px;line-height:1.72;color:var(--ink2);margin:6px 0 0}
+.cell p{font-size:15.5px;line-height:1.72;color:var(--ink2);margin:6px 0 0}
 
 .agents{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
 .agent{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow-1)}
 .agent .role{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8a6218}
 .agent h3{margin:6px 0 4px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:16px}
-.agent p{font-size:15px;color:var(--ink2);margin:0}
+.agent p{font-size:15.5px;color:var(--ink2);margin:0}
 .arrow{display:flex;align-items:center;justify-content:center;font-family:var(--serif);color:var(--crimson);font-size:22px}
 
-table{width:100%;border-collapse:collapse;margin:14px 0 4px;font-size:14.5px}
+table{width:100%;border-collapse:collapse;margin:14px 0 4px;font-size:15px}
 caption{text-align:left;font-size:13px;color:var(--sub);padding-bottom:6px}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 th{background:var(--paper2);font-size:13px;letter-spacing:.02em;white-space:nowrap}
@@ -92,16 +92,16 @@ td code{color:#6d2427}
 .effect.write{color:#7a4a08;border-color:#e3c48d;background:#fdf3e1}
 
 .files{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
-.files li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr);gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);font-size:14.5px}
-.files a{color:var(--crimson);font-weight:700;text-decoration:none}
+.files li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr);gap:10px;padding:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);font-size:15px}
+.files a{display:flex;align-items:center;min-height:44px;color:var(--crimson);font-weight:700;text-decoration:none}
 .files a:hover{text-decoration:underline;text-underline-offset:3px}
 .files .what{color:var(--ink2)}
 
 .groups{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
 .group{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 16px}
-.group h3{font-size:15px;margin-bottom:2px}
-.group .count{font-size:12px;color:var(--sub)}
-.group p{margin:6px 0 0;font-size:14px;color:var(--ink2);line-height:1.65}
+.group h3{font-size:15.5px;margin-bottom:2px}
+.group .count{font-size:12.5px;color:var(--sub)}
+.group p{margin:6px 0 0;font-size:15px;color:var(--ink2);line-height:1.65}
 
 .site-foot{padding:clamp(36px,4.5vw,52px) 0 clamp(26px,4vw,36px);background:var(--paper2);border-top:1px solid var(--line)}
 .foot-grid{display:grid;grid-template-columns:1.15fr .85fr 1.4fr;gap:32px}
