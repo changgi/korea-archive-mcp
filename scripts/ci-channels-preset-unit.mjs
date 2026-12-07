@@ -70,6 +70,13 @@ eq(s.cautionBreak, { zero: 1, blocked: 1, failed: 1 }, '요약 — 주의 내역
 eq(s.slowest.map((x) => x.key), ['b', 'e', 'c'], '요약 — 가장 느린 3곳');
 eq(s.kinds.map((k) => [k.label, k.count, k.normal, k.caution, k.slow]), [['국내', 2, 2, 0, 1], ['국외', 3, 0, 3, 1], ['자체', 1, 0, 0, 0]], '요약 — 유형별');
 eq(s.avgMs, 2325, '요약 — 평균 ms(실측 4건)');
+// 자체 자산(status 'self')은 대표 질의가 없어 실측 대상이 아니지만 '미점검'도 아니다 — 파이프라인(원장)으로 따로 본다
+const sSelf = summarizeHealth([
+  { key: 'ledger', name: 'Ledger', kind: 'self', status: 'self', ms: null },
+  { key: 'g', name: 'G', kind: 'domestic', status: 'green', ms: 500 },
+  { key: 'n', name: 'N', kind: 'intl', status: 'none', ms: null },
+]);
+eq([sSelf.unmeasured, sSelf.self, sSelf.measured], [1, 1, 1], '요약 — 자체 자산은 미점검과 따로 센다');
 eq(summarizeHealth([]).measured, 0, '요약 — 빈 입력');
 eq(summarizeHealth(rows, { slowMs: 5000 }).slow, 0, '요약 — 기준 시간 인자');
 eq(summarizeHealth([{ key: 'x', status: 'green', ms: SLOW_MS }]).slow, 1, '요약 — 기준과 같은 ms도 지연');

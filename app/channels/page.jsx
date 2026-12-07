@@ -31,6 +31,7 @@ const STATUS_FILTERS = [
   { id: 'all', key: 'filterAll' },
   { id: 'ok', key: 'filterOk' },
   { id: 'bad', key: 'filterBad' },
+  { id: 'self', key: 'filterRegionSelf' },
   { id: 'none', key: 'filterNone' },
 ];
 const REGION_FILTERS = [
@@ -1056,6 +1057,16 @@ export default function ChannelsPage() {
   const measured = totals.green + totals.amber + totals.red + totals.blocked;
   const totalCh = inv ? inv.total : 43;
   const pct = (n) => (measured ? (n / measured) * 100 : 0);
+  // 파이프라인 신선도 줄을 채널 키로 찾는다 — 자체 자산(원장 등)은 골든 질의가 없어
+  // 상태판이 '미점검'으로 세던 자리다. 상시 파이프라인이 실제로 점검하므로 그 결과를 채널에 붙인다.
+  const pipeByKey = useMemo(() => {
+    const m = {};
+    for (const p of (cur && cur.pipelines) || []) {
+      const hit = String(p.label || '').match(/\(([a-z0-9_]+)\s*[,)]/);
+      if (hit) m[hit[1]] = p;
+    }
+    return m;
+  }, [cur]);
 
   // 채널 한 줄 = 인벤토리(기관명·키·대표 질의) + 이번 상태(색·건수·ms)
   const allRows = useMemo(() => {
@@ -1065,11 +1076,12 @@ export default function ChannelsPage() {
       for (const c of g.channels) {
         const st = channels[c.key] || null;
         const status = st ? st.status : (c.self && !c.gold ? 'self' : 'none');
-        out.push({ ...c, countryEn: g.en || '', st, status, statusLabel: statusLabel(lang, status), kindKo: kindLabel(lang, c.kind) });
+        out.push({ ...c, countryEn: g.en || '', st, status, pipe: status === 'self' ? (pipeByKey[c.key] || null) : null, statusLabel: statusLabel(lang, status), kindKo: kindLabel(lang, c.kind) });
       }
     }
     return out;
-  }, [inv, channels, lang]);
+  }, [inv, channels, lang, pipeByKey]);
+  const selfCh = useMemo(() => allRows.filter((r) => r.status === 'self').length, [allRows]);
 
   // 바 길이의 기준은 '이번 실측 최대' — 필터와 상관없이 고정해 채널끼리 비교된다
   const maxMs = useMemo(() => {
@@ -1104,13 +1116,14 @@ export default function ChannelsPage() {
     const matchQ = (r) => !needle || [r.key, r.name, r.countryKo, r.country, r.note, r.gold, r.keyEnv].filter(Boolean).join(' ').toLowerCase().includes(needle);
     const isOk = (r) => r.status === 'green';
     const isBad = (r) => r.status === 'amber' || r.status === 'red' || r.status === 'blocked';
-    const isNone = (r) => r.status === 'none' || r.status === 'self';
-    const byStatus = (r) => filter.status === 'all' || (filter.status === 'ok' ? isOk(r) : filter.status === 'bad' ? isBad(r) : isNone(r));
+    const isNone = (r) => r.status === 'none';
+    const isSelf = (r) => r.status === 'self';
+    const byStatus = (r) => filter.status === 'all' || (filter.status === 'ok' ? isOk(r) : filter.status === 'bad' ? isBad(r) : filter.status === 'self' ? isSelf(r) : isNone(r));
     const byRegion = (r) => filter.region === 'all' || (filter.region === 'domestic' ? r.kind === 'domestic' : filter.region === 'intl' ? ['intl', 'aggregator', 'intlOrg'].includes(r.kind) : r.kind === 'self');
-    const statusCount = { all: 0, ok: 0, bad: 0, none: 0 };
+    const statusCount = { all: 0, ok: 0, bad: 0, self: 0, none: 0 };
     for (const r of allRows) if (byRegion(r) && matchQ(r)) {
       statusCount.all += 1;
-      if (isOk(r)) statusCount.ok += 1; else if (isBad(r)) statusCount.bad += 1; else statusCount.none += 1;
+      if (isOk(r)) statusCount.ok += 1; else if (isBad(r)) statusCount.bad += 1; else if (isSelf(r)) statusCount.self += 1; else statusCount.none += 1;
     }
     const regionCount = { all: 0, domestic: 0, intl: 0, self: 0 };
     for (const r of allRows) if (byStatus(r) && matchQ(r)) {
@@ -1711,7 +1724,8 @@ export default function ChannelsPage() {
             <span><i className="dot amber" />{L.tallyAmber} <b>{totals.amber}</b></span>
             <span><i className="dot red" />{L.tallyRed} <b>{totals.red}</b></span>
             <span><i className="dot blocked" />{L.tallyBlocked} <b>{totals.blocked}</b></span>
-            <span><i className="dot" />{L.tallyUnmeasured} <b>{Math.max(totalCh - measured, 0)}</b></span>
+            {selfCh > 0 && <span><i className="dot self" />{L.tallySelf} <b>{selfCh}</b></span>}
+            <span><i className="dot" />{L.tallyUnmeasured} <b>{Math.max(totalCh - measured - selfCh, 0)}</b></span>
           </div>
 
           {/* 📡 유형별 가용성·응답속도 요약 — 정상/주의/지연 세 숫자와 유형별 내역(실측 ms 기준) */}
@@ -1726,6 +1740,7 @@ export default function ChannelsPage() {
                 <span className="msum-b caution">{L.msumCaution} <b>{hs.caution}</b></span>
                 <span className="msum-b slow">{L.msumSlow} <b>{hs.slow}</b></span>
                 {hs.unmeasured > 0 && <span className="msum-b">{L.tallyUnmeasured} <b>{hs.unmeasured}</b></span>}
+                {hs.self > 0 && <span className="msum-b">{L.tallySelf} <b>{hs.self}</b></span>}
               </div>
               <div className="msum-kinds">
                 {hs.kinds.map((k) => (
@@ -2621,6 +2636,9 @@ export default function ChannelsPage() {
                       )}
                       {st && st.status === 'green' && st.count != null && (
                         <p className="ch-msg">{st.count}{L.countResp}{statusLabel(lang, st.status)}</p>
+                      )}
+                      {!st && c.pipe && (
+                        <p className={`ch-msg${c.pipe.status === 'green' ? '' : ' warn'}`}>{c.pipe.label.split('(')[0].trim()} · {c.pipe.detail} · {statusLabel(lang, c.pipe.status)}</p>
                       )}
                       <button
                         type="button"
