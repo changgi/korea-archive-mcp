@@ -9,6 +9,8 @@ name: health
 #   **이번 실행에서 포털을 직접 열어 점검 안내를 확인한 경우에만** 기지로 인정한다(점검 중인데 우리 채널만 실패하면 실패 — 코드 회귀를 놓치지 않는다).
 #   기지 채널이 복구되거나 새로 죽으면 이 기준을 조정할 것. 주기는 주 1회 → 매일로 당긴다(주 1회면 최대 7일 늦게 발견).
 # v3.55 foia가 복구되면(숫자 판정) '0건 표지 실측 필요' 이슈를 자동으로 연다(미실측 후보 표지를 확정하기 위해).
+# v5.2 2026-12-07 표지 실측 확정('등록된 문서가 없습니다') — 이후로는 정상 상태(zqxjvwkpq=0·청계천=건수)면 아무것도 열지 않고,
+#   표지가 사라졌거나(foia:—·판독 불가) 기관이 응답하지 않을 때만 이슈를 연다.
 on:
   schedule:
     - cron: '23 21 * * *'   # 매일 06:23 KST
@@ -73,7 +75,7 @@ jobs:
               sys.exit(1)
           print(f'기지 외 🔴 없음(기지 {sorted(known) or "해당 없음"})')
           EOF
-      - name: 기지 차단 채널 복구 감지(foia) — 복구 시 0건 표지 실측 이슈
+      - name: foia 확정 0 표지 감시 — 표지 회귀·차단 시 이슈
         if: always()  # v3.60 앞 단계(다른 채널 장애)로 실패해도 복구 감지는 돈다 — 2026-11-29·30 archives 장애로 건너뛰어진 실측
         env:
           GH_TOKEN: ${{ github.token }}
@@ -100,12 +102,15 @@ jobs:
               except Exception as e: t = f"(응답 판독 불가 {e})"
               m = re.search(r"foia:(\d+|—)", t); res[q] = (m[1] if m else "?", t)
           line = " · ".join(f"{q}={v[0]}" for q, v in res.items())
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f: f.write(f"## 기지 차단 채널 복구 감지\n- foia: {line}\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f: f.write(f"## foia 확정 0 표지 감시\n- foia: {line}\n")
           print("foia:", line)
           # v3.61 기관에 닿았지만 0건 표지가 틀려 '판독 불가 · 표지 후보: …'로 끝난 응답도 복구로 본다 — 그 후보가 곧 실측 자료
           cue = next((re.search(r"판독 불가[^\n]*", v[1])[0] for v in res.values() if "판독 불가" in v[1]), "")
-          if any(v[0].isdigit() for v in res.values()) or cue:
-              title = "기지 차단 채널 복구 감지 — foia(서울정보소통광장): 0건 표지 실측 필요"
+          # v5.2 2026-12-07 표지 실측 확정 — 무의미 질의(zqxjvwkpq)가 foia:0(확정 0)·실제 질의(청계천)가 건수면 정상이다.
+          #   이제 이 단계는 '표지가 사라졌거나 기관이 응답하지 않는' 회귀만 알린다(0건 표지 재실측 필요 → 표지 변경·차단 의심).
+          ok_state = res["zqxjvwkpq"][0] == "0" and res["청계천"][0].isdigit()
+          if not ok_state:
+              title = "foia 0건 표지 회귀·차단 — 서울정보소통광장 응답 재확인 필요"
               # v5.1 정확히 같은 제목만 '이미 있음'으로 본다 — --search는 부분일치라 매일 새 이슈가 생겼다(#525·#528·#532 중복).
               have = subprocess.run(["gh", "issue", "list", "--repo", os.environ["GITHUB_REPOSITORY"], "--state", "open", "--limit", "100", "--json", "number,title"], capture_output=True, text=True).stdout
               try:
@@ -115,11 +120,13 @@ jobs:
               if not have:
                   body = (f"헬스체크가 foia 응답을 판독했습니다({line}).\n\n" + (f"0건 판정 실패 응답(표지 후보 포함): {cue[:500]}\n\n" if cue else "")
                           + 
-                          "할 일: ① 무의미 질의(zqxjvwkpq) 응답 본문에서 0건 표지를 실측(조회 실패 메시지의 '본문:' 동봉 부분 또는 직접 열람) → "
-                          "② route.js foia·server.py _c_foia의 zeroOr 표지를 실측값으로 확정 → ③ ledger_merge.py COVERAGE_STRICT에 foia 추가 → "
-                          "④ 골든 must/must_not 추가. MAINTAINING.md '확정 0' 항목 참고.\n\n"
+                          "할 일: ① 위 응답에서 foia가 '—'(조회 실패)인지 '판독 불가'인지 가른다 → "
+                          "② 조회 실패면 기관 상태(장애·회선)를 확인하고 잠시 뒤 재실행, '판독 불가'면 무의미 질의(zqxjvwkpq) 응답 본문의 0건 표지가 바뀌었는지 실측 → "
+                          "③ 바뀌었으면 route.js foia·server.py _c_foia의 zeroOr 표지를 새 실측값으로(v5.2 확정 표지: '등록된 문서가 없습니다' · ledger_merge.py COVERAGE_STRICT에 foia 있음 · 골든 foia-no-false-result).\n\n"
                           + "\n".join(f"- {q}: {v[1][:300]}" for q, v in res.items()))
                   subprocess.run(["gh", "issue", "create", "--repo", os.environ["GITHUB_REPOSITORY"], "--title", title, "--label", "auto-health", "--body", body], check=False)
+          elif cue:  # 표지는 살아 있는데 다른 질의만 판독 불가 — 조용히 넘기지 않고 기록만 남긴다
+              print(f"::warning::foia 판독 불가 표지 — {cue[:160]}")
           EOF
       - name: 같은 기록 묶기 회귀 검사
         run: |
