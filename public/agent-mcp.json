@@ -1,0 +1,22 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "archive_agent",
+  "front_man": "librarian",
+  "available": true,
+  "endpoint": "https://korea-archive-mcp.vercel.app/api/agentic/mcp",
+  "transport": "streamable-http-json-rpc",
+  "protocol_version": "2025-06-18",
+  "tools": [
+    "cross_search",
+    "archives_search",
+    "nara_search",
+    "tna_search",
+    "gallica_search",
+    "europeana_search",
+    "ia_search",
+    "koreanwar_search",
+    "judge_rights",
+    "source_profile"
+  ],
+  "reason": "This deployment has an application host, so the browser can speak MCP to the archive: the bridge relays this site's MCP server and shares only its public read tools."
+}

@@ -1,0 +1,102 @@
+{
+  "brand": "KOREA ARCHIVE 기록 도우미",
+  "networks": [
+    {
+      "name": "archive_agent",
+      "front_man": "librarian",
+      "hocon": "./archive_agent.network.json",
+      "description": "43개 기록관에 한 문장으로 물어보세요. 찾은 기록의 소장기관·생산연대·원문 링크와 각주를 함께 드립니다.",
+      "tags": [
+        "agentified-website",
+        "archives",
+        "korea",
+        "records",
+        "mcp"
+      ],
+      "sample_queries": [
+        "유관순 공훈록과 판결문을 찾아줘",
+        "1907년 의병 봉기 기록을 국내외 기록관에서 함께 찾아줘",
+        "장진호 전투 기록을 찾아줘",
+        "의궤 기록을 화면에 보여줘",
+        "유관순 판결문, 게재해도 되는지 알려줘",
+        "우리 도서관에서 책을 대출해줘"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1",
+    "note": "Any OpenAI-compatible router works: the visitor picks the provider, model and key in ⚙ AI model settings. The site never receives or stores the key."
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. This network calls no partner site."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "archive_agent",
+    "front_man": "librarian",
+    "available": true,
+    "endpoint": "https://korea-archive-mcp.vercel.app/api/agentic/mcp",
+    "transport": "streamable-http-json-rpc",
+    "protocol_version": "2025-06-18",
+    "tools": [
+      "cross_search",
+      "archives_search",
+      "nara_search",
+      "tna_search",
+      "gallica_search",
+      "europeana_search",
+      "ia_search",
+      "koreanwar_search",
+      "judge_rights",
+      "source_profile"
+    ],
+    "reason": "This deployment has an application host, so the browser can speak MCP to the archive: the bridge relays this site's MCP server and shares only its public read tools."
+  },
+  "theme": {
+    "primary": "#8a3033"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "archive_agent",
+        "front_man": "librarian",
+        "aliases": [
+          "archive_agent",
+          "librarian",
+          "korea_archive"
+        ],
+        "url": "archive_agent"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": true
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_archive_state",
+      "search_records",
+      "show_results",
+      "add_to_basket",
+      "check_reuse_rights"
+    ]
+  }
+}

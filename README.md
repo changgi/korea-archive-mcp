@@ -8,7 +8,7 @@
 [![설치 불필요](https://img.shields.io/badge/설치-필요_없음-2da44e?style=for-the-badge)](#-3분-만에-시작하기)
 [![무료](https://img.shields.io/badge/이용-무료-d4a72c?style=for-the-badge)](#-3분-만에-시작하기)
 
-[**소개 페이지**](https://changgi.github.io/korea-archive-mcp/) · [**43개 채널 라이브 현황**](https://korea-archive-mcp.vercel.app/channels) · [**예제 15선**](https://changgi.github.io/korea-archive-mcp/examples.html) · [**30곳 탐방 시리즈**](https://changgi.github.io/korea-archive-mcp/series.html) · [**사용 안내**](https://korea-archive-mcp.vercel.app/help.html) · [English](https://korea-archive-mcp.vercel.app/help-en.html) · [플러그인 버전](https://github.com/changgi/korea-archive-marketplace)
+[**소개 페이지**](https://changgi.github.io/korea-archive-mcp/) · [**43개 채널 라이브 현황**](https://korea-archive-mcp.vercel.app/channels) · [**에이전트 웹 (Open Agentic Web)**](https://korea-archive-mcp.vercel.app/agentic-web) · [**예제 15선**](https://changgi.github.io/korea-archive-mcp/examples.html) · [**30곳 탐방 시리즈**](https://changgi.github.io/korea-archive-mcp/series.html) · [**사용 안내**](https://korea-archive-mcp.vercel.app/help.html) · [English](https://korea-archive-mcp.vercel.app/help-en.html) · [플러그인 버전](https://github.com/changgi/korea-archive-marketplace)
 
 </div>
 
@@ -213,6 +213,45 @@ Class: A — 이용 제한 없음(Unrestricted) 실확인, 출처 표기 권장
 
 ---
 
+## 🌐 Open Agentic Web — 에이전트가 묻는 기록관
+
+이 배포는 **Worldwide Agentic Web MVP 0.3**(Cognizant AI Lab, 2026-11-18)을 따르는 **에이전트 웹 사이트**이기도 합니다.
+브라우저가 공개 규격 파일을 읽어 이 사이트의 에이전트 네트워크를 **방문자의 브라우저에서, 방문자의 모델·키로** 실행합니다.
+
+- 페이지: <https://korea-archive-mcp.vercel.app/agentic-web> (네트워크 URL 별칭 `/archive_agent`)
+- 네트워크 이름: `archive_agent` · front agent: `librarian` (+ 권리 전문 `registrar`)
+- 사이트 도구 5종(`website_get_archive_state` · `website_search_records` · `website_show_results` · `website_add_to_basket` · `website_check_reuse_rights`) — 페이지 버튼·에이전트가 **같은 함수**를 부릅니다.
+- MCP 브리지: `POST /api/agentic/mcp` (JSON-RPC 2.0 · 프로토콜 `2025-06-18` · CORS `*`) — 사이트의 MCP 서버(`/api/mcp`) 도구 10종을 그대로 중계합니다.
+- 키: 방문자가 ⚙ AI 모델 설정에서 넣고, 이 브라우저(localStorage)에만 남습니다. **서버는 키를 받지도 저장하지도 않습니다.**
+
+### 공개 파일
+
+| 파일 | 내용 |
+|---|---|
+| `/agent-manifest.json` | 네트워크 이름·front agent·네트워크 정의 위치·라우터·피어 정책·등록 도구 |
+| `/archive_agent.network.json` | 해석이 끝난 Neuro SAN 네트워크(JSON = 유효한 HOCON). 브라우저가 이것을 읽습니다. |
+| `/archive_agent.hocon` | 사람이 읽는 원본(빌드 입력) |
+| `/links.json` | 이름 있는 피어 참조의 기본 바인딩(이 배포는 피어 없음) |
+| `/agent-mcp.json` · `/.well-known/nsdeploy.json` · `/.well-known/nsdeploy-agent.json` | 발견용 메타데이터(`build_network.mjs` 생성 — 손으로 고치지 않음) |
+| `/bridge/action-bridge.html` + `bridge-actions.js` | 다른 에이전트 사이트가 부르는 다리(공유하는 것은 **읽기 2종**뿐 — 등록부·검색) |
+| `/runtime/` | nsdeploy 브라우저 런타임(에이전트웹 규격용 수정본) — 수정 없이 그대로 복사 |
+| `/site-actions.js` · `/agent-assistant.js` · `/agentic-assistant.css` | 사이트 도구 등록 · 마운트 · 스타일 |
+
+### 빌드·검증
+
+네트워크는 **HOCON이 원본**입니다. 고친 뒤에는 빌드 스크립트로 공개 파일을 다시 만듭니다(생성물 손편집 금지).
+
+```bash
+# SKILL_DIR = cognizant-ai-labs/agentic-web 저장소의 skills/agentify-website
+node SKILL_DIR/scripts/build_network.mjs public/archive_agent.hocon --manifest public/agent-manifest.json --check
+node scripts/ci-agentic-web-unit.mjs   # 규격 파일·네트워크·도구·브리지 (ci-verify에 포함)
+npx next build
+```
+
+`ci-agentic-web-unit.mjs`는 공개 네트워크를 **브라우저 런타임 자신의 파서·검증기**(`public/runtime/kernel.js`)로 검사합니다 — 우리 검증기가 아니라 실제 실행 코드가 통과해야 합니다.
+
+---
+
 ## 📖 용어 풀이
 
 | 용어 | 쉬운 설명 |
@@ -296,7 +335,7 @@ Class: A — 이용 제한 없음(Unrestricted) 실확인, 출처 표기 권장
 
 - 원격 서버 본체: `app/api/[transport]/route.js`
 - 같은 기능의 파이썬 버전은 [korea-archive-marketplace](https://github.com/changgi/korea-archive-marketplace)에 있습니다. 두 저장소는 코드를 올릴 때마다 기능이 같은지 자동으로 검사합니다(`scripts/ci-parity.mjs`).
-- 같은 배포에서 웹 페이지도 제공합니다: `/channels`(43개 채널 라이브 현황·**정상/주의/지연 유형별 요약 바**·상태/권역 필터·기관명 검색·응답시간 막대·상태표 JSON/CSV 내려받기·대표 질의 체험·**🎯 연구 목적별 채널 프리셋과 🔗 검색 조건 딥링크(?q=…&ch=…)**, **43채널 통합검색과 3종 인용 각주 복사**·**목록/연표 전환과 RIS·BibTeX·CSV·연구 요약서 4종 일괄 내보내기(전체/체크)**·**🗜️ 통합 연구 패키지(.zip — 안내문·CSV·BIB·RIS·DOC·43채널 현황 6종)**·**KO/EN 전환(?lang=en · localStorage 유지)**·**🕘 최근 검색 히스토리(localStorage 10건)**·**검색 결과 소장기관·자료유형 분포 막대**·**🧺 연구 바구니(다중 선택 큐레이션, localStorage 유지)**·**기관·주제별 채널 전략(주제 10종 1차/교차 조합)과 A4 결재란 포함 .doc 전략·탐색 결과서**, **다중 키워드 비교와 .doc 연구 보고서·UTF-8 BOM 비교표 CSV 내려받기**) · `/help.html` · `/help-en.html` · `/ingitda.html`(브라우저 즉석 검색) · `/examples/`(실제 결과물 예시)
+- 같은 배포에서 웹 페이지도 제공합니다: `/channels`(43개 채널 라이브 현황·**정상/주의/지연 유형별 요약 바**·상태/권역 필터·기관명 검색·응답시간 막대·상태표 JSON/CSV 내려받기·대표 질의 체험·**🎯 연구 목적별 채널 프리셋과 🔗 검색 조건 딥링크(?q=…&ch=…)**, **43채널 통합검색과 3종 인용 각주 복사**·**목록/연표 전환과 RIS·BibTeX·CSV·연구 요약서 4종 일괄 내보내기(전체/체크)**·**🗜️ 통합 연구 패키지(.zip — 안내문·CSV·BIB·RIS·DOC·43채널 현황 6종)**·**KO/EN 전환(?lang=en · localStorage 유지)**·**🕘 최근 검색 히스토리(localStorage 10건)**·**검색 결과 소장기관·자료유형 분포 막대**·**🧺 연구 바구니(다중 선택 큐레이션, localStorage 유지)**·**기관·주제별 채널 전략(주제 10종 1차/교차 조합)과 A4 결재란 포함 .doc 전략·탐색 결과서**, **다중 키워드 비교와 .doc 연구 보고서·UTF-8 BOM 비교표 CSV 내려받기**) · `/agentic-web`(Open Agentic Web — 에이전트 네트워크·브리지·BYOK) · `/help.html` · `/help-en.html` · `/ingitda.html`(브라우저 즉석 검색) · `/examples/`(실제 결과물 예시)
 - 채널 목록의 원본은 `lib/channels.js` 하나입니다 — MCP 리소스 `ka://channels`·`/api/channels`·`/channels` 화면이 같은 계산을 씁니다. 연구 프리셋(`lib/presets.js`)도 인벤토리에 실려 나가고(`/api/channels` → `presets`), 딥링크는 `lib/channel_link.js`가 만들고 읽으며, 상태 요약(정상/주의/지연)은 `lib/health_summary.js`가 실측 ms에서 계산합니다 — 셋 다 `scripts/ci-channels-preset-unit.mjs`가 시험합니다.
 </details>
 
@@ -306,6 +345,8 @@ Class: A — 이용 제한 없음(Unrestricted) 실확인, 출처 표기 권장
 |---|---|---|
 | 원격 MCP 엔드포인트 | `https://korea.archives.ai.kr/api/mcp` | 라이브 |
 | 43채널 라이브 현황 | <https://korea.archives.ai.kr/channels> | 라이브 |
+| 에이전트 웹 (Open Agentic Web) | <https://korea-archive-mcp.vercel.app/agentic-web> | 라이브 |
+| MCP 브리지 (브라우저용) | <https://korea-archive-mcp.vercel.app/api/agentic/mcp> | 라이브 |
 | 소개·문서 (GitHub Pages) | <https://korea-archive-mcp-web.archives.ai.kr/> | 라이브 |
 | Vercel 기본 주소 | <https://korea-archive-mcp.vercel.app/> | 라이브 |
 | 별칭 도메인 | `korea-archive-mcp.archives.ai.kr` | **DNS 미등록 (2026-12-07 확인)** — `korea`와 같은 Vercel 프로젝트이므로 `CNAME korea-archive-mcp → 5cb63349ade52c47.vercel-dns-016.com`(TTL 180)을 추가하면 살아납니다 |

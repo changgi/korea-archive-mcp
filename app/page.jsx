@@ -127,6 +127,7 @@ export default function Home() {
           <a className="brand" href="/"><span className="seal">K</span>KOREA ARCHIVE<em>통합검색</em></a>
           <nav aria-label="주요 메뉴">
             <a href="/channels">채널 현황</a>
+            <a href="/agentic-web">에이전트 웹</a>
             <a href="/help.html">사용 안내</a>
             <a href="https://changgi.github.io/korea-archive-mcp/examples.html">예제 15선</a>
             <a href="https://github.com/changgi/korea-archive-mcp">GitHub</a>
@@ -223,6 +224,7 @@ export default function Home() {
           </div>
           <div className="foot-links">
             <a href="/channels">43개 채널 라이브 현황</a>
+            <a href="/agentic-web">에이전트 웹 (Open Agentic Web)</a>
             <a href="/help.html">사용 안내</a>
             <a href="https://changgi.github.io/korea-archive-mcp/examples.html">예제 15선</a>
             <a href="https://github.com/changgi/korea-archive-mcp">GitHub 저장소</a>

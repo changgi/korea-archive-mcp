@@ -340,4 +340,14 @@ try {
   bad('health 판정기 시험 실패 — ' + said.split('\n').filter((l) => l.includes('✗')).join(' / ').slice(0, 300));
 }
 
+// Open Agentic Web 계층(2026-12-07) — 공개 규격 파일·에이전트 네트워크·사이트 도구·MCP 브리지.
+// 네트워크는 브라우저 런타임 자신의 파서·검증기로 검사한다(우리 검증기가 아니라 실제 실행 코드로 통과해야 한다).
+try {
+  const out = execFileSync(process.execPath, [new URL('./ci-agentic-web-unit.mjs', import.meta.url).pathname], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  ok(out.trim().split('\n').pop().replace(/^✓\s*/, ''));
+} catch (e) {
+  const said = String((e && e.stdout) || '') + String((e && e.stderr) || '');
+  bad('Open Agentic Web 계층 검증 실패 — ' + said.split('\n').filter((l) => l.includes('✗')).join(' / ').slice(0, 300));
+}
+
 process.exit(fail ? 1 : 0);

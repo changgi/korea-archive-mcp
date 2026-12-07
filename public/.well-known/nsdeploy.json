@@ -1,0 +1,19 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "archive_agent",
+      "front_man": "librarian",
+      "aliases": [
+        "archive_agent",
+        "librarian",
+        "korea_archive"
+      ],
+      "url": "archive_agent"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
