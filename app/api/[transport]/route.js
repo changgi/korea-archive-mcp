@@ -5217,7 +5217,7 @@ h2 .no{font-size:64px;position:absolute;top:-14px;left:-6px;opacity:.13}
 // v5.6 공개 MCP 보호(감사 K-2) — 인증 없는 공개 엔드포인트에 IP별 요청 상한. source_profile(health)·golden 같은 자동 점검은
 //   X-KA-Probe 자기 신고로 더 높은 상한을 쓴다(무제한 아님). 저장소(Upstash) 장애 시에는 인스턴스 메모리로 계속 센다 —
 //   상한 장치의 고장이 검색 고장이 되면 안 된다. cross_search 한 번이 43개 기관을 두드리므로 20개 이상 동시 조회는 3회로 센다.
-const tooMany = (rl) => new Response(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32000, message: `요청이 너무 잦습니다 — ${RL.windowSec}초 동안 한 IP에서 ${rl.limit}회까지입니다(기관 동시 조회 cross_search는 ${RL.heavyCost}회로 계산). ${rl.retryAfter}초 뒤 다시 시도하세요.`, data: { retryAfter: rl.retryAfter, limit: rl.limit } } }), { status: 429, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Retry-After': String(rl.retryAfter), 'X-RateLimit-Limit': String(rl.limit), 'X-RateLimit-Remaining': '0', 'Access-Control-Allow-Origin': '*' } });
+const tooMany = (rl) => new Response(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32000, message: `요청이 너무 잦습니다 — ${RL.windowSec}초 동안 한 IP에서 ${rl.limit}회까지입니다(기관 동시 조회 cross_search는 ${RL.heavyCost}회로 계산). ${rl.retryAfter}초 뒤 다시 시도하세요.`, data: { retryAfter: rl.retryAfter, limit: rl.limit, counter: rl.via } } }), { status: 429, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Retry-After': String(rl.retryAfter), 'X-RateLimit-Limit': String(rl.limit), 'X-RateLimit-Remaining': '0', 'Access-Control-Allow-Origin': '*' } });
 const wrapped = async (req, ctx) => {
   const probe = req.headers.get('x-ka-probe') || '';
   if (req.method === 'POST') {
