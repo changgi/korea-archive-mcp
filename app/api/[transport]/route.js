@@ -14,6 +14,8 @@ import { stash, stashCall, argKey, ledgerConf, LEDGER_PAGE } from '../../../lib/
 import { ARCHIVE_META, CH_KEY, CH_NOTE, CH_FLAG, keyOn, GOLD } from '../../../lib/channels.js';
 import { RESEARCH_PRESETS, pickKnown } from '../../../lib/presets.js';
 import { WAF_RX, WAF_MARK, ZERO_RX, classifyNedbPage, isWafPage, wafSummary, stampKst } from '../../../lib/nedb_waf.js';
+import { BLOCKED_RX, classifyChannelError } from '../../../lib/health_classify.js';
+import { deadlineOf, canAfford, attemptTimeout, SOURCE_RETRY_BUDGET_MS } from '../../../lib/retry_budget.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
 const REQ = new AsyncLocalStorage(); // v2.7: 요청 맥락 — 자동 검사(X-KA-Probe) 트래픽을 활용 집계에서 제외
 
@@ -32,7 +34,7 @@ const FETCH_TIMEOUT = 20000;
 const UA_REFUSED = {}; // v2.37 비움 — 규장각 403은 UA가 아니라 사이트 개편(POST CSRF)이었고 GET으로 복구, KTV는 e영상역사관 자체 목록 검색으로 복구(2026-11-24 실측). 새 거부가 확인되면 추가(위장하지 않음)
 // v3.99.2 길이 제한으로 자를 때 URL 한가운데서 자르지 않는다(대체 주소가 '%…'로 깨지던 결함 — dnz·loc 실측). URL이 걸치면 그 URL 끝까지 남김
 const cutKeepUrl = (s, n) => { s = String(s || ''); if (s.length <= n) return s; for (const m of s.matchAll(/https?:\/\/\S+/g)) { if (m.index < n && m.index + m[0].length > n) return s.slice(0, m.index + m[0].length) + (m.index + m[0].length < s.length ? ' …' : ''); } return s.slice(0, n) + '…'; };
-const BLOCKED_RX = /접근 차단|HTTP 40[13]\b|Forbidden/; // v3.94 health ⛔ 판정
+// v3.94 health ⛔ 판정 → v5.3 lib/health_classify.js로 이동(WAF 차단 포함) — 감시 스크립트와 같은 표지를 쓰게 모았다.
 const uaRefusedNote = (k, q = '') => { const r = UA_REFUSED[k]; if (!r) return ''; return `접근 제한(정직 UA 거부) — ${r.name}: ${r.how} (실측 ${r.since}). 위장·우회하지 않습니다. 브라우저로 직접 열람: ${r.browse}${q ? ` (검색어 '${q}')` : ''} · 자동 수집 허용 문의: ${r.contact}`; };
 // v2.36 프록시 우회(FETCH_PROXY_PREFIX·allorigins·jina) 제거 — 접근 차단은 우회하지 않고 표시한다(CLAUDE.md).
 
@@ -1033,9 +1035,12 @@ const COLLECT = {
     //   코드 회귀는 없었다(NARA 응답이 그 순간 12초 타임박스 안에 오지 않았다). ① 늦춰 1~2회 다시 시도(우회 아님 — 같은 요청) ② 그래도 안 되면 '일시 조회 불가' 표지로
     //   ③ 응답이 JSON인데 구조가 다르면(hits 없음) 재시도 없이 '판독 불가'로 — 기관 API 개편은 우리가 고칠 몫이라 재시도로 덮지 않는다.
     const url = `https://catalog.archives.gov/api/v2/records/search?q=${encodeURIComponent(q)}&limit=${n}&page=1`;
+    // v5.3 재시도는 '남은 예산'에서만 — 6s×3회+대기(≈20s)는 교차검색 타임박스(12s)에 잘려 사유가 'timebox'로 덮였다.
+    //   예산(10.5s)을 넘길 것 같으면 재시도하지 않고 그때까지의 사유(HTTP 503·시간 초과 등)로 실패한다 — 기관 장애와 파서 회귀를 가르는 조건.
+    const dl = deadlineOf(SOURCE_RETRY_BUDGET_MS);
     const once = async () => {
-      // 6s — 교차검색의 12s 타임박스 안에 재시도가 들어가야 채널이 제 사유로 실패한다(20s timeout은 항상 타임박스에 잘려 'timebox'만 남았다)
-      const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json', 'x-api-key': key }, signal: AbortSignal.timeout(6000) });
+      // 예산 안에서 최대 6s — 교차검색의 12s 타임박스 안에 재시도가 들어가야 채널이 제 사유로 실패한다(20s timeout은 항상 타임박스에 잘려 'timebox'만 남았다)
+      const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json', 'x-api-key': key }, signal: AbortSignal.timeout(attemptTimeout(dl, 6000)) });
       const body = await r.text(); const nb = Buffer.byteLength(body);
       if (!r.ok) {
         const hard = [401, 403, 404, 410].includes(r.status); // 키 거부·주소 변경은 재시도로 풀리지 않는다(사실대로 표시, 우회 없음)
@@ -1051,7 +1056,7 @@ const COLLECT = {
     let hs, e0;
     for (let k = 0; k < 3; k++) {
       try { hs = await once(); break; }
-      catch (e) { e0 = e; if (e && e.hard) throw e; if (k < 2) await sleep(700 * (k + 1)); }
+      catch (e) { e0 = e; if (e && e.hard) throw e; if (k < 2 && canAfford(dl, 2000)) await sleep(700 * (k + 1)); else break; }
     }
     if (!hs) throw new Error(`미국 NARA 일시 조회 불가 — 외부 기관 점검·과부하(${String((e0 && e0.message) || e0).slice(0, 90)}) · 0건 아님 · 잠시 후 재시도`);
     return hs.map((h) => { const rec = (h._source || {}).record || {}; const po = naraChain(rec); const d0u = String((((rec.digitalObjects || [])[0]) || {}).objectUrl || ''); return { title: rec.title || '', date: naraDate(rec), id: rec.naId ? `NAID ${rec.naId}` : '', ...(rec.localIdentifier ? { lid: `NARA ${String(rec.localIdentifier).toUpperCase()}` } : {}), ...(po ? { series: po } : {}), ...(d0u ? { media: d0u } : {}), url: `https://catalog.archives.gov/id/${rec.naId}` }; });
@@ -1059,7 +1064,10 @@ const COLLECT = {
   archives: async (q, n) => {
     const key = process.env.ARCHIVES_API_KEY; if (!key) throw new Error('ARCHIVES_API_KEY 미설정 — 0건이 아니라 조회 불가'); // v3.33
     const sk = /%[0-9A-Fa-f]{2}/.test(key) ? key : encodeURIComponent(key);
-    const xml = await gtext(`https://apis.data.go.kr/1741050/openapi/searcharc?serviceKey=${sk}&query=${encodeURIComponent(q)}&pageNo=1&display=${n}`); // v3.68 GW 명세(15158780 searcharc: serviceKey·query·pageNo·display·rc_type) 그대로 — 옛 사양 start/limit 제거. v3.58: 공식 오퍼레이션 인자(pageNo·display)를 함께 보낸다 — 기관이 start/limit를 무시하는 개편에 대비(중복 인자는 무해)
+    const axml = `https://apis.data.go.kr/1741050/openapi/searcharc?serviceKey=${sk}&query=${encodeURIComponent(q)}&pageNo=1&display=${n}`; // v3.68 GW 명세(15158780 searcharc: serviceKey·query·pageNo·display·rc_type) 그대로 — 옛 사양 start/limit 제거. v3.58: 공식 오퍼레이션 인자(pageNo·display)를 함께 보낸다 — 기관이 start/limit를 무시하는 개편에 대비(중복 인자는 무해)
+    // v5.3 응답 지연은 채널의 제 사유로 실패한다 — gtext의 20s 상한 ×재시도는 교차검색 타임박스(12s)에 잘려
+    //   'timebox 12s'만 남고 기관 장애와 파서 회귀를 가를 수 없었다(BLOCKED_RX에도 안 걸려 🔴로만 쌓임).
+    const xml = await Promise.race([gtext(axml), sleep(SOURCE_RETRY_BUDGET_MS).then(() => { throw new Error('국가기록원 일시 조회 불가 — 응답 지연(교차검색 예산 10.5s 소진) · 0건 아님 · 외부 기관 점검·과부하 의심 · 기관 복구 후 재시도'); })]);
     if (!xml.includes('<item>')) { // v3.32 부재는 '확정 0'일 때만(v2.47 archives_search와 같은 판별) — 오류·장애 응답을 0건으로 보고하던 결함(cross_search 'archives:0')
       if (!xml.includes('searchError') && /<total>\s*0\s*<\/total>/.test(xml)) return [];
       // v3.59: 첫 절을 '일시 조회 불가(외부 기관 점검)'로 — health 60자·연합 실패 목록에서 잘려도 원인이 읽히게. '04 HTTP_ERROR'만 남기던 v3.58 문구를 대체
@@ -1522,19 +1530,22 @@ const COLLECT = {
     const en = koToEn(q) || q; const per = Math.max(1, Math.ceil(n / 3)); const H = { 'User-Agent': UA };
     // v5.1 한 곳이 일시 오류(429·5xx·연결 끊김)면 같은 요청을 늦춰 1~2회 더 시도한다 — 3곳 중 하나가 흔들리면 채널 전체가 '0건 단정 불가'로 떨어지던 실측(골든 artmus-true-zero, 2026-12-06~07).
     // 403처럼 기관이 거부한 경우는 재시도하지 않는다(우회 아님 — 사실대로 표시).
-    const jget2 = async (url) => { let e0; for (let k = 0; k < 3; k++) { try { return await jget(url, H); } catch (e) { e0 = e; const m = String((e && e.message) || e); if (!/HTTP (429|5\d\d)|fetch failed|terminated|ECONNRESET|other side closed|UND_ERR_SOCKET/i.test(m)) break; await sleep(400 * (k + 1)); } } throw e0; };
+    // v5.3 재시도·요청 상한을 남은 예산(10.5s)에서 계산한다 — 3곳 중 두 곳이 8.5s씩 먹으면 교차검색 타임박스(12s)에 잘려
+    //   '어느 미술관이 왜 실패했는지'가 사라진다(2026-12-07 골든 실측). 예산이 모자라면 그 사유로 즉시 실패한다.
+    const within = (p, ms, msg) => Promise.race([p, sleep(ms).then(() => { throw new Error(msg); })]);
+    const jget2 = async (url, dl) => { let e0; for (let k = 0; k < 3; k++) { try { return await within(jget(url, H), attemptTimeout(dl, 8500), '응답 지연(교차검색 예산 소진) — 기관 혼잡·외부 점검 · 0건 아님'); } catch (e) { e0 = e; const m = String((e && e.message) || e); if (!/HTTP (429|5\d\d)|fetch failed|terminated|ECONNRESET|other side closed|UND_ERR_SOCKET|timeout|응답 지연/i.test(m)) break; if (k < 2 && canAfford(dl, 1500)) await sleep(400 * (k + 1)); else break; } } throw e0; };
     const KO = /Korea|Korean|Joseon|Chos[oŏ]n|Goryeo|Kory[oŏ]|Silla|Baekje|Paekche|Gaya|Kaya|Balhae|조선|한국|고려|신라/i; // v4.3 한국 관련만(기관 메타 문화권·출처지·작가·제목·연대) — 'dynasty' 등으로 이집트 유물이 섞이던 실측
-    const met = (async () => { const s = await jget2(`https://collectionapi.metmuseum.org/public/collection/v1.1/search?hasImages=true&q=${encodeURIComponent(en)}`); const ids = (s.objectIDs || []).slice(0, per * 3);
+    const met = (async () => { const dl = deadlineOf(SOURCE_RETRY_BUDGET_MS); const s = await jget2(`https://collectionapi.metmuseum.org/public/collection/v1.1/search?hasImages=true&q=${encodeURIComponent(en)}`, dl); const ids = (s.objectIDs || []).slice(0, per * 3);
       const os = await Promise.all(ids.map((i) => jget(`https://collectionapi.metmuseum.org/public/collection/v1/objects/${i}`, H).catch(() => null)));
       return { zero: s.total === 0 || !os.some((o) => o && KO.test([o.culture, o.title, o.department, o.objectDate, o.country].join(' '))), items: os.filter((o) => o && o.title && KO.test([o.culture, o.title, o.department, o.objectDate, o.country].join(' '))).slice(0, per).map((o) => ({ title: norm(o.title).slice(0, 150), date: norm(o.objectDate || ''), id: `met:${o.objectID}`,
         series: ['Met', o.department, o.classification].filter(Boolean).join(' › '), url: o.objectURL, ...(o.primaryImageSmall ? { media: o.primaryImageSmall } : {}),
         note: [o.culture, o.accessionNumber && `소장번호 ${o.accessionNumber}`, o.isPublicDomain ? '권리(기관): Public Domain(Open Access)' : '권리(기관): 저작권 확인 필요'].filter(Boolean).join(' · ') })) }; })();
-    const aic = (async () => { const d = await jget2(`https://api.artic.edu/api/v1/artworks/search?q=${encodeURIComponent(en)}&limit=${per * 4}&fields=id,title,date_display,artist_display,image_id,is_public_domain,main_reference_number,department_title,place_of_origin`);
+    const aic = (async () => { const dl = deadlineOf(SOURCE_RETRY_BUDGET_MS); const d = await jget2(`https://api.artic.edu/api/v1/artworks/search?q=${encodeURIComponent(en)}&limit=${per * 4}&fields=id,title,date_display,artist_display,image_id,is_public_domain,main_reference_number,department_title,place_of_origin`, dl);
       const it = (d.data || []).filter((x) => (x._score || 0) >= 1 && KO.test([x.place_of_origin, x.artist_display, x.title, x.date_display].join(' '))).slice(0, per); const iu = (d.config || {}).iiif_url || 'https://www.artic.edu/iiif/2';
       return { zero: !it.length, items: it.map((x) => ({ title: norm(x.title).slice(0, 150), date: norm(x.date_display || ''), id: `aic:${x.id}`, series: ['AIC', x.department_title].filter(Boolean).join(' › '),
         url: `https://www.artic.edu/artworks/${x.id}`, iiif: `https://api.artic.edu/api/v1/artworks/${x.id}/manifest.json`, ...(x.image_id ? { media: `${iu}/${x.image_id}/full/843,/0/default.jpg` } : {}),
         note: [norm(x.artist_display || ''), x.main_reference_number && `소장번호 ${x.main_reference_number}`, x.is_public_domain ? '권리(기관): Public Domain(CC0)' : '권리(기관): 저작권 확인 필요'].filter(Boolean).join(' · ') })) }; })();
-    const cma = (async () => { const d = await jget2(`https://openaccess-api.clevelandart.org/api/artworks/?q=${encodeURIComponent(en)}&limit=${per * 4}&has_image=1`);
+    const cma = (async () => { const dl = deadlineOf(SOURCE_RETRY_BUDGET_MS); const d = await jget2(`https://openaccess-api.clevelandart.org/api/artworks/?q=${encodeURIComponent(en)}&limit=${per * 4}&has_image=1`, dl);
       const cl = (d.data || []).filter((x) => KO.test([...(x.culture || []), x.title, x.department].join(' '))).slice(0, per);
       return { zero: (d.info || {}).total === 0 || !cl.length, items: cl.map((x) => ({ title: norm(x.title).slice(0, 150), date: norm(x.creation_date || ''), id: `cma:${x.accession_number}`,
         series: ['Cleveland', x.department, x.type].filter(Boolean).join(' › '), url: x.url, ...(((x.images || {}).web || {}).url ? { media: x.images.web.url } : {}),
@@ -4226,13 +4237,14 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
         _cacheBypass++; let timed; try { timed = await Promise.all(Object.keys(GOLD).map(async (k) => {
           const s = Date.now();
           try { const v = await COLLECT[k](GOLD[k], 3); return { ok: true, n: v.length, ms: Date.now() - s }; }
-          catch (e) { const m = String(e && e.message || e); const blk = BLOCKED_RX.test(m); return { ok: false, blk, err: m.slice(0, blk ? 220 : 160), ms: Date.now() - s }; }
+          catch (e) { const m = String(e && e.message || e); const kind = classifyChannelError(m); const blk = kind === 'blocked'; return { ok: false, blk, kind, err: m.slice(0, blk ? 220 : 160), ms: Date.now() - s }; }
         })); } finally { _cacheBypass--; }
-        const blocked = Object.keys(GOLD).filter((k, i) => timed[i].blk); // v3.94 기관 측 접근 차단(403 등)은 고장(🔴)과 구분 — '접근 제한' 칸과 모순되지 않게
+        const blocked = Object.keys(GOLD).filter((k, i) => timed[i].blk); // v3.94 기관 측 접근 차단(403·WAF 등)은 고장(🔴)과 구분 — '접근 제한' 칸과 모순되지 않게
+        const whyOf = Object.fromEntries(Object.keys(GOLD).map((k, i) => [k, timed[i].ok ? '' : timed[i].err])); // v5.3 접근 제한 칸에 어느 요청이 거부됐는지 함께 적기 위해
         const rows = Object.keys(GOLD).map((k, i) => {
           const r = timed[i];
           if (r.ok) return `${r.n ? '🟢' : '🟡'} ${k}: ${r.n}건 · ${r.ms}ms (질의 '${GOLD[k]}')${r.n ? '' : ' — 연결 정상·결과/파싱 0'}`;
-          return `${r.blk ? '⛔' : '🔴'} ${k}: ${r.err} · ${r.ms}ms`;
+          return `${r.blk ? '⛔' : '🔴'} ${k}: ${r.blk ? String(r.err).replace(/^⛔\s*/, '') : r.err} · ${r.ms}ms`;
         });
         return text(`${rows.length}채널 헬스체크 (골든 질의 실측):\n` + rows.join('\n')
           + '\n\n서버 키·설정: ' + Object.entries(keys).map(([k, v]) => `${k}=${v ? '✓' : '✗'}`).join(' · ')
@@ -4245,8 +4257,8 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
             L.push(vq < 0 ? '⚪ 검증 대기열(날짜 불일치·원문 변경 의심): 확인 실패' : `${vq ? '🟡' : '🟢'} 검증 대기열(날짜 불일치·원문 변경 의심): ${vq}건${vq ? " — query_bank(topic='verify')" : ''}`);
             return '\n\n자동 파이프라인 신선도:\n' + L.join('\n')
               + '\n\n접근 제한(정직 UA 거부·기관 망 차단 — 우회하지 않음):\n' + ([...Object.entries(UA_REFUSED).map(([k, r]) => `⛔ ${k} ${r.name}: ${r.how} (실측 ${r.since}) · 브라우저 ${r.browse}`),
-                ...blocked.map((k) => `⛔ ${k} ${(ARCHIVE_META[k] || {}).n || k}: 이번 점검에서 기관이 이 서버 망의 요청을 거부(위 행의 브라우저 주소로 열람)`)].join('\n') || '없음 — 전 기관 정직 UA로 수집 중'); })()
-          + '\n※ 🟡=연결 정상이나 0건(질의 특성 또는 파서 점검 필요) · ⛔=기관 측 접근 거부(403 등 — 우회하지 않음, 고장 아님) · 🔴=채널 실패(타임아웃·점검·파싱) · ms=채널 응답시간. nedb ✗=개방파일 인덱스 미설정.');
+                ...blocked.map((k) => `⛔ ${k} ${(ARCHIVE_META[k] || {}).n || k}: 이번 점검에서 기관이 이 서버 망의 요청을 거부 — ${String(whyOf[k] || '').replace(/^⛔\s*/, '').slice(0, 100) || '사유 미기재'} (우회하지 않음 · 위 행의 브라우저 주소로 열람)`)].join('\n') || '없음 — 전 기관 정직 UA로 수집 중'); })()
+          + '\n※ 🟡=연결 정상이나 0건(질의 특성 또는 파서 점검 필요) · ⛔=기관 측 접근 거부(403·WAF 차단 등 — 우회하지 않음, 고장 아님) · 🔴=채널 실패(타임아웃·점검·파싱) · ms=채널 응답시간. nedb ✗=개방파일 인덱스 미설정.');
       }
       if (t !== 'list' && !PROFILES[t] && QUICK_PROFILES[t]) { const [nm, sr, dt, rt] = QUICK_PROFILES[t]; return text(`[${t}] ${nm} — 간이 프로파일\n· 검색: ${sr}\n· 상세 판독: ${dt}\n· 권리: ${rt}\n※ 상세 프로파일(자료·이용·활용구조) 미작성 기관 — 위 경로로 발굴하고 judge_rights로 초판정.`); }
       if (t === 'list' || !PROFILES[t]) {

@@ -845,6 +845,21 @@
    "level": "warn"
   },
   {
+   "id": "health-waf-not-red",
+   "tool": "source_profile",
+   "args": {
+    "institution": "health"
+   },
+   "must": [
+    "채널 헬스체크"
+   ],
+   "must_not": [
+    "🔴 nedb: ⛔"
+   ],
+   "level": "error",
+   "note": "v5.3 기관 WAF 차단은 ⛔(접근 제한)으로만 표시한다 — '🔴(채널 실패) + ⛔ 기관 WAF 차단' 조합은 표시 규칙이 둘로 갈라졌다는 증거였다. 2026-12-07 한국사DB가 차단을 내자 이 조합이 health 출력에 나타나 매일 자동 감시가 실패(이슈 #537). 차단은 우회하지 않고 표시만 하며(⛔행·접근 제한 칸·브라우저 주소), 파서 회귀는 '결과 판독 불가'로 🔴다."
+  },
+  {
    "id": "nedb-live-subdb",
    "tool": "nedb_search",
    "args": {

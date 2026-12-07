@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""health 판정기 오프라인 시험 — 네트워크 없이 판정 규칙과 배선(workflow·lib·golden)이 어긋나지 않는지 본다.
+
+2026-12-07: 한국사DB(nedb) WAF 차단이 🔴로 세어져 헬스가 매일 실패(#537). 같은 날 국가기록원 포털은 자체 점검 중이었고,
+foia는 복구되어 있었다 — '차단/점검/회귀'를 문구로 가르는 규칙이 없으면 자동 감시가 기관 사정에 흔들린다.
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+import health_watchdog as W  # noqa: E402
+
+pass_n = fail_n = 0
+
+
+def ok(cond, label, extra=''):
+    global pass_n, fail_n
+    if cond:
+        pass_n += 1
+    else:
+        fail_n += 1
+        print(f'✗ {label}' + (f' — {extra}' if extra else ''))
+
+
+def health(*rows, freshness='🟢 발견 누적 원장(ledger, 매일): 2026-12-07T00:10 (0.1일 전, 기준 2.5일)'):
+    return '42채널 헬스체크 (골든 질의 실측):\n' + '\n'.join(rows) + '\n\n자동 파이프라인 신선도:\n' + freshness + '\n\n※ 🟡=연결 정상이나 0건 · ⛔=기관 측 접근 거부'
+
+
+NO = lambda: False  # noqa: E731 — 포털 확인 '안 됨'
+YES = lambda: True  # noqa: E731 — 포털이 '시스템 점검'을 표시
+
+# ── 1. 차단은 실패가 아니다 ─────────────────────────────────────────
+r = W.judge(health('🟢 nara: 3건 · 2404ms (질의 \'Korea\')',
+                   '⛔ nedb: ⛔ 기관 WAF 차단 — 한국사DB가 이 서버의 자동 요청을 차단 중 · 1895ms'), portal=NO)
+ok(r['blocked'] == ['nedb'] and r['exit'] == 0, '⛔ WAF 차단은 차단으로 세고 실패로 만들지 않는다', r)
+
+# 옛 배포가 같은 뜻을 🔴로 내도 차단으로 읽는다(배포 순서와 무관하게 감시가 흔들리지 않게).
+r = W.judge(health('🔴 nedb: ⛔ 기관 WAF 차단 — 한국사DB가 이 서버의 자동 요청을 차단 중 · 1895ms'), portal=NO)
+ok(r['blocked'] == ['nedb'] and r['exit'] == 0, '🔴 + WAF 표지도 차단으로 읽는다(옛 배포 방어)', r)
+
+# 접근 거부(403)도 같다 — 우회하지 않고 표시하는 것이 원칙이라 실패 알림 대상이 아니다.
+r = W.judge(health('🔴 artmus: 미술관 3곳 일부 조회 실패(AIC 접근 거부(HTTP 403 — 기관이 이 서버 망 요청을 거부)) — 0건 단정 불가'), portal=NO)
+ok(r['blocked'] == ['artmus'] and r['exit'] == 0, '403 접근 거부는 차단으로 읽는다', r)
+
+# ── 2. 표지 없는 구조 이상은 그대로 실패 ────────────────────────────
+r = W.judge(health('🔴 nedb: 한국사DB 주요 DB 전부 응답 이상(총 건수 표기 없음)'), portal=NO)
+ok(r['failed'] == ['nedb'] and r['exit'] == 1, '차단 표지 없는 nedb 실패는 회귀로 남는다', r)
+r = W.judge(health('🔴 nara: 응답 구조 판독 불가(hits 없음 · 452B — 기관 API 개편 의심)'), portal=NO)
+ok(r['failed'] == ['nara'] and r['exit'] == 1, 'NARA 판독 불가는 회귀로 남는다', r)
+
+# ── 3. 국가기록원 — 포털 근거가 있을 때만 기지 ───────────────────────
+CODE04 = '🔴 archives: 국가기록원 일시 조회 불가 — 외부 기관 점검(코드 04) · 0건 아님 · 기관 복구 후 재시도 · 823ms'
+r = W.judge(health(CODE04), portal=NO)
+ok(r['known'].get('archives') and r['exit'] == 0, '코드 04 + 0건 아님은 기지(포털 확인 불가 시 대체 근거)', r)
+r = W.judge(health(CODE04), portal=YES)
+ok(r['known'].get('archives', '').startswith('국가기록포털 자체 점검') and r['exit'] == 0, '포털 직접 확인이 1순위 근거', r)
+r = W.judge(health('🔴 archives: 국가기록원 결과 판독 불가(표 구조 변경 의심)'), portal=NO)
+ok(r['failed'] == ['archives'] and r['exit'] == 1, '국가기록원도 판독 회귀는 실패로 남는다(기지로 덮지 않음)', r)
+
+# ── 4. 일시 지연 — 재확인에서 회복하면 경고만 ───────────────────────
+TIMEBOX = "🔴 nara: timebox 12s — 일시 조회 불가: 응답 지연(기관 혼잡 또는 외부 기관 점검) · 0건 아님 · 잠시 후 재시도"
+first = W.judge(health(TIMEBOX), portal=NO)
+ok(first['transient'] == ['nara'] and first['exit'] == 1, '1차 일시 지연은 재확인 대상(아직 통과 아님)', first)
+second = W.judge(health('🟢 nara: 3건 · 2404ms (질의 \'Korea\')'), portal=NO)
+merged = W.merge_reprobe(first, second)
+ok(merged['recovered'] == ['nara'] and merged['exit'] == 0, '재확인에서 살아나면 회복(실패 아님)', merged)
+merged = W.merge_reprobe(first, W.judge(health(TIMEBOX), portal=NO))
+ok(merged['transient'] == ['nara'] and merged['exit'] == 1, '재확인에서도 지연이면 실패', merged)
+merged = W.merge_reprobe(first, W.judge(health('🟢 ia: 3건 · 1098ms'), portal=NO))
+ok(merged['failed'] == ['nara'] and merged['exit'] == 1, '재확인 응답에 채널이 없으면 회복으로 보지 않는다', merged)
+
+# ── 5. 배선 드리프트 — 파이썬·자바스크립트·workflow·golden이 같은 규칙인가 ──
+js = (ROOT / 'lib' / 'health_classify.js').read_text(encoding='utf-8')
+js_block = re.search(r"BLOCKED_MARKERS = \[(.*?)\]", js, re.S)
+js_trans = re.search(r"TRANSIENT_MARKERS = \[(.*?)\]", js, re.S)
+ok(js_block is not None and js_trans is not None, 'lib/health_classify.js에서 표지 목록을 찾는다')
+if js_block and js_trans:
+    to_py = lambda s: tuple(re.findall(r"'([^']+)'", s))  # noqa: E731
+    ok(to_py(js_block.group(1)) == W.BLOCK_MARKERS, '차단 표지가 파이썬과 같다', (to_py(js_block.group(1)), W.BLOCK_MARKERS))
+    ok(to_py(js_trans.group(1)) == W.TRANSIENT_MARKERS, '일시 지연 표지가 파이썬과 같다', (to_py(js_trans.group(1)), W.TRANSIENT_MARKERS))
+
+wf = (ROOT / '.github' / 'workflows' / 'health.yml').read_text(encoding='utf-8')
+ok('source_profile' in wf and re.search(r'institution\\?"\s*:\s*\\?"health', wf) is not None, 'health 워크플로가 같은 헬스 응답을 부른다')
+if 'health_watchdog.py' in wf:  # 워크플로가 판정기를 쓰게 되면(workflows 권한 확보 뒤) 인자까지 본다
+    ok('--url "$PV"' in wf and '--summary' in wf, '워크플로가 실제 헬스 URL·요약 파일을 넘긴다')
+else:
+    # 인라인 판정 시절 — 국가기록원 포털 근거는 워크플로도 알아야 한다(서버가 기지로 안 넣어도 감시가 덮지 않게).
+    ok('archives.go.kr' in wf or '코드 04' in wf, '워크플로 인라인 판정이 국가기록원 포털 근거를 유지한다')
+
+golden = json.loads((ROOT / 'tests' / 'golden.json').read_text(encoding='utf-8'))
+case = next((c for c in golden['cases'] if c['id'] == 'health-waf-not-red'), None)
+ok(case is not None, '골든에 health-waf-not-red 케이스가 있다')
+if case:
+    ok(case['tool'] == 'source_profile' and case['args'].get('institution') == 'health', '골든 케이스가 헬스 응답을 부른다')
+    ok('🔴 nedb: ⛔' in (case.get('must_not') or []), '골든이 "채널 실패 아이콘 + 차단 사유" 조합을 금지한다', case.get('must_not'))
+
+# ── 6. 응답 본문 읽기 — MCP JSON과 순수 텍스트 둘 다 ─────────────────
+import tempfile  # noqa: E402
+body = {'result': {'content': [{'text': '42채널 헬스체크'}]}}
+with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False, encoding='utf-8') as f:
+    json.dump(body, f)
+    p1 = f.name
+ok(W.load_text(p1) == '42채널 헬스체크', 'MCP JSON 본문에서 텍스트를 꺼낸다')
+with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False, encoding='utf-8') as f:
+    f.write('42채널 헬스체크')
+    p2 = f.name
+ok(W.load_text(p2) == '42채널 헬스체크', '순수 텍스트도 읽는다')
+
+print(f'health 판정기 시험 — {pass_n}항목 통과' + (f' · {fail_n}항목 실패' if fail_n else ''))
+sys.exit(1 if fail_n else 0)

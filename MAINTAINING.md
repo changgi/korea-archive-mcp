@@ -67,7 +67,7 @@
 |---|---|---|---|
 | `verify` | 모든 push·PR | 구문·도구 20종·설명 1024자·24KB 가드·**Python 패리티·본문 사본 일치**·**Pages 링크·IIIF 이미지 무결성**·골든 파일 형식 | PR 빨간불 |
 | `golden` | main 반영 직후(배포 대기 150초) · 매주 수 | 프로덕션 도구 131케이스 출력 구조(제목 전체·해제·표기 변형·IIIF·24KB·**매니페스트/karda JSON 실제 파싱**) | **`auto-health` 이슈 자동 생성/갱신**, 다음에 통과하면 자동 종료 |
-| `health` | 매일 06:23 KST | 43채널 골든 질의 + 같은 기록 묶기 회귀 — **기지(foia) 외 🔴가 1채널이라도 있으면 실패** | `auto-health` 이슈 |
+| `health` | 매일 06:23 KST | 43채널 골든 질의 + 같은 기록 묶기 회귀 — 서버가 차단(⛔)·회귀(🔴)를 3분류(v5.3)해 내고, **표지 없는 🔴 1채널이라도 있으면 실패** | `auto-health` 이슈 |
 
 > ⓘ 복구 감지 이슈 중복(2026-12-04 #523~#525): `gh issue list --search`에 제목 전체(—·괄호·콜론)를 넘기면 GitHub 검색이 0건을 돌려줘 매 실행이 새 이슈를 연다. 워크플로 파일을 고칠 수 있을 때 `--search "기지 차단 채널 복구 감지"`(짧은 어구)로 바꿀 것.
 | `fixity-watch` | 매주 화 | 골든 기록 본문 지문(sha256-16) — 원문 개정 감지 | 원장(`public/fixity-ledger.json`) 이력 커밋 + 실패 |
@@ -76,6 +76,18 @@
 | `relevance` | 매주 목 03:23 KST | **관련성 감사**(`scripts/relevance_audit.py`) — 33개 수집처 골든 질의 결과에 검색어·인정 번역어가 있는지, 옛 오답 패턴(크롤링 묶음·메뉴 오인) 재발 여부 | `auto-health` 이슈('관련성 감사'), 통과하면 자동 종료 |
 | `retry-blocked` · `nz-harvest` | 매주 화 | 차단 채널 재탐침 · NZ 정적 인덱스 갱신 | 실행 요약 |
 | Dependabot | 매월 | npm(마이너·패치만)·Actions 의존성 갱신 PR | verify의 **실제 빌드(next build)**가 병합 전 검증 |
+
+**health 판정 3분류(v5.3, 2026-12-07)** — 자동 감시가 기관 사정에 흔들리지 않고 우리 회귀만 알린다.
+
+| 판정 | 문구 근거 | 조치 |
+|---|---|---|
+| 차단(⛔) | `WAF 차단`·`접근 차단`·`접근 거부`·`HTTP 401/403`·`Forbidden` | 우회하지 않고 표시만(경로 안내). **실패 아님** |
+| 일시 지연 | `일시 조회 불가`·`timebox`·`응답 지연` | 20초 뒤 **한 번 더 확인** — 회복되면 경고, 계속되면 실패 |
+| 회귀(🔴) | 그 밖(결과 판독 불가·총 건수 표기 없음·판독 불가 표지) | 즉시 실패 · `auto-health` 이슈 |
+
+표지 목록은 `lib/health_classify.js`(서버)와 `scripts/health_watchdog.py`(감시 CLI)가 **같은 문자열**을 쓰고, `scripts/ci-retry-budget-unit.mjs`·`scripts/ci-health-watchdog-unit.py`가 어긋남(드리프트)을 `verify`(ci-verify) 단계에서 잡는다. 채널별 요청 상한은 `lib/retry_budget.js` — 교차검색 타임박스 12s 안에서(예산 10.5s) 채널이 **제 사유로** 실패해야 기관 장애와 파서 회귀가 갈린다.
+
+`scripts/health_watchdog.py`는 같은 판정을 서버 밖에서 재현하는 CLI다 — `python3 scripts/health_watchdog.py --url <헬스 MCP 주소>` 로 지금 상태를 사람이 확인하거나, 일시 지연 1회 재확인까지 포함해 돌릴 수 있다(`--no-reprobe`·`--in <파일>` 오프라인). 워크플로의 인라인 판정을 이 스크립트로 바꾸려면 저장소 App에 `workflows` 권한이 필요하다(2026-12-07 현재 없음 — 워크플로는 여전히 인라인 판정으로 돌고, 실패 시 이 스크립트를 수동으로 돌려 차단·지연·회귀를 가른다).
 
 **할 일은 하나** — 저장소 Issues에서 `auto-health` 라벨을 본다. 한눈 점검은 `source_profile('health')` — 43채널 + **자동 파이프라인 신선도**(연구원 색인 9일·원장 2.5일 넘으면 🔴). 열려 있으면 아래 3절.
 
@@ -130,7 +142,7 @@
   - **정직 UA 거부 → 복구(v2.37, 2026-11-24)**: 규장각 403의 원인은 UA가 아니라 **사이트 개편**(검색 POST에 CSRF 토큰 필수 — 응답 본문 'CSRF Token Validation Failed')이었다. 공개 GET 검색(`/search/search.do?totalSearchString=&searchArea=`)과 개편 마크업(`class="schli search-view-anchor" data-book_cd=`)으로 복구. KTV는 ktv.go.kr 통합검색이 쿠키 확인 리다이렉트(303 → /)로 자동 요청을 받지 않아, **e영상역사관 자체 분류 목록 검색**(`ehistory.go.kr/{koreanews/korea_news|koreanews/korea_newskc|movie/culture|movie/president|photo/government|photo/nation|photo/korea}?search_type=all&search_text=`)으로 대체 — 정직 UA로 정상. 질의에 분류명이 있으면 그 분류만 검색. 거부 표(`UA_REFUSED`)는 비었고 장치는 남겨 둔다. **차단처럼 보이면 먼저 응답 본문을 읽는다**(CSRF·리다이렉트·개편이 흔한 원인).
 - 정보공개포털(open.go.kr) 원문정보 — 기관 점검 중(2026.11.12~). foia는 청구 경로 안내로 대체.
 - Gallica — 서버 IP 자동 조회 403, BnF 카탈로그(catalogue.bnf.fr)도 연결 불가(2026-11-23) → **data.bnf.fr 공식 SPARQL**(`bnfSparql`, 제목 전문검색 bif:contains + Gallica 원문 링크)을 우선, 0건일 때만 카탈로그. IIIF는 브라우저 뷰어에서 열림.
-- 한국사DB — 통합검색(`searchTotalResult.do`)은 GET·POST 모두 결과를 스크립트로 그려 HTML에 없음(메뉴만). **시대별 하위 DB POST**(`/{joseon|modern|contemp|ancient}/search/searchResultList.do`, `searchItemId`)가 건수·기록(fnGoItemLevel levelId)을 돌려준다 — `nedbLive`가 주요 8개 DB 병렬(6h 캐시). **WAF 차단(2026-12-06 실측)**: 기관은 자동 요청을 거부할 때 403이 아니라 **200 + 에러페이지(수신 1,751B · `Content-Length: 1818`)** 를 주고, undici는 이를 `terminated(UND_ERR_RES_CONTENT_LENGTH_MISMATCH)`로만 보고한다 — 겉보기엔 '응답 끊김'이다. 본문에 `This request was blocked by the web application firewall`가 있으면 차단으로 판정해(재시도·GET 폴백 없이) `한국사DB WAF 차단`으로 보고하고, 같은 호스트를 10분간 다시 두드리지 않는다(쿨다운 — 한 번의 질의가 8개 DB×3회 재시도로 차단을 깊게 만들던 자기증폭 방지). 8개 DB는 150ms씩 엇갈려 보낸다. 차단은 **일시적**이다(15:15Z 차단 → 15:47Z 회복 실측). 골든 12개 NEDB 케이스가 한꺼번에 8개 DB를 조회하므로, 차단 직후 골든을 다시 돌리면 차단이 재발한다 — **회복 뒤 한 번만** 돌리고, 반복 실행으로 임계를 넘기지 않는다. 차단 중에는 우회하지 않고 브라우저 열람 주소를 안내한다. DB 코드 111종은 사이트 메뉴 `/{시대}/level.do?itemId=`에서 확인.
+- 한국사DB — 통합검색(`searchTotalResult.do`)은 GET·POST 모두 결과를 스크립트로 그려 HTML에 없음(메뉴만). **시대별 하위 DB POST**(`/{joseon|modern|contemp|ancient}/search/searchResultList.do`, `searchItemId`)가 건수·기록(fnGoItemLevel levelId)을 돌려준다 — `nedbLive`가 주요 8개 DB 병렬(6h 캐시). **WAF 차단(2026-12-06 실측)**: 기관은 자동 요청을 거부할 때 403이 아니라 **200 + 에러페이지(수신 1,751B · `Content-Length: 1818`)** 를 주고, undici는 이를 `terminated(UND_ERR_RES_CONTENT_LENGTH_MISMATCH)`로만 보고한다 — 겉보기엔 '응답 끊김'이다. 본문에 `This request was blocked by the web application firewall`가 있으면 차단으로 판정해(재시도·GET 폴백 없이) `한국사DB WAF 차단`으로 보고하고, 같은 호스트를 10분간 다시 두드리지 않는다(쿨다운 — 한 번의 질의가 8개 DB×3회 재시도로 차단을 깊게 만들던 자기증폭 방지). 8개 DB는 150ms씩 엇갈려 보낸다. 차단은 **일시적**이다(15:15Z 차단 → 15:47Z 회복 실측). 골든 12개 NEDB 케이스가 한꺼번에 8개 DB를 조회하므로, 차단 직후 골든을 다시 돌리면 차단이 재발한다 — **회복 뒤 한 번만** 돌리고, 반복 실행으로 임계를 넘기지 않는다. 차단 중에는 우회하지 않고 브라우저 열람 주소를 안내한다. **표시 규칙(v5.3)**: 이 차단은 `lib/health_classify.js`가 '차단'으로 분류해 health 행에서 **⛔(접근 제한)** 로 나가고 자동 감시를 실패시키지 않는다(2026-12-07 🔴로 세어 매일 실패하던 결함 — 이슈 #537). DB 코드 111종은 사이트 메뉴 `/{시대}/level.do?itemId=`에서 확인.
 - 미국 의회도서관(LoC) — 신형 `loc.gov/search/?fo=json`·`/photos/?fo=json`은 11~57s(2026-12-01 실측)라 교차검색 상한 초과. **P&P 카탈로그 JSON**(`/pictures/search/?q=&fo=json&c=N`, 무키, 0.6s)으로 `loc` 채널(v3.92). 0건 = `search.hits` 0. 청구번호(`SSF - Korean War, 1950-1953` 등)를 계열로. 골든 `loc-channel`·`loc-true-zero`. **IIIF 브리지(v3.93)** `/iiif/loc/{LCCN}/manifest.json`: 기관 매니페스트(`www.loc.gov/item/…/manifest.json`)는 Cloudflare 확인 화면 403이라 우회하지 않고, 카탈로그 항목 JSON의 자원 경로를 기관 IIIF 이미지 서비스(`tile.loc.gov/image-services/iiif/service:pnp:…`)로 잇는다 — info.json 실측된 것만 캔버스, 기관 'restricted' 표시면 공개 1024px본만. 권리 원문(`rights_information`)·청구번호·매체·주제·주기·소속 컬렉션(partOf). 골든 `loc-iiif-bridge`. **운영 제약(2026-12-01 실측)**: Vercel icn1에서 www.loc.gov가 HTTP 403(같은 요청이 다른 망에선 200 — 데이터센터 IP 보안 확인으로 판단). 우회하지 않고 'LoC 접근 차단 … 브라우저: <검색 주소>'로 표시, health에서는 ⛔(기관 측 접근 거부 — v3.94부터 🔴 고장과 구분, '접근 제한' 칸에도 표시). 로컬 플러그인(marketplace)은 사용자 망에서 직접 조회되어 채널·브리지가 동작한다.
 - NZ 국립도서관(natlib.govt.nz) — 기록 페이지 Incapsula 차단(2026-12-01, 우회하지 않음). **IIIF 브리지(v3.95)** `/iiif/dnz/{id}/manifest.json`: natlib 기록 번호 = DigitalNZ id라 DigitalNZ 기록 API(서버는 `DNZ_API_KEY`)의 기관 이미지(large_thumbnail_url, 크기 실측)·권리 원문(copyright·usage)·청구기호·소속(is_part_of 원문)으로 구축. 기관 IIIF 이미지 서버(Cantaloupe)는 있으나 파일 id가 공개 응답에 없어 쓰지 않음. 골든 `dnz-iiif-bridge`.
 - 일본 국립공문서관(digital.archives.go.jp)·JACAR — robots는 `/contentDownload/*`만 Disallow, Crawl-delay 30. **IIIF 브리지(v3.96)** `/iiif/naj/{JACAR A참조코드|NAJ 번호}/manifest.json`: JACAR 목록의 원 기관 이미지 주소(`/img/{번호}`) → jp2 자료는 기관 공식 매니페스트(`/api/iiif/{번호}/manifest.json`, Presentation 2)의 캔버스·이미지 서비스를 Presentation 3로(seeAlso에 공식 매니페스트), PDF 자료(공식 매니페스트 404)는 뷰어 공개 데이터 `najContentList`(restricted:false)의 표지 이미지+원본 PDF(rendering). 청구번호·件名番号·簿冊 계층(partOf)·이용 제한 구분·二次利用の可否·인용례 원문. 기록 1건에 요청 3회(JACAR 목록·공식 매니페스트·뷰어). B(외교사료관)·C(방위연구소) 참조코드는 JACAR 뷰어 전용. 골든 `naj-iiif-bridge`.

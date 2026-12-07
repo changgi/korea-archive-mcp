@@ -321,4 +321,23 @@ try {
   bad('채널 수 표기 정합 실패 — ' + said.split('\n').filter((l) => l.includes('✗')).join(' / ').slice(0, 300));
 }
 
+// v5.3 채널 실패 3분류·재시도 예산 — 기관 차단(⛔)과 우리 회귀(🔴)를 가르는 규칙, 타임박스 안에서 채널이 제 사유로 실패하는지
+// (2026-12-07 한국사DB WAF 차단을 🔴로 세어 health가 매일 실패한 결함 — 이슈 #537)
+try {
+  const out = execFileSync(process.execPath, [new URL('./ci-retry-budget-unit.mjs', import.meta.url).pathname], { encoding: 'utf8' });
+  ok(out.trim().split('\n').pop());
+} catch (e) {
+  const said = String((e && e.stdout) || '') + String((e && e.stderr) || '');
+  bad('채널 실패 분류·재시도 예산 시험 실패 — ' + said.split('\n').filter((l) => l.includes('✗')).join(' / ').slice(0, 300));
+}
+
+// v5.3 health 판정기(스크립트) — 차단·기관 점검·회귀를 가르는 규칙이 lib와 어긋나지 않는지(오프라인)
+try {
+  const out = execFileSync('python3', [new URL('./ci-health-watchdog-unit.py', import.meta.url).pathname], { encoding: 'utf8' });
+  ok(out.trim().split('\n').pop());
+} catch (e) {
+  const said = String((e && e.stdout) || '') + String((e && e.stderr) || '');
+  bad('health 판정기 시험 실패 — ' + said.split('\n').filter((l) => l.includes('✗')).join(' / ').slice(0, 300));
+}
+
 process.exit(fail ? 1 : 0);

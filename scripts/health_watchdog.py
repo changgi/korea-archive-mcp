@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""health 판정기 — source_profile(institution='health') 응답을 읽어 '우리 회귀'만 실패로 만든다.
+
+health 워크플로(매일 06:23 KST)가 이 스크립트를 부른다. 판정 규칙은 lib/health_classify.js와 같은 표지를 쓴다.
+
+  ⛔ / 차단 표지(WAF·403·접근 거부)   기관 측 접근 거부 — 우회하지 않고 표시. 경고만(고장 아님).
+  🔴 + '일시 조회 불가·timebox·지연'  기관이 잠깐 흔들린 것 — 20초 뒤 한 번 더 확인하고, 회복되면 경고만.
+  🔴 + 그 밖                          파서·구조 회귀 또는 우리 쪽 키·주소 — 즉시 실패(auto-health 이슈).
+
+2026-12-07: 한국사DB(nedb)가 WAF 차단을 내자 이 스크립트 이전의 워크플로는 그것을 🔴로 세어 매일 실패했다
+(이슈 #537). 차단은 기관 사정이고(15:15Z 차단 → 15:47Z 회복 실측), 우리 회귀가 아니다. 반대로 표지 없이
+구조가 틀어지면 그대로 실패해야 한다 — 그래서 '차단'과 '회귀'를 문구로 가른다.
+
+사용
+  python3 scripts/health_watchdog.py --url https://korea-archive-mcp.vercel.app/api/mcp
+  python3 scripts/health_watchdog.py --in /tmp/health.json --no-portal --no-reprobe   # 오프라인 시험
+종료 코드: 0 정상(차단·회복 포함) · 1 우리 회귀 또는 기관 장애가 재확인에서도 지속
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+
+# lib/health_classify.js BLOCKED_MARKERS와 같은 문자열(다르면 scripts/ci-health-watchdog-unit.py가 실패한다).
+BLOCK_MARKERS = ('접근 차단', 'WAF 차단', '접근 거부', 'HTTP 401', 'HTTP 403', 'Forbidden')
+TRANSIENT_MARKERS = ('일시 조회 불가', 'timebox', '응답 지연')
+CH_LINE = re.compile(r'^(🟢|🟡|🔴|⛔)\s+([a-z0-9_]+):\s*(.+)$')
+PORTAL = 'https://www.archives.go.kr/next/newsearch/listSubjectDescription.do?query=%ED%95%9C%EA%B5%AD%EC%A0%84%EC%9F%81'
+DOWN_RX = re.compile(r'Service Failure|시스템 점검')
+# 국가기록원 포털을 직접 열 수 없을 때의 대체 근거 — 실서비스가 기관 장애 코드 04와 '0건 아님'을 적은 경우만.
+ARCH_CODE04_RX = re.compile(r'외부 기관 점검\s*\(코드 04\)[^\n]*0건 아님')
+
+
+def kind(msg: str) -> str:
+    """실패 사유의 성질 — blocked | transient | failed (lib/health_classify.js classifyChannelError와 같은 규칙)."""
+    m = str(msg or '')
+    if any(s in m for s in BLOCK_MARKERS):
+        return 'blocked'
+    if any(s in m for s in TRANSIENT_MARKERS):
+        return 'transient'
+    return 'failed'
+
+
+def channels(text: str) -> dict:
+    """채널 줄만 — 파이프라인 신선도 줄('🔴 연구원 연구DB 색인(…)')과 범례는 채널이 아니다."""
+    out = {}
+    for raw in str(text or '').splitlines():
+        m = CH_LINE.match(raw.strip())
+        if m:
+            out[m.group(2)] = {'icon': m.group(1), 'msg': m.group(3).strip()}
+    return out
+
+
+def portal_maintenance(timeout: float = 12) -> bool:
+    """기관 자기 포털을 1회 직접 열어 점검 안내를 확인한다(러너 망에서 안 열리면 False — 우회하지 않음)."""
+    try:
+        req = urllib.request.Request(PORTAL, headers={'User-Agent': 'KoreaArchiveMCP/1.0 (ci-health)'})
+        return bool(DOWN_RX.search(urllib.request.urlopen(req, timeout=timeout).read(12000).decode('utf-8', 'replace')))
+    except Exception:  # noqa: BLE001 — 포털 확인 실패는 판정 실패가 아니다(대체 근거로 넘어간다)
+        return False
+
+
+def judge(text: str, portal=None) -> dict:
+    """한 번의 헬스 응답 판정. portal: () -> bool (국가기록원 점검 여부). None이면 확인하지 않는다."""
+    rows = channels(text)
+    res = {'channels': len(rows), 'blocked': [], 'known': {}, 'transient': [], 'failed': [], 'text': text}
+    for key, row in rows.items():
+        if row['icon'] == '⛔':
+            res['blocked'].append(key)
+            continue
+        if row['icon'] != '🔴':
+            continue
+        k = kind(row['msg'])
+        if k == 'blocked':  # v5.3 서버는 접근 거부를 ⛔로 내지만, 옛 배포·새 채널이 🔴로 내는 경우도 같은 뜻이다
+            res['blocked'].append(key)
+            res['known'][key] = '실서비스가 기관 거부(WAF·403 등)로 표시 — 접근 제한, 고장 아님'
+        elif key == 'archives' and portal is not None and portal():
+            res['known'][key] = '국가기록포털 자체 점검(Service Failure) — 이번 실행에서 포털 직접 확인'
+        elif key == 'archives' and ARCH_CODE04_RX.search(text):
+            res['known'][key] = '실서비스가 기관 장애 코드 04(HTTP_ERROR)로 표시 — 포털 확인은 러너 망에서 안 됨(우회 안 함)'
+        elif k == 'transient':
+            res['transient'].append(key)
+        else:
+            res['failed'].append(key)
+    res['exit'] = 1 if (res['failed'] or res['transient']) else 0
+    return res
+
+
+def merge_reprobe(first: dict, second: dict) -> dict:
+    """재확인 결과 반영 — 처음에 흔들린 채널이 두 번째에 살아 있으면 '회복'으로 옮긴다(숨기지 않고 표에 남긴다)."""
+    rows2 = channels(second['text'])
+    alive = set(rows2) - set(second['transient']) - set(second['failed'])
+    recovered = sorted(k for k in first['transient'] if k in alive)
+    missing = sorted(k for k in first['transient'] if k not in rows2)  # 두 번째 응답에서 아예 빠짐 — 회복으로 볼 수 없다
+    out = dict(second)
+    out['recovered'] = recovered
+    # 두 번째에 여전히 없거나 실패면 그대로 실패 — 일시 장애가 계속되면 알린다.
+    out['transient'] = sorted(set(second['transient']))
+    out['failed'] = sorted(set(second['failed']) | set(missing))
+    out['blocked'] = sorted(set(first['blocked']) | set(second['blocked']))
+    out['known'] = {**first['known'], **second['known']}
+    out['exit'] = 1 if (out['failed'] or out['transient']) else 0
+    return out
+
+
+def probe(url: str, timeout: float = 150) -> str:
+    """MCP initialize → tools/call source_profile(health). 자동 검사 표시(X-KA-Probe)로 적재하지 않는다."""
+    H = {'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream',
+         'X-KA-Probe': 'health', 'User-Agent': 'KoreaArchiveMCP/1.0 (ci-health)'}
+
+    def post(body, sid=None):
+        h = dict(H)
+        if sid:
+            h['Mcp-Session-Id'] = sid
+        r = urllib.request.urlopen(urllib.request.Request(url, json.dumps(body).encode(), h), timeout=timeout)
+        return r.headers.get('mcp-session-id'), r.read().decode('utf-8', 'replace')
+
+    sid, _ = post({'jsonrpc': '2.0', 'id': 1, 'method': 'initialize',
+                   'params': {'protocolVersion': '2025-03-26', 'capabilities': {}, 'clientInfo': {'name': 'ci-health', 'version': '1.0'}}})
+    post({'jsonrpc': '2.0', 'method': 'notifications/initialized'}, sid)
+    _, raw = post({'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call',
+                   'params': {'name': 'source_profile', 'arguments': {'institution': 'health'}}})
+    for line in raw.splitlines():
+        s = line[6:] if line.startswith('data: ') else line
+        if s.lstrip().startswith('{'):
+            return json.loads(s)['result']['content'][0]['text']
+    raise RuntimeError('source_profile 응답에 JSON이 없습니다')
+
+
+def load_text(path: str) -> str:
+    raw = open(path, encoding='utf-8').read()
+    try:  # MCP 응답 본문(JSON)과 순수 텍스트 둘 다 받는다 — 시험용
+        j = json.loads(raw)
+        return j['result']['content'][0]['text']
+    except Exception:  # noqa: BLE001
+        return raw
+
+
+def report(res: dict, summary: str | None, text: str) -> None:
+    print(text)
+    lines = [f'- 채널 {res["channels"]}개 · 🔴 실패 {len(res["failed"])} · ⛔ 차단 {len(res["blocked"])}'
+             f' · 일시 지연 {len(res["transient"])} · 기지 {sorted(res["known"])}']
+    if res.get('recovered'):
+        lines.append(f'- 다시 확인에서 회복: {res["recovered"]} (일시 지연 — 고장 아님)')
+    for k, why in res['known'].items():
+        print(f'::warning::기지 🔴 {k} — {why} (우리 회귀 아님 · 기관 복구 대기)')
+    for k in res['blocked']:
+        print(f'::warning::접근 제한 ⛔ {k} — 기관이 이 서버 망의 요청을 거부 (우회하지 않음 · 고장 아님)')
+    for k in res.get('recovered', []):
+        print(f'::warning::일시 지연 🔴 {k} — 다시 확인에서 회복(기관의 순간 지연)')
+    for k in res['transient']:
+        print(f'::warning::일시 지연 🔴 {k} — 다시 확인에서도 같은 지연')
+    if res['failed']:
+        print(f'::error::🔴 기지 외 채널 장애 {len(res["failed"])}곳({", ".join(res["failed"])}) — 기지 '
+              f'{sorted(res["known"])}·차단 {sorted(res["blocked"])} 외 🔴는 즉시 점검'
+              '(대표 기관이 죽은 채 심사에 들어가면 실행 완성도 점수 전체가 위험).')
+    if summary:
+        with open(summary, 'a', encoding='utf-8') as f:
+            f.write('## 소스 헬스체크 판정\n' + '\n'.join(lines) + '\n\n```\n' + text + '\n```\n')
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--url', default='')
+    ap.add_argument('--in', dest='inp', default='')
+    ap.add_argument('--summary', default='')
+    ap.add_argument('--json', dest='json_out', default='')
+    ap.add_argument('--reprobe-seconds', type=int, default=20)
+    ap.add_argument('--no-reprobe', action='store_true')
+    ap.add_argument('--no-portal', action='store_true')
+    a = ap.parse_args(argv)
+    if not a.url and not a.inp:
+        ap.error('--url 또는 --in 이 필요합니다')
+    portal = None if a.no_portal else portal_maintenance
+    try:
+        text = probe(a.url) if a.url else load_text(a.inp)
+    except Exception as e:  # noqa: BLE001 — 호출 자체가 실패하면 그것이 곧 장애다
+        print(f'::error::헬스체크 호출 실패 — {type(e).__name__}: {str(e)[:200]}')
+        return 1
+    res = judge(text, portal)
+    if res['transient'] and not res['failed'] and not a.no_reprobe:
+        # 1차에서 흔들린 채널만 재확인 — 기관의 순간 지연을 회귀로 만들어 이슈를 열지 않는다(2026-12-06 NARA 실측).
+        time.sleep(max(0, a.reprobe_seconds))
+        try:
+            text2 = probe(a.url) if a.url else text
+        except Exception as e:  # noqa: BLE001
+            print(f'::error::재확인 호출 실패 — {type(e).__name__}: {str(e)[:200]}')
+            return 1
+        res = merge_reprobe(res, judge(text2, portal))
+    report(res, a.summary or None, text)
+    if a.json_out:
+        with open(a.json_out, 'w', encoding='utf-8') as f:
+            json.dump({k: v for k, v in res.items() if k != 'text'}, f, ensure_ascii=False, indent=1)
+    return res['exit']
+
+
+if __name__ == '__main__':
+    sys.exit(main())

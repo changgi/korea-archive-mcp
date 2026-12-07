@@ -91,6 +91,9 @@ ol.steps li::before{content:counter(s);position:absolute;left:12px;top:12px;widt
 .foot-links a{display:flex;align-items:center;min-height:44px;color:var(--ink2);text-decoration:none;font-size:14px;font-weight:600}
 .foot-links a:hover{color:var(--crimson);text-decoration:underline;text-underline-offset:3px}
 
+/* 키보드 사용자 — 포커스가 보이게(검토: ui-craft v1.2 E5). 마우스 클릭에는 나타나지 않는다 */
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--crimson);outline-offset:2px;border-radius:6px}
+
 @media (max-width:900px){
   .grid,.prove{grid-template-columns:1fr 1fr}
 }
