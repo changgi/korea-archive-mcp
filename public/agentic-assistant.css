@@ -27,7 +27,7 @@
 }
 
 /* Set the height once the runtime has mounted the chat, so a failed load leaves no box. */
-#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 700px; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 600px; }
 #agent-app .ns-chat { background: var(--ns-bg); }
 
 /* Site-wide form rules would stretch the runtime's own controls. */
