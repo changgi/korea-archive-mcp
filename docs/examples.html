@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfaf7">
 <title>예제 15선 — KOREA ARCHIVE 통합검색</title>
 <meta name="description" content="한국어 한 문장으로 8개국 43개 채널의 문서고를 찾는 KOREA ARCHIVE 통합검색의 실제 예제 15가지, 만드는 과정, 활용 방법, 카드뉴스.">
 <style>
@@ -186,6 +187,9 @@ figure.photo figcaption{padding:12px 16px;font-size:.88rem;color:var(--muted);li
 @media (max-width:820px){nav .links{gap:14px;justify-content:flex-start}}
 /* 좁은 화면 — 로고가 길어져도(영어) 넘치지 않고 말줄임, 언어 전환은 오른쪽 고정 */
 @media (max-width:560px){nav .wrap{gap:8px}nav .logo{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.92rem}.lang-sw{margin-left:auto}}
+
+/* craft v1.2.1 — touch-action(더블탭 확대 지연 제거) */
+a,button,input,select,textarea,summary,[role="button"]{touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -262,7 +266,7 @@ figure.photo figcaption{padding:12px 16px;font-size:.88rem;color:var(--muted);li
         <div class="why"><b>왜 중요한가</b> — 게시 전에 꼭 확인해야 하는 권리, 촬영일, 실물이 있는 곳, 원본 파일을 한 번에 받습니다. 권리 등급은 1차 판정이고, 최종 확인은 사람이 합니다.</div>
         <div class="try"><b>직접 해 보기</b><code id="q2">NAID 276537577 사진 써도 되는지 확인해줘</code><button type="button" onclick="kaCopy(this,'q2')">복사</button></div>
       </div>
-      <figure class="photo"><img src="promo/img/chosin_127-N-A4560.jpg" alt="1950년 11월 2일 장진호 부근 제5해병연대 지휘소 텐트" loading="lazy"><figcaption>1950.11.2 장진호 부근, 제5해병연대 2대대 지휘소<br>출처: 미국 국립기록관리청 NAID 276537577 (127-N-A4560), 이용 제한 없음</figcaption></figure>
+      <figure class="photo"><img width="1400" height="1054" src="promo/img/chosin_127-N-A4560.jpg" alt="1950년 11월 2일 장진호 부근 제5해병연대 지휘소 텐트" loading="lazy"><figcaption>1950.11.2 장진호 부근, 제5해병연대 2대대 지휘소<br>출처: 미국 국립기록관리청 NAID 276537577 (127-N-A4560), 이용 제한 없음</figcaption></figure>
     </div>
   </div>
 </section>
@@ -282,7 +286,7 @@ figure.photo figcaption{padding:12px 16px;font-size:.88rem;color:var(--muted);li
         <div class="why"><b>왜 중요한가</b> — 인터넷에 떠도는 사진은 출처가 흐릿합니다. 위키미디어 공용의 파일 이름에 적힌 번호로 미국 국립기록관리청 원본을 찾아, 촬영일·기록군(미 해군)·권리(A등급)까지 확인했습니다.</div>
         <div class="try"><b>직접 해 보기</b><code id="q3">흥남 철수 피란민 사진 원본 찾아줘 NARA 520782</code><button type="button" onclick="kaCopy(this,'q3')">복사</button></div>
       </div>
-      <figure class="photo"><img src="promo/img/hungnam_520782.jpg" alt="1950년 12월 19일 흥남 부두, 피란민을 가득 태운 배들" loading="lazy"><figcaption>1950.12.19 흥남 철수 — 피란민을 태운 배들<br>출처: 미국 국립기록관리청 NAID 520782 (80-G-424513), 이용 제한 없음</figcaption></figure>
+      <figure class="photo"><img width="1280" height="1052" src="promo/img/hungnam_520782.jpg" alt="1950년 12월 19일 흥남 부두, 피란민을 가득 태운 배들" loading="lazy"><figcaption>1950.12.19 흥남 철수 — 피란민을 태운 배들<br>출처: 미국 국립기록관리청 NAID 520782 (80-G-424513), 이용 제한 없음</figcaption></figure>
     </div>
   </div>
 </section>
@@ -334,7 +338,7 @@ figure.photo figcaption{padding:12px 16px;font-size:.88rem;color:var(--muted);li
     <p class="intro">인물·판결문·신문 원문·해외 문서고·고문헌·국가유산·국제기구·원문 변경 감지까지. 카드를 누르면 인스타그램용 원본 이미지가 열립니다.</p>
     <div class="features">
       <div class="feat" style="padding:0;overflow:hidden">
-        <a href="promo/singles/example_06.png"><img src="promo/singles/example_06.png" alt="예제 6 카드" loading="lazy" style="width:100%;display:block"></a>
+        <a href="promo/singles/example_06.png"><img width="1080" height="1080" src="promo/singles/example_06.png" alt="예제 6 카드" loading="lazy" style="width:100%;display:block"></a>
         <div style="padding:20px 22px 22px">
           <h3 style="margin-top:0"><span class="exnum" style="width:34px;height:34px;font-size:.95rem">6</span>인물 한 번에 대조</h3>
           <div class="say" style="font-size:.95rem">"안중근 종합 정리해줘"</div>
@@ -343,7 +347,7 @@ figure.photo figcaption{padding:12px 16px;font-size:.88rem;color:var(--muted);li
         </div>
       </div>
       <div class="feat" style="padding:0;overflow:hidden">
-        <a href="promo/singles/example_07.png"><img src="promo/singles/example_07.png" alt="예제 7 카드" loading="lazy" style="width:100%;display:block"></a>
+        <a href="promo/singles/example_07.png"><img width="1080" height="1080" src="promo/singles/example_07.png" alt="예제 7 카드" loading="lazy" style="width:100%;display:block"></a>
         <div style="padding:20px 22px 22px">
           <h3 style="margin-top:0"><span class="exnum" style="width:34px;height:34px;font-size:.95rem">7</span>판결문 원문</h3>
           <div class="say" style="font-size:.95rem">"유관순 판결문 찾아줘"</div>
@@ -352,7 +356,7 @@ figure.photo figcaption{padding:12px 16px;font-size:.88rem;color:var(--muted);li
         </div>
       </div>
       <div class="feat" style="padding:0;overflow:hidden">
-        <a href="promo/singles/example_08.png"><img src="promo/singles/example_08.png" alt="예제 8 카드" loading="lazy" style="width:100%;display:block"></a>
+        <a href="promo/singles/example_08.png"><img width="1080" height="1080" src="promo/singles/example_08.png" alt="예제 8 카드" loading="lazy" style="width:100%;display:block"></a>
         <div style="padding:20px 22px 22px">
           <h3 style="margin-top:0"><span class="exnum" style="width:34px;height:34px;font-size:.95rem">8</span>신문 원문 속 반전</h3>
           <div class="say" style="font-size:.95rem">"단지동맹, 1907~1910 신문 원문에서 찾아줘"</div>
@@ -361,7 +365,7 @@ figure.photo figcaption{padding:12px 16px;font-size:.88rem;color:var(--muted);li
         </div>
       </div>
       <div class="feat" style="padding:0;overflow:hidden">
-        <a href="promo/singles/example_09.png"><img src="promo/singles/example_09.png" alt="예제 9 카드" loading="lazy" style="width:100%;display:block"></a>
+        <a href="promo/singles/example_09.png"><img width="1080" height="1080" src="promo/singles/example_09.png" alt="예제 9 카드" loading="lazy" style="width:100%;display:block"></a>
         <div style="padding:20px 22px 22px">
           <h3 style="margin-top:0"><span class="exnum" style="width:34px;height:34px;font-size:.95rem">9</span>영국이 부른 서울의 이름</h3>
           <div class="say" style="font-size:.95rem">"Keijo로 영국 기록 찾아줘"</div>
@@ -370,7 +374,7 @@ figure.photo figcaption{padding:12px 16px;font-size:.88rem;color:var(--muted);li
         </div>
       </div>
       <div class="feat" style="padding:0;overflow:hidden">
-        <a href="promo/singles/example_10.png"><img src="promo/singles/example_10.png" alt="예제 10 카드" loading="lazy" style="width:100%;display:block"></a>
+        <a href="promo/singles/example_10.png"><img width="1080" height="1080" src="promo/singles/example_10.png" alt="예제 10 카드" loading="lazy" style="width:100%;display:block"></a>
         <div style="padding:20px 22px 22px">
           <h3 style="margin-top:0"><span class="exnum" style="width:34px;height:34px;font-size:.95rem">10</span>저작권 만료 사진</h3>
           <div class="say" style="font-size:.95rem">"호주 기록에서 한국전쟁 사진 찾아줘"</div>
@@ -379,7 +383,7 @@ figure.photo figcaption{padding:12px 16px;font-size:.88rem;color:var(--muted);li
         </div>
       </div>
       <div class="feat" style="padding:0;overflow:hidden">
-        <a href="promo/singles/example_11.png"><img src="promo/singles/example_11.png" alt="예제 11 카드" loading="lazy" style="width:100%;display:block"></a>
+        <a href="promo/singles/example_11.png"><img width="1080" height="1080" src="promo/singles/example_11.png" alt="예제 11 카드" loading="lazy" style="width:100%;display:block"></a>
         <div style="padding:20px 22px 22px">
           <h3 style="margin-top:0"><span class="exnum" style="width:34px;height:34px;font-size:.95rem">11</span>뉴질랜드의 한국전쟁</h3>
           <div class="say" style="font-size:.95rem">"뉴질랜드 기록에서 한국전쟁 찾아줘"</div>
@@ -388,7 +392,7 @@ figure.photo figcaption{padding:12px 16px;font-size:.88rem;color:var(--muted);li
         </div>
       </div>
       <div class="feat" style="padding:0;overflow:hidden">
-        <a href="promo/singles/example_12.png"><img src="promo/singles/example_12.png" alt="예제 12 카드" loading="lazy" style="width:100%;display:block"></a>
+        <a href="promo/singles/example_12.png"><img width="1080" height="1080" src="promo/singles/example_12.png" alt="예제 12 카드" loading="lazy" style="width:100%;display:block"></a>
         <div style="padding:20px 22px 22px">
           <h3 style="margin-top:0"><span class="exnum" style="width:34px;height:34px;font-size:.95rem">12</span>고문헌 해제 전문</h3>
           <div class="say" style="font-size:.95rem">"장서각 K2-3556 해제 읽어줘"</div>
@@ -397,7 +401,7 @@ figure.photo figcaption{padding:12px 16px;font-size:.88rem;color:var(--muted);li
         </div>
       </div>
       <div class="feat" style="padding:0;overflow:hidden">
-        <a href="promo/singles/example_13.png"><img src="promo/singles/example_13.png" alt="예제 13 카드" loading="lazy" style="width:100%;display:block"></a>
+        <a href="promo/singles/example_13.png"><img width="1080" height="1080" src="promo/singles/example_13.png" alt="예제 13 카드" loading="lazy" style="width:100%;display:block"></a>
         <div style="padding:20px 22px 22px">
           <h3 style="margin-top:0"><span class="exnum" style="width:34px;height:34px;font-size:.95rem">13</span>국가유산 해설</h3>
           <div class="say" style="font-size:.95rem">"근정전 해설 보여줘"</div>
@@ -406,7 +410,7 @@ figure.photo figcaption{padding:12px 16px;font-size:.88rem;color:var(--muted);li
         </div>
       </div>
       <div class="feat" style="padding:0;overflow:hidden">
-        <a href="promo/singles/example_14.png"><img src="promo/singles/example_14.png" alt="예제 14 카드" loading="lazy" style="width:100%;display:block"></a>
+        <a href="promo/singles/example_14.png"><img width="1080" height="1080" src="promo/singles/example_14.png" alt="예제 14 카드" loading="lazy" style="width:100%;display:block"></a>
         <div style="padding:20px 22px 22px">
           <h3 style="margin-top:0"><span class="exnum" style="width:34px;height:34px;font-size:.95rem">14</span>국제기구 문서</h3>
           <div class="say" style="font-size:.95rem">"UN 문서 808136 판독해줘"</div>
@@ -415,7 +419,7 @@ figure.photo figcaption{padding:12px 16px;font-size:.88rem;color:var(--muted);li
         </div>
       </div>
       <div class="feat" style="padding:0;overflow:hidden">
-        <a href="promo/singles/example_15.png"><img src="promo/singles/example_15.png" alt="예제 15 카드" loading="lazy" style="width:100%;display:block"></a>
+        <a href="promo/singles/example_15.png"><img width="1080" height="1080" src="promo/singles/example_15.png" alt="예제 15 카드" loading="lazy" style="width:100%;display:block"></a>
         <div style="padding:20px 22px 22px">
           <h3 style="margin-top:0"><span class="exnum" style="width:34px;height:34px;font-size:.95rem">15</span>원문이 바뀌면 알아챕니다</h3>
           <div class="say" style="font-size:.95rem">"이 해제, 지난번이랑 같은지 확인해줘"</div>
@@ -462,16 +466,16 @@ figure.photo figcaption{padding:12px 16px;font-size:.88rem;color:var(--muted);li
     <h2>홍보 자료 — 대표 캐러셀 10장 + 단독 게시물 10개</h2>
     <p class="intro">1080×1080 정사각형입니다. 글보다 <b>원본 사진</b>으로 보여 주도록 만들었습니다 — 미국 국립기록관리청·호주 전쟁기념관·국립중앙도서관 등 권리를 확인한 실물 사진 26장. 이미지를 눌러 크게 보거나 내려받을 수 있습니다.</p>
     <div class="cards">
-      <a href="promo/card_01.png"><img src="promo/card_01.png" alt="카드뉴스 1번" loading="lazy"></a>
-      <a href="promo/card_02.png"><img src="promo/card_02.png" alt="카드뉴스 2번" loading="lazy"></a>
-      <a href="promo/card_03.png"><img src="promo/card_03.png" alt="카드뉴스 3번" loading="lazy"></a>
-      <a href="promo/card_04.png"><img src="promo/card_04.png" alt="카드뉴스 4번" loading="lazy"></a>
-      <a href="promo/card_05.png"><img src="promo/card_05.png" alt="카드뉴스 5번" loading="lazy"></a>
-      <a href="promo/card_06.png"><img src="promo/card_06.png" alt="카드뉴스 6번" loading="lazy"></a>
-      <a href="promo/card_07.png"><img src="promo/card_07.png" alt="카드뉴스 7번" loading="lazy"></a>
-      <a href="promo/card_08.png"><img src="promo/card_08.png" alt="카드뉴스 8번" loading="lazy"></a>
-      <a href="promo/card_09.png"><img src="promo/card_09.png" alt="카드뉴스 9번" loading="lazy"></a>
-      <a href="promo/card_10.png"><img src="promo/card_10.png" alt="카드뉴스 10번" loading="lazy"></a>
+      <a href="promo/card_01.png"><img width="1080" height="1080" src="promo/card_01.png" alt="카드뉴스 1번" loading="lazy"></a>
+      <a href="promo/card_02.png"><img width="1080" height="1080" src="promo/card_02.png" alt="카드뉴스 2번" loading="lazy"></a>
+      <a href="promo/card_03.png"><img width="1080" height="1080" src="promo/card_03.png" alt="카드뉴스 3번" loading="lazy"></a>
+      <a href="promo/card_04.png"><img width="1080" height="1080" src="promo/card_04.png" alt="카드뉴스 4번" loading="lazy"></a>
+      <a href="promo/card_05.png"><img width="1080" height="1080" src="promo/card_05.png" alt="카드뉴스 5번" loading="lazy"></a>
+      <a href="promo/card_06.png"><img width="1080" height="1080" src="promo/card_06.png" alt="카드뉴스 6번" loading="lazy"></a>
+      <a href="promo/card_07.png"><img width="1080" height="1080" src="promo/card_07.png" alt="카드뉴스 7번" loading="lazy"></a>
+      <a href="promo/card_08.png"><img width="1080" height="1080" src="promo/card_08.png" alt="카드뉴스 8번" loading="lazy"></a>
+      <a href="promo/card_09.png"><img width="1080" height="1080" src="promo/card_09.png" alt="카드뉴스 9번" loading="lazy"></a>
+      <a href="promo/card_10.png"><img width="1080" height="1080" src="promo/card_10.png" alt="카드뉴스 10번" loading="lazy"></a>
     </div>
     <div class="dl">
       <a class="btn sub" href="promo/caption.txt">인스타그램 캡션·해시태그</a>

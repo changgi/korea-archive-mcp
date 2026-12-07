@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171412">
 <title>창기창기 도와줘 — KOREA ARCHIVE 통합검색 사용 안내</title>
 <style>
   :root{--paper:#f5f1e8;--card:#fffdf7;--ink:#211d18;--sub:#6b6257;--line:#dcd4c5;
@@ -71,6 +72,24 @@
   .foot{margin-top:64px;padding-top:20px;border-top:3px double var(--ink);font-size:13px;color:var(--sub)}
   .seal{display:inline-block;background:var(--accent);color:#fff;font:800 12px/1 sans-serif;
     padding:6px 10px;border-radius:4px;letter-spacing:.08em}
+
+  /* ── craft v1.2.1 (2026-12-07) — 접근성·터치·모션 실측 보정 ── */
+  a,button,input,select,textarea,summary,[role="button"]{touch-action:manipulation}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  .gal figcaption{font-size:15px;line-height:1.5}
+  .site-foot{margin-top:64px;padding:28px 0 8px;border-top:3px double var(--ink);font-size:14px;color:var(--sub)}
+  .site-foot .cols{display:grid;grid-template-columns:1.1fr 1fr 1.2fr;gap:22px}
+  .site-foot b{display:block;color:var(--ink);margin-bottom:6px;font-size:15px}
+  .site-foot a{color:var(--accent);text-decoration:none}
+  .site-foot a:hover{text-decoration:underline}
+  .site-foot p{margin:0 0 6px}
+  @media (max-width:820px){
+    .site-foot .cols{grid-template-columns:1fr}
+    .mast a,.gal-h a,.wrap>div a,.site-foot a,.step a{min-height:44px;display:inline-flex;align-items:center}
+    .site-foot a{margin-right:12px;min-width:44px;justify-content:center;padding:0 4px}
+    summary{min-height:44px;display:flex;align-items:center}
+  }
 </style>
 </head>
 <body>
@@ -149,7 +168,7 @@
 
 <div class="show sans">
   <a class="card" href="/examples/hanriver.html">
-    <img src="/gallery/g43.jpg" alt="한강 강배 발굴 보고서">
+    <img width="560" height="420" src="/gallery/g43.jpg" alt="한강 강배 발굴 보고서">
     <div class="bd">
       <div class="kk">실물 열람 · 발굴 보고서 원본</div>
       <h3>「배로 건너던 강, 법으로 묶인 배」<br>한강 강배 기록 발굴 1485~1986</h3>
@@ -159,7 +178,7 @@
     </div>
   </a>
   <a class="card" href="/examples/joseon-deck.html">
-    <img src="/gallery/g47.jpg" alt="조선 강연 풀덱">
+    <img width="560" height="420" src="/gallery/g47.jpg" alt="조선 강연 풀덱">
     <div class="bd">
       <div class="kk">실물 열람 · 강연 풀덱</div>
       <h3>「Chosen과 Joseon 사이」<br>누구나 발굴자가 된다 — 403장</h3>
@@ -173,112 +192,112 @@
 
 <div class="gal-h sans">① 매거진 보고서 <span>잡지급 HTML — 표지·필름스트립·검증 낙관·갤러리·해설 부록</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g01.jpg" alt="제1호 표지 「임진강에 남은 이름들」" loading="lazy"><figcaption>제1호 표지 「임진강에 남은 이름들」</figcaption></figure>
-  <figure><img src="/gallery/g04.jpg" alt="제2호 표지 「영하 30도, 필름은 세 나라에 남았다」" loading="lazy"><figcaption>제2호 표지 「영하 30도, 필름은 세 나라에 남았다」</figcaption></figure>
-  <figure><img src="/gallery/g05.jpg" alt="제2호 지면 — 영상 필름스트립" loading="lazy"><figcaption>제2호 지면 — 영상 필름스트립</figcaption></figure>
-  <figure><img src="/gallery/g06.jpg" alt="제2호 지면 — 권리 판정·검증 낙관" loading="lazy"><figcaption>제2호 지면 — 권리 판정·검증 낙관</figcaption></figure>
-  <figure><img src="/gallery/g15.jpg" alt="제2호 지면 — 카드뉴스 갤러리 수록" loading="lazy"><figcaption>제2호 지면 — 카드뉴스 갤러리 수록</figcaption></figure>
-  <figure><img src="/gallery/g16.jpg" alt="제2호 지면 — 부록 '기록을 해설해 드립니다'" loading="lazy"><figcaption>제2호 지면 — 부록 '기록을 해설해 드립니다'</figcaption></figure>
-  <figure><img src="/gallery/g27.jpg" alt="제1호 지면 — V.C. 추천서 원문 미리보기(TNA)" loading="lazy"><figcaption>제1호 지면 — V.C. 추천서 원문 미리보기(TNA)</figcaption></figure>
-  <figure><img src="/gallery/g28.jpg" alt="제1호 지면 — 국내 교차검증(연대 휘장 석조각 실물)" loading="lazy"><figcaption>제1호 지면 — 국내 교차검증(연대 휘장 석조각 실물)</figcaption></figure>
-  <figure><img src="/gallery/g29.jpg" alt="제1호 지면 — 포스터 시리즈 갤러리" loading="lazy"><figcaption>제1호 지면 — 포스터 시리즈 갤러리</figcaption></figure>
+  <figure><img width="560" height="420" src="/gallery/g01.jpg" alt="제1호 표지 「임진강에 남은 이름들」" loading="lazy"><figcaption>제1호 표지 「임진강에 남은 이름들」</figcaption></figure>
+  <figure><img width="438" height="560" src="/gallery/g04.jpg" alt="제2호 표지 「영하 30도, 필름은 세 나라에 남았다」" loading="lazy"><figcaption>제2호 표지 「영하 30도, 필름은 세 나라에 남았다」</figcaption></figure>
+  <figure><img width="560" height="462" src="/gallery/g05.jpg" alt="제2호 지면 — 영상 필름스트립" loading="lazy"><figcaption>제2호 지면 — 영상 필름스트립</figcaption></figure>
+  <figure><img width="560" height="218" src="/gallery/g06.jpg" alt="제2호 지면 — 권리 판정·검증 낙관" loading="lazy"><figcaption>제2호 지면 — 권리 판정·검증 낙관</figcaption></figure>
+  <figure><img width="560" height="457" src="/gallery/g15.jpg" alt="제2호 지면 — 카드뉴스 갤러리 수록" loading="lazy"><figcaption>제2호 지면 — 카드뉴스 갤러리 수록</figcaption></figure>
+  <figure><img width="560" height="261" src="/gallery/g16.jpg" alt="제2호 지면 — 부록 '기록을 해설해 드립니다'" loading="lazy"><figcaption>제2호 지면 — 부록 '기록을 해설해 드립니다'</figcaption></figure>
+  <figure><img width="560" height="400" src="/gallery/g27.jpg" alt="제1호 지면 — V.C. 추천서 원문 미리보기(TNA)" loading="lazy"><figcaption>제1호 지면 — V.C. 추천서 원문 미리보기(TNA)</figcaption></figure>
+  <figure><img width="472" height="560" src="/gallery/g28.jpg" alt="제1호 지면 — 국내 교차검증(연대 휘장 석조각 실물)" loading="lazy"><figcaption>제1호 지면 — 국내 교차검증(연대 휘장 석조각 실물)</figcaption></figure>
+  <figure><img width="393" height="560" src="/gallery/g29.jpg" alt="제1호 지면 — 포스터 시리즈 갤러리" loading="lazy"><figcaption>제1호 지면 — 포스터 시리즈 갤러리</figcaption></figure>
 </div>
 
 <div class="gal-h sans">② 카드뉴스 (인스타 1080×1080) <span>서사 아크 8장 — 실물 이미지·출처 캡션</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g02.jpg" alt="제1호 커버 — 「할아버지가 참전한 부대를 찾아줘」" loading="lazy"><figcaption>제1호 커버 — 「할아버지가 참전한 부대를 찾아줘」</figcaption></figure>
-  <figure><img src="/gallery/g17.jpg" alt="제1호 — 제임스 P. 칸, 연대 휘장 석조각(실물)" loading="lazy"><figcaption>제1호 — 제임스 P. 칸, 연대 휘장 석조각(실물)</figcaption></figure>
-  <figure><img src="/gallery/g07.jpg" alt="제2호 커버 — 영하 30도" loading="lazy"><figcaption>제2호 커버 — 영하 30도</figcaption></figure>
-  <figure><img src="/gallery/g19.jpg" alt="제2호 — 한 필름이 세 아카이브에" loading="lazy"><figcaption>제2호 — 한 필름이 세 아카이브에</figcaption></figure>
-  <figure><img src="/gallery/g30.jpg" alt="제1호 — 0건, 키워드에는 없던 일지" loading="lazy"><figcaption>제1호 — 0건, 키워드에는 없던 일지</figcaption></figure>
-  <figure><img src="/gallery/g31.jpg" alt="제2호 — 누구나 재현할 수 있다" loading="lazy"><figcaption>제2호 — 누구나 재현할 수 있다</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g02.jpg" alt="제1호 커버 — 「할아버지가 참전한 부대를 찾아줘」" loading="lazy"><figcaption>제1호 커버 — 「할아버지가 참전한 부대를 찾아줘」</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g17.jpg" alt="제1호 — 제임스 P. 칸, 연대 휘장 석조각(실물)" loading="lazy"><figcaption>제1호 — 제임스 P. 칸, 연대 휘장 석조각(실물)</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g07.jpg" alt="제2호 커버 — 영하 30도" loading="lazy"><figcaption>제2호 커버 — 영하 30도</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g19.jpg" alt="제2호 — 한 필름이 세 아카이브에" loading="lazy"><figcaption>제2호 — 한 필름이 세 아카이브에</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g30.jpg" alt="제1호 — 0건, 키워드에는 없던 일지" loading="lazy"><figcaption>제1호 — 0건, 키워드에는 없던 일지</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g31.jpg" alt="제2호 — 누구나 재현할 수 있다" loading="lazy"><figcaption>제2호 — 누구나 재현할 수 있다</figcaption></figure>
 </div>
 
 <div class="gal-h sans">③ 포스터 시리즈 (1080×1350) <span>표제·인물·검증의 연작</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g03.jpg" alt="제1호 — 임진강에 남은 이름들" loading="lazy"><figcaption>제1호 — 임진강에 남은 이름들</figcaption></figure>
-  <figure><img src="/gallery/g18.jpg" alt="제1호 — V.C. 육필 두 글자" loading="lazy"><figcaption>제1호 — V.C. 육필 두 글자</figcaption></figure>
-  <figure><img src="/gallery/g08.jpg" alt="제2호 — 영하 30도" loading="lazy"><figcaption>제2호 — 영하 30도</figcaption></figure>
-  <figure><img src="/gallery/g20.jpg" alt="제2호 — ×3 한 필름, 세 아카이브" loading="lazy"><figcaption>제2호 — ×3 한 필름, 세 아카이브</figcaption></figure>
-  <figure><img src="/gallery/g32.jpg" alt="제1호 — 당신의 가족도 기록 속에 있다" loading="lazy"><figcaption>제1호 — 당신의 가족도 기록 속에 있다</figcaption></figure>
-  <figure><img src="/gallery/g33.jpg" alt="제2호 — 그 겨울의 기록이 당신을 기다린다" loading="lazy"><figcaption>제2호 — 그 겨울의 기록이 당신을 기다린다</figcaption></figure>
+  <figure><img width="448" height="560" src="/gallery/g03.jpg" alt="제1호 — 임진강에 남은 이름들" loading="lazy"><figcaption>제1호 — 임진강에 남은 이름들</figcaption></figure>
+  <figure><img width="448" height="560" src="/gallery/g18.jpg" alt="제1호 — V.C. 육필 두 글자" loading="lazy"><figcaption>제1호 — V.C. 육필 두 글자</figcaption></figure>
+  <figure><img width="448" height="560" src="/gallery/g08.jpg" alt="제2호 — 영하 30도" loading="lazy"><figcaption>제2호 — 영하 30도</figcaption></figure>
+  <figure><img width="448" height="560" src="/gallery/g20.jpg" alt="제2호 — ×3 한 필름, 세 아카이브" loading="lazy"><figcaption>제2호 — ×3 한 필름, 세 아카이브</figcaption></figure>
+  <figure><img width="448" height="560" src="/gallery/g32.jpg" alt="제1호 — 당신의 가족도 기록 속에 있다" loading="lazy"><figcaption>제1호 — 당신의 가족도 기록 속에 있다</figcaption></figure>
+  <figure><img width="448" height="560" src="/gallery/g33.jpg" alt="제2호 — 그 겨울의 기록이 당신을 기다린다" loading="lazy"><figcaption>제2호 — 그 겨울의 기록이 당신을 기다린다</figcaption></figure>
 </div>
 
 <div class="gal-h sans">④ 홍보 카드뉴스 <span>실제 지면 캡쳐 쇼케이스 — 당신도 만들 수 있습니다</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g09.jpg" alt="커버 — 이 매거진 보고서, 한 문장으로 나왔습니다" loading="lazy"><figcaption>커버 — 이 매거진 보고서, 한 문장으로 나왔습니다</figcaption></figure>
-  <figure><img src="/gallery/g21.jpg" alt="산출물 소개 — 보고서만 나오는 게 아닙니다" loading="lazy"><figcaption>산출물 소개 — 보고서만 나오는 게 아닙니다</figcaption></figure>
-  <figure><img src="/gallery/g34.jpg" alt="마무리 — 당신의 주제는 무엇인가요?" loading="lazy"><figcaption>마무리 — 당신의 주제는 무엇인가요?</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g09.jpg" alt="커버 — 이 매거진 보고서, 한 문장으로 나왔습니다" loading="lazy"><figcaption>커버 — 이 매거진 보고서, 한 문장으로 나왔습니다</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g21.jpg" alt="산출물 소개 — 보고서만 나오는 게 아닙니다" loading="lazy"><figcaption>산출물 소개 — 보고서만 나오는 게 아닙니다</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g34.jpg" alt="마무리 — 당신의 주제는 무엇인가요?" loading="lazy"><figcaption>마무리 — 당신의 주제는 무엇인가요?</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑤ 발표자료 PPTX (16:9) <span>강의 슬라이드 + 발표 대본 · Canva 편집 가능</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g13.jpg" alt="표지 — 발표·강의용 14슬라이드(대본 포함)" loading="lazy"><figcaption>표지 — 발표·강의용 14슬라이드(대본 포함)</figcaption></figure>
-  <figure><img src="/gallery/g22.jpg" alt="핵심 기록 — 승선 필름스트립 슬라이드" loading="lazy"><figcaption>핵심 기록 — 승선 필름스트립 슬라이드</figcaption></figure>
-  <figure><img src="/gallery/g23.jpg" alt="연구 데이터 — KARDA 소개 슬라이드" loading="lazy"><figcaption>연구 데이터 — KARDA 소개 슬라이드</figcaption></figure>
+  <figure><img width="560" height="315" src="/gallery/g13.jpg" alt="표지 — 발표·강의용 14슬라이드(대본 포함)" loading="lazy"><figcaption>표지 — 발표·강의용 14슬라이드(대본 포함)</figcaption></figure>
+  <figure><img width="560" height="315" src="/gallery/g22.jpg" alt="핵심 기록 — 승선 필름스트립 슬라이드" loading="lazy"><figcaption>핵심 기록 — 승선 필름스트립 슬라이드</figcaption></figure>
+  <figure><img width="560" height="315" src="/gallery/g23.jpg" alt="연구 데이터 — KARDA 소개 슬라이드" loading="lazy"><figcaption>연구 데이터 — KARDA 소개 슬라이드</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑥ 입문 카드뉴스 <span>○○은 처음이지? — 키워드 정복형, 시민 눈높이</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g10.jpg" alt="커버 — 장진호는 처음이지?" loading="lazy"><figcaption>커버 — 장진호는 처음이지?</figcaption></figure>
-  <figure><img src="/gallery/g24.jpg" alt="키워드 — 3중 소장(승선 필름 3컷)" loading="lazy"><figcaption>키워드 — 3중 소장(승선 필름 3컷)</figcaption></figure>
-  <figure><img src="/gallery/g35.jpg" alt="키워드 — 검증 낙관(옛 도장에 빗댄 비유)" loading="lazy"><figcaption>키워드 — 검증 낙관(옛 도장에 빗댄 비유)</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g10.jpg" alt="커버 — 장진호는 처음이지?" loading="lazy"><figcaption>커버 — 장진호는 처음이지?</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g24.jpg" alt="키워드 — 3중 소장(승선 필름 3컷)" loading="lazy"><figcaption>키워드 — 3중 소장(승선 필름 3컷)</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g35.jpg" alt="키워드 — 검증 낙관(옛 도장에 빗댄 비유)" loading="lazy"><figcaption>키워드 — 검증 낙관(옛 도장에 빗댄 비유)</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑦ 메시지형 (미장센 문법) <span>1장 1메시지 — 강연 오프닝·SNS 임팩트</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g11.jpg" alt="블랙아웃 테제 — 기록은 사라지지 않는다" loading="lazy"><figcaption>블랙아웃 테제 — 기록은 사라지지 않는다</figcaption></figure>
-  <figure><img src="/gallery/g25.jpg" alt="선언 — 오늘의 발굴이 내일의 역사를 지킵니다" loading="lazy"><figcaption>선언 — 오늘의 발굴이 내일의 역사를 지킵니다</figcaption></figure>
-  <figure><img src="/gallery/g36.jpg" alt="메시지 슬라이드 — 영하 30도, 시네마틱 오프닝" loading="lazy"><figcaption>메시지 슬라이드 — 영하 30도, 시네마틱 오프닝</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g11.jpg" alt="블랙아웃 테제 — 기록은 사라지지 않는다" loading="lazy"><figcaption>블랙아웃 테제 — 기록은 사라지지 않는다</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g25.jpg" alt="선언 — 오늘의 발굴이 내일의 역사를 지킵니다" loading="lazy"><figcaption>선언 — 오늘의 발굴이 내일의 역사를 지킵니다</figcaption></figure>
+  <figure><img width="560" height="315" src="/gallery/g36.jpg" alt="메시지 슬라이드 — 영하 30도, 시네마틱 오프닝" loading="lazy"><figcaption>메시지 슬라이드 — 영하 30도, 시네마틱 오프닝</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑧ 기록 해설 (도큐먼트 애노테이션) <span>점선 영역 판독 + 메타데이터 표 + 원판/사본 계보</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g12.jpg" alt="프레임 판독 — 한 프레임, 네 가지 단서" loading="lazy"><figcaption>프레임 판독 — 한 프레임, 네 가지 단서</figcaption></figure>
-  <figure><img src="/gallery/g14.jpg" alt="판독 슬라이드 — 점선 영역+범례" loading="lazy"><figcaption>판독 슬라이드 — 점선 영역+범례</figcaption></figure>
-  <figure><img src="/gallery/g46.jpg" alt="유관순 인물카드 판독 — 수형기록 어노테이션" loading="lazy"><figcaption>유관순 인물카드 판독 — 수형기록 어노테이션</figcaption></figure>
-  <figure><img src="/gallery/g37.jpg" alt="메타데이터 표 — 이 필름의 신원" loading="lazy"><figcaption>메타데이터 표 — 이 필름의 신원</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g12.jpg" alt="프레임 판독 — 한 프레임, 네 가지 단서" loading="lazy"><figcaption>프레임 판독 — 한 프레임, 네 가지 단서</figcaption></figure>
+  <figure><img width="560" height="315" src="/gallery/g14.jpg" alt="판독 슬라이드 — 점선 영역+범례" loading="lazy"><figcaption>판독 슬라이드 — 점선 영역+범례</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g46.jpg" alt="유관순 인물카드 판독 — 수형기록 어노테이션" loading="lazy"><figcaption>유관순 인물카드 판독 — 수형기록 어노테이션</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g37.jpg" alt="메타데이터 표 — 이 필름의 신원" loading="lazy"><figcaption>메타데이터 표 — 이 필름의 신원</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑨ 연구 데이터 (KARDA) <span>온톨로지 노드·엣지 CSV + 작업 로그 + ZIP 패키지</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g26.jpg" alt="KARDA 관계 그래프 — 노드 17 · 엣지 14(근거·신뢰도 수록)" loading="lazy"><figcaption>KARDA 관계 그래프 — 노드 17 · 엣지 14(근거·신뢰도 수록)</figcaption></figure>
-  <figure><img src="/gallery/g40.jpg" alt="작업 로그 + ZIP 패키지 구조 — 감사 추적 3종" loading="lazy"><figcaption>작업 로그 + ZIP 패키지 구조 — 감사 추적 3종</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g26.jpg" alt="KARDA 관계 그래프 — 노드 17 · 엣지 14(근거·신뢰도 수록)" loading="lazy"><figcaption>KARDA 관계 그래프 — 노드 17 · 엣지 14(근거·신뢰도 수록)</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g40.jpg" alt="작업 로그 + ZIP 패키지 구조 — 감사 추적 3종" loading="lazy"><figcaption>작업 로그 + ZIP 패키지 구조 — 감사 추적 3종</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑩ Canva 편집형 <span>웹에서 문구·이미지 수정 가능한 2차 제작 — 캐러셀·포스터·발표자료</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g38.jpg" alt="Canva 저널 포스터 — 임진강에 남은 이름들" loading="lazy"><figcaption>Canva 저널 포스터 — 임진강에 남은 이름들</figcaption></figure>
-  <figure><img src="/gallery/g39.jpg" alt="Canva 커머셜 포스터 — 화려·그래픽형" loading="lazy"><figcaption>Canva 커머셜 포스터 — 화려·그래픽형</figcaption></figure>
+  <figure><img width="396" height="560" src="/gallery/g38.jpg" alt="Canva 저널 포스터 — 임진강에 남은 이름들" loading="lazy"><figcaption>Canva 저널 포스터 — 임진강에 남은 이름들</figcaption></figure>
+  <figure><img width="396" height="560" src="/gallery/g39.jpg" alt="Canva 커머셜 포스터 — 화려·그래픽형" loading="lazy"><figcaption>Canva 커머셜 포스터 — 화려·그래픽형</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑪ 제도사 심층 보고서 (조선 사료 판독) <span>법전 조문→형제 조 전수→연대 검증 — nedb_search 10모드의 실전</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g43.jpg" alt="한강 강배 발굴 보고 표지 — 「배로 건너던 강, 법으로 묶인 배」(1485~1986)" loading="lazy"><figcaption>한강 강배 발굴 보고 표지 — 「배로 건너던 강, 법으로 묶인 배」(1485~1986) · <a href="/examples/hanriver.html">실물 보고서 열람 →</a></figcaption></figure>
-  <figure><img src="/gallery/g44.jpg" alt="한강 보고서 지면 — 발굴 기록 목록" loading="lazy"><figcaption>한강 보고서 지면 — 발굴 기록 목록</figcaption></figure>
-  <figure><img src="/gallery/g45.jpg" alt="한강 보고서 지면 — 판독·해설 절" loading="lazy"><figcaption>한강 보고서 지면 — 판독·해설 절</figcaption></figure>
-  <figure><img src="/gallery/g42.jpg" alt="규장각 원문 수집 — 실측 파이프라인(도판은 허가 후 게재)" loading="lazy"><figcaption>규장각 원문 수집 — 실측 파이프라인(도판은 허가 후 게재)</figcaption></figure>
+  <figure><img width="560" height="420" src="/gallery/g43.jpg" alt="한강 강배 발굴 보고 표지 — 「배로 건너던 강, 법으로 묶인 배」(1485~1986)" loading="lazy"><figcaption>한강 강배 발굴 보고 표지 — 「배로 건너던 강, 법으로 묶인 배」(1485~1986) · <a href="/examples/hanriver.html">실물 보고서 열람 →</a></figcaption></figure>
+  <figure><img width="490" height="560" src="/gallery/g44.jpg" alt="한강 보고서 지면 — 발굴 기록 목록" loading="lazy"><figcaption>한강 보고서 지면 — 발굴 기록 목록</figcaption></figure>
+  <figure><img width="490" height="560" src="/gallery/g45.jpg" alt="한강 보고서 지면 — 판독·해설 절" loading="lazy"><figcaption>한강 보고서 지면 — 판독·해설 절</figcaption></figure>
+  <figure><img width="560" height="560" src="/gallery/g42.jpg" alt="규장각 원문 수집 — 실측 파이프라인(도판은 허가 후 게재)" loading="lazy"><figcaption>규장각 원문 수집 — 실측 파이프라인(도판은 허가 후 게재)</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑫ 시연 영상 (데모 GIF·MP4) <span>산출물·서비스를 움직이는 화면으로 — 발표·SNS·심사용</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/demo_scroll.gif" alt="시연 영상 — 이 안내 페이지 스크롤 데모" loading="lazy"><figcaption>시연 GIF — 이 안내 페이지를 훑는 데모(실제 산출 예)</figcaption></figure>
+  <figure><img width="480" height="360" src="/gallery/demo_scroll.gif" alt="시연 영상 — 이 안내 페이지 스크롤 데모" loading="lazy"><figcaption>시연 GIF — 이 안내 페이지를 훑는 데모(실제 산출 예)</figcaption></figure>
   <figure><video src="/gallery/ingitda_demo.mp4" muted loop autoplay playsinline style="width:100%;display:block;border-radius:4px"></video><figcaption>시연 영상 30초 — 기록잇다 서비스 데모(실제 출품작)</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑬ 강연 운영 세트 <span>풀덱·도시에·런오브쇼·유인물 — 강연 하나를 통째로 굴리는 4종</span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g47.jpg" alt="강연 풀덱 표지 — 「Chosen과 Joseon 사이」(10층 커리큘럼)" loading="lazy"><figcaption>강연 풀덱 표지 — 「Chosen과 Joseon 사이」(10층 커리큘럼) · <a href="/examples/joseon-deck.html">403장 실물 열람 →</a></figcaption></figure>
-  <figure><img src="/gallery/g48.jpg" alt="강연 풀덱 본문 — 검색 장벽 층위 슬라이드" loading="lazy"><figcaption>강연 풀덱 본문 — 검색 장벽 층위 슬라이드</figcaption></figure>
-  <figure><img src="/gallery/g49.jpg" alt="강연 도시에 — 한 장 요약(스탯·논지)" loading="lazy"><figcaption>강연 도시에 — 한 장 요약(스탯·논지)</figcaption></figure>
-  <figure><img src="/gallery/g50.jpg" alt="런오브쇼 — 「403장을 굴리는 법」 진행 큐시트" loading="lazy"><figcaption>런오브쇼 — 「403장을 굴리는 법」 진행 큐시트</figcaption></figure>
-  <figure><img src="/gallery/g51.jpg" alt="청중 유인물 — 「해외 아카이브에서 한국 기록 찾는 법」" loading="lazy"><figcaption>청중 유인물 — 「해외 아카이브에서 한국 기록 찾는 법」</figcaption></figure>
+  <figure><img width="560" height="420" src="/gallery/g47.jpg" alt="강연 풀덱 표지 — 「Chosen과 Joseon 사이」(10층 커리큘럼)" loading="lazy"><figcaption>강연 풀덱 표지 — 「Chosen과 Joseon 사이」(10층 커리큘럼) · <a href="/examples/joseon-deck.html">403장 실물 열람 →</a></figcaption></figure>
+  <figure><img width="560" height="420" src="/gallery/g48.jpg" alt="강연 풀덱 본문 — 검색 장벽 층위 슬라이드" loading="lazy"><figcaption>강연 풀덱 본문 — 검색 장벽 층위 슬라이드</figcaption></figure>
+  <figure><img width="560" height="420" src="/gallery/g49.jpg" alt="강연 도시에 — 한 장 요약(스탯·논지)" loading="lazy"><figcaption>강연 도시에 — 한 장 요약(스탯·논지)</figcaption></figure>
+  <figure><img width="560" height="420" src="/gallery/g50.jpg" alt="런오브쇼 — 「403장을 굴리는 법」 진행 큐시트" loading="lazy"><figcaption>런오브쇼 — 「403장을 굴리는 법」 진행 큐시트</figcaption></figure>
+  <figure><img width="560" height="420" src="/gallery/g51.jpg" alt="청중 유인물 — 「해외 아카이브에서 한국 기록 찾는 법」" loading="lazy"><figcaption>청중 유인물 — 「해외 아카이브에서 한국 기록 찾는 법」</figcaption></figure>
 </div>
 
 <div class="gal-h sans">⑭ 서비스 프로토타입 (공모전 출품 세트) <span>웹앱+시연 영상+발표자료 한 벌 — <a href="/ingitda.html">기록잇다 직접 써보기 →</a></span></div>
 <div class="gal sans">
-  <figure><img src="/gallery/g52.jpg" alt="기록잇다 웹앱 — 「이름 하나만 알아도 기록을 찾을 수 있습니다」" loading="lazy"><figcaption>기록잇다 웹앱 — 「이름 하나만 알아도 기록을 찾을 수 있습니다」</figcaption></figure>
-  <figure><img src="/gallery/g53.jpg" alt="기록잇다 공모전 발표자료 표지" loading="lazy"><figcaption>기록잇다 공모전 발표자료 표지</figcaption></figure>
+  <figure><img width="560" height="420" src="/gallery/g52.jpg" alt="기록잇다 웹앱 — 「이름 하나만 알아도 기록을 찾을 수 있습니다」" loading="lazy"><figcaption>기록잇다 웹앱 — 「이름 하나만 알아도 기록을 찾을 수 있습니다」</figcaption></figure>
+  <figure><img width="560" height="315" src="/gallery/g53.jpg" alt="기록잇다 공모전 발표자료 표지" loading="lazy"><figcaption>기록잇다 공모전 발표자료 표지</figcaption></figure>
 </div>
 
 <h2>7. 다른 점 하나 — 검증 <span class="seal sans">檢證 落款</span></h2>
@@ -317,10 +336,12 @@
 KOREAN WAR ARCHIVES(협약기관)·국가보훈부 등 <b>모두 43개 채널</b>입니다. 전체 목록과 실시간 상태는
 <a href="/channels">/channels</a>에서 봅니다.</p></details>
 
-<div class="foot sans">
-  KOREA ARCHIVE 통합검색 · 실물 기록만, 검증된 것만 · 실전 산출물: 글로스터 연대(제1호) · 장진호(제2호)<br>
-  커넥터: korea-archive-mcp.vercel.app/api/mcp · 이 페이지: korea-archive-mcp.vercel.app/help.html
-</div>
+
+<footer class="site-foot" role="contentinfo"><div class="cols">
+<div><b>KOREA ARCHIVE 통합검색</b><p>8개국 43개 채널의 문서고를 한국어 한 문장으로 찾는 기록관리 MCP.</p></div>
+<div><b>바로가기</b><p><a href="/">소개</a><a href="/channels">43채널 현황</a><a href="/examples/hanriver.html">예제 — 한강</a><a href="https://github.com/changgi/korea-archive-mcp">GitHub</a><a href="/help-en.html">English</a></p></div>
+<div><b>출처·버전</b><p>원 기관: 국가기록원 · NARA · TNA · AWM · NDL · Gallica · Europeana 등 43개 채널<br>© 2026 송창기 · KOREA ARCHIVE MCP v2.38 · 최종 갱신 2026-12-07</p></div>
+</div></footer>
 
 </div>
 </body>

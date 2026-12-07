@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e0f12">
 <title>전체 기록 IIIF 갤러리 — KOREA ARCHIVE 통합검색</title>
 <meta name="description" content="30곳 탐방·100선에 쓰인 실물 기록 이미지 전체를 연속 스크롤·격자·확대(딥줌)로 보는 IIIF 갤러리. 시리즈별 IIIF Presentation 3.0 매니페스트 제공.">
 <link rel="alternate" type="application/ld+json" href="iiif/collection.json" title="IIIF Collection">
@@ -72,6 +73,33 @@ main{padding:6px 18px 80px;min-width:0}
 #zbar{position:absolute;left:0;bottom:0;height:3px;background:var(--gold);width:0;z-index:6}
 .foot{color:var(--muted);font-size:.8rem;padding:30px 0;max-width:900px}
 @media (max-width:900px){.wrap{grid-template-columns:1fr}aside{display:none}.tools input{width:150px}#zv{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto auto}#zv .zt{grid-column:1;flex-wrap:wrap;gap:6px 8px;padding:8px 10px}#zv .zt b{flex:1 1 100%;font-size:.88rem;order:-1}#zv .zt span{font-size:.78rem;margin-right:auto}#zv .zx{position:absolute;top:2px;right:4px}#zv .zt b{padding-right:30px}#zinfo{max-height:30vh;border-left:0;border-top:1px solid var(--line)}#zstrip{grid-column:1}.grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
+
+/* ── craft v1.2.1 (2026-12-07) — 접근성·터치·모션 실측 보정 ── */
+a,button,select,input,textarea,summary,[role="button"]{touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.intro h1{font-size:2rem}
+.intro p{font-size:1rem}
+.howto{font-size:1rem;color:var(--gold);margin:16px 0 0;font-weight:800;letter-spacing:.01em}
+.grid figcaption{font-size:.95rem}
+.flow figcaption{font-size:.95rem}
+.flow figcaption span{font-size:.85rem}
+@media (max-width:820px){
+  .top,.nav,.tools{gap:8px}
+  .nav a,.top .logo,.tools input,.tools select,.seg button,.play,button.zb,.zx{min-height:44px;display:inline-flex;align-items:center}
+  .nav a{padding:8px 10px;margin-right:4px}
+  .seg button{padding:10px 14px}
+  .acts a,.lnk a{min-height:44px;display:inline-flex;align-items:center;padding:9px 11px}
+  aside a{min-height:48px}
+  .craft-footer a{min-height:44px}
+}
+.craft-footer{margin-top:32px;padding:36px 18px 56px;border-top:1px solid var(--line);background:var(--panel);font-size:.9rem;color:var(--muted)}
+.craft-footer .fin{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:24px}
+.craft-footer b{display:block;color:var(--ink);margin-bottom:8px;font-size:.95rem}
+.craft-footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px;color:var(--gold);text-decoration:none}
+.craft-footer a:hover{text-decoration:underline}
+.craft-footer p{margin:0;line-height:1.6}
+@media (max-width:820px){.craft-footer .fin{grid-template-columns:1fr;gap:18px}.craft-footer{padding:28px 16px 44px}}
 </style></head><body>
 <header><div class="top">
 <a class="logo" href="index.html">KOREA ARCHIVE <em>통합검색</em></a>
@@ -87,6 +115,7 @@ main{padding:6px 18px 80px;min-width:0}
 <p>30곳 탐방·100선 캐러셀에 쓰인 실물 기록 이미지를 한곳에 모았습니다. <b>격자</b>로 훑고, <b>연속</b>으로 한 장씩 크게 내려 읽고, 이미지를 누르면 <b>확대(딥줌)</b>로 세부까지 봅니다. 확대 화면에서 ← →로 다음 기록까지 이어 넘어갑니다. 모든 시리즈는 국제 표준 <a href="https://iiif.io/api/presentation/3.0/" target="_blank" rel="noopener">IIIF Presentation 3.0</a> 매니페스트로도 제공되어 Mirador·Universal Viewer 등 어떤 IIIF 뷰어에서도 열립니다(<a href="iiif/collection.json">컬렉션 JSON</a> · 전체 한 묶음 <a href="iiif/all.json">all.json</a> · 계층 <a href="iiif/hierarchy.json">hierarchy.json</a>(부 › 시리즈 › 이미지)).
 <br><b>데이터로 받기</b>: <a href="iiif/records.csv">records.csv</a>(표·통계 — 장마다 식별자·연대·권리·계보·sha256 고정성·원 기관) · <a href="iiif/records.jsonld">records.jsonld</a>(RiC-O 기록 온톨로지 — 계층·출처·디지털 사본, 지식그래프·기록관리 등재용).
 <br><b>NARA 기록은 무엇이든 IIIF로</b>: <code>https://korea-archive-mcp.vercel.app/iiif/nara/&lt;NAID&gt;/manifest.json</code> — 계보·생산일·권리·판독 지문·원본 매체를 담은 매니페스트, <code>/collection.json</code>=시리즈의 하위 기록, <code>/record.jsonld</code>=RiC-O. 예: <a href="kv.html?manifest=https%3A%2F%2Fkorea-archive-mcp.vercel.app%2Fiiif%2Fnara%2F532396%2Fcollection.json">미 해병대 사진 시리즈를 KV로</a>. 전체를 다른 뷰어로: <a href="kv.html"><b>KV (Korea Archive Viewer)</b></a> — 800장 전체 연속 · <a id="mirall" target="_blank" rel="noopener">Mirador</a> · <a id="uvall" target="_blank" rel="noopener">Universal Viewer</a>.</p>
+<h3 class="howto">보는 방법 — 격자로 훑고, 연속으로 크게 읽고, 눌러서 확대(딥줌)</h3>
 <div class="stat" id="stat"></div>
 </div>
 <div class="wrap"><aside id="side"></aside><main id="main"><p style="color:var(--muted);padding:30px 0">불러오는 중…</p></main></div>
@@ -97,7 +126,7 @@ main{padding:6px 18px 80px;min-width:0}
 <button class="zx" id="zx" aria-label="닫기">×</button></div>
 <div id="osd"><button class="nav2" id="zprev" aria-label="이전">‹</button><button class="nav2" id="znext" aria-label="다음">›</button><div id="zbar"></div></div>
 <div id="zinfo"></div><div id="zstrip"></div></div>
-<script src="https://cdn.jsdelivr.net/npm/openseadragon@4.1.1/build/openseadragon/openseadragon.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/openseadragon@4.1.1/build/openseadragon/openseadragon.min.js" defer></script>
 <script>
 (async function () {
   const BASE = 'iiif/'; const ABS = new URL(BASE, location.href).href;
@@ -193,4 +222,11 @@ main{padding:6px 18px 80px;min-width:0}
   if (m) { const g = flat.findIndex((x) => x.s.key === m[1] && x.ci === (m[2] ? +m[2] - 1 : 0)); if (m[2] && g >= 0) openZ(g); else document.getElementById(m[1])?.scrollIntoView(); }
 })();
 </script>
-</body></html>
+</body>
+
+<footer class="craft-footer" role="contentinfo"><div class="fin">
+<div><b>KOREA ARCHIVE IIIF 갤러리</b><p>800장 실물 기록을 IIIF Presentation 3.0으로 — 격자 · 연속 · 딥줌.</p></div>
+<div><b>바로가기</b><a href="index.html">소개</a><a href="series.html">30곳 탐방</a><a href="series100.html">100선</a><a href="kv.html">KV 뷰어</a><a href="https://github.com/changgi/korea-archive-mcp">GitHub</a></div>
+<div><b>출처·버전</b><p>원 기관: 국가기록원 · NARA · TNA · AWM · NDL · Gallica · Europeana<br>방법론 송창기 (2026) · © 2026 송창기 · KOREA ARCHIVE MCP v2.38 · 최종 갱신 2026-12-07</p></div>
+</div></footer>
+</html>

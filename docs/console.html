@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfaf7">
 <title>43채널 헬스체크 · 교차 검색 비교 콘솔 — KOREA ARCHIVE</title>
 <meta name="description" content="전 세계 43개 기록 채널의 실시간 상태를 한 번에 점검해 CSV 리포트로 내려받고, 검색어 3개를 교차 검색해 비교 요약서(.doc)를 만드는 콘솔. 파일은 브라우저에서 직접 생성하며 서버 업로드는 0바이트입니다.">
 <style>
@@ -99,6 +100,9 @@ footer a{display:inline-flex;align-items:center;justify-content:center;min-heigh
   .card{padding:20px 16px}
   nav .links{display:none}
 }
+
+/* craft v1.2.1 — touch-action(더블탭 확대 지연 제거) */
+a,button,input,select,textarea,summary,[role="button"]{touch-action:manipulation}
 </style>
 </head>
 <body>
