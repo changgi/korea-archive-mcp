@@ -4257,7 +4257,7 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
             L.push(vq < 0 ? '⚪ 검증 대기열(날짜 불일치·원문 변경 의심): 확인 실패' : `${vq ? '🟡' : '🟢'} 검증 대기열(날짜 불일치·원문 변경 의심): ${vq}건${vq ? " — query_bank(topic='verify')" : ''}`);
             return '\n\n자동 파이프라인 신선도:\n' + L.join('\n')
               + '\n\n접근 제한(정직 UA 거부·기관 망 차단 — 우회하지 않음):\n' + ([...Object.entries(UA_REFUSED).map(([k, r]) => `⛔ ${k} ${r.name}: ${r.how} (실측 ${r.since}) · 브라우저 ${r.browse}`),
-                ...blocked.map((k) => `⛔ ${k} ${(ARCHIVE_META[k] || {}).n || k}: 이번 점검에서 기관이 이 서버 망의 요청을 거부 — ${String(whyOf[k] || '').replace(/^⛔\s*/, '').slice(0, 100) || '사유 미기재'} (우회하지 않음 · 위 행의 브라우저 주소로 열람)`)].join('\n') || '없음 — 전 기관 정직 UA로 수집 중'); })()
+                ...blocked.map((k) => { const why = String(whyOf[k] || '').replace(/^⛔\s*/, '').trim(); const tail = /우회하지 않음|https?:\/\//.test(why) ? '' : ' (우회하지 않음 · 위 행의 브라우저 주소로 열람)'; return `⛔ ${k} ${(ARCHIVE_META[k] || {}).n || k}: 이번 점검에서 기관이 이 서버 망의 요청을 거부 — ${cutKeepUrl(why, 120) || '사유 미기재'}${tail}`; })].join('\n') || '없음 — 전 기관 정직 UA로 수집 중'); })()
           + '\n※ 🟡=연결 정상이나 0건(질의 특성 또는 파서 점검 필요) · ⛔=기관 측 접근 거부(403·WAF 차단 등 — 우회하지 않음, 고장 아님) · 🔴=채널 실패(타임아웃·점검·파싱) · ms=채널 응답시간. nedb ✗=개방파일 인덱스 미설정.');
       }
       if (t !== 'list' && !PROFILES[t] && QUICK_PROFILES[t]) { const [nm, sr, dt, rt] = QUICK_PROFILES[t]; return text(`[${t}] ${nm} — 간이 프로파일\n· 검색: ${sr}\n· 상세 판독: ${dt}\n· 권리: ${rt}\n※ 상세 프로파일(자료·이용·활용구조) 미작성 기관 — 위 경로로 발굴하고 judge_rights로 초판정.`); }
