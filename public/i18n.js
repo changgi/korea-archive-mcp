@@ -308,6 +308,8 @@
     setMeta();
     document.documentElement.lang = 'en';
     document.documentElement.setAttribute('data-lang', 'en');
+    /* <head> 선행 확정 스크립트(lang-boot)의 게이트 해제 — 번역이 끝난 뒤에 첫 페인트 */
+    document.documentElement.removeAttribute('data-en-pending');
   }
 
   /* ── KO/EN control — header slot, fixed pill as fallback ─────────────────── */
