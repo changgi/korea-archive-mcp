@@ -19,11 +19,16 @@ const nextConfig = {
   // 실제 페이지는 docs/ 사이트(korea-archive-mcp-web.archives.ai.kr)에 있으므로 그리로 넘깁니다(2026-12-07).
   async redirects() {
     const DOCS = 'https://korea-archive-mcp-web.archives.ai.kr';
-    return ['/examples.html', '/series.html', '/series100.html', '/console.html', '/iiif.html', '/kv.html'].map((p) => ({
-      source: p,
-      destination: DOCS + p,
-      permanent: false,
-    }));
+    return [
+      ...['/examples.html', '/series.html', '/series100.html', '/console.html', '/iiif.html', '/kv.html'].map((p) => ({
+        source: p,
+        destination: DOCS + p,
+        permanent: false,
+      })),
+      // README·외부 안내에 적힌 축약 주소가 404였습니다(2026-12-08 P0). 실제 페이지로 넘깁니다.
+      { source: '/help', destination: '/help.html', permanent: false },
+      { source: '/export/csv', destination: '/channels', permanent: false },
+    ];
   },
 
   async headers() {
