@@ -315,6 +315,11 @@ footer a{color:#e8c15c}
 .s-go:hover{background:var(--crimson-d)}
 .s-go[disabled]{opacity:.55;cursor:progress}
 .s-presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+/* 🔗 이어서 분석 — 지금 검색어를 법령 챗봇·보존기간 판정·NARA 로 (?q= 계약) */
+.xhand{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.xhand .f-lab{font-size:11.5px}
+.xhand a{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 11px;border:1px solid var(--line2);border-radius:99px;background:#fffdf8;color:var(--ink2);font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+.xhand a:hover{border-color:var(--crimson);color:var(--crimson)}
 .s-presets .f-lab{font-size:11.5px}
 .preset{font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:#f8f3e7;color:var(--ink2);cursor:pointer;white-space:nowrap}
 .preset b{font-weight:800;color:var(--crimson);font-size:12px;margin-left:4px}
@@ -1050,6 +1055,10 @@ export default function ChannelsPage() {
   const curKind = live && live.ok ? 'live' : last && last.channels ? 'local' : snap && snap.channels ? 'snap' : 'none';
   const channels = (cur && cur.channels) || {};
   const isLive = Boolean(live && live.ok);
+  // 🔗 이어서 분석 — 지금 진행 중이거나 마지막으로 요청한 검색어. 제어문자 제거·공백 정리·120자.
+  const handoffQ = String((search.data && search.data.query) || (search.state !== 'idle' ? search.q : ''))
+    .replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+  const handoffHref = (base) => `${base}?q=${encodeURIComponent(handoffQ)}`;
   const totals = useMemo(() => {
     const t = { green: 0, amber: 0, red: 0, blocked: 0 };
     const src = (cur && cur.channels) || {};
@@ -1979,6 +1988,21 @@ export default function ChannelsPage() {
                 {search.state === 'loading' ? `${L.searchGoing}${sElapsed.toFixed(1)}${lang === 'en' ? 's' : '초'}` : L.searchGo}
               </button>
             </form>
+            {/* 🔗 이어서 분석 — 같은 검색어를 3도구가 이어받는다(?q= 하나가 계약) */}
+            {handoffQ && (
+              <div className="xhand" role="group" aria-label={lang === 'en' ? 'Continue with this query' : '이어서 분석'}>
+                <span className="f-lab">{lang === 'en' ? 'Continue' : '이어서 분석'}</span>
+                <a href={handoffHref('https://archives-law-chatbot.onrender.com/')} target="_blank" rel="noopener noreferrer" title={lang === 'en' ? 'Law article chatbot — cite the clause behind this record' : '법령 챗봇 — 이 기록의 근거 조문 확인'}>
+                  <span aria-hidden="true">⚖️</span>{lang === 'en' ? 'Law chatbot' : '법령 챗봇'}
+                </a>
+                <a href={handoffHref('https://archive-bm-tools-web.archives.ai.kr/promo/')} target="_blank" rel="noopener noreferrer" title={lang === 'en' ? 'Retention & disposition judge — how long it must be kept' : '보존기간·처분 판정 — 얼마나 보관하나'}>
+                  <span aria-hidden="true">⏱️</span>{lang === 'en' ? 'Retention' : '보존기간 판정'}
+                </a>
+                <a href={handoffHref('https://nara-ai-project.archives.ai.kr/')} target="_blank" rel="noopener noreferrer" title={lang === 'en' ? 'NARA case search — same keyword in the US pipeline' : 'NARA 사례 검색 — 같은 낱말로 사례 찾기'}>
+                  <span aria-hidden="true">🏛️</span>{lang === 'en' ? 'NARA cases' : 'NARA 사례'}
+                </a>
+              </div>
+            )}
             {/* 🕘 최근 검색 히스토리 — 칩 한 번으로 같은 검색어·채널 조합을 다시 조회한다(이 브라우저에만, 최대 10건) */}
             {recent.length > 0 && (
               <div className="recent-row" role="group" aria-label={L.recentLabel}>

@@ -356,6 +356,23 @@ npx next build
 
 ---
 
+## 🔗 이어서 분석 — 3도구 `?q=` 연계 · 공통 내비게이션
+
+43채널에서 찾은 기록을 그대로 기록관리 3도구에 넘깁니다. `/channels` 통합검색 상자 아래
+**「이어서 분석」** 줄이 지금 검색어(`?q=`)로 세 도구를 엽니다.
+
+| 도구 | 여는 주소 |
+|---|---|
+| ⚖️ 법령·조문 챗봇 | `https://archives-law-chatbot.onrender.com/?q=<검색어>` |
+| ⏱️ 보존기간 판정 | `https://archive-bm-tools-web.archives.ai.kr/promo/?q=<검색어>` |
+| 🏛️ NARA 사례 검색 | `https://nara-ai-project.archives.ai.kr/?q=<검색어>` |
+
+- 검색어는 제어문자 제거 → 공백 정리 → 120자 제한, 링크는 `encodeURIComponent`(화면에는 React 텍스트로만).
+- 이 사이트는 이미 `?q=…&ch=…` 딥링크를 읽습니다(`lib/channel_link.js`) — 받는 쪽도 같은 말로 다시 찾습니다.
+- 모든 화면(`/`·`/channels`·`/agentic-web`·`/help.html`·GitHub Pages 미러) 아래에 제품군 공통 내비게이션(**G1**)이 붙습니다.
+
+---
+
 <div align="center">
 
 MIT License · 방법론: 송창기 (2026), 국가기록원

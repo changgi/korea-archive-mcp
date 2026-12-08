@@ -5,6 +5,16 @@ export const metadata = {
     title: '지금 이 순간, 43개 기록관이 대답하고 있습니다',
     description: '8개국 43개 채널 라이브 상태 + 대표 질의 3종 체험 — KOREA ARCHIVE 통합검색',
     type: 'website',
+    url: '/channels',
+    siteName: '송창기 · ARCHIVE',
+    locale: 'ko_KR',
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'KOREA ARCHIVE — 8개국 43채널 라이브 현황' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: '지금 이 순간, 43개 기록관이 대답하고 있습니다',
+    description: '8개국 43개 채널 라이브 상태 + 대표 질의 3종 체험',
+    images: ['/og.png'],
   },
 };
 
