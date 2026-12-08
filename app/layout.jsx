@@ -3,6 +3,7 @@ export const metadata = {
   title: 'Korea Archive MCP',
   description: 'Remote MCP server for discovering Korea-related records in foreign archives',
   alternates: { canonical: '/' },
+  icons: { icon: '/icon.svg', apple: '/apple-touch-icon.png' },
   openGraph: {
     type: 'website',
     url: '/',
