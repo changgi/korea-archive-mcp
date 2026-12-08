@@ -22,7 +22,10 @@ WAF_RX = re.compile(r'⛔\s*기관 WAF 차단')
 # '시스템 점검(Service Failure)'을 내는 동안(2026-11-28~12-07)은 파서 회귀를 검증할 수 없고,
 # 실서비스는 '0건 아님'을 명시한다. 표지가 없는데 같은 케이스가 실패하면 그대로 회귀로 남는다.
 OUTAGE_RX = re.compile(r'일시 조회 불가[^\n]*외부 기관 점검')
-BLOCK_RX = re.compile(WAF_RX.pattern + '|' + OUTAGE_RX.pattern)
+# v5.7 접속 불가 — 기관 호스트에 연결 자체가 안 되는 경우(데이터센터·해외 망 차단). 실서비스가 '⛔ … 접속 불가 … 0건 아님'으로
+#   사실대로 표시하면 차단으로 센다(0건으로 지어내지 않고, 브라우저 확인 주소를 함께 준 경우만).
+NET_RX = re.compile(r'⛔[^\n]*접속 불가')
+BLOCK_RX = re.compile(WAF_RX.pattern + '|' + OUTAGE_RX.pattern + '|' + NET_RX.pattern)
 
 
 def post(body, sid=None, t=120):
@@ -96,8 +99,16 @@ for c in G['cases']:
         probs.append('대안 불충족: ' + ' | '.join(' + '.join(f'/{x}/' for x in grp) for grp in alts))
     lv = c.get('level', 'error')
     is_blocked = bool(txt) and bool(c.get('waf_ok') or c.get('block_ok')) and bool(BLOCK_RX.search(txt))
+    exempt_note = ''
     if is_blocked:  # 외부 차단 — 결과 기대(must) 불일치는 차단이 설명한다. 정직한 폴백·금지 패턴·크기는 그대로 검사
-        hard = [p for p in probs if p.startswith(('금지 패턴', '응답 ', 'JSON', '호출 실패', '빈 응답'))]
+        # v5.3 차단 중에는 '차단을 사실대로 알리는 문구'가 must_not 과 부딪힌다 — 예: foia-no-false-result 의
+        #   '조회 실패 채널'(실패한 채널을 숨기지 않고 알리는 줄)은 기관이 응답하지 않는 동안에는 반드시 나온다.
+        #   케이스가 block_exempt_not 으로 지정한 패턴만 차단 중 면제하고, 면제한 사실은 표에 적는다(숨기지 않음).
+        exempt = {f'금지 패턴 출현: /{rx}/' for rx in (c.get('block_exempt_not') or [])}
+        hard = [p for p in probs if p.startswith(('금지 패턴', '응답 ', 'JSON', '호출 실패', '빈 응답')) and p not in exempt]
+        cleared = [p for p in probs if p in exempt]
+        if cleared:
+            exempt_note = '차단 중 정직 표기 허용: ' + ', '.join(re.sub(r'^금지 패턴 출현: /(.*)/$', r'\1', p) for p in cleared)
         miss = [f'차단 폴백 표지 없음: /{rx}/' for rx in (c.get('waf_must') or c.get('block_must') or []) if not re.search(rx, txt)]
         probs = hard + miss
     ok = not probs
@@ -110,7 +121,7 @@ for c in G['cases']:
             warns += 1
     mark = '⛔' if (is_blocked and ok) else ('✅' if ok else ('❌' if lv == 'error' else '⚠️'))
     retry_note = f'↻ 재시도 {tries}회 후 {"통과" if ok else "같은 실패"}' if tries else ''
-    detail = '; '.join(filter(None, [retry_note, "; ".join(probs)[:300]]))
+    detail = '; '.join(filter(None, [retry_note, "; ".join(probs)[:300], exempt_note]))
     rows.append(f'| {mark} | `{c["id"]}` | {c["tool"]} | {nb}B | {time.time() - t0:.1f}s | {detail} |')
     print(f'{mark} {c["id"]:<20} {nb:>6}B {time.time() - t0:5.1f}s {detail[:200]}')
     time.sleep(1)

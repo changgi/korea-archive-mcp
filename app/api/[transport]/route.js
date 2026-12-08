@@ -1673,7 +1673,11 @@ const COLLECT = {
     // 기지 차단(연결 리셋 ~11s×2회 재시도=21s 소모 실측) — 단발 6s fail-fast로 health·연합 탐침 시간 보호. 복구 시 자동 정상화
     let r;
     try { r = await fetch('https://opengov.seoul.go.kr/sanction/list?searchKeyword=' + encodeURIComponent(q), { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(6000) }); }
-    catch (e) { const st = await openGoStatus(q); throw new Error(`서울정보소통광장 일시 조회 불가 — 외부 기관 점검·회선(연결 실패: ${e.name === 'TimeoutError' ? '시간 초과' : e.message}) · 0건 아님${st.msg ? ' · ' + st.msg : ''} · 잠시 후 재시도 → foia_search로 청구 경로 안내`); }
+    // v5.7 연결 자체가 안 되면 '일시 조회 불가'(재시도로 풀릴 지연)와 구분해 접속 불가로 표시한다 — 서울시 사이트는
+    //   데이터센터·해외 망의 자동 접속을 받지 않는 경우가 많다(2026-12-08 실측: 같은 주소가 일반 회선 브라우저에서는
+    //   정상 응답, Vercel icn1·러너 망·Cloudflare 경유에서는 연결 시간 초과). 우회하지 않고 기관 접속 제한으로 표시하며
+    //   브라우저 확인 주소를 함께 준다. lib/health_classify.js 의 차단 표지('접속 불가')와 같은 문구를 쓴다.
+    catch (e) { const st = await openGoStatus(q); throw new Error(`⛔ 서울정보소통광장 접속 불가 — 이 서버 망(데이터센터·해외)의 자동 접속을 받지 않거나 기관 점검 중입니다(연결 실패: ${e.name === 'TimeoutError' ? '시간 초과' : e.message}) · 0건 아님 · 브라우저로 직접 확인: https://opengov.seoul.go.kr/sanction/list?searchKeyword=${encodeURIComponent(q)}${st.msg ? ' · ' + st.msg : ''}`); }
     // v5.2 응답 이상도 이름 붙인다 — 'HTTP 404'만으로는 주소 변경인지 기관 장애인지 알 수 없다
     if (!r.ok) throw new Error((r.status === 429 || r.status >= 500)
       ? `서울정보소통광장 일시 조회 불가 — 외부 기관 점검(HTTP ${r.status}) · 0건 아님 · 잠시 후 재시도`

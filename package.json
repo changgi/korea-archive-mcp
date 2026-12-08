@@ -1,6 +1,10 @@
 {
   "name": "korea-archive-mcp",
+  "description": "Remote MCP server for federated search across Korean and overseas archival collections — one Korean sentence per query, with source and rights for every record",
+  "license": "MIT",
   "private": true,
+  "homepage": "https://korea.archives.ai.kr",
+  "repository": { "type": "git", "url": "git+https://github.com/changgi/korea-archive-mcp.git" },
   "scripts": { "build": "next build", "dev": "next dev", "start": "next start", "test": "node scripts/ci-channels-preset-unit.mjs" },
   "dependencies": {
     "mcp-handler": "^1.0.1",

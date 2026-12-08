@@ -76,6 +76,22 @@ ok(merged['transient'] == ['nara'] and merged['exit'] == 1, '재확인에서도 
 merged = W.merge_reprobe(first, W.judge(health('🟢 ia: 3건 · 1098ms'), portal=NO))
 ok(merged['failed'] == ['nara'] and merged['exit'] == 1, '재확인 응답에 채널이 없으면 회복으로 보지 않는다', merged)
 
+# ── 4b. 연결 불가 — 러너 망에서도 안 열릴 때만 '기관 측 접속 제한' ────────
+#   2026-12-08: 서울정보소통광장이 데이터센터·해외 망 접속을 받지 않아(연결 시간 초과) foia가 매일 🔴이었다.
+#   기관 사정인지 우리 출구 문제인지 가르는 근거는 '러너 망에서 같은 호스트가 열리는가' 하나다.
+CONN = "🔴 foia: 서울정보소통광장 일시 조회 불가 — 외부 기관 점검·회선(연결 실패: 시간 초과) · 0건 아님 · 6141ms"
+r = W.judge(health(CONN), portal=NO, prober=lambda u: False)
+ok(r['unreachable'] == ['foia'] and r['exit'] == 0, '러너 망에서도 안 열리는 연결 실패는 기관 접속 제한(실패 아님)', r)
+r = W.judge(health(CONN), portal=NO, prober=lambda u: True)
+ok(r['transient'] == ['foia'] and r['exit'] == 1, '러너에서는 열리는데 실서비스만 못 열면 우리 쪽 문제로 실패', r)
+r = W.judge(health(CONN), portal=NO)
+ok(r['transient'] == ['foia'] and r['exit'] == 1, '네트워크 확인 없이는 연결 실패를 기지로 덮지 않는다', r)
+r = W.judge(health('🔴 foia: 서울정보소통광장 결과 판독 불가(0건 표지 없음)'), portal=NO, prober=lambda u: False)
+ok(r['failed'] == ['foia'] and r['exit'] == 1, '연결이 살아 있는데 판독이 깨지면 회귀로 남는다', r)
+first = W.judge(health(CONN), portal=NO, prober=lambda u: False)
+merged = W.merge_reprobe(first, W.judge(health('🟢 foia: 3건 · 900ms'), portal=NO))
+ok(merged['unreachable'] == ['foia'] and merged['exit'] == 0, '연결 불가는 재확인에서도 실패로 만들지 않는다', merged)
+
 # ── 5. 배선 드리프트 — 파이썬·자바스크립트·workflow·golden이 같은 규칙인가 ──
 js = (ROOT / 'lib' / 'health_classify.js').read_text(encoding='utf-8')
 js_block = re.search(r"BLOCKED_MARKERS = \[(.*?)\]", js, re.S)

@@ -25,16 +25,35 @@ import os
 import re
 import sys
 import time
+import urllib.error
 import urllib.request
 
 # lib/health_classify.js BLOCKED_MARKERS와 같은 문자열(다르면 scripts/ci-health-watchdog-unit.py가 실패한다).
-BLOCK_MARKERS = ('접근 차단', 'WAF 차단', '접근 거부', 'HTTP 401', 'HTTP 403', 'Forbidden')
+BLOCK_MARKERS = ('접근 차단', 'WAF 차단', '접근 거부', '접속 불가', 'HTTP 401', 'HTTP 403', 'Forbidden')
 TRANSIENT_MARKERS = ('일시 조회 불가', 'timebox', '응답 지연')
 CH_LINE = re.compile(r'^(🟢|🟡|🔴|⛔)\s+([a-z0-9_]+):\s*(.+)$')
 PORTAL = 'https://www.archives.go.kr/next/newsearch/listSubjectDescription.do?query=%ED%95%9C%EA%B5%AD%EC%A0%84%EC%9F%81'
 DOWN_RX = re.compile(r'Service Failure|시스템 점검')
 # 국가기록원 포털을 직접 열 수 없을 때의 대체 근거 — 실서비스가 기관 장애 코드 04와 '0건 아님'을 적은 경우만.
 ARCH_CODE04_RX = re.compile(r'외부 기관 점검\s*\(코드 04\)[^\n]*0건 아님')
+# v5.4 네트워크 단절 — 실서비스가 '연결 실패: 시간 초과'로 적은 채널은 기관이 데이터센터·해외 망의 접속을
+#   받지 않는 경우가 많다(2026-12-08 실측: 같은 주소가 한국 일반 회선 브라우저에서는 정상, Vercel·러너 망·
+#   Cloudflare 경유에서는 연결 자체가 안 됨). 그때는 **러너 망에서 같은 기관 호스트를 직접 열어 보고**,
+#   러너에서도 안 열리면 '기관 측 접속 제한'(기지)으로 기록한다 — 우리 회귀가 아니기 때문이다.
+#   반대로 러너에서는 열리고 실서비스만 못 열면 그대로 실패로 남긴다(우리 쪽 출구 문제는 고칠 몫이다).
+NET_FAIL_RX = re.compile(r'연결 실패|연결 불가|시간 초과')
+CH_HOST = {'foia': 'https://opengov.seoul.go.kr/', 'nrich': 'https://portal.nrich.go.kr/'}
+
+
+def host_open(url: str, timeout: float = 10) -> bool:
+    """러너 망에서 기관 호스트가 열리는지 1회 확인(HTTP 오류도 '닿았다'로 본다 — 거부는 접근 제한 표지다)."""
+    try:
+        urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'KoreaArchiveMCP/1.0 (ci-unreachable-check)'}), timeout=timeout)
+        return True
+    except urllib.error.HTTPError:  # 403 등은 응답이 온 것 — 접근 거부는 blocked 표지가 따로 다룬다
+        return True
+    except Exception:  # noqa: BLE001 — 연결 실패·시간 초과·DNS 실패는 모두 '닿지 않음'
+        return False
 
 
 def kind(msg: str) -> str:
@@ -66,10 +85,11 @@ def portal_maintenance(timeout: float = 12) -> bool:
         return False
 
 
-def judge(text: str, portal=None) -> dict:
-    """한 번의 헬스 응답 판정. portal: () -> bool (국가기록원 점검 여부). None이면 확인하지 않는다."""
+def judge(text: str, portal=None, prober=None) -> dict:
+    """한 번의 헬스 응답 판정. portal: () -> bool (국가기록원 점검 여부). None이면 확인하지 않는다.
+    prober: (url) -> bool (러너 망에서 호스트가 열리는지). None이면 네트워크 단절 판정을 하지 않는다(오프라인 시험)."""
     rows = channels(text)
-    res = {'channels': len(rows), 'blocked': [], 'known': {}, 'transient': [], 'failed': [], 'text': text}
+    res = {'channels': len(rows), 'blocked': [], 'known': {}, 'transient': [], 'unreachable': [], 'failed': [], 'text': text}
     for key, row in rows.items():
         if row['icon'] == '⛔':
             res['blocked'].append(key)
@@ -85,7 +105,13 @@ def judge(text: str, portal=None) -> dict:
         elif key == 'archives' and ARCH_CODE04_RX.search(text):
             res['known'][key] = '실서비스가 기관 장애 코드 04(HTTP_ERROR)로 표시 — 포털 확인은 러너 망에서 안 됨(우회 안 함)'
         elif k == 'transient':
-            res['transient'].append(key)
+            # v5.4 기관 호스트에 닿지 않는 경우 — 러너 망에서도 안 열릴 때만 '기관 측 접속 제한'으로 기록한다.
+            host = CH_HOST.get(key)
+            if prober is not None and host and NET_FAIL_RX.search(row['msg']) and not prober(host):
+                res['unreachable'].append(key)
+                res['known'][key] = f'기관 호스트 연결 불가(러너 망에서도 안 열림: {host}) — 데이터센터·해외 망 접속 제한 또는 기관 장애, 우리 회귀 아님'
+            else:
+                res['transient'].append(key)
         else:
             res['failed'].append(key)
     res['exit'] = 1 if (res['failed'] or res['transient']) else 0
@@ -95,7 +121,7 @@ def judge(text: str, portal=None) -> dict:
 def merge_reprobe(first: dict, second: dict) -> dict:
     """재확인 결과 반영 — 처음에 흔들린 채널이 두 번째에 살아 있으면 '회복'으로 옮긴다(숨기지 않고 표에 남긴다)."""
     rows2 = channels(second['text'])
-    alive = set(rows2) - set(second['transient']) - set(second['failed'])
+    alive = set(rows2) - set(second['transient']) - set(second['failed']) - set(second.get('unreachable') or [])
     recovered = sorted(k for k in first['transient'] if k in alive)
     missing = sorted(k for k in first['transient'] if k not in rows2)  # 두 번째 응답에서 아예 빠짐 — 회복으로 볼 수 없다
     out = dict(second)
@@ -104,6 +130,7 @@ def merge_reprobe(first: dict, second: dict) -> dict:
     out['transient'] = sorted(set(second['transient']))
     out['failed'] = sorted(set(second['failed']) | set(missing))
     out['blocked'] = sorted(set(first['blocked']) | set(second['blocked']))
+    out['unreachable'] = sorted(set(first.get('unreachable') or []) | set(second.get('unreachable') or []))
     out['known'] = {**first['known'], **second['known']}
     out['exit'] = 1 if (out['failed'] or out['transient']) else 0
     return out
@@ -145,7 +172,7 @@ def load_text(path: str) -> str:
 def report(res: dict, summary: str | None, text: str) -> None:
     print(text)
     lines = [f'- 채널 {res["channels"]}개 · 🔴 실패 {len(res["failed"])} · ⛔ 차단 {len(res["blocked"])}'
-             f' · 일시 지연 {len(res["transient"])} · 기지 {sorted(res["known"])}']
+             f' · 연결 불가 {len(res.get("unreachable", []))} · 일시 지연 {len(res["transient"])} · 기지 {sorted(res["known"])}']
     if res.get('recovered'):
         lines.append(f'- 다시 확인에서 회복: {res["recovered"]} (일시 지연 — 고장 아님)')
     for k, why in res['known'].items():
@@ -154,6 +181,8 @@ def report(res: dict, summary: str | None, text: str) -> None:
         print(f'::warning::접근 제한 ⛔ {k} — 기관이 이 서버 망의 요청을 거부 (우회하지 않음 · 고장 아님)')
     for k in res.get('recovered', []):
         print(f'::warning::일시 지연 🔴 {k} — 다시 확인에서 회복(기관의 순간 지연)')
+    for k in res.get('unreachable', []):
+        print(f'::warning::연결 불가 🔴 {k} — 러너 망에서도 기관 호스트가 안 열린다(우리 회귀 아님 · 기관 접속 제한/장애)')
     for k in res['transient']:
         print(f'::warning::일시 지연 🔴 {k} — 다시 확인에서도 같은 지연')
     if res['failed']:
@@ -183,7 +212,7 @@ def main(argv=None) -> int:
     except Exception as e:  # noqa: BLE001 — 호출 자체가 실패하면 그것이 곧 장애다
         print(f'::error::헬스체크 호출 실패 — {type(e).__name__}: {str(e)[:200]}')
         return 1
-    res = judge(text, portal)
+    res = judge(text, portal, prober=host_open)
     if res['transient'] and not res['failed'] and not a.no_reprobe:
         # 1차에서 흔들린 채널만 재확인 — 기관의 순간 지연을 회귀로 만들어 이슈를 열지 않는다(2026-12-06 NARA 실측).
         time.sleep(max(0, a.reprobe_seconds))
@@ -192,7 +221,7 @@ def main(argv=None) -> int:
         except Exception as e:  # noqa: BLE001
             print(f'::error::재확인 호출 실패 — {type(e).__name__}: {str(e)[:200]}')
             return 1
-        res = merge_reprobe(res, judge(text2, portal))
+        res = merge_reprobe(res, judge(text2, portal, prober=host_open))
     report(res, a.summary or None, text)
     if a.json_out:
         with open(a.json_out, 'w', encoding='utf-8') as f:

@@ -373,6 +373,23 @@ npx next build
 
 ---
 
+## 📄 라이선스 · 기여 · 보안
+
+| 무엇 | 어디 |
+|---|---|
+| **코드** — MIT | [LICENSE](LICENSE) |
+| **문서** — CC BY 4.0 · 기록·이미지 권리는 소장 기관 | [NOTICE.md](NOTICE.md) |
+| **기여** — 설치·시험·채널 추가 절차, 초록불의 뜻(차단 vs 회귀) | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| **보안 제보** — 비공개 경로·범위·응답 기한 | [SECURITY.md](SECURITY.md) |
+| **운영·유지** — 채널이 바뀌었을 때의 절차 | [MAINTAINING.md](MAINTAINING.md) |
+| **커뮤니티 기준** — Contributor Covenant v2.1 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
+
+이 프로젝트는 기록을 소장하지 않습니다 — 결과의 원문·이미지 권리는 각 소장 기관에 있고,
+도구는 기관이 표시한 권리(KOGL·PDM·In copyright 등)를 그대로 전달합니다.
+기관이 접근을 막으면 **우회하지 않고 사실대로** 표시합니다.
+
+---
+
 <div align="center">
 
 MIT License · 방법론: 송창기 (2026), 국가기록원
