@@ -1,6 +1,6 @@
 {
  "note": "KOREA ARCHIVE 인물 사전 — 원장 실측 2건 이상 인물, 표제·인물/주제/색인어 칸 매칭. sameAs = 국립중앙도서관 LOD 전거와 그 외부 전거(authorities.json). 누적, 지우지 않음.",
- "updated": "2026-12-07T14:21:39Z",
+ "updated": "2026-12-08T04:30:54Z",
  "persons": {
   "맥아더": {
    "labels": [
@@ -199,6 +199,27 @@
     "jsg"
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-57489399.json"
+  },
+  "동명왕": {
+   "labels": [
+    "동명왕"
+   ],
+   "authority": "KAC201619684",
+   "basis": "전거 자동 — 국립중앙도서관 KAC KAC201619684 원장 2건(v3.31)",
+   "sameAs": [
+    "http://lod.nl.go.kr/resource/KAC201619684",
+    "http://id.loc.gov/authorities/names/n81100927",
+    "http://viaf.org/viaf/3800937",
+    "http://www.wikidata.org/entity/Q378502"
+   ],
+   "records": [
+    "oldnews:CNTS-00132092445",
+    "oldnews:CNTS-00132092540"
+   ],
+   "sources": [
+    "oldnews"
+   ],
+   "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-f834df1b.json"
   }
  }
 }

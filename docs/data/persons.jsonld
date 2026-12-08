@@ -278,6 +278,39 @@
 "@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-57489399.json"
 },
 "ka:records": 2
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EB%8F%99%EB%AA%85%EC%99%95",
+"@type": [
+"skos:Concept",
+"rico:Person"
+],
+"skos:inScheme": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld"
+},
+"skos:prefLabel": {
+"@value": "동명왕",
+"@language": "ko"
+},
+"skos:altLabel": [],
+"owl:sameAs": [
+{
+"@id": "http://lod.nl.go.kr/resource/KAC201619684"
+},
+{
+"@id": "http://id.loc.gov/authorities/names/n81100927"
+},
+{
+"@id": "http://viaf.org/viaf/3800937"
+},
+{
+"@id": "http://www.wikidata.org/entity/Q378502"
+}
+],
+"rdfs:seeAlso": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-f834df1b.json"
+},
+"ka:records": 2
 }
 ]
 }
