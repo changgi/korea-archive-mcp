@@ -86,7 +86,9 @@ for c in G['cases']:
         if not txt and not probs:
             probs.append('빈 응답')
         # v5.2 재시도 — 외부 채널이 흔들려 실패했으면 몇 초 뒤 같은 요청을 다시 한다(재시도로 통과하면 그 사실을 표에 남긴다: 숨기지 않음)
-        chfail = bool(txt) and bool(CHFAIL_RX.search(txt))
+        # 차단 표지(⛔ WAF/접속 불가·기관 점검)가 이미 보이면 몇 초 뒤 다시 불러도 같다 — 재시도로 실행 시간(15분 상한)을
+        #   쓰지 않는다(2026-12-08 golden 이 13m58s 까지 차올랐다).
+        chfail = bool(txt) and bool(CHFAIL_RX.search(txt)) and not BLOCK_RX.search(txt)
         if probs and tries < (2 if chfail else 1) and retry_left > 0:
             tries += 1; retry_left -= 1
             time.sleep(8 if chfail else 4)
