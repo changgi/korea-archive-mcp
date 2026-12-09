@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-08T14:59:31Z",
+"updated": "2026-12-09T01:26:38Z",
 "note": "구간 = 연대(4자리 연도·8자리 날짜·연호 연도 明治·大正·昭和·光武·隆熙·檀紀 환산) → 세기 → 왕조·시대명. 근거 순서 date → 제목 → 메타(생산·시대·출판). 세기·시대 구간은 시간축 근사 정렬",
 "timeline": [
 {
@@ -1411,9 +1411,9 @@
 },
 {
 "decade": "1940년대",
-"records": 76,
+"records": 77,
 "by_source": {
-"nara": 30,
+"nara": 31,
 "archives": 4,
 "ndl": 1,
 "nedb": 8,
@@ -1428,7 +1428,7 @@
 "jacar": 2
 },
 "by_kind": {
-"graphic": 20,
+"graphic": 21,
 "document": 45,
 "motion_picture": 11
 },
@@ -1463,9 +1463,9 @@
 },
 {
 "decade": "1950년대",
-"records": 415,
+"records": 418,
 "by_source": {
-"nara": 74,
+"nara": 76,
 "europeana": 13,
 "ia": 47,
 "tna": 22,
@@ -1487,12 +1487,13 @@
 "nedb": 1,
 "wellcome": 2,
 "frus": 6,
-"delpher": 4
+"delpher": 4,
+"dpla": 1
 },
 "by_kind": {
 "motion_picture": 55,
-"graphic": 107,
-"document": 253
+"graphic": 108,
+"document": 255
 },
 "samples": [
 {
@@ -1564,14 +1565,14 @@
 },
 {
 "decade": "1960년대",
-"records": 25,
+"records": 26,
 "by_source": {
 "ia": 10,
 "i815": 2,
 "ktv": 2,
 "gonghun": 2,
 "much": 1,
-"nara": 5,
+"nara": 6,
 "awm": 1,
 "earchive": 1,
 "frus": 1
@@ -1579,7 +1580,7 @@
 "by_kind": {
 "document": 20,
 "motion_picture": 1,
-"graphic": 4
+"graphic": 5
 },
 "samples": [
 {
@@ -1608,7 +1609,7 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/ktv/movie~KV~766~4390~DH/manifest.json"
 }
 ],
-"derived": 9
+"derived": 10
 },
 {
 "decade": "광복 이후(1945~)",
@@ -1649,18 +1650,18 @@
 },
 {
 "decade": "1970년대",
-"records": 23,
+"records": 24,
 "by_source": {
 "nzarch": 1,
 "earchive": 3,
 "ia": 7,
 "ktv": 1,
-"nara": 8,
+"nara": 9,
 "seoul": 3
 },
 "by_kind": {
 "document": 16,
-"graphic": 7
+"graphic": 8
 },
 "samples": [
 {
@@ -1689,14 +1690,14 @@
 "iiif": "https://iiif.archive.org/iiif/3/DTIC_ADB006731/manifest.json"
 }
 ],
-"derived": 11
+"derived": 12
 },
 {
 "decade": "1980년대",
-"records": 36,
+"records": 37,
 "by_source": {
 "ktv": 8,
-"nara": 10,
+"nara": 11,
 "nzarch": 1,
 "europeana": 1,
 "gallica": 2,
@@ -1710,7 +1711,7 @@
 "seoul": 1
 },
 "by_kind": {
-"document": 27,
+"document": 28,
 "motion_picture": 1,
 "map": 1,
 "graphic": 7
@@ -1742,7 +1743,7 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/TZA9S8RAEIb_yjCNTe72NhsuyZYK2gg2dscVmy9dbt2Lm00lgoKFpb0iNiLCFWIl194_sTT5Ec6pAat3hnee-brABuUMT5QxOlc4D9CjxEMFe0u3eS2h9GB2jvJcF6X1IKHQVdU2emmhKMEoyFvjW1dC5ZTdvCjdEGIHeHbw2xb6-7tu9THHAAvqztMkplBTqNxCMh7yKGF5JqI0FmnIBZktmafe141k7G-5cWarceXYPyar_XQhRBLzVNRE1UQNMz-v1rBr93-0UH7AqcpS1XBwgGeUkZyTdG8PX-8r6G5v-qfr7dL94zNZavuScBJOR5yPQnHMhYwmMorx8hs/manifest.json"
 }
 ],
-"derived": 11
+"derived": 12
 },
 {
 "decade": "1990년대",
@@ -1798,7 +1799,7 @@
 },
 {
 "decade": "2000년대",
-"records": 61,
+"records": 66,
 "by_source": {
 "archives": 4,
 "ktv": 7,
@@ -1816,10 +1817,11 @@
 "seoul": 2,
 "earchive": 3,
 "wellcome": 2,
-"artmus": 1
+"artmus": 1,
+"dpla": 5
 },
 "by_kind": {
-"document": 37,
+"document": 42,
 "graphic": 24
 },
 "samples": [

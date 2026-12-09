@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-08T14:59:04Z",
- "records": 1295,
- "new_records": 0,
- "new_batches": 0,
+ "updated": "2026-12-09T01:26:22Z",
+ "records": 1307,
+ "new_records": 12,
+ "new_batches": 1,
  "by_source": {
-  "nara": 185,
+  "nara": 191,
   "ia": 134,
   "koreanwar": 106,
   "tna": 65,
@@ -33,6 +33,7 @@
   "heritage": 9,
   "un": 8,
   "artmus": 8,
+  "dpla": 8,
   "nlna": 7,
   "frus": 7,
   "itkc": 7,
@@ -43,30 +44,29 @@
   "wellcome": 5,
   "gonghun": 3,
   "naj": 3,
-  "dpla": 2,
   "smithsonian": 2
  },
  "first": "2026-11-23T03:00:15Z",
  "formats": {
-  "text": 191,
+  "text": 192,
   "csv": 62,
   "iiif": 6,
   "manifest": 21,
   "karda": 3
  },
  "queries": {
-  "added": 2,
-  "total": 463,
-  "calls": 698,
+  "added": 3,
+  "total": 466,
+  "calls": 701,
   "by_tool": {
-   "cross_search": 328,
+   "cross_search": 329,
    "nedb_search": 106,
    "source_profile": 45,
    "nara_search": 35,
    "koreanwar_search": 33,
    "koreanwar_item": 30,
    "archives_search": 26,
-   "seoul_archives_search": 23,
+   "seoul_archives_search": 25,
    "judge_rights": 23,
    "query_bank": 14,
    "tna_search": 10,
@@ -78,7 +78,7 @@
  },
  "repeat_records": 370,
  "entry_types": {
-  "기록": 1268,
+  "기록": 1280,
   "소장처(컬렉션)": 5,
   "검색 안내": 15,
   "결함 출력": 7
@@ -87,17 +87,17 @@
  "top10": [
   {
    "rank": 1,
-   "seen": 87,
-   "days": 5,
-   "title": "Withdrawal of 1st Marine, Hamhung, Korea ; Withdrawal of 1st Marines, Hagaru-re to Hamhung, North Ko",
-   "url": "https://catalog.archives.gov/id/22344"
+   "seen": 88,
+   "days": 6,
+   "title": "WITHDRAWAL FIRST MARINES, 1ST MARINE DIV. FROM CHOSIN RESERVOIR AREA, KOTO-RI, KOREA",
+   "url": "https://catalog.archives.gov/id/22345"
   },
   {
    "rank": 2,
    "seen": 87,
    "days": 5,
-   "title": "WITHDRAWAL FIRST MARINES, 1ST MARINE DIV. FROM CHOSIN RESERVOIR AREA, KOTO-RI, KOREA",
-   "url": "https://catalog.archives.gov/id/22345"
+   "title": "Withdrawal of 1st Marine, Hamhung, Korea ; Withdrawal of 1st Marines, Hagaru-re to Hamhung, North Ko",
+   "url": "https://catalog.archives.gov/id/22344"
   },
   {
    "rank": 3,
