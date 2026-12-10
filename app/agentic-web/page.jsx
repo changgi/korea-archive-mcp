@@ -115,6 +115,7 @@ td code{color:#6d2427}
 .groups{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
 .group{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 16px}
 .group h3{font-size:15.5px;margin-bottom:2px}
+.group .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;font-weight:700;letter-spacing:.14em;color:var(--sub);border:1px solid var(--line2);border-radius:2px;padding:2px 5px;margin-right:4px}
 .group .count{font-size:12.5px;color:var(--sub)}
 .group p{margin:6px 0 0;font-size:15px;color:var(--ink2);line-height:1.65}
 
@@ -421,7 +422,7 @@ export default function AgenticWeb() {
           <div className="groups">
             {inv.groups.map((group) => (
               <article className="group" key={group.code}>
-                <h3><span aria-hidden="true">{group.flag}</span> {group.ko} <span className="count">{group.count}곳</span></h3>
+                <h3><span className="code" aria-hidden="true">{group.code}</span> {group.ko} <span className="count">{group.count}곳</span></h3>
                 <p>{group.channels.map((channel) => channel.name).join(' · ')}</p>
               </article>
             ))}
