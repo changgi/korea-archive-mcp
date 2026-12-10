@@ -52,6 +52,12 @@ const EXPORT_FIELDS = [
 ];
 
 // 통합검색 프리셋 — 질의는 서버로 그대로 가고, 화면은 돌아온 값만 그린다
+// 서버가 돌려준 데모 제목(한국어)도 영문판에서는 영문으로 — 캐시된 응답 대비
+const DEMO_TITLE_EN = {
+  '독립운동 기록': 'Independence movement records',
+  '고문서·왕실 기록': 'Old documents & royal records',
+  '국제기구·정전 기록': 'International organisations & the armistice',
+};
 const SEARCH_PRESETS = [
   { q: '유관순', t: '독립운동', tEn: 'Independence movement' },
   { q: '의궤', t: '고문서·왕실', tEn: 'Old documents · royal court' },
@@ -2723,7 +2729,7 @@ export default function ChannelsPage() {
             {demo.state === 'done' && demoData && (
               <>
                 <div className="panel-h">
-                  <b>{demoData.title}</b> · {L.demoQuery}<b>&lsquo;{demoData.query}&rsquo;</b> · {demoData.sources.length}{lang === 'en' ? ' channels' : '곳'} · {L.qMerged}<b>{demoData.total}{lang === 'en' ? ' records' : '건'}</b>
+                  <b>{lang === 'en' && DEMO_TITLE_EN[demoData.title] ? DEMO_TITLE_EN[demoData.title] : demoData.title}</b> · {L.demoQuery}<b>&lsquo;{demoData.query}&rsquo;</b> · {demoData.sources.length}{lang === 'en' ? ' channels' : '곳'} · {L.qMerged}<b>{demoData.total}{lang === 'en' ? ' records' : '건'}</b>
                   {demoData.elapsedMs ? <> · {(demoData.elapsedMs / 1000).toFixed(1)}{lang === 'en' ? 's' : '초'}</> : null}
                   {demoData.cached ? L.qCached : ''}
                   <button className="btn small" onClick={() => runDemo(activeTheme)}>{L.demoAgain}</button>
