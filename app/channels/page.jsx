@@ -877,7 +877,7 @@ export default function ChannelsPage() {
   const runDemo = useCallback(async (theme) => {
     setDemo({ theme, state: 'loading', data: null, err: '' });
     try {
-      const r = await fetch(`/api/channels/demo?theme=${encodeURIComponent(theme)}`, { cache: 'no-store' });
+      const r = await fetch(`/api/channels/demo?theme=${encodeURIComponent(theme)}&lang=${lang === 'en' ? 'en' : 'ko'}`, { cache: 'no-store' });
       const d = await r.json();
       if (d && d.ok) setDemo({ theme, state: 'done', data: d, err: '' });
       else setDemo({ theme, state: 'error', data: null, err: (d && d.error) || '질의 응답을 읽지 못했습니다' });
