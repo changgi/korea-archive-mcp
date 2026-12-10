@@ -129,5 +129,55 @@ with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False, encoding='utf
     p2 = f.name
 ok(W.load_text(p2) == '42채널 헬스체크', '순수 텍스트도 읽는다')
 
+# ── 7. 응답 파싱·재시도 — 첫 JSON 줄을 결과로 가정하지 않는다 ─────────
+# 2026-12-10 09:50Z: 헬스 probe가 결과 없이 돌아와(step 61초 · Vercel 함수 상한 60s) CI가 KeyError 'result'로 죽었고,
+#   사람이 이 CLI를 돌려도 같은 KeyError만 봤다. 원인을 남기고 다시 시도하는지 본다.
+noti = {'jsonrpc': '2.0', 'method': 'notifications/message', 'params': {'level': 'info', 'data': 'probe'}}
+res = {'jsonrpc': '2.0', 'id': 2, 'result': {'content': [{'type': 'text', 'text': '42채널 헬스체크'}]}}
+sse = ('event: message\ndata: ' + json.dumps(noti, ensure_ascii=False) + '\n\n'
+       + 'event: message\ndata: ' + json.dumps(res, ensure_ascii=False) + '\n')
+ok(W.result_text(sse) == '42채널 헬스체크', '알림 줄이 먼저 와도 결과 줄을 찾는다', W.result_text(sse))
+ok(W.result_text(json.dumps(res)) == '42채널 헬스체크', 'data: 접두 없는 순수 JSON도 읽는다')
+
+bad = 'data: ' + json.dumps({'jsonrpc': '2.0', 'id': 2, 'error': {'code': -32000, 'message': '요청이 너무 잦습니다'}}, ensure_ascii=False)
+try:
+    W.result_text(bad)
+    why_bad = '(예외 없음)'
+except RuntimeError as e:
+    why_bad = str(e)
+ok('요청이 너무 잦습니다' in why_bad, '오류 봉투는 KeyError가 아니라 사유를 남긴다', why_bad)
+try:
+    W.result_text('')
+    why_empty = '(예외 없음)'
+except RuntimeError as e:
+    why_empty = str(e)
+ok('결과(result)가 없습니다' in why_empty, '빈·깨진 응답도 사유를 남긴다', why_empty)
+
+calls = []
+
+
+def flaky(_url):
+    calls.append(_url)
+    if len(calls) < 3:
+        raise RuntimeError('HTTP 504 Gateway Timeout — FUNCTION_INVOCATION_TIMEOUT')
+    return '42채널 헬스체크'
+
+
+ok(W.probe_with_retry('http://x', attempts=3, wait=0, fn=flaky) == '42채널 헬스체크' and len(calls) == 3,
+   '흔들린 호출은 재시도로 회복한다', calls)
+
+
+def dead(_url):
+    raise RuntimeError('HTTP 504 Gateway Timeout — FUNCTION_INVOCATION_TIMEOUT')
+
+
+try:
+    W.probe_with_retry('http://x', attempts=2, wait=0, fn=dead)
+    why_dead = '(예외 없음)'
+except RuntimeError as e:
+    why_dead = str(e)
+ok('504' in why_dead, '재시도 뒤에도 실패하면 마지막 사유를 올린다', why_dead)
+ok(W.main(['--in', p1, '--no-portal', '--no-reprobe']) == 0, '오프라인 본문(--in)으로 판정이 돈다')
+
 print(f'health 판정기 시험 — {pass_n}항목 통과' + (f' · {fail_n}항목 실패' if fail_n else ''))
 sys.exit(1 if fail_n else 0)

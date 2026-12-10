@@ -340,6 +340,15 @@ try {
   bad('health 판정기 시험 실패 — ' + said.split('\n').filter((l) => l.includes('✗')).join(' / ').slice(0, 300));
 }
 
+// v6.1 관련성 감사 — 열이 모자란 CSV 행(None 채움)에 감사 스크립트가 죽지 않는지(2026-12-10 tna '호출 실패' — 이슈 #546)
+try {
+  const out = execFileSync('python3', [new URL('./ci-relevance-audit-unit.py', import.meta.url).pathname], { encoding: 'utf8' });
+  ok(out.trim().split('\n').pop());
+} catch (e) {
+  const said = String((e && e.stdout) || '') + String((e && e.stderr) || '');
+  bad('관련성 감사 시험 실패 — ' + said.split('\n').filter((l) => l.includes('✗')).join(' / ').slice(0, 300));
+}
+
 // Open Agentic Web 계층(2026-12-07) — 공개 규격 파일·에이전트 네트워크·사이트 도구·MCP 브리지.
 // 네트워크는 브라우저 런타임 자신의 파서·검증기로 검사한다(우리 검증기가 아니라 실제 실행 코드로 통과해야 한다).
 try {

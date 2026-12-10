@@ -136,6 +136,41 @@ def merge_reprobe(first: dict, second: dict) -> dict:
     return out
 
 
+def _excerpt(o, n: int = 300) -> str:
+    """응답·오류 본문의 앞부분 — 사유를 남기기 위한 것이라 길게 들고 있지 않는다."""
+    if isinstance(o, (bytes, bytearray)):
+        o = o.decode('utf-8', 'replace')
+    return ' '.join(str(o or '').split())[:n]
+
+
+def result_text(raw: str) -> str:
+    """SSE·JSON 본문에서 tool 결과 텍스트를 고른다 — 첫 JSON 줄을 결과로 가정하지 않는다.
+
+    2026-12-10 실측: 헬스 probe가 결과 없이 돌아왔을 때(step 61초 · Vercel 함수 상한 60s) 옛 코드는
+    첫 JSON 줄을 결과로 읽다 `KeyError: 'result'`로 죽어 '왜 실패했는지'를 아무 데도 남기지 못했다.
+    이제 줄을 모두 훑어 result가 있는 줄을 쓰고, 오류 봉투만 있으면 그 사유를 그대로 올린다.
+    """
+    err = None
+    for line in raw.splitlines():
+        s = (line[6:] if line.startswith('data: ') else line).strip()
+        if not s.startswith('{'):
+            continue
+        try:
+            j = json.loads(s)
+        except ValueError:
+            continue
+        res = j.get('result')
+        if isinstance(res, dict):
+            for c in (res.get('content') or []):
+                if isinstance(c, dict) and c.get('text'):
+                    return c['text']
+        if j.get('error'):
+            err = j['error']
+    if err is not None:
+        raise RuntimeError(f"source_profile 응답이 오류입니다 — {_excerpt(json.dumps(err, ensure_ascii=False))}")
+    raise RuntimeError(f"source_profile 응답에 결과(result)가 없습니다 — {_excerpt(raw) or '(빈 응답)'}")
+
+
 def probe(url: str, timeout: float = 150) -> str:
     """MCP initialize → tools/call source_profile(health). 자동 검사 표시(X-KA-Probe)로 적재하지 않는다."""
     H = {'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream',
@@ -145,7 +180,11 @@ def probe(url: str, timeout: float = 150) -> str:
         h = dict(H)
         if sid:
             h['Mcp-Session-Id'] = sid
-        r = urllib.request.urlopen(urllib.request.Request(url, json.dumps(body).encode(), h), timeout=timeout)
+        req = urllib.request.Request(url, json.dumps(body).encode(), h)
+        try:
+            r = urllib.request.urlopen(req, timeout=timeout)
+        except urllib.error.HTTPError as e:  # 429(레이트리밋)·504(함수 시간 초과) — 사유가 본문에 있다
+            raise RuntimeError(f'HTTP {e.code} {e.reason} — {_excerpt(e.read())}') from e
         return r.headers.get('mcp-session-id'), r.read().decode('utf-8', 'replace')
 
     sid, _ = post({'jsonrpc': '2.0', 'id': 1, 'method': 'initialize',
@@ -153,11 +192,27 @@ def probe(url: str, timeout: float = 150) -> str:
     post({'jsonrpc': '2.0', 'method': 'notifications/initialized'}, sid)
     _, raw = post({'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call',
                    'params': {'name': 'source_profile', 'arguments': {'institution': 'health'}}})
-    for line in raw.splitlines():
-        s = line[6:] if line.startswith('data: ') else line
-        if s.lstrip().startswith('{'):
-            return json.loads(s)['result']['content'][0]['text']
-    raise RuntimeError('source_profile 응답에 JSON이 없습니다')
+    return result_text(raw)
+
+
+def probe_with_retry(url: str, attempts: int = 3, wait: float = 8, fn=None) -> str:
+    """호출 자체가 흔들리면 한 번으로 결론 내지 않는다 — 시도마다 사유를 남기고 마지막 것을 올린다.
+
+    2026-12-10: 응답이 결과 없이 돌아왔다(61초 · 함수 상한 60s). 그 순간 사람이 이 CLI를 돌려도
+    같은 KeyError만 봤다 — 원인이 남지 않으면 재시도도 판단도 할 수 없다.
+    """
+    fn = fn or probe
+    last: Exception | None = None
+    tries = max(1, int(attempts))
+    for i in range(1, tries + 1):
+        try:
+            return fn(url)
+        except Exception as e:  # noqa: BLE001 — 네트워크·HTTP·파싱 모두 '다시 시도'로 이어진다
+            last = e
+            print(f'::warning::헬스체크 호출 실패 {i}/{tries} — {type(e).__name__}: {_excerpt(e, 200)}')
+            if i < tries:
+                time.sleep(max(0.0, float(wait)))
+    raise last if last is not None else RuntimeError('헬스체크 호출 실패')
 
 
 def load_text(path: str) -> str:
@@ -201,25 +256,30 @@ def main(argv=None) -> int:
     ap.add_argument('--summary', default='')
     ap.add_argument('--json', dest='json_out', default='')
     ap.add_argument('--reprobe-seconds', type=int, default=20)
+    ap.add_argument('--attempts', type=int, default=3, help='호출이 흔들릴 때 다시 시도할 횟수(기본 3)')
+    ap.add_argument('--retry-wait', type=float, default=8, help='재시도 사이 대기 초(기본 8)')
+    ap.add_argument('--no-retry', action='store_true', help='재시도 없이 1회만 호출(원인 확인용)')
     ap.add_argument('--no-reprobe', action='store_true')
     ap.add_argument('--no-portal', action='store_true')
     a = ap.parse_args(argv)
     if not a.url and not a.inp:
         ap.error('--url 또는 --in 이 필요합니다')
     portal = None if a.no_portal else portal_maintenance
+    tries = 1 if a.no_retry else a.attempts
     try:
-        text = probe(a.url) if a.url else load_text(a.inp)
+        text = probe_with_retry(a.url, attempts=tries, wait=a.retry_wait) if a.url else load_text(a.inp)
     except Exception as e:  # noqa: BLE001 — 호출 자체가 실패하면 그것이 곧 장애다
-        print(f'::error::헬스체크 호출 실패 — {type(e).__name__}: {str(e)[:200]}')
+        print(f'::error::헬스체크 호출 실패(재시도 {tries}회) — {type(e).__name__}: {_excerpt(e)}'
+              ' · 기관 포털이 러너에서 열리는지, 응답 시간이 Vercel 함수 상한(60s)에 닿았는지 확인')
         return 1
     res = judge(text, portal, prober=host_open)
     if res['transient'] and not res['failed'] and not a.no_reprobe:
         # 1차에서 흔들린 채널만 재확인 — 기관의 순간 지연을 회귀로 만들어 이슈를 열지 않는다(2026-12-06 NARA 실측).
         time.sleep(max(0, a.reprobe_seconds))
         try:
-            text2 = probe(a.url) if a.url else text
+            text2 = probe_with_retry(a.url, attempts=min(2, tries), wait=a.retry_wait) if a.url else text
         except Exception as e:  # noqa: BLE001
-            print(f'::error::재확인 호출 실패 — {type(e).__name__}: {str(e)[:200]}')
+            print(f'::error::재확인 호출 실패 — {type(e).__name__}: {_excerpt(e)}')
             return 1
         res = merge_reprobe(res, judge(text2, portal, prober=host_open))
     report(res, a.summary or None, text)

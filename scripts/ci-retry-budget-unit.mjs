@@ -65,6 +65,14 @@ ok(attemptTimeout(dl, 6000, 1000 + SOURCE_RETRY_BUDGET_MS) === MIN_ATTEMPT_MS, '
 const route = fs.readFileSync(new URL('../app/api/[transport]/route.js', import.meta.url), 'utf8');
 ok(!/^const BLOCKED_RX =/m.test(route), 'route.js가 차단 표지를 따로 정의하지 않는다(lib에서 가져온다)');
 ok(/classifyChannelError\(m\)/.test(route), 'source_profile(health)가 공용 분류기를 쓴다');
+// 2026-12-10 09:50Z: 헬스 probe가 채널 하나에 끌려 Vercel 함수 상한(60s)까지 가서 결과 없는 응답이 왔고 CI가 KeyError로 죽었다.
+//   42채널을 동시에 두드리는 헬스도 채널마다 제 예산을 가져야 한 채널이 전체 응답을 끌고 가지 않는다.
+const healthBudget = route.match(/const HEALTH_CH_BUDGET_MS = (\d+);/);
+ok(healthBudget !== null, '헬스체크 채널 예산 상수가 있다(HEALTH_CH_BUDGET_MS)');
+ok(healthBudget !== null && Number(healthBudget[1]) > 0 && Number(healthBudget[1]) < 60000,
+  '헬스 채널 예산은 함수 상한(60s)보다 짧다', healthBudget && healthBudget[1]);
+ok(/Promise\.race\(\[COLLECT\[k\]\(GOLD\[k\], 3\), sleep\(HEALTH_CH_BUDGET_MS\)/.test(route),
+  'source_profile(health)가 채널 수집을 예산과 경주시킨다(한 채널이 응답 전체를 끌지 않게)');
 ok(/deadlineOf\(SOURCE_RETRY_BUDGET_MS\)/.test(route), 'NARA·artmus가 예산 시계를 쓴다');
 ok((route.match(/attemptTimeout\(/g) || []).length >= 2, '요청 상한을 예산에서 계산한다(NARA·artmus)');
 ok(/국가기록원 일시 조회 불가 — 응답 지연\(교차검색 예산/.test(route), '국가기록원 지연도 제 사유로 실패한다');

@@ -36,6 +36,16 @@ CASES = {
 JUNK = [r"Archive-It Crawl Data", r"^헌정사 자료 DB — ", r"^포로신문보고서 — ", r"— '.+' 수록$"]
 
 
+def cell(r, key):
+    """CSV 행의 값 — 짧은 행(열 수 부족)은 None으로 채워지므로 문자열로 정규화한다.
+
+    2026-12-10 07:44 실측(tna): 열이 모자란 행에서 None + str 이 되어 TypeError로 죽었고,
+    감사는 그것을 '호출 실패'로 적어 수집기 고장처럼 보이게 했다(이슈 #546). 빈 칸은 빈 문자열이다.
+    """
+    v = r.get(key)
+    return v if isinstance(v, str) else ''
+
+
 def post(body, sid=None, t=150):
     h = dict(H, **({"Mcp-Session-Id": sid} if sid else {}))
     r = urllib.request.urlopen(urllib.request.Request(a.url, json.dumps(body).encode(), h), timeout=t)
@@ -61,9 +71,9 @@ for src, (q, toks, need) in CASES.items():
         txt = call(sid, "cross_search", {"query": q, "sources": src, "max_per_source": 5, "format": "csv"})
         L = txt.split("\n"); s = next((i for i, l in enumerate(L) if l.startswith("node,")), None)
         recs = [r for r in csv.DictReader(io.StringIO("\n".join(L[s:])))] if s is not None else []
-        recs = [r for r in recs if r.get("sources")]
-        hit = sum(1 for r in recs if any(t.lower() in (r.get("title", "") + " " + r.get("partOf", "")).lower() for t in toks))
-        junk = [r["title"][:60] for r in recs if any(re.search(p, r.get("title", "")) for p in JUNK)]
+        recs = [r for r in recs if cell(r, "sources")]
+        hit = sum(1 for r in recs if any(t.lower() in (cell(r, "title") + " " + cell(r, "partOf")).lower() for t in toks))
+        junk = [cell(r, "title")[:60] for r in recs if any(re.search(p, cell(r, "title")) for p in JUNK)]
         if junk: prob = f"오답 패턴: {junk[0]}"
         elif need and not recs: prob = "결과 0건(채널 장애 — health와 대조)"
         elif need and hit < need: prob = f"검색어·번역어 미포함 {len(recs)}건 중 {hit}건 — 파서 오인 의심"

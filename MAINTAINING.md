@@ -87,6 +87,8 @@
 
 표지 목록은 `lib/health_classify.js`(서버)와 `scripts/health_watchdog.py`(감시 CLI)가 **같은 문자열**을 쓰고, `scripts/ci-retry-budget-unit.mjs`·`scripts/ci-health-watchdog-unit.py`가 어긋남(드리프트)을 `verify`(ci-verify) 단계에서 잡는다. 채널별 요청 상한은 `lib/retry_budget.js` — 교차검색 타임박스 12s 안에서(예산 10.5s) 채널이 **제 사유로** 실패해야 기관 장애와 파서 회귀가 갈린다.
 
+**2026-12-10 — 응답이 아예 없는 실패.** 헬스 probe 가 채널 하나에 끌려 Vercel 함수 상한(`maxDuration = 60`)에 닿으면 결과 없는 응답이 오고, 인라인 판정은 `KeyError: 'result'` 로 죽어 어느 채널이 느린지 남기지 못한다(실행 48518668103, step 61초). 이제 서버는 `HEALTH_CH_BUDGET_MS`(50s — 함수 상한 60s 안, 콜드 실측 최악 47.5s)로 **채널마다** 예산을 걸어 느린 채널만 '일시 조회 불가: 응답 지연'으로 적고 나머지 결과를 그대로 돌려준다. 감시 CLI 는 응답의 첫 JSON 줄을 결과로 가정하지 않고(알림·오류 봉투가 먼저 와도 됨) 사유를 남기며 3회 재시도한다 — `--attempts`·`--retry-wait`·`--no-retry`. 즉: 실패 실행을 받으면 먼저 이 CLI 를 `--no-retry` 로 돌려 **사유**를 읽는다.
+
 `scripts/health_watchdog.py`는 같은 판정을 서버 밖에서 재현하는 CLI다 — `python3 scripts/health_watchdog.py --url <헬스 MCP 주소>` 로 지금 상태를 사람이 확인하거나, 일시 지연 1회 재확인까지 포함해 돌릴 수 있다(`--no-reprobe`·`--in <파일>` 오프라인). 워크플로의 인라인 판정을 이 스크립트로 바꾸려면 저장소 App에 `workflows` 권한이 필요하다(2026-12-07 현재 없음 — 워크플로는 여전히 인라인 판정으로 돌고, 실패 시 이 스크립트를 수동으로 돌려 차단·지연·회귀를 가른다).
 
 **할 일은 하나** — 저장소 Issues에서 `auto-health` 라벨을 본다. 한눈 점검은 `source_profile('health')` — 43채널 + **자동 파이프라인 신선도**(연구원 색인 9일·원장 2.5일 넘으면 🔴). 열려 있으면 아래 3절.
