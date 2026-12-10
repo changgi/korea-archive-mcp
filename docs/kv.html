@@ -12,8 +12,8 @@ a{color:var(--gd)}
 button,select,input{font:inherit}
 .top{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--ln);flex-wrap:wrap;background:#101216}
 .logo{font-weight:900;text-decoration:none;color:var(--ink);white-space:nowrap}.logo em{color:var(--gd);font-style:normal}
-#src{flex:1;min-width:220px;background:#1c1f26;border:1px solid var(--ln);color:var(--ink);border-radius:8px;padding:7px 10px;font-size:.86rem}
-.b{background:#1c1f26;border:1px solid var(--ln);color:#e6e5df;border-radius:8px;padding:6px 10px;font-size:.84rem;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+#src{flex:1;min-width:220px;background:#1c1f26;border:1px solid var(--ln);color:var(--ink);border-radius:2px;padding:7px 10px;font-size:.86rem}
+.b{background:#1c1f26;border:1px solid var(--ln);color:#e6e5df;border-radius:2px;padding:6px 10px;font-size:.84rem;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
 .b:hover{border-color:var(--gd)}.b.on{background:var(--gd);color:#111;border-color:var(--gd);font-weight:800}
 .b.pri{background:var(--gd);color:#111;font-weight:800;border-color:var(--gd)}
 .main{flex:1;display:grid;grid-template-columns:270px minmax(0,1fr) 320px;min-height:0}
@@ -22,11 +22,11 @@ button,select,input{font:inherit}
 #left{border-right:1px solid var(--ln)}#right{border-left:1px solid var(--ln);padding:12px 14px;font-size:.85rem}
 .noleft #left,.noright #right{visibility:hidden}
 #left .hd{position:sticky;top:0;background:var(--pn);padding:8px;border-bottom:1px solid var(--ln);z-index:2}
-#left input{width:100%;background:#1c1f26;border:1px solid var(--ln);color:var(--ink);border-radius:7px;padding:6px 8px;font-size:.82rem}
+#left input{width:100%;background:#1c1f26;border:1px solid var(--ln);color:var(--ink);border-radius:2px;padding:6px 8px;font-size:.82rem}
 #left .ct{color:var(--mu);font-size:.74rem;margin-top:5px}
 .it{display:flex;gap:8px;align-items:center;padding:6px 8px;cursor:pointer;font-size:.8rem;line-height:1.35;border-bottom:1px solid #1d2026}
 .it:hover,.it.on{background:#20242c}.it.on{box-shadow:inset 3px 0 0 var(--gd)}
-.it img{width:42px;height:42px;object-fit:cover;border-radius:4px;flex:none;background:#222}
+.it img{width:42px;height:42px;object-fit:cover;border-radius:2px;flex:none;background:#222}
 .it .nm{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .it .k{font-size:.7rem;color:var(--mu)}
 .it.coll{font-weight:800;color:var(--gd)}
@@ -43,7 +43,7 @@ button,select,input{font:inherit}
 .ctl{display:flex;gap:6px;align-items:center;padding:6px 10px;border-top:1px solid var(--ln);flex-wrap:wrap;background:#101216}
 .ctl .cnt{color:var(--mu);font-size:.8rem;font-variant-numeric:tabular-nums;margin-right:auto}
 #strip{display:flex;gap:5px;overflow-x:auto;padding:6px 10px;background:#0b0c0f;border-top:1px solid var(--ln);min-height:72px}
-#strip img{height:58px;width:58px;object-fit:cover;border-radius:4px;opacity:.45;cursor:pointer;flex:none;border:2px solid transparent;background:#1a1c22}
+#strip img{height:58px;width:58px;object-fit:cover;border-radius:2px;opacity:.45;cursor:pointer;flex:none;border:2px solid transparent;background:#1a1c22}
 #strip img.on{opacity:1;border-color:var(--gd)}
 #strip .sep{flex:none;align-self:stretch;width:2px;background:#3a3d46;margin:0 4px;position:relative}
 #strip .sep b{position:absolute;top:-3px;left:4px;font-size:.62rem;color:var(--gd);white-space:nowrap;font-weight:800}
@@ -54,13 +54,13 @@ button,select,input{font:inherit}
 #right .lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:.95rem;text-align:center;padding:30px;z-index:3;pointer-events:none}
 #help{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;display:none;align-items:center;justify-content:center}
-#help.on{display:flex}#help>div{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:20px 22px;max-width:560px;font-size:.88rem;line-height:1.7}
-#help kbd{background:#2a2d35;border-radius:4px;padding:0 6px}
+#help.on{display:flex}#help>div{background:var(--pn);border:1px solid var(--ln);border-radius:2px;padding:20px 22px;max-width:560px;font-size:.88rem;line-height:1.7}
+#help kbd{background:#2a2d35;border-radius:2px;padding:0 6px}
 @media (max-width:900px){.main,.main.noleft,.main.noright{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)}#left,#right{position:fixed;top:96px;bottom:0;width:86vw;z-index:30;box-shadow:0 0 30px #000}#left{left:0}#right{right:0}.noleft #left,.noright #right{display:none}.top{gap:6px}#src{order:9;flex-basis:100%}}
 
 /* ── craft v1.2.1 (2026-12-07) — 접근성·터치·모션 실측 보정 ── */
 a,button,select,input,textarea,summary,[role="button"]{touch-action:manipulation}
-:focus-visible{outline:3px solid var(--gd);outline-offset:2px;border-radius:6px}
+:focus-visible{outline:3px solid var(--gd);outline-offset:2px;border-radius:2px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 #right{font-size:.95rem}
 .kv-foot{flex:none;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 12px;border-top:1px solid var(--ln);background:#101216;color:var(--mu);font-size:.8rem}
@@ -70,7 +70,7 @@ a,button,select,input,textarea,summary,[role="button"]{touch-action:manipulation
 .kv-tag{font-size:1.05rem;font-weight:600;color:var(--mu);line-height:1.3}
 .kv-navh{font-size:.8rem;font-weight:800;color:var(--gd);letter-spacing:.05em;align-self:center;margin-right:4px}
 .kv-foot nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;align-items:center}
-.kv-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:var(--gd);text-decoration:none;border-radius:8px}
+.kv-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:var(--gd);text-decoration:none;border-radius:2px}
 .kv-foot a:hover{background:#1c1f26}
 .kv-foot .kv-cr{color:var(--mu)}
 @media (max-width:900px){
@@ -86,7 +86,27 @@ a,button,select,input,textarea,summary,[role="button"]{touch-action:manipulation
 .msg h3{font-size:.95rem;color:var(--mu);font-weight:600;margin-top:6px}
 .b,.nav,.kv-foot a,#left input{transition:border-color .18s ease,background-color .18s ease,color .18s ease}
 @media (max-width:900px){.ctl a,.ctl button,.ctl select{min-width:44px}.top a.logo{min-height:44px;display:inline-flex;align-items:center}.top .b{min-width:44px}}
-</style></head><body>
+</style><meta name="description" content="IIIF 매니페스트·컬렉션(Presentation 2·3)을 여는 KOREA ARCHIVE 자체 뷰어 — 딥줌·컬렉션 탐색·메타데이터·나란히 비교·자동 넘김.">
+<link rel="canonical" href="https://korea-archive-mcp-web.archives.ai.kr/kv.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="송창기 · ARCHIVE">
+<meta property="og:title" content="KV (Korea Archive Viewer) — IIIF 기록 열람기">
+<meta property="og:description" content="IIIF 매니페스트·컬렉션(Presentation 2·3)을 여는 KOREA ARCHIVE 자체 뷰어 — 딥줌·컬렉션 탐색·메타데이터·나란히 비교·자동 넘김.">
+<meta property="og:url" content="https://korea-archive-mcp-web.archives.ai.kr/kv.html">
+<meta property="og:image" content="https://korea-archive-mcp-web.archives.ai.kr/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="KV (Korea Archive Viewer) — IIIF 기록 열람기">
+<meta name="twitter:description" content="IIIF 매니페스트·컬렉션(Presentation 2·3)을 여는 KOREA ARCHIVE 자체 뷰어 — 딥줌·컬렉션 탐색·메타데이터·나란히 비교·자동 넘김.">
+<meta name="twitter:image" content="https://korea-archive-mcp-web.archives.ai.kr/og.png">
+<link rel="alternate" hreflang="ko" href="https://korea-archive-mcp-web.archives.ai.kr/kv.html">
+<link rel="alternate" hreflang="x-default" href="https://korea-archive-mcp-web.archives.ai.kr/kv.html">
+<link rel="icon" href="https://korea.archives.ai.kr/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://korea-archive-mcp-web.archives.ai.kr/og.png">
+</head><body>
 <div class="top">
 <a class="logo" href="index.html" title="KV — Korea Archive Viewer">KV <em>Korea Archive Viewer</em></a>
 <button class="b" id="tl" title="목록 패널">☰ 목록</button>
@@ -104,7 +124,7 @@ a,button,select,input,textarea,summary,[role="button"]{touch-action:manipulation
 <div class="ctl"><span class="cnt" id="cnt">—</span>
 <button class="b" id="pl">▶ 자동 넘김</button><select class="b" id="spd"><option value="3000">3초</option><option value="5000" selected>5초</option><option value="8000">8초</option></select>
 <button class="b" id="rot" title="90° 회전 (R)">⟳ 회전</button><button class="b" id="fs" title="전체 화면 (F)">⛶</button>
-<button class="b" id="sh" title="지금 보는 장의 주소 복사">🔗 공유</button>
+<button class="b" id="sh" title="지금 보는 장의 주소 복사">공유</button>
 <a class="b" id="omir" target="_blank" rel="noopener">Mirador</a><a class="b" id="ouv" target="_blank" rel="noopener">UV</a></div>
 <div id="strip"></div>
 </section>
@@ -244,7 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const it = src.filter((x) => !q || (x.label + ' ' + (x.group || '')).toLowerCase().includes(q));
     $('#lct').textContent = `${esc(coll.label).slice(0, 60)} — ${it.length}/${src.length}`;
     let g0 = null;
-    $('#list').innerHTML = it.map((x) => { const hd = x.group && x.group !== g0 ? `<div class="grp">📁 ${esc(x.group)}</div>` : ''; g0 = x.group;
+    $('#list').innerHTML = it.map((x) => { const hd = x.group && x.group !== g0 ? `<div class="grp">${esc(x.group)}</div>` : ''; g0 = x.group;
       return hd + `<div class="it${x.coll ? ' coll' : ''}" data-u="${esc(x.id)}" data-c="${x.coll ? 1 : 0}"><img loading="lazy" src="${esc(x.thumb)}" alt="" onerror="this.style.visibility='hidden'"><div><div class="nm">${x.coll ? '📁 ' : ''}${esc(x.label)}</div></div></div>`; }).join('');
     markList();
   }
@@ -339,8 +359,8 @@ document.addEventListener('DOMContentLoaded', () => {
 <h1 class="kv-brand">KV <span>Korea Archive Viewer</span></h1>
 <h2 class="kv-tag">IIIF 매니페스트·컬렉션을 여는 기록 열람기 — KOREA ARCHIVE 통합검색</h2>
 </div>
-<nav aria-labelledby="kv-navh"><h3 id="kv-navh" class="kv-navh">바로가기</h3><a href="index.html">소개</a><a href="iiif.html">IIIF 갤러리</a><a href="series100.html">100선</a><a href="https://github.com/changgi/korea-archive-mcp">GitHub</a></nav>
-<div class="kv-cr">출처: 원 기관 IIIF 매니페스트 · © 2026 송창기 · KOREA ARCHIVE MCP v2.38 · 최종 갱신 2026-12-07</div>
+<nav aria-labelledby="kv-navh"><h3 id="kv-navh" class="kv-navh">바로가기</h3><a href="index.html">소개</a><a href="iiif.html">IIIF 갤러리</a><a href="series100.html">100선</a><a href="https://github.com/changgi/korea-archive-mcp">GitHub</a><a href="https://archive-tools-web.archives.ai.kr/presentation/studio.html?tour=1">archive-tools</a><a href="https://archive-bm-tools-web.archives.ai.kr/promo/">archive-bm-tools</a><a href="https://changgi.archives.ai.kr/architecture.html">구조도</a><a href="https://changgi.archives.ai.kr/hub/">218점 허브</a></nav>
+<div class="kv-cr">출처: 원 기관 IIIF 매니페스트 · © 2026 송창기 · KOREA ARCHIVE MCP v2.38 · 최종 갱신 2026-12-11</div>
 </footer>
 <script src="https://changgi.archives.ai.kr/hub/hub-nav.js" data-group="g1" defer></script>
 </body></html>

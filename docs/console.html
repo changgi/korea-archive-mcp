@@ -23,25 +23,25 @@ a{color:var(--blue)}
 .wrap{max-width:1060px;margin:0 auto;padding:0 22px}
 
 /* 상단 메뉴 — 링크는 44px 터치 타겟 */
-nav{position:sticky;top:0;z-index:10;background:rgba(251,250,247,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:62px}
 nav .logo{font-weight:800;color:var(--ink);text-decoration:none;font-size:1rem;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px}
 nav .links{display:flex;gap:4px;font-size:.92rem;overflow-x:auto}
-nav .links a{color:var(--body);text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:8px}
+nav .links a{color:var(--body);text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:2px}
 nav .links a:hover{color:var(--accent);background:var(--accent-bg)}
 nav .links a[aria-current="page"]{color:var(--accent);font-weight:800;background:var(--accent-bg)}
 
 /* 첫 화면 */
 .hero{padding:58px 0 40px;border-bottom:1px solid var(--line)}
-.hero .pill{display:inline-block;background:var(--accent-bg);color:var(--accent);font-weight:800;font-size:.85rem;padding:6px 15px;border-radius:999px}
+.hero .pill{display:inline-block;background:var(--accent-bg);color:var(--accent);font-weight:800;font-size:.85rem;padding:6px 15px;border-radius:2px}
 .hero h1{font-family:var(--serif);color:var(--ink);font-size:clamp(2rem,5.2vw,3.1rem);line-height:1.28;margin:18px 0 14px;font-weight:900;letter-spacing:-.01em}
 .hero h1 em{font-style:normal;color:var(--accent)}
 .hero p.sub{font-size:1.1rem;max-width:760px}
 .badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.badges span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:.92rem;color:var(--ink)}
+.badges span{background:var(--card);border:1px solid var(--line);border-radius:2px;padding:8px 16px;font-size:.92rem;color:var(--ink)}
 
 main{padding:30px 0 10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:26px;margin:0 0 22px}
 .card h2{font-family:var(--serif);color:var(--ink);font-size:clamp(1.35rem,2.6vw,1.75rem);line-height:1.35;margin:0 0 8px;font-weight:800}
 .card h3{font-family:var(--serif);color:var(--ink);font-size:1.15rem;line-height:1.4;margin:4px 0 6px;font-weight:800}
 .card .lead{color:var(--body);font-size:1rem;margin-bottom:18px}
@@ -49,7 +49,7 @@ main{padding:30px 0 10px}
 
 /* 버튼·입력 — 모두 44px 이상 */
 .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-.btn{font:inherit;font-weight:800;font-size:.98rem;min-height:48px;padding:0 22px;border-radius:11px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn{font:inherit;font-weight:800;font-size:.98rem;min-height:48px;padding:0 22px;border-radius:2px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .btn.main{background:var(--ink);color:#fff}
 .btn:hover:not(:disabled){transform:translateY(-1px)}
 .btn:focus-visible{outline:3px solid rgba(138,90,20,.45);outline-offset:2px}
@@ -58,14 +58,14 @@ main{padding:30px 0 10px}
 .state b{color:var(--ink)}
 
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
-.chip{font-size:.9rem;font-weight:700;padding:7px 14px;border-radius:999px;border:1px solid transparent}
+.chip{font-size:.9rem;font-weight:700;padding:7px 14px;border-radius:2px;border:1px solid transparent}
 .chip.green{background:var(--green-bg);color:var(--green);border-color:#c5e2cf}
 .chip.amber{background:var(--amber-bg);color:var(--amber);border-color:#ecdcb4}
 .chip.red{background:var(--red-bg);color:var(--red);border-color:#efc9c3}
 .chip.gray{background:var(--gray-bg);color:var(--gray);border-color:#dcd6ca}
 .chip.time{background:var(--blue-bg);color:var(--blue);border-color:#cddcf5}
 
-.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:2px}
 table{border-collapse:collapse;width:100%;min-width:760px;font-size:.94rem}
 caption{text-align:left;padding:12px 14px;color:var(--muted);font-size:.9rem}
 th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -79,13 +79,13 @@ td.k{font-family:var(--mono);font-size:.86rem;color:var(--muted)}
 /* 비교 입력 */
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin-bottom:12px}
 label.f{display:block;font-weight:800;font-size:.9rem;color:var(--ink);margin-bottom:5px}
-input[type=text],select{width:100%;font:inherit;font-size:1rem;min-height:48px;padding:10px 13px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input[type=text],select{width:100%;font:inherit;font-size:1rem;min-height:48px;padding:10px 13px;border:1.5px solid var(--line);border-radius:2px;background:#fff;color:var(--ink)}
 input[type=text]:focus,select:focus{outline:3px solid rgba(138,90,20,.3);outline-offset:1px;border-color:var(--accent)}
 .scoperow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:6px}
 .scoperow .f1{flex:0 1 260px}
 
 .rules{display:grid;gap:10px;margin-top:4px}
-.rules li{list-style:none;background:#faf8f2;border:1px solid var(--line);border-radius:10px;padding:13px 16px;font-size:.95rem}
+.rules li{list-style:none;background:#faf8f2;border:1px solid var(--line);border-radius:2px;padding:13px 16px;font-size:.95rem}
 .rules b{color:var(--ink)}
 .ok{color:var(--green);font-weight:800}
 .err{color:var(--red);font-weight:800}
@@ -104,12 +104,32 @@ footer a{display:inline-flex;align-items:center;justify-content:center;min-heigh
 /* craft v1.2.1 — touch-action(더블탭 확대 지연 제거) */
 a,button,input,select,textarea,summary,[role="button"]{touch-action:manipulation}
 </style>
+<meta name="description" content="전 세계 43개 기록 채널의 실시간 상태를 한 번에 점검해 CSV 리포트로 내려받고, 검색어 3개를 교차 검색해 비교 요약서(.doc)를 만드는 콘솔. 파일은 브라우저에서 만들며 서버 업로드는 0바이트입니다.">
+<link rel="canonical" href="https://korea-archive-mcp-web.archives.ai.kr/console.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="송창기 · ARCHIVE">
+<meta property="og:title" content="43채널 헬스체크 · 교차 검색 비교 콘솔 — KOREA ARCHIVE">
+<meta property="og:description" content="전 세계 43개 기록 채널의 실시간 상태를 한 번에 점검해 CSV 리포트로 내려받고, 검색어 3개를 교차 검색해 비교 요약서(.doc)를 만드는 콘솔. 파일은 브라우저에서 만들며 서버 업로드는 0바이트입니다.">
+<meta property="og:url" content="https://korea-archive-mcp-web.archives.ai.kr/console.html">
+<meta property="og:image" content="https://korea-archive-mcp-web.archives.ai.kr/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="43채널 헬스체크 · 교차 검색 비교 콘솔 — KOREA ARCHIVE">
+<meta name="twitter:description" content="전 세계 43개 기록 채널의 실시간 상태를 한 번에 점검해 CSV 리포트로 내려받고, 검색어 3개를 교차 검색해 비교 요약서(.doc)를 만드는 콘솔. 파일은 브라우저에서 만들며 서버 업로드는 0바이트입니다.">
+<meta name="twitter:image" content="https://korea-archive-mcp-web.archives.ai.kr/og.png">
+<link rel="alternate" hreflang="ko" href="https://korea-archive-mcp-web.archives.ai.kr/console.html">
+<link rel="alternate" hreflang="x-default" href="https://korea-archive-mcp-web.archives.ai.kr/console.html">
+<link rel="icon" href="https://korea.archives.ai.kr/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://korea-archive-mcp-web.archives.ai.kr/og.png">
 </head>
 <body>
 
 <nav>
   <div class="wrap">
-    <a class="logo" href="index.html">🏛️ KOREA ARCHIVE</a>
+    <a class="logo" href="index.html">KOREA ARCHIVE</a>
     <div class="links">
       <a href="index.html">홈</a>
       <a href="console.html" aria-current="page">콘솔</a>
@@ -131,10 +151,10 @@ a,button,input,select,textarea,summary,[role="button"]{touch-action:manipulation
     ② 검색어 1~3개를 전 채널에 교차 검색해 <b>비교 요약서(.doc)</b>를 만듭니다.
     두 파일 모두 <b>이 브라우저에서 직접</b> 만들어지며, 서버로 올리는 데이터는 <b>0바이트</b>입니다.</p>
     <div class="badges">
-      <span>📊 43채널 실측 상태</span>
-      <span>🔒 파일 생성은 브라우저 안에서(업로드 0B)</span>
-      <span>📄 CSV · Word(.doc) 바로 열림</span>
-      <span>🧾 실패·차단·0건을 구분해 적습니다</span>
+      <span>43채널 실측 상태</span>
+      <span>파일 생성은 브라우저 안에서(업로드 0B)</span>
+      <span>CSV · Word(.doc) 바로 열림</span>
+      <span>실패·차단·0건을 구분해 적습니다</span>
     </div>
   </div>
 </header>
@@ -199,10 +219,10 @@ a,button,input,select,textarea,summary,[role="button"]{touch-action:manipulation
   <section class="card" id="rules">
     <h2>이 콘솔이 지키는 것</h2>
     <ul class="rules">
-      <li>🔒 <b>업로드 0바이트</b> — CSV·.doc은 브라우저 메모리에서 만들어 바로 저장합니다. 입력한 검색어는 이 서비스의 공개 검색 API에 조회로만 쓰이고 어디에도 저장되지 않습니다.</li>
-      <li>🧾 <b>‘기록 없음’과 ‘응답 못함’을 구분</b> — 0건은 기관이 0건이라고 답한 경우뿐이고, 조회 실패·기관 차단은 <b>—</b>로 따로 적습니다. 그 기관에 기록이 없다는 뜻이 아닙니다.</li>
-      <li>⛔ <b>차단은 우회하지 않습니다</b> — 기관이 자동 요청을 거부하면 위장·프록시 없이 ‘기관 차단’으로 적고 브라우저 경로를 안내합니다.</li>
-      <li>🕒 <b>측정 시각을 항상 적습니다</b> — 상태 리포트에는 측정 시각과 경과 시간이, 요약서에는 생성 시각이 들어갑니다. 스냅샷(정적 파일)으로 만든 경우에도 그 사실을 파일 안에 적습니다.</li>
+      <li><b>업로드 0바이트</b> — CSV·.doc은 브라우저 메모리에서 만들어 바로 저장합니다. 입력한 검색어는 이 서비스의 공개 검색 API에 조회로만 쓰이고 어디에도 저장되지 않습니다.</li>
+      <li><b>‘기록 없음’과 ‘응답 못함’을 구분</b> — 0건은 기관이 0건이라고 답한 경우뿐이고, 조회 실패·기관 차단은 <b>—</b>로 따로 적습니다. 그 기관에 기록이 없다는 뜻이 아닙니다.</li>
+      <li><b>차단은 우회하지 않습니다</b> — 기관이 자동 요청을 거부하면 위장·프록시 없이 ‘기관 차단’으로 적고 브라우저 경로를 안내합니다.</li>
+      <li><b>측정 시각을 항상 적습니다</b> — 상태 리포트에는 측정 시각과 경과 시간이, 요약서에는 생성 시각이 들어갑니다. 스냅샷(정적 파일)으로 만든 경우에도 그 사실을 파일 안에 적습니다.</li>
     </ul>
   </section>
 
@@ -213,9 +233,13 @@ a,button,input,select,textarea,summary,[role="button"]{touch-action:manipulation
   <a href="index.html">홈</a> ·
   <a href="examples.html">예제 15선</a> ·
   <a href="https://github.com/changgi/korea-archive-mcp">원격 서버(GitHub)</a> ·
-  <a href="https://korea-archive-mcp.vercel.app/help.html">사용 안내</a> ·
-  <a href="https://korea-archive-mcp.vercel.app/help-en.html">English</a><br>
-  © 2026 송창기 (Song, Chang-Gi) · KOREA ARCHIVE MCP v2.38 · 콘솔 v1.0 · 최종 갱신 2026-12-06
+  <a href="https://archive-tools-web.archives.ai.kr/presentation/studio.html?tour=1">archive-tools</a> ·
+  <a href="https://archive-bm-tools-web.archives.ai.kr/promo/">archive-bm-tools</a> ·
+  <a href="https://changgi.archives.ai.kr/architecture.html">구조도</a> ·
+  <a href="https://changgi.archives.ai.kr/hub/">218점 허브</a> ·
+  <a href="https://korea.archives.ai.kr/help.html">사용 안내</a> ·
+  <a href="https://korea.archives.ai.kr/help-en.html">English</a><br>
+  © 2026 송창기 (Song, Chang-Gi) · KOREA ARCHIVE MCP v2.38 · 콘솔 v1.0 · 최종 갱신 2026-12-11
 </footer>
 
 <script>
@@ -227,7 +251,6 @@ const SNAP_STATUS = 'channels-health-snapshot.json';
 const SNAP_INV = 'channels-inventory.json';
 const KIND = { domestic: '국내', intl: '국외', aggregator: '집계', intlOrg: '국제기구', self: '자체' };
 const LABEL = { green: '정상', amber: '연결·0건', red: '조회 실패', blocked: '기관 차단', gray: '미점검' };
-const ICON = { green: '🟢', amber: '🟡', red: '🔴', blocked: '⛔', gray: '⚪' };
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -305,7 +328,7 @@ function renderHealth() {
     <td class="num">${r.no}</td>
     <td><b>${esc(r.name)}</b><br><span class="k">${esc(r.key)}</span></td>
     <td>${esc(KIND[r.kind] || r.kind)}${r.country ? `<br><span class="k">${esc(r.country)}</span>` : ''}</td>
-    <td class="st ${esc(r.status)}">${ICON[r.status] || ''} ${esc(LABEL[r.status] || r.status)}</td>
+    <td class="st ${esc(r.status)}">${esc(LABEL[r.status] || r.status)}</td>
     <td class="num">${r.count == null ? '—' : r.count}</td>
     <td class="num">${r.ms == null ? '—' : r.ms.toLocaleString()}</td>
     <td>${esc(r.query)}</td>

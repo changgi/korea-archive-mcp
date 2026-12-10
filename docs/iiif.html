@@ -9,43 +9,43 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;line-height:1.55}
 a{color:var(--gold)}
-header{position:sticky;top:0;z-index:50;background:rgba(14,15,18,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:50;background:#0e0f12;border-bottom:1px solid var(--line)}
 .top{display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
 .logo{font-weight:900;color:var(--ink);text-decoration:none;font-size:1.02rem}.logo em{color:var(--gold);font-style:normal}
 .nav a{color:var(--muted);text-decoration:none;margin-right:12px;font-size:.9rem}.nav a:hover{color:var(--ink)}
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
-.tools input,.tools select{background:#1d2027;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit;font-size:.9rem}
+.tools input,.tools select{background:#1d2027;border:1px solid var(--line);color:var(--ink);border-radius:2px;padding:7px 10px;font:inherit;font-size:.9rem}
 .tools input{width:220px}
-.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{background:#1d2027;color:var(--muted);border:0;padding:7px 12px;font:inherit;font-size:.88rem;cursor:pointer}.seg button.on{background:var(--gold);color:#111;font-weight:800}
+.seg{display:flex;border:1px solid var(--line);border-radius:2px;overflow:hidden}.seg button{background:#1d2027;color:var(--muted);border:0;padding:7px 12px;font:inherit;font-size:.88rem;cursor:pointer}.seg button.on{background:var(--gold);color:#111;font-weight:800}
 .intro{padding:22px 18px 6px;max-width:1200px;margin:0 auto}
 .intro h1{font-size:1.6rem}.intro h1 em{color:var(--gold);font-style:normal}
 .intro p{color:var(--muted);font-size:.92rem;margin-top:6px;max-width:900px}
-.stat{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.stat span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.82rem;color:#ccc}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.stat span{background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:4px 12px;font-size:.82rem;color:#ccc}
 .stat b{color:var(--gold)}
 .wrap{display:grid;grid-template-columns:280px 1fr;gap:0;max-width:1500px;margin:0 auto}
 aside{position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;border-right:1px solid var(--line);padding:10px 8px 40px}
 aside h4{color:var(--gold);font-size:.78rem;letter-spacing:.06em;margin:14px 8px 6px}
-aside a{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:8px;color:#d6d4cc;text-decoration:none;font-size:.82rem;line-height:1.35}
+aside a{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:2px;color:#d6d4cc;text-decoration:none;font-size:.82rem;line-height:1.35}
 aside a:hover,aside a.on{background:#20232b}
-aside a img{width:38px;height:38px;object-fit:cover;border-radius:4px;flex:none;background:#222}
+aside a img{width:38px;height:38px;object-fit:cover;border-radius:2px;flex:none;background:#222}
 aside a i{font-style:normal;color:var(--muted);font-size:.74rem;margin-left:auto;flex:none}
 main{padding:6px 18px 80px;min-width:0}
 .sec{padding:22px 0 8px;border-bottom:1px solid var(--line)}
 .sh{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
 .sh h2{font-size:1.12rem;line-height:1.4;flex:1;min-width:260px}.sh h2 small{display:block;color:var(--gold);font-size:.76rem;font-weight:800;margin-bottom:2px}
 .sh .rec{color:var(--muted);font-size:.84rem;margin-top:4px;font-weight:400}
-.acts{display:flex;gap:6px;flex-wrap:wrap}.acts a{background:#1d2027;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:.78rem;text-decoration:none;color:#ddd;white-space:nowrap}.acts a:hover{border-color:var(--gold)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}.acts a{background:#1d2027;border:1px solid var(--line);border-radius:2px;padding:5px 9px;font-size:.78rem;text-decoration:none;color:#ddd;white-space:nowrap}.acts a:hover{border-color:var(--gold)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:12px}
-.grid figure{position:relative;cursor:zoom-in;background:#1a1c22;border-radius:6px;overflow:hidden;aspect-ratio:1/1}
+.grid figure{position:relative;cursor:zoom-in;background:#1a1c22;border-radius:2px;overflow:hidden;aspect-ratio:1/1}
 .grid img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
 .grid figure:hover img{transform:scale(1.04)}
 .grid figcaption{position:absolute;left:0;right:0;bottom:0;padding:16px 7px 5px;font-size:.72rem;line-height:1.3;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#eee;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.grid .k4{position:absolute;top:5px;left:5px;background:#174a7c;color:#fff;font-size:.64rem;padding:1px 5px;border-radius:4px;font-weight:800}
+.grid .k4{position:absolute;top:5px;left:5px;background:#174a7c;color:#fff;font-size:.64rem;padding:1px 5px;border-radius:2px;font-weight:800}
 .flow{margin-top:12px;display:flex;flex-direction:column;gap:26px;align-items:center}
 .flow figure{max-width:980px;width:100%;cursor:zoom-in}
-.flow img{width:100%;height:auto;display:block;border-radius:4px;background:#1a1c22}
+.flow img{width:100%;height:auto;display:block;border-radius:2px;background:#1a1c22}
 .flow figcaption{font-size:.86rem;color:#ddd;margin-top:8px}.flow figcaption span{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
-.lnk{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}.lnk a{font-size:.76rem;background:#22252d;border:1px dashed #444;border-radius:6px;padding:3px 8px;color:#ccc;text-decoration:none}
+.lnk{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}.lnk a{font-size:.76rem;background:#22252d;border:1px dashed #444;border-radius:2px;padding:3px 8px;color:#ccc;text-decoration:none}
 .lnk b{font-size:.76rem;color:var(--muted);margin-right:4px}
 /* 확대 보기 */
 #zv{position:fixed;inset:0;z-index:100;background:#08090b;display:none;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto 1fr auto}
@@ -62,21 +62,21 @@ main{padding:6px 18px 80px;min-width:0}
 #zinfo dl{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;margin:10px 0}#zinfo dt{color:#e0907f;font-weight:800;white-space:nowrap}#zinfo dd{color:#ddd;overflow-wrap:anywhere}
 #zinfo .acts{margin-top:10px}
 #zstrip{grid-column:1/3;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-top:1px solid var(--line)}
-#zstrip img{height:58px;width:58px;object-fit:cover;border-radius:4px;opacity:.45;cursor:pointer;flex:none;border:2px solid transparent}
+#zstrip img{height:58px;width:58px;object-fit:cover;border-radius:2px;opacity:.45;cursor:pointer;flex:none;border:2px solid transparent}
 #zstrip img.on{opacity:1;border-color:var(--gold)}
 #zstrip .sep{flex:none;align-self:stretch;width:2px;background:#3a3d46;margin:0 3px;position:relative}
 #zstrip .sep b{position:absolute;top:-2px;left:4px;font-size:.62rem;color:var(--gold);white-space:nowrap;font-weight:800}
-.play{background:var(--gold);color:#111;border:0;border-radius:8px;padding:7px 14px;font:inherit;font-weight:800;font-size:.9rem;cursor:pointer;white-space:nowrap}
-.zb{background:#1d2027;border:1px solid var(--line);color:#eee;border-radius:7px;padding:5px 10px;font:inherit;font-size:.82rem;cursor:pointer}
+.play{background:var(--gold);color:#111;border:0;border-radius:2px;padding:7px 14px;font:inherit;font-weight:800;font-size:.9rem;cursor:pointer;white-space:nowrap}
+.zb{background:#1d2027;border:1px solid var(--line);color:#eee;border-radius:2px;padding:5px 10px;font:inherit;font-size:.82rem;cursor:pointer}
 .zb.on{background:var(--gold);color:#111;border-color:var(--gold);font-weight:800}
-#zv select{background:#1d2027;border:1px solid var(--line);color:#eee;border-radius:7px;padding:4px 6px;font:inherit;font-size:.8rem}
+#zv select{background:#1d2027;border:1px solid var(--line);color:#eee;border-radius:2px;padding:4px 6px;font:inherit;font-size:.8rem}
 #zbar{position:absolute;left:0;bottom:0;height:3px;background:var(--gold);width:0;z-index:6}
 .foot{color:var(--muted);font-size:.8rem;padding:30px 0;max-width:900px}
 @media (max-width:900px){.wrap{grid-template-columns:1fr}aside{display:none}.tools input{width:150px}#zv{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto auto}#zv .zt{grid-column:1;flex-wrap:wrap;gap:6px 8px;padding:8px 10px}#zv .zt b{flex:1 1 100%;font-size:.88rem;order:-1}#zv .zt span{font-size:.78rem;margin-right:auto}#zv .zx{position:absolute;top:2px;right:4px}#zv .zt b{padding-right:30px}#zinfo{max-height:30vh;border-left:0;border-top:1px solid var(--line)}#zstrip{grid-column:1}.grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
 
 /* ── craft v1.2.1 (2026-12-07) — 접근성·터치·모션 실측 보정 ── */
 a,button,select,input,textarea,summary,[role="button"]{touch-action:manipulation}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:2px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .intro h1{font-size:2rem}
 .intro p{font-size:1rem}
@@ -100,7 +100,27 @@ a,button,select,input,textarea,summary,[role="button"]{touch-action:manipulation
 .craft-footer a:hover{text-decoration:underline}
 .craft-footer p{margin:0;line-height:1.6}
 @media (max-width:820px){.craft-footer .fin{grid-template-columns:1fr;gap:18px}.craft-footer{padding:28px 16px 44px}}
-</style></head><body>
+</style><meta name="description" content="30곳 탐방·100선에 쓰인 실물 기록 이미지 전체를 연속 스크롤·격자·확대(딥줌)로 보는 IIIF 갤러리. 시리즈별 IIIF Presentation 3.0 매니페스트 제공.">
+<link rel="canonical" href="https://korea-archive-mcp-web.archives.ai.kr/iiif.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="송창기 · ARCHIVE">
+<meta property="og:title" content="전체 기록 IIIF 갤러리 — KOREA ARCHIVE 통합검색">
+<meta property="og:description" content="30곳 탐방·100선에 쓰인 실물 기록 이미지 전체를 연속 스크롤·격자·확대(딥줌)로 보는 IIIF 갤러리. 시리즈별 IIIF Presentation 3.0 매니페스트 제공.">
+<meta property="og:url" content="https://korea-archive-mcp-web.archives.ai.kr/iiif.html">
+<meta property="og:image" content="https://korea-archive-mcp-web.archives.ai.kr/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="전체 기록 IIIF 갤러리 — KOREA ARCHIVE 통합검색">
+<meta name="twitter:description" content="30곳 탐방·100선에 쓰인 실물 기록 이미지 전체를 연속 스크롤·격자·확대(딥줌)로 보는 IIIF 갤러리. 시리즈별 IIIF Presentation 3.0 매니페스트 제공.">
+<meta name="twitter:image" content="https://korea-archive-mcp-web.archives.ai.kr/og.png">
+<link rel="alternate" hreflang="ko" href="https://korea-archive-mcp-web.archives.ai.kr/iiif.html">
+<link rel="alternate" hreflang="x-default" href="https://korea-archive-mcp-web.archives.ai.kr/iiif.html">
+<link rel="icon" href="https://korea.archives.ai.kr/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://korea-archive-mcp-web.archives.ai.kr/og.png">
+</head><body>
 <header><div class="top">
 <a class="logo" href="index.html">KOREA ARCHIVE <em>통합검색</em></a>
 <nav class="nav"><a href="index.html">소개</a><a href="series.html">30곳 탐방</a><a href="series100.html">100선</a><a href="iiif.html" style="color:var(--ink)">IIIF 갤러리</a><a href="kv.html">KV</a></nav>
@@ -227,7 +247,7 @@ a,button,select,input,textarea,summary,[role="button"]{touch-action:manipulation
 
 <footer class="craft-footer" role="contentinfo"><div class="fin">
 <div><b>KOREA ARCHIVE IIIF 갤러리</b><p>800장 실물 기록을 IIIF Presentation 3.0으로 — 격자 · 연속 · 딥줌.</p></div>
-<div><b>바로가기</b><a href="index.html">소개</a><a href="series.html">30곳 탐방</a><a href="series100.html">100선</a><a href="kv.html">KV 뷰어</a><a href="https://github.com/changgi/korea-archive-mcp">GitHub</a></div>
-<div><b>출처·버전</b><p>원 기관: 국가기록원 · NARA · TNA · AWM · NDL · Gallica · Europeana<br>방법론 송창기 (2026) · © 2026 송창기 · KOREA ARCHIVE MCP v2.38 · 최종 갱신 2026-12-07</p></div>
+<div><b>바로가기</b><a href="index.html">소개</a><a href="series.html">30곳 탐방</a><a href="series100.html">100선</a><a href="kv.html">KV 뷰어</a><a href="https://github.com/changgi/korea-archive-mcp">GitHub</a><a href="https://archive-tools-web.archives.ai.kr/presentation/studio.html?tour=1">archive-tools</a><a href="https://archive-bm-tools-web.archives.ai.kr/promo/">archive-bm-tools</a><a href="https://changgi.archives.ai.kr/architecture.html">구조도</a><a href="https://changgi.archives.ai.kr/hub/">218점 허브</a><a href="https://korea.archives.ai.kr/channels">43채널 라이브</a></div>
+<div><b>출처·버전</b><p>원 기관: 국가기록원 · NARA · TNA · AWM · NDL · Gallica · Europeana<br>방법론 송창기 (2026) · © 2026 송창기 · KOREA ARCHIVE MCP v2.38 · 최종 갱신 2026-12-11</p></div>
 </div></footer>
 </html>

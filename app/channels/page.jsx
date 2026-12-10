@@ -90,7 +90,7 @@ html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-famil
 body{overflow-x:hidden}
 a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:0 26px}
-.top{position:sticky;top:0;z-index:30;background:rgba(246,241,230,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:18px;height:62px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;letter-spacing:.02em;white-space:nowrap}
 .brand .seal{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:var(--crimson);color:#f7eeda;font-family:var(--serif);font-size:15px;font-weight:700}
@@ -121,11 +121,11 @@ a{color:inherit}
 /* EN 안내 — UI·배지·안내문만 번역하고 값은 원문 그대로 둡니다 */
 .lang-note{max-width:760px;margin:14px 0 0;font-size:12.5px;line-height:1.7;color:#c8baa2;word-break:keep-all}
 .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
-.stat{background:rgba(255,255,255,.05);border:1px solid rgba(232,180,90,.24);border-radius:10px;padding:11px 15px;min-width:132px}
+.stat{background:rgba(255,255,255,.05);border:1px solid rgba(232,180,90,.24);border-radius:2px;padding:11px 15px;min-width:132px}
 .stat b{display:block;font-family:var(--serif);font-size:23px;color:var(--gold-l);line-height:1.1}
 .stat span{display:block;font-size:12px;color:#b9ab93;margin-top:4px;letter-spacing:.02em}
 .hero .hero-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px;border:1px solid transparent;cursor:pointer;font-family:inherit}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:2px;text-decoration:none;font-weight:700;font-size:14px;border:1px solid transparent;cursor:pointer;font-family:inherit}
 .btn.p{background:var(--gold-l);color:#231a0d}
 .btn.p:hover{background:#f0c374}
 .btn.g{background:transparent;color:#eadfc8;border-color:rgba(234,223,200,.35)}
@@ -133,7 +133,7 @@ a{color:inherit}
 
 section.block{padding:34px 0 8px}
 #channels,#demo,#search,#compare{scroll-margin-top:78px}
-.live{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(60,45,25,.06);margin-top:-30px;position:relative;z-index:5;padding:20px 22px}
+.live{background:var(--card);border:1px solid var(--line);border-radius:3px;box-shadow:none;margin-top:-30px;position:relative;z-index:5;padding:20px 22px}
 .live-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .live-h h2{margin:0;font-size:16px;font-weight:800;letter-spacing:.01em}
 .live-h .when{font-size:13px;color:var(--sub)}
@@ -158,23 +158,23 @@ section.block{padding:34px 0 8px}
 .legend{margin:10px 0 0;font-size:12.5px;color:var(--sub);line-height:1.7;word-break:keep-all}
 .legend code{background:#f1e9d9;padding:1px 5px;border-radius:4px;font-size:12px}
 .pipe{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2)}
-.pipe span{font-size:12.5px;color:var(--ink2);background:#f4eddd;border:1px solid var(--line);border-radius:99px;padding:5px 11px}
+.pipe span{font-size:12.5px;color:var(--ink2);background:#f4eddd;border:1px solid var(--line);border-radius:2px;padding:5px 11px}
 
 h2.sec{font-size:22px;font-weight:800;letter-spacing:-.01em;margin:40px 0 6px}
 p.sec-sub{margin:0 0 20px;color:var(--sub);font-size:16px;line-height:1.75;max-width:860px;word-break:keep-all}
 .grp{margin:26px 0 6px}
 .grp-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:16px}
-.grp-h .flag{font-size:19px;line-height:1}
+.grp-h .flag{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--sub);border:1px solid var(--line2);border-radius:2px;padding:3px 6px;line-height:1}
 .grp-h h3{margin:0;font-size:17px;font-weight:800;letter-spacing:.01em}
-.grp-h .n{font-size:12.5px;font-weight:700;color:var(--crimson);background:#f2e4e0;border-radius:99px;padding:3px 9px}
+.grp-h .n{font-size:12.5px;font-weight:700;color:var(--crimson);background:#f2e4e0;border-radius:2px;padding:3px 9px;font-variant-numeric:tabular-nums}
 .grp-h .kind{font-size:12.5px;color:var(--sub)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:12px}
-.ch{background:var(--card);border:1px solid var(--line);border-left:4px solid #c3b8a4;border-radius:10px;padding:13px 14px 12px;min-width:0;transition:transform .18s,box-shadow .18s,border-color .18s}
-.ch:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(70,50,25,.10)}
+.ch{background:var(--card);border:1px solid var(--line);border-left:2px solid #c3b8a4;border-radius:3px;padding:13px 14px 12px;min-width:0;transition:transform .18s,box-shadow .18s,border-color .18s}
+.ch:hover{transform:translateY(-2px);border-color:var(--line2)}
 .ch.green{border-left-color:var(--green)} .ch.amber{border-left-color:var(--amber)} .ch.red{border-left-color:var(--red)}
 .ch.blocked{border-left-color:var(--blocked)} .ch.self{border-left-color:var(--self)}
 .ch-top{display:flex;align-items:center;gap:8px;min-width:0}
-.ch-key{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:700;color:var(--crimson);background:#f4e7e3;border-radius:5px;padding:2px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-key{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:700;color:var(--crimson);background:#f4e7e3;border-radius:2px;padding:2px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ch-ms{margin-left:auto;font-size:11.5px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
 .ch-name{margin:9px 0 0;font-size:15.5px;font-weight:700;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
 .ch-meta{margin:6px 0 0;font-size:15.5px;color:var(--sub);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
@@ -182,28 +182,28 @@ p.sec-sub{margin:0 0 20px;color:var(--sub);font-size:16px;line-height:1.75;max-w
 .ch-meta .kx{color:var(--red);font-weight:700}
 .ch-msg{margin:7px 0 0;font-size:14px;color:var(--ink2);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .ch-msg.warn{color:var(--red)} .ch-msg.block{color:var(--blocked)}
-.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:#f1e9d9;color:var(--ink2);white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;border-radius:2px;padding:2px 8px;background:#f1e9d9;color:var(--ink2);white-space:nowrap}
 
 .demo-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 14px}
-.tab{flex:1 1 260px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;font-family:inherit;color:var(--ink);transition:.18s;min-width:0}
+.tab{flex:1 1 260px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:14px 16px;cursor:pointer;font-family:inherit;color:var(--ink);transition:.18s;min-width:0}
 .tab:hover{border-color:var(--line2);transform:translateY(-1px)}
-.tab[aria-pressed="true"]{border-color:var(--crimson);background:#fff;box-shadow:0 8px 22px rgba(138,48,51,.10)}
+.tab[aria-pressed="true"]{border-color:var(--crimson);background:#fff}
 .tab .t{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
 .tab .t .no{font-family:var(--serif);font-size:13px;color:var(--gold-ink);font-weight:700}
 .tab .q{display:block;margin:7px 0 3px;font-size:13px;color:var(--crimson);font-weight:700}
 .tab .d{display:block;font-size:12px;color:var(--sub);line-height:1.55;word-break:keep-all}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px 20px;min-height:160px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:18px 20px 20px;min-height:160px}
 .panel-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--sub)}
 .panel-h b{color:var(--ink)}
 .panel-h .btn.small{margin-left:auto;padding:8px 13px;font-size:12.5px;background:#f1e9d9;color:var(--ink);border:1px solid var(--line)}
 .panel-h .btn.small:hover{background:#e9dfcb}
 .chan-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
-.chan-chip{font-size:11.5px;border:1px solid var(--line);border-radius:99px;padding:3px 9px;color:var(--ink2);background:#f8f3e7;white-space:nowrap}
+.chan-chip{font-size:11.5px;border:1px solid var(--line);border-radius:2px;padding:3px 9px;color:var(--ink2);background:#f8f3e7;white-space:nowrap}
 .chan-chip b{color:var(--crimson);font-weight:700}
 .chan-chip.zero{color:var(--sub);background:#f3eee2}
 .chan-chip.zero b{color:var(--amber)}
 .recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:14px}
-.rec{border:1px solid var(--line);border-radius:10px;padding:13px 14px;background:#fff;min-width:0;display:flex;flex-direction:column;gap:7px}
+.rec{border:1px solid var(--line);border-radius:3px;padding:13px 14px;background:#fff;min-width:0;display:flex;flex-direction:column;gap:7px}
 .rec-tags{display:flex;gap:5px;flex-wrap:wrap}
 .tag{font-size:10.5px;font-weight:700;letter-spacing:.02em;border-radius:4px;padding:2px 7px;background:#f1e9d9;color:var(--ink2)}
 .tag.cross{background:#e6f0e8;color:var(--green)}
@@ -228,7 +228,7 @@ footer .fine{font-size:11.5px;color:#8d8171;line-height:1.8}
 footer a{color:#e8c15c}
 
 /* 필터·검색·내보내기 */
-.filters{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 20px}
+.filters{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:14px 16px;margin:0 0 20px}
 .f-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .f-row + .f-row{margin-top:10px}
 .f-q{flex:1 1 250px;min-width:0;font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line2);border-radius:8px;background:#fffdf8;color:var(--ink)}
@@ -240,7 +240,7 @@ footer a{color:#e8c15c}
 .f-actions .btn[disabled]{opacity:.45;cursor:not-allowed}
 .f-lab{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--sub);white-space:nowrap;padding-right:2px}
 .f-lab + .chip{margin-left:-2px}
-.chip{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:#f8f3e7;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:2px;border:1px solid var(--line);background:#f8f3e7;color:var(--ink2);cursor:pointer;white-space:nowrap;max-width:100%}
 .chip b{font-family:var(--serif);font-size:12.5px;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
 .chip:hover{border-color:var(--line2);color:var(--ink)}
 .chip[aria-pressed="true"]{background:var(--crimson);border-color:var(--crimson);color:#fff}
@@ -273,7 +273,7 @@ footer a{color:#e8c15c}
 .msum-t{font-size:12.5px;font-weight:800;color:var(--ink)}
 .msum-at{font-size:11.8px;color:var(--sub);line-height:1.6}
 .msum-at b{color:var(--ink2);font-variant-numeric:tabular-nums}
-.msum-b{display:inline-flex;align-items:baseline;gap:5px;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;border:1px solid var(--line);background:#fffdf8;color:var(--ink2)}
+.msum-b{display:inline-flex;align-items:baseline;gap:5px;font-size:12px;font-weight:700;border-radius:2px;padding:3px 10px;border:1px solid var(--line);background:#fffdf8;color:var(--ink2)}
 .msum-b b{font-family:var(--serif);font-size:14px;font-variant-numeric:tabular-nums}
 .msum-b.ok{color:#255f3e;border-color:#cfe0d4;background:#f1f7f2}
 .msum-b.ok b{color:var(--green)}
@@ -289,7 +289,7 @@ footer a{color:#e8c15c}
 .msum-note b{color:var(--ink2)}
 .msum-note code{background:#f1e9d9;padding:1px 5px;border-radius:4px;font-size:11px}
 /* 🎯 연구 목적별 채널 묶음 + 선택·링크 */
-.picker{background:#fbf7ee;border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:0 0 14px;min-width:0}
+.picker{background:#fbf7ee;border:1px solid var(--line);border-radius:3px;padding:13px 15px;margin:0 0 14px;min-width:0}
 .picker-h{display:flex;align-items:baseline;gap:8px 10px;flex-wrap:wrap;min-width:0}
 .picker-t{font-size:13px;font-weight:800;color:var(--ink)}
 .picker-n{font-size:11.8px;color:var(--sub);line-height:1.6}
@@ -297,7 +297,7 @@ footer a{color:#e8c15c}
 .picker-copy{margin-left:auto;padding:9px 14px;font-size:12.5px;background:var(--crimson);color:#fff;border:1px solid var(--crimson)}
 .picker-copy:hover{background:var(--crimson-d)}
 .picker-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:10px;min-width:0}
-.pset{display:inline-flex;align-items:baseline;gap:6px}
+.pset{display:inline-flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0}
 .pset em{font-style:normal;font-weight:600;font-size:11px;color:var(--sub)}
 .pset[aria-pressed="true"] em{color:#f3dcc6}
 .picker-sel{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2);min-width:0}
@@ -312,7 +312,7 @@ footer a{color:#e8c15c}
 .ch-pick:hover{border-color:var(--crimson);color:var(--crimson)}
 .ch-pick.on{background:var(--crimson);border-color:var(--crimson);color:#fff}
 /* 통합검색 + 3종 인용 각주 */
-.search-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px 20px;box-shadow:0 10px 30px rgba(60,45,25,.06)}
+.search-box{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:18px 20px 20px;box-shadow:none}
 .s-row{display:flex;gap:8px;flex-wrap:wrap}
 .s-q{flex:1 1 320px;min-width:0;font:inherit;font-size:15px;padding:12px 14px;border:1px solid var(--line2);border-radius:9px;background:#fffdf8;color:var(--ink)}
 .s-q::placeholder{color:#a2978a}
@@ -324,10 +324,10 @@ footer a{color:#e8c15c}
 /* 🔗 이어서 분석 — 지금 검색어를 법령 챗봇·보존기간 판정·NARA 로 (?q= 계약) */
 .xhand{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 .xhand .f-lab{font-size:11.5px}
-.xhand a{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 11px;border:1px solid var(--line2);border-radius:99px;background:#fffdf8;color:var(--ink2);font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+.xhand a{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 11px;border:1px solid var(--line2);border-radius:2px;background:#fffdf8;color:var(--ink2);font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap}
 .xhand a:hover{border-color:var(--crimson);color:var(--crimson)}
 .s-presets .f-lab{font-size:11.5px}
-.preset{font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:#f8f3e7;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.preset{font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:2px;border:1px solid var(--line);background:#f8f3e7;color:var(--ink2);cursor:pointer;white-space:nowrap;max-width:100%}
 .preset b{font-weight:800;color:var(--crimson);font-size:12px;margin-left:4px}
 .preset:hover{border-color:var(--line2);color:var(--ink)}
 .preset[aria-pressed="true"]{background:var(--crimson);border-color:var(--crimson);color:#fff}
@@ -341,7 +341,7 @@ footer a{color:#e8c15c}
 .s-head .btn.small{margin-left:auto;padding:7px 12px;font-size:12px;background:#f1e9d9;color:var(--ink);border:1px solid var(--line)}
 .s-head .btn.small:hover{background:#e9dfcb}
 .s-chan{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
-.s-chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;border:1px solid var(--line);border-radius:99px;padding:3px 9px;background:#f8f3e7;color:var(--ink2);white-space:nowrap}
+.s-chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;border:1px solid var(--line);border-radius:2px;padding:3px 9px;background:#f8f3e7;color:var(--ink2);white-space:nowrap}
 .s-chip b{font-weight:800;font-variant-numeric:tabular-nums}
 .s-chip.green{border-color:#bcd8c7;background:#eef6f0;color:#256040}
 .s-chip.amber{border-color:#e8d6a8;background:#fbf4e2;color:#7d5a11}
@@ -695,6 +695,13 @@ table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px}
 .st-t td.yn{text-align:center;font-weight:700}
 .st-t tr.down td.k{color:#8a2f2b}
 
+@media (max-width:640px){
+  /* 영문 프리셋 라벨('International bodies · armistice · allies')이 390px을 넘지 않게 — 줄바꿈을 허용한다 */
+  .picker-row .preset,.s-presets .preset{white-space:normal;text-align:left;align-items:center}
+  .picker-row .pset,.s-presets .pset{flex-wrap:wrap}
+  .picker-row .pset em,.s-presets .pset em{overflow-wrap:anywhere}
+  .picker-row .pset b{margin-left:0}
+}
 @media (max-width:820px){
   .brand,.top nav a{min-height:44px;display:inline-flex;align-items:center}
   .top nav a{padding-top:0;padding-bottom:0}
@@ -1265,7 +1272,7 @@ export default function ChannelsPage() {
     const url = buildLink({ origin: typeof window !== 'undefined' ? window.location.origin : '', q, channels: sel, scope: search.scope });
     const ok = await writeClip(url);
     setLinkNote(ok
-      ? { ok: true, msg: `${lang === 'en' ? '🔗 Link copied' : '🔗 링크를 복사했습니다'} — ${linkLabel({ q, channels: sel, scope: search.scope, scopeLabel: S, lang })} (${lang === 'en' ? '0B outbound' : '외부 전송 0B'})` }
+      ? { ok: true, msg: `${lang === 'en' ? 'Link copied' : '링크를 복사했습니다'} — ${linkLabel({ q, channels: sel, scope: search.scope, scopeLabel: S, lang })} (${lang === 'en' ? '0B outbound' : '외부 전송 0B'})` }
       : { ok: false, msg: lang === 'en' ? 'The browser blocked the clipboard — please copy the address bar (it holds the same conditions).' : '브라우저가 클립보드를 막았습니다 — 주소창의 주소를 그대로 복사해 주세요(같은 조건이 담겨 있습니다).' });
     setTimeout(() => setLinkNote({ msg: '', ok: true }), 5200);
   };
@@ -1556,7 +1563,7 @@ export default function ChannelsPage() {
       return;
     }
     setBasket((b) => mergeBasket(b, basketItemOf(r, sd)));
-    flashBasket('🧺 담았습니다');
+    flashBasket('바구니에 담았습니다');
   };
 
   // 이번 결과 전체 담기/해제 — 토스트에 실제로 담긴 건수를 적는다(상한에 걸린 것을 숨기지 않는다)
@@ -1782,7 +1789,7 @@ export default function ChannelsPage() {
 
           <p className="legend">
             <code>{lang === 'en' ? 'Golden query' : '골든 질의'}</code>{L.legendA}<code>안중근</code>{L.legendB}<code>Corée</code>{L.legendC}
-            <br /><b>🟡</b>{L.legendD}<b>⛔</b>{L.legendE}<b>🔴</b>{L.legendF}<code>source_profile(institution=&apos;health&apos;)</code>{L.legendG}
+            <br />{L.legendD}{L.legendE}{L.legendF}<code>source_profile(institution=&apos;health&apos;)</code>{L.legendG}
           </p>
 
           {liveState === 'error' && (
@@ -1920,12 +1927,12 @@ export default function ChannelsPage() {
             <b>연구 목적별 채널 묶음</b>(독립운동·근현대사 / 고문서·족보·왕실 / 공공기록·행정 / 해외 소재 한국학 / 국제기구·정전)을 누르면
             <b>그 목적의 채널만</b> 골라 바로 조회합니다. 검색어 하나를 선택 채널에 <b>동시에</b> 보냅니다(<code>cross_search</code> 실호출). 돌아온 카드마다
             <b>① KCI 학술 각주 · ② 공문서 출처 표기 · ③ BibTeX · ④ RIS</b>를 만들고,
-            카드의 <b>「📋 인용 복사 (KCI · BibTeX · RIS)」</b> 한 번으로 세 형식을 클립보드에 함께 담습니다.
+            카드의 <b>「인용 복사 (KCI · BibTeX · RIS)」</b> 한 번으로 세 형식을 클립보드에 함께 담습니다.
             응답하지 못한 채널은 숨기지 않고 <b>빨간 칩</b>으로 남겨 &lsquo;0건&rsquo;과 &lsquo;못 물어봄&rsquo;을 구분합니다.
-            결과는 <b>목록 보기</b>와 <b>연표 보기</b>(연대별)로 나눠 보고, <b>RIS(.ris) · BibTeX(.bib) · CSV(.csv, UTF-8 BOM) · 연구 요약서(.doc)</b> 네 형식으로 <b>이번 결과 전체</b>나 <b>카드의 ☑ 체크로 고른 것만</b> 한 번에 내려받습니다(모두 이 브라우저에서 만들며 외부 전송 0B).
-            찾은 검색어·채널 조합은 <b>🕘 최근 검색 히스토리</b>에 최대 10건 남아 칩 하나로 다시 조회됩니다.
+            결과는 <b>목록 보기</b>와 <b>연표 보기</b>(연대별)로 나눠 보고, <b>RIS(.ris) · BibTeX(.bib) · CSV(.csv, UTF-8 BOM) · 연구 요약서(.doc)</b> 네 형식으로 <b>이번 결과 전체</b>나 <b>카드에서 체크한 것만</b> 한 번에 내려받습니다(모두 이 브라우저에서 만들며 외부 전송 0B).
+            찾은 검색어·채널 조합은 <b>최근 검색 히스토리</b>에 최대 10건 남아 칩 하나로 다시 조회됩니다.
             결과 위에는 이번 응답의 <b>소장기관·자료유형 분포</b>를 100% 누적 막대와 상위 기관 칩으로 함께 보여 줍니다.
-            여러 번 다른 검색어로 찾아본 기록은 카드의 <b>🧺 바구니 담기</b>로 모아 두고, <b>담은 것만</b> 같은 3종으로 한 번에 내려받을 수 있습니다.
+            여러 번 다른 검색어로 찾아본 기록은 카드의 <b>바구니 담기</b>로 모아 두고, <b>담은 것만</b> 같은 3종으로 한 번에 내려받을 수 있습니다.
           </p>
           )}
 
@@ -1999,13 +2006,16 @@ export default function ChannelsPage() {
               <div className="xhand" role="group" aria-label={lang === 'en' ? 'Continue with this query' : '이어서 분석'}>
                 <span className="f-lab">{lang === 'en' ? 'Continue' : '이어서 분석'}</span>
                 <a href={handoffHref('https://archives-law-chatbot.onrender.com/')} target="_blank" rel="noopener noreferrer" title={lang === 'en' ? 'Law article chatbot — cite the clause behind this record' : '법령 챗봇 — 이 기록의 근거 조문 확인'}>
-                  <span aria-hidden="true">⚖️</span>{lang === 'en' ? 'Law chatbot' : '법령 챗봇'}
+                  {lang === 'en' ? 'Law chatbot' : '법령 챗봇'}
                 </a>
                 <a href={handoffHref('https://archive-bm-tools-web.archives.ai.kr/promo/')} target="_blank" rel="noopener noreferrer" title={lang === 'en' ? 'Retention & disposition judge — how long it must be kept' : '보존기간·처분 판정 — 얼마나 보관하나'}>
-                  <span aria-hidden="true">⏱️</span>{lang === 'en' ? 'Retention' : '보존기간 판정'}
+                  {lang === 'en' ? 'Retention' : '보존기간 판정'}
+                </a>
+                <a href={handoffHref('https://archive-tools-web.archives.ai.kr/presentation/studio.html?tour=1')} target="_blank" rel="noopener noreferrer" title={lang === 'en' ? 'archive-tools — read the old document itself, and infer the gaps' : 'archive-tools — 고문서 판독·빈칸 추정'}>
+                  {lang === 'en' ? 'Old documents' : '고문서 판독'}
                 </a>
                 <a href={handoffHref('https://nara-ai-project.archives.ai.kr/')} target="_blank" rel="noopener noreferrer" title={lang === 'en' ? 'NARA case search — same keyword in the US pipeline' : 'NARA 사례 검색 — 같은 낱말로 사례 찾기'}>
-                  <span aria-hidden="true">🏛️</span>{lang === 'en' ? 'NARA cases' : 'NARA 사례'}
+                  {lang === 'en' ? 'NARA cases' : 'NARA 사례'}
                 </a>
               </div>
             )}
@@ -2234,7 +2244,7 @@ export default function ChannelsPage() {
                 {sd.failed.length > 0 && (
                   <div className="s-fail">
                     <span>
-                      🔴 <b>{sd.failed.length}{L.failedA}</b>{L.failedB}{sd.failed.join(', ')}{L.failedC}
+                      <b>{sd.failed.length}{L.failedA}</b>{L.failedB}{sd.failed.join(', ')}{L.failedC}
                       <b> {L.failedD}</b>.
                     </span>
                     <button className="btn small" type="button" onClick={retryFailed} disabled={retry === 'loading'}>
@@ -2244,7 +2254,7 @@ export default function ChannelsPage() {
                 )}
                 {sd.zero.length > 0 && (
                   <p className="s-zero">
-                    🟡 <b>{sd.zero.length}{L.zeroA}</b>{L.zeroB}
+                    <b>{sd.zero.length}{L.zeroA}</b>{L.zeroB}
                   </p>
                 )}
                 {view === 'list' && (
@@ -2574,7 +2584,7 @@ export default function ChannelsPage() {
           {lang === 'en' ? <p className="sec-sub">{L.chSubEn}</p> : (
           <p className="sec-sub">
             같은 기관의 다른 창구도 따로 셉니다(예: 국가기록원 검색·개방데이터·판결문, 국립중앙도서관 소장·신문). 채널별 <b>대표 질의</b>와 <b>서버 키 설정 여부</b>를 함께 표시합니다 — 키 미설정은 0건이 아니라 &lsquo;조회 불가&rsquo;입니다.
-            카드의 <b>＋ 선택</b>으로 원하는 채널만 담아 위 통합검색에서 그 채널만 조회하거나, <b>🔗 검색 조건 링크</b>로 같은 조건을 그대로 건네세요.
+            카드의 <b>선택</b>으로 원하는 채널만 담아 위 통합검색에서 그 채널만 조회하거나, <b>검색 조건 링크</b>로 같은 조건을 그대로 건네세요.
           </p>
           )}
           <div className="filters">
@@ -2637,7 +2647,7 @@ export default function ChannelsPage() {
           {fGroups.map((g) => (
             <div className="grp" key={g.code}>
               <div className="grp-h">
-                <span className="flag">{g.flag}</span>
+                <span className="flag" aria-hidden="true">{g.code}</span>
                 <h3>{lang === 'en' ? (g.en || g.ko) : g.ko}</h3>
                 <span className="n">{filterOn ? `${g.channels.length}/${g.count}` : g.count}{L.chansSuffix}</span>
                 <span className="kind">{g.kind === 'self' ? statusLabel(lang, 'self') : kindLabel(lang, g.kind)}{g.en && lang !== 'en' ? ` · ${g.en}` : ''}</span>
@@ -2785,6 +2795,9 @@ export default function ChannelsPage() {
             <p style={{ marginTop: 14 }}>
               <a href={lang === 'en' ? '/help-en.html' : '/help.html'}>{L.footGuides}</a> · <a href={lang === 'en' ? '/help.html' : '/help-en.html'}>{lang === 'en' ? 'Korean guide' : 'English guide'}</a> · <a href="/ingitda.html">{L.footQuick}</a> · <a href="https://github.com/changgi/korea-archive-mcp">GitHub</a>
             </p>
+            <p style={{ marginTop: 6 }}>
+              <a href="https://archive-tools-web.archives.ai.kr/presentation/studio.html?tour=1">archive-tools</a> · <a href="https://archive-bm-tools-web.archives.ai.kr/promo/">archive-bm-tools</a> · <a href="https://changgi.archives.ai.kr/architecture.html">{lang === 'en' ? 'Architecture' : '구조도'}</a> · <a href="https://changgi.archives.ai.kr/hub/">{lang === 'en' ? '218-work hub' : '218점 허브'}</a>
+            </p>
           </div>
           <div>
             <h3>{L.footPrinciples}</h3>
@@ -2802,7 +2815,7 @@ export default function ChannelsPage() {
           <div className="bk-float" role="region" aria-label={L.basketTitle}>
             <div className="wrap">
               <span className="cnt">
-                🧺 <b>{basket.length}</b>{lang === 'en' ? '' : '건'} <em>{L.basketBarA}{bStats.queries.length}{L.basketBarB}{bStats.insts.length}{L.basketBarC}</em>
+                {lang === 'en' ? 'Basket' : '바구니'} <b>{basket.length}</b>{lang === 'en' ? '' : '건'} <em>{L.basketBarA}{bStats.queries.length}{L.basketBarB}{bStats.insts.length}{L.basketBarC}</em>
               </span>
               {basketFlash && <span className="toast" role="status">{basketFlash}</span>}
               <div className="acts">

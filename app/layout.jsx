@@ -2,7 +2,7 @@ export const metadata = {
   metadataBase: new URL('https://korea.archives.ai.kr'),
   title: 'Korea Archive MCP',
   description: 'Remote MCP server for discovering Korea-related records in foreign archives',
-  alternates: { canonical: '/' },
+  alternates: { canonical: '/', languages: { ko: '/', en: '/?lang=en', 'x-default': '/' } },
   icons: { icon: '/icon.svg', apple: '/apple-touch-icon.png' },
   openGraph: {
     type: 'website',

@@ -4,7 +4,22 @@ import AgentScript from './AgentScript.jsx';
 export const metadata = {
   title: '기록관에 묻다 — Open Agentic Web · KOREA ARCHIVE',
   description: 'Open Agentic Web(MVP 0.3) 규격을 따른 공개 기록관 사이트. 43개 기록관(8개국)을 한 문장으로 검색하고, 방문자 브라우저에서 방문자 키로 도는 에이전트 네트워크가 인용과 함께 답합니다.',
-  alternates: { canonical: 'https://korea-archive-mcp.vercel.app/agentic-web' },
+  alternates: { canonical: '/agentic-web', languages: { ko: '/agentic-web', en: '/agentic-web?lang=en', 'x-default': '/agentic-web' } },
+  openGraph: {
+    type: 'website',
+    url: '/agentic-web',
+    siteName: '송창기 · ARCHIVE',
+    locale: 'ko_KR',
+    title: '기록관에 묻다 — Open Agentic Web · KOREA ARCHIVE',
+    description: 'Open Agentic Web(MVP 0.3) 규격을 따른 공개 기록관 사이트 — 43개 기록관을 한 문장으로 검색하고, 방문자 브라우저에서 방문자 키로 도는 에이전트가 인용과 함께 답합니다.',
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'KOREA ARCHIVE — Open Agentic Web' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: '기록관에 묻다 — Open Agentic Web',
+    description: '43개 기록관 · 방문자 키로 도는 에이전트 · 인용과 함께 답합니다',
+    images: ['/og.png'],
+  },
 };
 
 const css = `
@@ -14,7 +29,7 @@ const css = `
   --serif:Georgia,'Times New Roman',serif;
   --sans:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1); --dur:180ms;
-  --radius:12px; --radius-sm:8px;
+  --radius:3px; --radius-sm:2px;
   --shadow-1:0 1px 2px rgba(26,22,17,.06),0 1px 3px rgba(26,22,17,.08);
   --shadow-2:0 12px 30px rgba(26,22,17,.10);
 }
@@ -24,10 +39,10 @@ html{scroll-behavior:smooth}
 .page,.page *{touch-action:manipulation}
 .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
 
-.top{position:sticky;top:0;z-index:30;background:rgba(246,241,230,.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap}
 .brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;color:var(--ink);font-weight:800;white-space:nowrap}
-.brand .seal{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:var(--crimson);color:#f7eeda;font-family:var(--serif);font-size:15px;font-weight:700}
+.brand .seal{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:2px;background:var(--crimson);color:#f7eeda;font-family:var(--serif);font-size:15px;font-weight:700}
 .brand em{font-style:normal;font-weight:600;color:var(--sub);font-size:13px;letter-spacing:.04em}
 .top nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:2px}
 .top nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:var(--ink2);font-size:14px;font-weight:700;transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
@@ -145,7 +160,7 @@ const SPEC_ROWS = [
   ['공개 JSON 네트워크 정의', '/agent-manifest.json · /archive_agent.network.json (빌드가 HOCON에서 생성)'],
   ['브라우저 런타임', '서버 에이전트 코드 0 — /runtime/이 방문자 브라우저에서 그래프를 실행'],
   ['사용자 인터페이스', '이 페이지의 대화 상자 + 직접 검색 패널(어시스턴트가 없어도 동작)'],
-  ['LLM·키 직접 설정 (BYOK)', '⚙ AI 모델 설정 — 제공자·모델·키를 방문자가 고름, 사이트는 비용을 내지 않음'],
+  ['LLM·키 직접 설정 (BYOK)', 'AI 모델 설정 — 제공자·모델·키를 방문자가 고름, 사이트는 비용을 내지 않음'],
   ['다른 사이트를 URL로 호출', '이름 대신 네트워크 URL(/archive_agent) — links.json·.well-known/·bridge/ 공개'],
   ['MCP·WebMCP 도구 호출', '/api/agentic/mcp (JSON-RPC 2.0, CORS) + 브라우저 WebMCP에 도구 5개 등록'],
   ['표준 웹 기술만', 'HTML·CSS·JS·JSON, HTTPS, CORS — 정적 호스팅(Vercel) 위에서 동작'],
@@ -216,8 +231,8 @@ export default function AgenticWeb() {
             “응답 없음”</b>으로 함께 보고합니다.
           </p>
           <p className="note">
-            <span aria-hidden="true">🔑</span>
-            <span><b>키는 방문자의 것입니다.</b> 오른쪽 위 ⚙ AI 모델 설정에서 제공자·모델·키를 넣으면 대화가 시작됩니다.
+            <span aria-hidden="true">BYOK</span>
+            <span><b>키는 방문자의 것입니다.</b> 오른쪽 위 “AI 모델 설정”에서 제공자·모델·키를 넣으면 대화가 시작됩니다.
             키는 이 브라우저에만 저장되고 모델 제공자에게만 전송됩니다 — 이 사이트의 서버는 키를 받지도, 저장하지도 않습니다.</span>
           </p>
           <p id="assistant-status" className="status" role="status">어시스턴트를 불러오는 중입니다. 이 문구가 그대로 남으면 어시스턴트를 불러오지 못한 것이며, 아래 직접 검색은 그대로 쓸 수 있습니다.</p>
@@ -381,7 +396,7 @@ export default function AgenticWeb() {
           <div className="grid3">
             <article className="cell">
               <h3><span className="tag">1</span>키는 브라우저에</h3>
-              <p>⚙ AI 모델 설정에서 넣은 키는 이 출처의 <code>localStorage</code>에만 남습니다. 설정에서 <b>Delete setup</b>으로 지우고 탭을 닫으면 흔적이 남지 않습니다.</p>
+              <p>“AI 모델 설정”에서 넣은 키는 이 출처의 <code>localStorage</code>에만 남습니다. 설정에서 <b>Delete setup</b>으로 지우고 탭을 닫으면 흔적이 남지 않습니다.</p>
             </article>
             <article className="cell">
               <h3><span className="tag">2</span>사이트는 비용 0</h3>
@@ -426,11 +441,15 @@ export default function AgenticWeb() {
             <a href="/channels">43개 채널 현황</a>
             <a href="/help.html">사용 안내</a>
             <a href="/api/mcp">MCP 서버 (/api/mcp)</a>
+            <a href="https://archive-tools-web.archives.ai.kr/presentation/studio.html?tour=1">archive-tools</a>
+            <a href="https://archive-bm-tools-web.archives.ai.kr/promo/">archive-bm-tools</a>
+            <a href="https://changgi.archives.ai.kr/architecture.html">구조도</a>
+            <a href="https://changgi.archives.ai.kr/hub/">218점 허브</a>
             <a href="https://github.com/changgi/korea-archive-mcp">GitHub 저장소</a>
           </div>
           <div>
             <p>출처: 국가기록원·해외 43개 소장기관 원문 · 라이선스: MIT (공공누리 원문은 기관 조건 따름)</p>
-            <p>© 2026 송창기 (Song, Chang-Gi) · Open Agentic Web MVP 0.3 · 최종 갱신 2026-12-07</p>
+            <p>© 2026 송창기 (Song, Chang-Gi) · Open Agentic Web MVP 0.3 · 최종 갱신 2026-12-11</p>
           </div>
         </div>
       </footer>

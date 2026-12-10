@@ -22,7 +22,7 @@ html{scroll-behavior:smooth}
 .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 
 /* 상단 — 44px 터치, sticky */
-.top{position:sticky;top:0;z-index:30;background:rgba(246,241,230,.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap}
 .brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;color:var(--ink);font-weight:800;letter-spacing:.01em;white-space:nowrap}
 .brand .seal{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:var(--crimson);color:#f7eeda;font-family:var(--serif);font-size:15px;font-weight:700}
@@ -160,11 +160,11 @@ export default function Home() {
           <p className="lead">로그인도 API 키도 필요 없습니다. 아래 주소를 커넥터에 넣으면 바로 검색이 시작됩니다.</p>
           <ol className="steps">
             <li>Claude(웹·모바일) → 설정 → 커넥터 → <b>커스텀 커넥터 추가</b></li>
-            <li>서버 주소에 <code>https://korea-archive-mcp.vercel.app/api/mcp</code> 입력</li>
+            <li>서버 주소에 <code>https://korea.archives.ai.kr/api/mcp</code> 입력</li>
             <li>Claude Code라면 명령 한 줄 — <code>claude mcp add --transport http korea-archive …</code></li>
           </ol>
-          <div className="snippet">https://korea-archive-mcp.vercel.app/api/mcp</div>
-          <p className="fine">Claude Code: <code>claude mcp add --transport http korea-archive https://korea-archive-mcp.vercel.app/api/mcp</code><br />
+          <div className="snippet">https://korea.archives.ai.kr/api/mcp</div>
+          <p className="fine">Claude Code: <code>claude mcp add --transport http korea-archive https://korea.archives.ai.kr/api/mcp</code><br />
           카카오 PlayMCP 마켓에서 “KOREA ARCHIVE 통합검색” 검색으로도 연결됩니다.</p>
         </div>
       </section>
@@ -226,12 +226,16 @@ export default function Home() {
             <a href="/channels">43개 채널 라이브 현황</a>
             <a href="/agentic-web">에이전트 웹 (Open Agentic Web)</a>
             <a href="/help.html">사용 안내</a>
-            <a href="https://changgi.github.io/korea-archive-mcp/examples.html">예제 15선</a>
+            <a href="https://korea-archive-mcp-web.archives.ai.kr/examples.html">예제 15선</a>
+            <a href="https://archive-tools-web.archives.ai.kr/presentation/studio.html?tour=1">archive-tools · 고문서 판독</a>
+            <a href="https://archive-bm-tools-web.archives.ai.kr/promo/">archive-bm-tools · 보존기간 판정</a>
+            <a href="https://changgi.archives.ai.kr/architecture.html">구조도 — 세 시스템</a>
+            <a href="https://changgi.archives.ai.kr/hub/">218점 허브</a>
             <a href="https://github.com/changgi/korea-archive-mcp">GitHub 저장소</a>
           </div>
           <div>
             <p>출처: 국가기록원·해외 43개 소장기관 원문 · 라이선스: MIT (공공누리 원문은 기관 조건 따름)</p>
-            <p>© 2026 송창기 (Song, Chang-Gi) · KOREA ARCHIVE MCP v2.38 · 최종 갱신 2026-12-06</p>
+            <p>© 2026 송창기 (Song, Chang-Gi) · KOREA ARCHIVE MCP v2.38 · 최종 갱신 2026-12-11</p>
           </div>
         </div>
       </footer>
