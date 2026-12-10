@@ -53,16 +53,16 @@ const EXPORT_FIELDS = [
 
 // 통합검색 프리셋 — 질의는 서버로 그대로 가고, 화면은 돌아온 값만 그린다
 const SEARCH_PRESETS = [
-  { q: '유관순', t: '독립운동' },
-  { q: '의궤', t: '고문서·왕실' },
-  { q: 'Korea armistice', t: '국제기구·정전' },
+  { q: '유관순', t: '독립운동', tEn: 'Independence movement' },
+  { q: '의궤', t: '고문서·왕실', tEn: 'Old documents · royal court' },
+  { q: 'Korea armistice', t: '국제기구·정전', tEn: 'International bodies · armistice' },
 ];
 const SEARCH_SCOPE_IDS = ['all', 'kr', 'intl'];
 const scopeMap = (lang) => Object.fromEntries(SEARCH_SCOPE_IDS.map((id) => [id, scopeLabelOf(lang, id)]));
 // 다중 키워드 비교 — 최대 3개. 기본값은 서로 다른 성격의 세 기록군(독립운동·왕실 고문서·영토)
 const COMPARE_PRESETS = [
-  { id: 'default', label: '독립운동·고문서·영토', kws: ['유관순', '의궤', '독도'] },
-  { id: 'intl', label: '국내외 대조', kws: ['안중근', '의궤', 'Korea armistice'] },
+  { id: 'default', label: '독립운동·고문서·영토', labelEn: 'Independence · old documents · territory', kws: ['유관순', '의궤', '독도'] },
+  { id: 'intl', label: '국내외 대조', labelEn: 'Korea vs abroad', kws: ['안중근', '의궤', 'Korea armistice'] },
 ];
 const MAX_KEYWORDS = 3;
 const CITE_KINDS = [
@@ -1666,14 +1666,14 @@ export default function ChannelsPage() {
           <a className="brand" href={withLang('/', lang)}><span className="seal">K</span>KOREA ARCHIVE<em>{L.brandSub}</em></a>
           <nav>
             <a href={lang === 'en' ? '/help-en.html' : '/help.html'}>{L.navHelp}</a>
-            <a href={lang === 'en' ? '/help.html' : '/help-en.html'}>{lang === 'en' ? '한국어' : 'English'}</a>
+            <a href={lang === 'en' ? '/help.html' : '/help-en.html'}>{lang === 'en' ? 'Korean' : 'English'}</a>
             <a href="#search">{L.navSearch}</a>
             <a href="#strategy">{L.navStrategy}</a>
             <a href="#compare">{L.navCompare}</a>
             <a href="#demo">{L.navDemo}</a>
             <a href="https://github.com/changgi/korea-archive-mcp">GitHub</a>
             <span className="lang-sw" role="group" aria-label={L.langAria}>
-              <button type="button" aria-pressed={lang === 'ko'} onClick={() => switchLang('ko')} lang="ko">한국어</button>
+              <button type="button" aria-pressed={lang === 'ko'} onClick={() => switchLang('ko')} lang="ko" aria-label="한국어">KO</button>
               <button type="button" aria-pressed={lang === 'en'} onClick={() => switchLang('en')} lang="en">EN</button>
             </span>
           </nav>
@@ -1944,18 +1944,18 @@ export default function ChannelsPage() {
               {RESEARCH_PRESETS.map((p) => {
                 const on = sel.length === p.keys.length && p.keys.every((k) => sel.includes(k));
                 return (
-                  <button key={p.id} type="button" className="preset pset" aria-pressed={on} onClick={() => applyPreset(p)} title={p.note}>
+                  <button key={p.id} type="button" className="preset pset" aria-pressed={on} onClick={() => applyPreset(p)} title={lang === 'en' && p.noteEn ? p.noteEn : p.note}>
                     {lang === 'en' && p.labelEn ? p.labelEn : p.label}<b>{p.keys.length}{lang === 'en' ? ' channels' : '곳'}</b><em>&lsquo;{p.q}&rsquo;</em>
                   </button>
                 );
               })}
               {sel.length > 0 && (
-                <button type="button" className="chip" onClick={clearSel}>전체 {totalCh}곳으로</button>
+                <button type="button" className="chip" onClick={clearSel}>{lang === 'en' ? `Back to all ${totalCh} channels` : `전체 ${totalCh}곳으로`}</button>
               )}
             </div>
             {sel.length > 0 && (
               <div className="picker-sel" role="group" aria-label={`선택한 채널 ${sel.length}곳`}>
-                <span className="f-lab">선택 {sel.length}</span>
+                <span className="f-lab">{lang === 'en' ? 'Selected' : '선택'} {sel.length}</span>
                 {sel.map((k) => (
                   <button key={k} type="button" className="chip" aria-pressed="true" onClick={() => toggleSel(k)} title={`${nameOf[k] || k} — ${L.pickerRemove}`}>
                     {k} <span className="x" aria-hidden="true">✕</span>
@@ -2040,7 +2040,7 @@ export default function ChannelsPage() {
                   aria-pressed={search.q === p.q && search.state !== 'idle'}
                   onClick={() => runSearch(p.q, search.scope)}
                 >
-                  {p.t}<b>&lsquo;{p.q}&rsquo;</b>
+                  {lang === 'en' && p.tEn ? p.tEn : p.t}<b>&lsquo;{p.q}&rsquo;</b>
                 </button>
               ))}
               <div className="s-scope" role="group" aria-label={L.scopeAria}>
@@ -2432,7 +2432,7 @@ export default function ChannelsPage() {
                   aria-pressed={p.kws.every((k, i) => cmpKws[i] === k)}
                   onClick={() => setCmpKws([...p.kws, ...Array(Math.max(0, MAX_KEYWORDS - p.kws.length)).fill('')])}
                 >
-                  {p.label}<b>{p.kws.join(' · ')}</b>
+                  {lang === 'en' && p.labelEn ? p.labelEn : p.label}<b>{p.kws.join(' · ')}</b>
                 </button>
               ))}
               <div className="s-scope" role="group" aria-label={L.cmpScopeAria}>
@@ -2673,9 +2673,11 @@ export default function ChannelsPage() {
                         className={`ch-pick${sel.includes(c.key) ? ' on' : ''}`}
                         aria-pressed={sel.includes(c.key)}
                         onClick={() => toggleSel(c.key)}
-                        title={sel.includes(c.key) ? '이 채널을 선택에서 빼기' : '이 채널을 선택에 담기 — 선택한 채널만 조회하고 링크로 공유합니다'}
+                        title={lang === 'en'
+                          ? (sel.includes(c.key) ? 'Remove this channel from the selection' : 'Add this channel to the selection — search only the selected channels and share the link')
+                          : (sel.includes(c.key) ? '이 채널을 선택에서 빼기' : '이 채널을 선택에 담기 — 선택한 채널만 조회하고 링크로 공유합니다')}
                       >
-                        {sel.includes(c.key) ? '✓ 선택됨' : '＋ 선택'}
+                        {sel.includes(c.key) ? (lang === 'en' ? '✓ Selected' : '✓ 선택됨') : (lang === 'en' ? '＋ Select' : '＋ 선택')}
                       </button>
                     </article>
                   );
@@ -2775,7 +2777,7 @@ export default function ChannelsPage() {
             <div className="snippet">{MCP_URL}</div>
             <button className="copy" onClick={() => copy(MCP_URL)}>{copied ? L.copied : L.copyAddr}</button>
             <p style={{ marginTop: 14 }}>
-              <a href={lang === 'en' ? '/help-en.html' : '/help.html'}>{L.footGuides}</a> · <a href={lang === 'en' ? '/help.html' : '/help-en.html'}>{lang === 'en' ? '한국어 안내' : 'English guide'}</a> · <a href="/ingitda.html">{L.footQuick}</a> · <a href="https://github.com/changgi/korea-archive-mcp">GitHub</a>
+              <a href={lang === 'en' ? '/help-en.html' : '/help.html'}>{L.footGuides}</a> · <a href={lang === 'en' ? '/help.html' : '/help-en.html'}>{lang === 'en' ? 'Korean guide' : 'English guide'}</a> · <a href="/ingitda.html">{L.footQuick}</a> · <a href="https://github.com/changgi/korea-archive-mcp">GitHub</a>
             </p>
           </div>
           <div>
