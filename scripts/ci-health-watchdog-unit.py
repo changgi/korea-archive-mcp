@@ -103,9 +103,12 @@ if js_block and js_trans:
     ok(to_py(js_trans.group(1)) == W.TRANSIENT_MARKERS, '일시 지연 표지가 파이썬과 같다', (to_py(js_trans.group(1)), W.TRANSIENT_MARKERS))
 
 wf = (ROOT / '.github' / 'workflows' / 'health.yml').read_text(encoding='utf-8')
-ok('source_profile' in wf and re.search(r'institution\\?"\s*:\s*\\?"health', wf) is not None, 'health 워크플로가 같은 헬스 응답을 부른다')
-if 'health_watchdog.py' in wf:  # 워크플로가 판정기를 쓰게 되면(workflows 권한 확보 뒤) 인자까지 본다
+uses_cli = 'health_watchdog.py' in wf
+if not uses_cli:  # 인라인 시절 — 워크플로가 직접 헬스 응답을 부른다
+    ok('source_profile' in wf and re.search(r'institution\\?"\s*:\s*\\?"health', wf) is not None, 'health 워크플로가 같은 헬스 응답을 부른다')
+if uses_cli:  # 워크플로가 판정기를 쓰게 되면(workflows 권한 확보 뒤) 인자·판정기 쪽 호출까지 본다
     ok('--url "$PV"' in wf and '--summary' in wf, '워크플로가 실제 헬스 URL·요약 파일을 넘긴다')
+    ok("'institution': 'health'" in (ROOT / 'scripts' / 'health_watchdog.py').read_text(encoding='utf-8'), '판정기가 헬스 응답(source_profile health)을 부른다')
 else:
     # 인라인 판정 시절 — 국가기록원 포털 근거는 워크플로도 알아야 한다(서버가 기지로 안 넣어도 감시가 덮지 않게).
     ok('archives.go.kr' in wf or '코드 04' in wf, '워크플로 인라인 판정이 국가기록원 포털 근거를 유지한다')
