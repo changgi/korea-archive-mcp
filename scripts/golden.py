@@ -40,6 +40,10 @@ def post(body, sid=None, t=120):
 #   같은 실패가 재시도에서도 나오면 그대로 회귀다. 채널 실패 표지(기관:—·조회 실패 채널·일시 조회 불가)가 보인 경우만 한 번 더(최대 2회).
 #   2026-12-06 22:39Z 실행에서 NARA가 순간적으로 응답하지 않아 karda-same-record·csv-ledger-columns가 코드 회귀 없이 실패했다(실측).
 CHFAIL_RX = re.compile(r'\b[a-z0-9_]+:—|조회 실패 채널|일시 조회 불가')
+# v5.8 장서각(한국학중앙연구원) 간헐 403 — 2026-12-11 01:02Z golden 실측: jsg-ancient-doc이 101B로 두 번 연속 실패했고
+#   1분 뒤 같은 요청은 정상 전문(청구기호·소장처)을 돌려줬다. 같은 실행의 jsg-uigwe-haeje도 첫 403 뒤 재시도로 통과.
+#   기관이 수십 초 자동 요청을 거부하는 성격이라 '일시'로 보고 재시도한다. LoC·DNZ처럼 서버 망 상시 403은 여기 넣지 않는다(재시도해도 같다).
+JSG_TRANSIENT_RX = re.compile(r'장서각 오류\(Error: HTTP (?:403|429|5\d\d)\)')
 
 def call_case(c):
     probs, txt = [], ''
@@ -88,10 +92,14 @@ for c in G['cases']:
         # v5.2 재시도 — 외부 채널이 흔들려 실패했으면 몇 초 뒤 같은 요청을 다시 한다(재시도로 통과하면 그 사실을 표에 남긴다: 숨기지 않음)
         # 차단 표지(⛔ WAF/접속 불가·기관 점검)가 이미 보이면 몇 초 뒤 다시 불러도 같다 — 재시도로 실행 시간(15분 상한)을
         #   쓰지 않는다(2026-12-08 golden 이 13m58s 까지 차올랐다).
-        chfail = bool(txt) and bool(CHFAIL_RX.search(txt)) and not BLOCK_RX.search(txt)
-        if probs and tries < (2 if chfail else 1) and retry_left > 0:
+        chfail = bool(txt) and bool(CHFAIL_RX.search(txt) or JSG_TRANSIENT_RX.search(txt)) and not BLOCK_RX.search(txt)
+        # v5.8 케이스별 재시도 — 장서각처럼 기관이 수십 초 거부하는 경우는 tests/golden.json 케이스에
+        #   retries(재시도 횟수)·retry_delays(초 배열)로 적는다. 적지 않은 케이스의 기본 동작은 그대로(일시 표지 2회·그 외 1회).
+        extra = c['retries'] if isinstance(c.get('retries'), int) and c.get('retries') > 0 else (2 if chfail else 1)
+        delays = c.get('retry_delays') or []
+        if probs and tries < extra and retry_left > 0:
             tries += 1; retry_left -= 1
-            time.sleep(8 if chfail else 4)
+            time.sleep(delays[tries - 1] if tries - 1 < len(delays) else (8 if chfail else 4))
             continue
         break
     # v5.1 "또는" 계약 — 기관 접근 거부(403)처럼 **둘 중 하나면 정상**인 경우를 한 케이스로 적는다(연 결된 기관에는 진짜 0, 막힌 기관에는 이름 붙은 접근 거부).

@@ -124,7 +124,13 @@
    "must_not": [
     "한국역대인물(?!정보)"
    ],
-   "level": "error"
+   "level": "error",
+   "retries": 3,
+   "retry_delays": [
+    10,
+    25,
+    45
+   ]
   },
   {
    "id": "jsg-uigwe-haeje",
@@ -138,7 +144,13 @@
     "간행: ",
     "판본: "
    ],
-   "level": "error"
+   "level": "error",
+   "retries": 3,
+   "retry_delays": [
+    10,
+    25,
+    45
+   ]
   },
   {
    "id": "nlk-old-books",
@@ -1205,7 +1217,13 @@
     "한국역대인물\\s*한국역대인물"
    ],
    "level": "warn",
-   "note": "v2.56 장서각 해제의 기관 개체 태깅·인명 전거(UCI)가 판독 결과에 보여야"
+   "note": "v2.56 장서각 해제의 기관 개체 태깅·인명 전거(UCI)가 판독 결과에 보여야",
+   "retries": 3,
+   "retry_delays": [
+    10,
+    25,
+    45
+   ]
   },
   {
    "id": "nedb-item-era-path",
@@ -2384,7 +2402,13 @@
     "장서각 결과 판독 불가"
    ],
    "level": "error",
-   "note": "v3.77 장서각 원문텍스트 그룹(data-rec-id·JS 열람) — 옛 출력 '판독 불가'(누적 실패), 실측 총 4건(소택일기·함경감영계록 등)"
+   "note": "v3.77 장서각 원문텍스트 그룹(data-rec-id·JS 열람) — 옛 출력 '판독 불가'(누적 실패), 실측 총 4건(소택일기·함경감영계록 등)",
+   "retries": 3,
+   "retry_delays": [
+    10,
+    25,
+    45
+   ]
   },
   {
    "id": "nedb-true-zero",
