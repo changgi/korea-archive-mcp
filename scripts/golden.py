@@ -63,6 +63,11 @@ post({'jsonrpc': '2.0', 'method': 'notifications/initialized'}, sid)
 only = set(filter(None, a.only.split(',')))
 rows, errs, warns, blocked = [], 0, 0, 0
 retry_left = 10  # v5.2 전체 재시도 예산 — 회귀가 넓게 터진 날 재시도가 실행 시간(15분 상한)을 잡아먹지 않게
+# v5.8 실행 시간 창 — 워크플로 job 상한이 15분이고(push 실행은 배포 대기 150초 뒤 시작) 181케이스 자체가 10~13분을 쓴다.
+#   케이스별 재시도(장서각 403 등)가 그 상한을 넘기면 초록이어야 할 실행이 'cancelled'로 잘리므로, 스크립트가 시작한 뒤
+#   RETRY_WINDOW_S 를 지나면 재시도를 하지 않고 그 사실을 표에 적는다(검사는 그대로 실패로 남는다 — 덮지 않음).
+RETRY_WINDOW_S = 600
+T_START = time.time()
 for c in G['cases']:
     if only and c['id'] not in only:
         continue
@@ -97,7 +102,8 @@ for c in G['cases']:
         #   retries(재시도 횟수)·retry_delays(초 배열)로 적는다. 적지 않은 케이스의 기본 동작은 그대로(일시 표지 2회·그 외 1회).
         extra = c['retries'] if isinstance(c.get('retries'), int) and c.get('retries') > 0 else (2 if chfail else 1)
         delays = c.get('retry_delays') or []
-        if probs and tries < extra and retry_left > 0:
+        retry_window_open = (time.time() - T_START) < RETRY_WINDOW_S
+        if probs and tries < extra and retry_left > 0 and retry_window_open:
             tries += 1; retry_left -= 1
             time.sleep(delays[tries - 1] if tries - 1 < len(delays) else (8 if chfail else 4))
             continue
@@ -131,9 +137,11 @@ for c in G['cases']:
             warns += 1
     mark = '⛔' if (is_blocked and ok) else ('✅' if ok else ('❌' if lv == 'error' else '⚠️'))
     retry_note = f'↻ 재시도 {tries}회 후 {"통과" if ok else "같은 실패"}' if tries else ''
+    if probs and not tries and not retry_window_open:
+        retry_note = f'↻ 재시도 생략(실행 {int(time.time() - T_START)}s > {RETRY_WINDOW_S}s 시간 창)'
     detail = '; '.join(filter(None, [retry_note, "; ".join(probs)[:300], exempt_note]))
     rows.append(f'| {mark} | `{c["id"]}` | {c["tool"]} | {nb}B | {time.time() - t0:.1f}s | {detail} |')
-    print(f'{mark} {c["id"]:<20} {nb:>6}B {time.time() - t0:5.1f}s {detail[:200]}')
+    print(f'{mark} {c["id"]:<20} {nb:>6}B {time.time() - t0:5.1f}s {detail[:200]}', flush=True)
     time.sleep(1)
 md = f'## 골든 회귀 — error 실패 {errs} · 경고 {warns} · 외부 기관 차단 {blocked} · 전체 {len(rows)}\n\n' + (f'> ⛔ {blocked}건은 기관 WAF·자체 점검으로 응답할 수 없어 구조 검증을 건너뛴 경우입니다(코드 회귀 아님 — 실서비스가 사실대로 표시하고 대체 경로를 안내). 표지가 사라지면 같은 케이스가 다시 채점됩니다.\n\n' if blocked else '') + '| | 케이스 | 도구 | 크기 | 시간 | 문제 |\n|---|---|---|---|---|---|\n' + '\n'.join(rows) + '\n'
 if a.md:
