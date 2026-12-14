@@ -227,6 +227,122 @@ Class: A — 이용 제한 없음(Unrestricted) 실확인, 출처 표기 권장
 
 ---
 
+## 🧾 신뢰 표기 — 사실 라벨 · 철회 기록 · 온보딩
+
+AI 신뢰성 사실 라벨(AI-TFL)로 **어느 정도 믿어도 되는지**를 한 장에 적었습니다. 화면에도 같은 라벨이 붙어 있습니다 — [첫 화면 「신뢰 표기」](https://korea.archives.ai.kr/#trust) · [llms.txt](https://korea.archives.ai.kr/llms.txt).
+
+### AI 신뢰성 사실 라벨 (AI-TFL)
+
+- 종합 등급 **B** (최저 E) · claim 8 × TCM 6
+- L1 1 · L2 7 · L3 0 · 실측 7 · 측정불가 3
+- 전송 **0바이트 무전송** · 승인 게이트 P0 읽기(검색·조회) / P1 사람이 원문·권리를 확인한 뒤 인용 / P2 외부 쓰기 없음 · 강등 채널 조회 실패 → «0건 아님 · 조회 실패» 표시 + 과거 관측·원장 축적본(인용 전 재확인) → 사람이 원 기관 확인
+
+| claim | 값 | 등급 | 근거 |
+|---|---|---|---|
+| 8개국 43개 기록 채널 동시 검색 (L2/measured) | 43 채널 | B | https://github.com/changgi/korea-archive-mcp/blob/main/lib/channels.js |
+| 채널 상태 점검 성공률 90.5%(정상 38 · 실패 2 · 차단 2) (L2/measured) | 90.5 % | B | https://github.com/changgi/korea-archive-mcp/blob/main/README.md |
+| 42채널 전체 상태 응답 8.0초(채널별 중앙값 2.6초) (L2/measured) | 8.0 초 | B | https://github.com/changgi/korea-archive-mcp/blob/main/README.md |
+| 교차검색 응답 10.28~13.05초(질의 «장진호» 3회) (L2/measured) | 10.28 초 | B | https://github.com/changgi/korea-archive-mcp/blob/main/README.md |
+| 발견 누적 원장 1,434건(지우지 않고 중복만 묶음) (L2/measured) | 1434 건 | B | https://korea.archives.ai.kr/api/mcp |
+| 원격 MCP 도구 20종 (L2/measured) | 20 종 | B | https://korea.archives.ai.kr/api/mcp |
+| 바구니·비교표·내보내기 문서는 브라우저에서 만들어 외부 전송 0바이트 (L2/measured) | 0 바이트 | B | https://github.com/changgi/korea-archive-mcp/blob/main/README.md |
+| 로컬 sLLM은 질의 확장·요약·권리 판단 초안만 맡고 확정하지 않음 (L1/ai) | — | E | — |
+
+## 측정불가 (감점 없음)
+- 검색 정밀도·재현율 — 사람이 만든 «정답 기록 목록» 표본이 아직 없다 — 미측정을 100%로 적지 않는다
+- 기관별 응답 시간의 대표값 — 기관 서버 상태·해외망에 따라 매번 달라져 고정값을 주장하지 않는다
+- 동시 사용자 처리량 — 부하 시험 표본이 없다
+
+### 철회·수정 기록 3건
+
+- 공개 철회 **3건** 철회 1 · 수정 2
+- 판정 대조 0건 · 판정 **PASS** · 엔진 1.0.0
+
+| 항목 | 이전 판정 | 현재 | 사유 | 근거 | 확인일 |
+|---|---|---|---|---|---|
+| 한국사DB 법전 검색 — «조운은 법전에 없음» (`KR-R01`) | 응답이 끊긴 것을 0건으로 읽어 «조운(漕運)은 법전에 없다»고 단정 | 철회 | 조회 실패·응답 끊김·건수 표기를 못 읽은 경우를 0건과 구분하지 않았다 — 부재 결론은 기관 응답이 0건을 명시했을 때만 내고, 확인 불가는 -1(확인 불가)로 두며 «부재로 단정하지 마십시오»로 안내하도록 규칙을 세웠다(0건 표지 확정 v2.47·v2.48) | MAINTAINING.md — 부재 주장은 '확정 0'일 때만(v2.47) · 2026-11-24 실측 | 2026-11-24 |
+| 서울정보소통광장(foia) «고정 링크의 거짓 결과» (`KR-R02`) | 무의미 질의에 결재문서 1건이 나온 것을 «고정 링크의 거짓 결과»로 적음 | 수정 | 축적 회신을 대조하니 그 링크가 다른 질의에 한 번도 반복되지 않았고(고정 장식 근거 없음), 본문 전문 검색이 질의 낱말과 실제 일치했을 수 있어 거짓으로 단정하지 않는다 — 0건 표지는 HTML로 확인해야 확정하도록 바꿨다(v3.60.1) | MAINTAINING.md — (v3.60.1 정정) · 골든 foia-no-false-result | 2026-12-01 |
+| 같은 기록인데 날짜가 다르다(검증 대기열 2건) (`KR-R03`) | 111-ADC-8417 — NARA·6·25센터 1950-10-08 ↔ IA 1950-10-21을 «날짜 불일치»로 대기열에 올림 | 수정 | IA 표기 «October 21, 1950–October 8, 1950»(릴 합본이라 범위가 거꾸로 적힘)를 «범위면 첫 날짜»로 읽어 생긴 거짓 불일치였다 — 영문 범위는 가장 이른 날짜로 읽고 원문 범위는 근거에 남기도록 고쳤다(대기열 0건) | MAINTAINING.md — (v3.87.1) IA 날짜 범위 판독 정정 · ci-ledger-offline 단언 4종 | 2026-12-01 |
+
+판정: 철회 항목이 결과·페이지에 남아 있지 않고, 사유·근거·확인일이 공개되어 있다.
+
+### 에이전트 준비도 — 7기둥 실측
+
+레벨 **3** · 단계 **Enabled** (종합 1.833). 측정불가는 감점하지 않습니다.
+- 기준: [docs/AGENTIC_GUIDELINES.md](docs/AGENTIC_GUIDELINES.md) · 점수: [docs/readiness/readiness.md](docs/readiness/readiness.md)
+
+### 설치 없이 — 비개발자 온보딩
+
+## 비개발자용 체험 — 설치 없이 1분
+
+**모바일 CSV 체험**: `mobile-csv.html` 을 열어 두 표를 붙여넣고 «비교»를 누르면 바뀐 행만 보입니다. 파일은 기기 밖으로 나가지 않습니다(0바이트).
+
+<details><summary>Claude 로 설치·실행하기 (복붙)</summary>
+
+```text
+프로젝트: korea-archive-mcp
+저장소: https://github.com/changgi/korea-archive-mcp
+목표: 이 저장소를 내 컴퓨터에서 실행해서 결과를 확인하고 싶습니다.
+
+지켜야 할 규칙(어기면 작업을 멈추고 저에게 물어보세요):
+1. 기존 환경 파일이 있으면 먼저 백업하세요 — `.env` 가 있으면 `.env.bak-오늘날짜` 로 복사한 뒤 작업합니다.
+2. 비밀키 값을 화면·로그·커밋에 출력하지 마세요. 확인이 필요하면 앞 4자만 보여 주세요.
+   새 키가 필요하면 값을 만들어 제가 vault/비밀번호 관리자에 넣게 하고, 채팅에는 남기지 마세요.
+3. 파일을 바꾸기 전에 무엇을 왜 바꿀지 먼저 알려 주세요. 제가 "진행"이라고 하면 실행합니다.
+4. 설치·실행이 끝나면 테스트를 돌리고 결과를 숫자로 알려 주세요: `node scripts/ci-channels-preset-unit.mjs`
+5. 실패하면 추측으로 고치지 말고, 실패한 명령과 오류 문장을 그대로 보여 주세요.
+
+저는 Claude Code 를 씁니다. 저장소를 클론하고, 위 규칙대로 설치·실행·테스트까지 진행해 주세요.
+먼저 `README` 의 빠른 시작을 읽고 계획을 3줄로 보여 주세요. 제가 "진행"이라고 하면 이어서 하세요.
+```
+
+</details>
+
+<details><summary>ChatGPT 로 설치·실행하기 (복붙)</summary>
+
+```text
+프로젝트: korea-archive-mcp
+저장소: https://github.com/changgi/korea-archive-mcp
+목표: 이 저장소를 내 컴퓨터에서 실행해서 결과를 확인하고 싶습니다.
+
+지켜야 할 규칙(어기면 작업을 멈추고 저에게 물어보세요):
+1. 기존 환경 파일이 있으면 먼저 백업하세요 — `.env` 가 있으면 `.env.bak-오늘날짜` 로 복사한 뒤 작업합니다.
+2. 비밀키 값을 화면·로그·커밋에 출력하지 마세요. 확인이 필요하면 앞 4자만 보여 주세요.
+   새 키가 필요하면 값을 만들어 제가 vault/비밀번호 관리자에 넣게 하고, 채팅에는 남기지 마세요.
+3. 파일을 바꾸기 전에 무엇을 왜 바꿀지 먼저 알려 주세요. 제가 "진행"이라고 하면 실행합니다.
+4. 설치·실행이 끝나면 테스트를 돌리고 결과를 숫자로 알려 주세요: `node scripts/ci-channels-preset-unit.mjs`
+5. 실패하면 추측으로 고치지 말고, 실패한 명령과 오류 문장을 그대로 보여 주세요.
+
+저는 ChatGPT 에서 파일을 붙여넣으며 진행합니다. 먼저 저장소 구조와 실행 순서를 3단계로 알려 주세요.
+제가 파일 내용을 붙여넣으면, 바꿀 부분만 정확히 표시해 주세요(전체 덮어쓰기 금지).
+설치 명령은 한 줄씩, 복사해 붙일 수 있게 주세요.
+```
+
+</details>
+
+<details><summary>Gemini 로 설치·실행하기 (복붙)</summary>
+
+```text
+프로젝트: korea-archive-mcp
+저장소: https://github.com/changgi/korea-archive-mcp
+목표: 이 저장소를 내 컴퓨터에서 실행해서 결과를 확인하고 싶습니다.
+
+지켜야 할 규칙(어기면 작업을 멈추고 저에게 물어보세요):
+1. 기존 환경 파일이 있으면 먼저 백업하세요 — `.env` 가 있으면 `.env.bak-오늘날짜` 로 복사한 뒤 작업합니다.
+2. 비밀키 값을 화면·로그·커밋에 출력하지 마세요. 확인이 필요하면 앞 4자만 보여 주세요.
+   새 키가 필요하면 값을 만들어 제가 vault/비밀번호 관리자에 넣게 하고, 채팅에는 남기지 마세요.
+3. 파일을 바꾸기 전에 무엇을 왜 바꿀지 먼저 알려 주세요. 제가 "진행"이라고 하면 실행합니다.
+4. 설치·실행이 끝나면 테스트를 돌리고 결과를 숫자로 알려 주세요: `node scripts/ci-channels-preset-unit.mjs`
+5. 실패하면 추측으로 고치지 말고, 실패한 명령과 오류 문장을 그대로 보여 주세요.
+
+저는 Gemini 를 씁니다. 저장소를 읽고 실행 순서를 표로 정리해 주세요(명령·기대 결과·실패 시 확인).
+긴 파일은 필요한 부분만 인용하고, 비밀키가 들어간 줄은 절대 인용하지 마세요.
+```
+
+</details>
+
+> 규칙: 기존 `.env` 는 `.env.bak-날짜` 로 백업하고, 비밀키 값은 출력·커밋하지 않습니다. 파일을 바꾸기 전에 먼저 확인을 받습니다.
+
 ## 🛡️ 믿을 수 있게 만들었습니다
 
 - **실제 기록만** — AI가 그린 인물이나 장면은 쓰지 않습니다.
@@ -275,7 +391,7 @@ Class: A — 이용 제한 없음(Unrestricted) 실확인, 출처 표기 권장
 네트워크는 **HOCON이 원본**입니다. 고친 뒤에는 빌드 스크립트로 공개 파일을 다시 만듭니다(생성물 손편집 금지).
 
 ```bash
-# SKILL_DIR = cognizant-ai-labs/agentic-web 저장소의 skills/agentify-website
+# SKILL_DIR = agentic-web 저장소 skills/agentify-website
 node SKILL_DIR/scripts/build_network.mjs public/archive_agent.hocon --manifest public/agent-manifest.json --check
 node scripts/ci-agentic-web-unit.mjs   # 규격 파일·네트워크·도구·브리지 (ci-verify에 포함)
 npx next build
@@ -301,7 +417,7 @@ npx next build
 
 ---
 
-## 👩‍💻 개발자·운영자를 위한 정보
+## 👩‍💻 개발자·운영자 정보
 
 <details>
 <summary><b>도구 20종 목록</b></summary>

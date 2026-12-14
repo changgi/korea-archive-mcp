@@ -1,0 +1,208 @@
+{
+  "engine": "agentic-readiness-gate",
+  "version": "1.0.0",
+  "target": "https://korea.archives.ai.kr (KOREA ARCHIVE 통합검색 · MCP 도구 20종)",
+  "rubric": {
+    "name": "공공 API·에이전트 준비도",
+    "version": "1.0.0"
+  },
+  "generated": "2026-12-15T04:31:26",
+  "overall": 1.833,
+  "level": 3,
+  "stage": {
+    "id": "enabled",
+    "name": "Enabled",
+    "desc": "실호출·JSON·발견 경로가 있고, 모델이 멈출 때 강등 경로가 있다"
+  },
+  "pillars": [
+    {
+      "id": "http",
+      "name": "정직한 HTTP",
+      "weight": 1,
+      "avg": 1.33,
+      "known": 3,
+      "unknown": 0,
+      "items": [
+        {
+          "id": "http.live",
+          "value": 2
+        },
+        {
+          "id": "http.status",
+          "value": 2
+        },
+        {
+          "id": "http.ratelimit",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "json",
+      "name": "JSON 응답",
+      "weight": 1,
+      "avg": 2.0,
+      "known": 3,
+      "unknown": 0,
+      "items": [
+        {
+          "id": "json.content",
+          "value": 2
+        },
+        {
+          "id": "json.schema",
+          "value": 2
+        },
+        {
+          "id": "json.errors",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "discovery",
+      "name": "발견 경로(OpenAPI·llms.txt)",
+      "weight": 1,
+      "avg": 2.0,
+      "known": 3,
+      "unknown": 0,
+      "items": [
+        {
+          "id": "openapi.present",
+          "value": 2
+        },
+        {
+          "id": "llms.present",
+          "value": 2
+        },
+        {
+          "id": "docs.example",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "mcp",
+      "name": "MCP",
+      "weight": 1,
+      "avg": 2.0,
+      "known": 3,
+      "unknown": 0,
+      "items": [
+        {
+          "id": "mcp.endpoint",
+          "value": 2
+        },
+        {
+          "id": "mcp.tools",
+          "value": 2
+        },
+        {
+          "id": "mcp.safety",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "name": "인증",
+      "weight": 1,
+      "avg": 1.5,
+      "known": 2,
+      "unknown": 1,
+      "items": [
+        {
+          "id": "auth.method",
+          "value": 1
+        },
+        {
+          "id": "auth.scope",
+          "value": 2
+        },
+        {
+          "id": "auth.rotation",
+          "value": null
+        }
+      ]
+    },
+    {
+      "id": "product",
+      "name": "제품화",
+      "weight": 1,
+      "avg": 2.0,
+      "known": 3,
+      "unknown": 0,
+      "items": [
+        {
+          "id": "product.ux",
+          "value": 2
+        },
+        {
+          "id": "product.license",
+          "value": 2
+        },
+        {
+          "id": "product.fallback",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "name": "통합 ID",
+      "weight": 1,
+      "avg": 2.0,
+      "known": 2,
+      "unknown": 0,
+      "items": [
+        {
+          "id": "id.scheme",
+          "value": 2
+        },
+        {
+          "id": "id.crosswalk",
+          "value": 2
+        }
+      ]
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "auth.rotation",
+      "check": "키 회전·백업(기존 키 보존) 절차",
+      "pillar": "auth"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "http.ratelimit",
+      "pillar": "http",
+      "value": 0,
+      "check": "한도·429·Retry-After 를 문서화했다",
+      "to_2": "429·Retry-After·쿼터 표기"
+    },
+    {
+      "id": "auth.method",
+      "pillar": "auth",
+      "value": 1,
+      "check": "인증 방식(키·OAuth)이 명시",
+      "to_2": "발급 절차까지"
+    }
+  ],
+  "blockers": [],
+  "demotion": {
+    "ok": true,
+    "missing": [],
+    "terminal_state": true,
+    "chain": [
+      "대체 모델(질의 확장·요약 없이 규칙 기반)",
+      "규칙 기반(기관 표기 변환·권리 등급)",
+      "수동 전환(조회 실패 표시 → 원 기관 확인)"
+    ],
+    "required": [
+      "대체 모델",
+      "규칙 기반",
+      "수동 전환"
+    ]
+  }
+}

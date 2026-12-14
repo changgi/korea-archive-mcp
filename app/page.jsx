@@ -1,3 +1,5 @@
+import FACT_LABEL_HTML from './fact-label-html.js';
+
 const css = `
 :root{
   --ink:#1a1611; --ink2:#3d352b; --sub:#6f6557; --paper:#f6f1e6; --paper2:#efe7d8; --card:#fffdf8;
@@ -112,6 +114,21 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 }
 
 /* 모션 감축 설정을 존중한다 — 애니메이션·트랜지션을 끈다 */
+
+/* 신뢰 표기 — AI-TFL 사실 라벨 · 철회 기록 (2026-12-15) */
+.trustbox{margin:22px 0 0;max-width:760px;overflow-x:auto}
+.trustbox section.tfl{padding:0;border:2.5px solid #1b1813;box-shadow:6px 6px 0 rgba(26,22,17,.18)}
+.retract{width:100%;border-collapse:collapse;margin-top:14px;font-size:14.5px;background:var(--card)}
+.retract caption{caption-side:top;text-align:left;font-size:13px;color:var(--sub);padding:0 0 8px}
+.retract th,.retract td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top;line-height:1.6;color:var(--ink2)}
+.retract thead th{background:var(--paper2);color:var(--sub);font-size:13px}
+.retract tbody th{background:var(--paper2);font-weight:700;white-space:nowrap}
+.trust2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.trust2 .box{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:16px 18px}
+.trust2 h3{margin:0 0 6px;font-size:16px}
+.trust2 p{margin:6px 0 0;font-size:14.5px;color:var(--ink2);line-height:1.65}
+@media(max-width:760px){.trust2{grid-template-columns:1fr}.retract{display:block;overflow-x:auto}}
+
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
@@ -215,6 +232,33 @@ export default function Home() {
         </div>
       </section>
 
+      <section id="trust">
+        <div className="wrap">
+          <h2>신뢰 표기 — 사실 라벨·철회</h2>
+          <p className="lead">영양성분표처럼, 이 도구를 어느 정도 믿어도 되는지를 한 장에 적었습니다. 등급은 근거·실측·검증 단계에서 계산하고, 확인하지 못한 항목은 감점 없이 «측정불가»로 분리합니다.</p>
+          <div className="trustbox" dangerouslySetInnerHTML={{ __html: FACT_LABEL_HTML }} />
+          <table className="retract">
+            <caption>철회·수정 3건 — 근거는 기억이 아니라 MAINTAINING.md 의 판 번호로 적었습니다</caption>
+            <thead><tr><th scope="col">항목</th><th scope="col">이전</th><th scope="col">지금</th><th scope="col">사유</th><th scope="col">근거</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">법전 «부재» 판정</th><td>끊긴 응답을 0건으로 읽음</td><td>철회 · 확인 불가로 표시</td><td>«조운은 법전에 없다»고 단정했던 것을 철회했습니다. 부재는 기관이 0건을 명시할 때만 말하고, 조회 실패는 확인 불가(-1)로 둡니다</td><td>v2.47·v2.48 · 2026-11-24</td></tr>
+              <tr><th scope="row">foia «거짓 결과»</th><td>고정 링크의 거짓 결과로 적음</td><td>수정 · 단정하지 않음</td><td>축적 회신을 대조하니 그 링크가 다른 질의에 반복되지 않았고 본문 검색과 실제 일치했을 수 있어, 거짓으로 단정하지 않습니다</td><td>v3.60.1</td></tr>
+              <tr><th scope="row">날짜 «불일치» 2건</th><td>1950-10-08 ↔ 10-21 불일치</td><td>수정 · 대기열 0건</td><td>IA 표기 «October 21, 1950–October 8, 1950»의 범위를 거꾸로 읽어 생긴 거짓 불일치였습니다 — 영문 범위는 가장 이른 날짜로 읽습니다</td><td>v3.87.1</td></tr>
+            </tbody>
+          </table>
+          <div className="trust2">
+            <div className="box">
+              <h3>에이전트 준비도 — 7기둥</h3>
+              <p>레벨 <b>3</b> · 단계 <b>Enabled</b>(종합 1.833). 측정불가 1항목은 감점하지 않았습니다. AI가 클릭 없이 읽는 안내는 <a href="/llms.txt">llms.txt</a>.</p>
+            </div>
+            <div className="box">
+              <h3>설치 없이 — 비개발자 온보딩</h3>
+              <p>Claude·ChatGPT·Gemini에 그대로 붙여 넣는 설치 프롬프트 3종과, 기기 안에서만 도는 CSV 비교 체험. 프롬프트에는 <b>.env 백업 · 비밀키 미출력(앞 4자만) · 파일 변경 전 확인</b> 규칙이 들어 있습니다.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <footer className="site-foot">
         <div className="wrap foot-grid">
           <div>
@@ -231,11 +275,12 @@ export default function Home() {
             <a href="https://archive-bm-tools-web.archives.ai.kr/promo/">archive-bm-tools · 보존기간 판정</a>
             <a href="https://changgi.archives.ai.kr/architecture.html">구조도 — 세 시스템</a>
             <a href="https://changgi.archives.ai.kr/hub/">218점 허브</a>
+            <a href="#trust">신뢰 표기 — 사실 라벨·철회</a>
             <a href="https://github.com/changgi/korea-archive-mcp">GitHub 저장소</a>
           </div>
           <div>
             <p>출처: 국가기록원·해외 43개 소장기관 원문 · 라이선스: MIT (공공누리 원문은 기관 조건 따름)</p>
-            <p>© 2026 송창기 (Song, Chang-Gi) · KOREA ARCHIVE MCP v2.38 · 최종 갱신 2026-12-11</p>
+            <p>© 2026 송창기 (Song, Chang-Gi) · KOREA ARCHIVE MCP v2.38 · 최종 갱신 2026-12-15</p>
           </div>
         </div>
       </footer>

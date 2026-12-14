@@ -1,0 +1,156 @@
+{
+  "product": "korea-archive-mcp",
+  "version": "KOREA ARCHIVE 통합검색 · MCP 도구 20종",
+  "audience": "공공기관 담당자, 기록관·연구자, 해외 문서고를 찾는 실무자",
+  "transmission": {
+    "mode": "none",
+    "evidence": "https://github.com/changgi/korea-archive-mcp/blob/main/README.md",
+    "note": "검색 조건·바구니·내보내기 문서는 브라우저 안에서 만들어 외부 전송 0바이트 — 밖으로 나가는 것은 기관 공개 검색 질의뿐"
+  },
+  "zero_byte_claim": true,
+  "approval_gate": "P0 읽기(검색·조회) / P1 사람이 원문·권리를 확인한 뒤 인용 / P2 외부 쓰기 없음",
+  "fallback": "채널 조회 실패 → «0건 아님 · 조회 실패» 표시 + 과거 관측·원장 축적본(인용 전 재확인) → 사람이 원 기관 확인",
+  "claims": [
+    {
+      "id": "K01",
+      "group": "범위",
+      "claim": "8개국 43개 기록 채널 동시 검색",
+      "level": "L2",
+      "origin": "measured",
+      "effect": "read",
+      "evidence": "https://github.com/changgi/korea-archive-mcp/blob/main/lib/channels.js",
+      "measured": {
+        "value": 43,
+        "unit": "채널",
+        "method": "lib/channels.js ARCHIVE_META 항목 수 — 2026-12-15 확인",
+        "date": "2026-12-15"
+      },
+      "tcm": ["T1", "T7"]
+    },
+    {
+      "id": "K02",
+      "group": "상태",
+      "claim": "채널 상태 점검 성공률 90.5%(정상 38 · 실패 2 · 차단 2)",
+      "level": "L2",
+      "origin": "measured",
+      "effect": "read",
+      "evidence": "https://github.com/changgi/korea-archive-mcp/blob/main/README.md",
+      "measured": {
+        "value": 90.5,
+        "unit": "%",
+        "method": "GET /api/channels/status?fresh=1 · 대표 질의 42채널 실호출 · 2026-12-14 19:08 KST",
+        "date": "2026-12-14"
+      },
+      "tcm": ["T1"]
+    },
+    {
+      "id": "K03",
+      "group": "성능",
+      "claim": "42채널 전체 상태 응답 8.0초(채널별 중앙값 2.6초)",
+      "level": "L2",
+      "origin": "measured",
+      "effect": "read",
+      "evidence": "https://github.com/changgi/korea-archive-mcp/blob/main/README.md",
+      "measured": {
+        "value": 8.0,
+        "unit": "초",
+        "method": "대표 질의 1건씩 실호출 · p90 3.3초 · 최대 6.1초 · 2026-12-14",
+        "date": "2026-12-14"
+      },
+      "tcm": ["T1"]
+    },
+    {
+      "id": "K04",
+      "group": "성능",
+      "claim": "교차검색 응답 10.28~13.05초(질의 «장진호» 3회)",
+      "level": "L2",
+      "origin": "measured",
+      "effect": "read",
+      "evidence": "https://github.com/changgi/korea-archive-mcp/blob/main/README.md",
+      "measured": {
+        "value": 10.28,
+        "unit": "초",
+        "method": "POST /api/mcp cross_search · 웜 상태 3회 · 가장 느린 채널이 전체를 결정",
+        "date": "2026-12-14"
+      },
+      "tcm": ["T1"]
+    },
+    {
+      "id": "K05",
+      "group": "원장",
+      "claim": "발견 누적 원장 1,434건(지우지 않고 중복만 묶음)",
+      "level": "L2",
+      "origin": "measured",
+      "effect": "read",
+      "evidence": "https://korea.archives.ai.kr/api/mcp",
+      "measured": {
+        "value": 1434,
+        "unit": "건",
+        "method": "query_bank(topic=status) 응답 — 축적 시작 2026-11-23 · 갱신 2026-12-14T05:45",
+        "date": "2026-12-14"
+      },
+      "tcm": ["T1", "T7"]
+    },
+    {
+      "id": "K06",
+      "group": "연결",
+      "claim": "원격 MCP 도구 20종",
+      "level": "L2",
+      "origin": "measured",
+      "effect": "read",
+      "evidence": "https://korea.archives.ai.kr/api/mcp",
+      "measured": {
+        "value": 20,
+        "unit": "종",
+        "method": "MCP tools/list 응답의 tools 배열 길이 — 2026-12-15 실호출",
+        "date": "2026-12-15"
+      },
+      "tcm": ["T1", "T7"]
+    },
+    {
+      "id": "K07",
+      "group": "보호",
+      "claim": "바구니·비교표·내보내기 문서는 브라우저에서 만들어 외부 전송 0바이트",
+      "level": "L2",
+      "origin": "measured",
+      "effect": "read",
+      "evidence": "https://github.com/changgi/korea-archive-mcp/blob/main/README.md",
+      "measured": {
+        "value": 0,
+        "unit": "바이트",
+        "method": "개발자도구 네트워크 탭에서 내보내기·바구니 조작 시 외부 요청 0건 확인",
+        "date": "2026-12-14"
+      },
+      "tcm": ["T2", "T4"]
+    },
+    {
+      "id": "K08",
+      "group": "AI",
+      "claim": "로컬 sLLM은 질의 확장·요약·권리 판단 초안만 맡고 확정하지 않음",
+      "level": "L1",
+      "origin": "ai",
+      "effect": "read",
+      "evidence": "",
+      "approval_gate": "P1 사람이 원문·라이선스를 확인한 뒤 인용",
+      "fallback": "모델 없음 → 규칙 기반 질의 확장·권리 등급 → 사람이 원 기관 확인",
+      "tcm": ["T5", "T6"]
+    }
+  ],
+  "unmeasured": [
+    {
+      "id": "U01",
+      "claim": "검색 정밀도·재현율",
+      "reason": "사람이 만든 «정답 기록 목록» 표본이 아직 없다 — 미측정을 100%로 적지 않는다"
+    },
+    {
+      "id": "U02",
+      "claim": "기관별 응답 시간의 대표값",
+      "reason": "기관 서버 상태·해외망에 따라 매번 달라져 고정값을 주장하지 않는다"
+    },
+    {
+      "id": "U03",
+      "claim": "동시 사용자 처리량",
+      "reason": "부하 시험 표본이 없다"
+    }
+  ]
+}
