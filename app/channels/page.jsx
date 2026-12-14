@@ -149,6 +149,8 @@ section.block{padding:34px 0 8px}
 .meter i.blocked{background:linear-gradient(90deg,#8d7b64,#6b5b4a)}
 .meter i.none{background:#ddd2bd}
 .tally{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--ink2)}
+.st-note{margin:10px 0 0;font-size:13px;line-height:1.7;color:var(--sub);max-width:78ch}
+.st-note b{color:var(--ink2)}
 .tally span{display:inline-flex;align-items:center;gap:7px}
 .tally b{font-family:var(--serif);font-size:16px}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto;background:#c3b8a4}
@@ -1753,6 +1755,13 @@ export default function ChannelsPage() {
             {selfCh > 0 && <span><i className="dot self" />{L.tallySelf} <b>{selfCh}</b></span>}
             <span><i className="dot" />{L.tallyUnmeasured} <b>{Math.max(totalCh - measured - selfCh, 0)}</b></span>
           </div>
+
+          <p className="st-note">
+            {lang === 'en'
+              ? <><b>What this is for</b> — a public-office or archive staff member used to open 43 sites one by one; one Korean sentence does it now. <b>How it is measured</b>: one representative query per channel, called live from the server, the self ledger excluded (no representative query). Failure is not &quot;0 results&quot; — the two are labelled differently. Numbers change with each institution&apos;s server and the network, so the measured time is always shown next to them.</>
+              : <><b>무엇에 쓰나</b> — 공공기관·기록관 담당자가 43곳을 하나씩 열어 확인하던 일을 한 문장으로 줄입니다. <b>측정 조건</b>: 채널마다 대표 질의 1건을 서버에서 실호출, 자체 원장은 대표 질의가 없어 제외. 실패는 「0건」과 다르게 표시합니다. 기관 서버·해외망 상태에 따라 숫자가 달라지므로 측정 시각을 늘 옆에 적습니다.</>
+            }
+          </p>
 
           {/* 📡 유형별 가용성·응답속도 요약 — 정상/주의/지연 세 숫자와 유형별 내역(실측 ms 기준) */}
           {inv && (
