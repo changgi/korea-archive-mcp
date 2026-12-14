@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-14T05:45:28Z",
- "records": 1434,
- "new_records": 0,
- "new_batches": 0,
+ "updated": "2026-12-14T20:06:08Z",
+ "records": 1443,
+ "new_records": 9,
+ "new_batches": 3,
  "by_source": {
   "nara": 199,
-  "ia": 143,
+  "ia": 144,
   "koreanwar": 106,
   "oldnews": 103,
   "commons": 76,
@@ -31,15 +31,15 @@
   "dnz": 13,
   "much": 13,
   "indy": 12,
+  "dpla": 12,
+  "delpher": 10,
   "heritage": 9,
   "artmus": 8,
-  "dpla": 8,
   "nlna": 7,
   "frus": 7,
   "itkc": 7,
   "gallery": 6,
   "nzarch": 6,
-  "delpher": 6,
   "kyudb": 5,
   "wellcome": 5,
   "gonghun": 3,
@@ -48,19 +48,19 @@
  },
  "first": "2026-11-23T03:00:15Z",
  "formats": {
-  "text": 199,
+  "text": 202,
   "csv": 62,
   "iiif": 6,
   "manifest": 21,
   "karda": 3
  },
  "queries": {
-  "added": 54,
-  "total": 556,
-  "calls": 799,
+  "added": 3,
+  "total": 559,
+  "calls": 804,
   "by_tool": {
-   "cross_search": 336,
-   "nedb_search": 112,
+   "cross_search": 339,
+   "nedb_search": 113,
    "nara_search": 88,
    "koreanwar_search": 50,
    "source_profile": 47,
@@ -68,7 +68,7 @@
    "archives_search": 28,
    "seoul_archives_search": 25,
    "judge_rights": 23,
-   "query_bank": 16,
+   "query_bank": 17,
    "tna_search": 10,
    "foia_search": 10,
    "nlk_search": 8,
@@ -77,9 +77,9 @@
    "warmemo_search": 1
   }
  },
- "repeat_records": 375,
+ "repeat_records": 391,
  "entry_types": {
-  "기록": 1406,
+  "기록": 1415,
   "소장처(컬렉션)": 5,
   "검색 안내": 16,
   "결함 출력": 7
@@ -151,8 +151,8 @@
   },
   {
    "rank": 10,
-   "seen": 38,
-   "days": 3,
+   "seen": 41,
+   "days": 4,
    "title": "1st Marine Division at Chosin Reservoir in Korea, December 1950.jpg",
    "url": "https://commons.wikimedia.org/wiki/File%3A1st_Marine_Division_at_Chosin_Reservoir_in_Korea%2C_December_1950.jpg"
   }

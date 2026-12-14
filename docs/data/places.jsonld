@@ -414,10 +414,22 @@
 "@id": "https://changgi.github.io/korea-archive-mcp/data/r/4b4d55ee4c90.html"
 },
 {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/r/23fa6156aa3f.html"
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/r/bef76c3734be.html"
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/r/a2129f647f05.html"
+},
+{
 "@id": "https://changgi.github.io/korea-archive-mcp/data/r/2d0201c6df07.html"
 },
 {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/r/690f71928c87.html"
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/r/72729facbb0e.html"
 },
 {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/r/ef9d70ee804b.html"
@@ -469,6 +481,9 @@
 },
 {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/r/67333a9b4182.html"
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/r/5679f9df3914.html"
 },
 {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/r/0d839f57f7e8.html"
@@ -603,7 +618,7 @@
 "@id": "https://changgi.github.io/korea-archive-mcp/data/r/5a73df6e3a6a.html"
 }
 ],
-"ka:records": 74
+"ka:records": 79
 },
 {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/places.jsonld#%ED%95%98%EA%B0%88%EC%9A%B0%EB%A6%AC",
@@ -661,6 +676,9 @@
 "@id": "https://changgi.github.io/korea-archive-mcp/data/place/koto-ri.json"
 },
 {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/r/72729facbb0e.html"
+},
+{
 "@id": "https://changgi.github.io/korea-archive-mcp/data/r/88942ca3c66d.html"
 },
 {
@@ -676,7 +694,7 @@
 "@id": "https://changgi.github.io/korea-archive-mcp/data/r/b3c031400c55.html"
 }
 ],
-"ka:records": 5
+"ka:records": 6
 },
 {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/places.jsonld#%EC%9D%B8%EC%B2%9C",
@@ -1310,8 +1328,15 @@
 "元山",
 "Wonsan"
 ],
-"rdfs:seeAlso": [],
-"ka:records": 0
+"rdfs:seeAlso": [
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/place/wonsan.json"
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/r/1e52155639b3.html"
+}
+],
+"ka:records": 1
 },
 {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/places.jsonld#%EB%8C%80%EA%B5%AC",

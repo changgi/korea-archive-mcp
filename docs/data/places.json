@@ -1,6 +1,6 @@
 {
  "note": "KOREA ARCHIVE 지명 사전 — 다국어 변환표(TOPICS) 지명 대응 + 기관 로마자 변형을 표준명으로. 표제·기관 장소 칸에서만 매칭(요약 본문 제외). 기관 표기 장소는 subjects.json 그대로 — 이 사전은 그 위의 연결 층. 지우지 않음.",
- "updated": "2026-12-14T05:45:42Z",
+ "updated": "2026-12-14T20:06:23Z",
  "places": {
   "흥남": {
    "labels": [
@@ -162,8 +162,12 @@
     "commons:https://commons.wikimedia.org/wiki/File%3ANaplam_strike_at_Chosin.jpg",
     "commons:https://commons.wikimedia.org/wiki/File%3AWithdrawal_from_Chosin_Reservoir_Dec._6-11%2C_1950.jpg",
     "dpla:16a938ae8a3614d15a741cdcf68df677",
+    "dpla:190ba7a39d1e4291785c3b4f3ac0a919",
+    "dpla:2ac00d9ac451f70c283c78933b6d5ef8",
+    "dpla:442b4a49be4cc1bf743961886e576c95",
     "dpla:68f32430c4e921fd0de3a10d2b621b30",
     "dpla:8d2789e971090bcaa23a354694394adc",
+    "dpla:9deec694a1fc65233ded1934c590d614",
     "dpla:aa07712d84b24a544b6e92f67d1fbf0b",
     "dpla:c1384f9ee9eee608a8f2b6ff35b9adb2",
     "dpla:dd3e8db65388a0b7fb2da9cd1b4971f5",
@@ -181,6 +185,7 @@
     "ia:81594-us-navy-with-the-marines-chosin-to-hungnam-vwr",
     "ia:ADC-10271",
     "ia:ADC-9438",
+    "ia:CSPAN2_20260207_195700_1950_Korean_War_Battle_of_Chosin_Reservoir",
     "ia:CSPAN3_20260812_165300_1950_Korean_War_Battle_of_Chosin_Reservoir",
     "ia:DTIC_ADA149352",
     "ia:DTIC_ADA429076",
@@ -269,6 +274,7 @@
     "Koto-ri"
    ],
    "records": [
+    "dpla:9deec694a1fc65233ded1934c590d614",
     "gallery:s02/1",
     "ia:111-adc-8580",
     "koreanwar:2022-US-02-AV-D-00207",
@@ -276,6 +282,7 @@
     "nara:NAID 22345"
    ],
    "sources": [
+    "dpla",
     "gallery",
     "ia",
     "koreanwar",
@@ -558,8 +565,13 @@
     "元山",
     "Wonsan"
    ],
-   "records": [],
-   "sources": []
+   "records": [
+    "delpher:ddd:010862800:mpeg21:a0016"
+   ],
+   "sources": [
+    "delpher"
+   ],
+   "collection": "https://changgi.github.io/korea-archive-mcp/data/place/wonsan.json"
   },
   "대구": {
    "labels": [
