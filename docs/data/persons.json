@@ -1,6 +1,6 @@
 {
  "note": "KOREA ARCHIVE 인물 사전 — 원장 실측 2건 이상 인물, 표제·인물/주제/색인어 칸 매칭. sameAs = 국립중앙도서관 LOD 전거와 그 외부 전거(authorities.json). 누적, 지우지 않음.",
- "updated": "2026-12-14T20:06:23Z",
+ "updated": "2026-12-15T12:08:12Z",
  "persons": {
   "맥아더": {
    "labels": [
@@ -101,6 +101,7 @@
    "sameAs": [],
    "records": [
     "jsg:JSG_K2-1131",
+    "jsg:JSG_K2-2214",
     "jsg:JSG_K4-14",
     "jsg:K2-2841",
     "jsg:K2-3556",
@@ -147,16 +148,53 @@
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-6a8f429d.json"
   },
+  "純元王后": {
+   "labels": [
+    "純元王后"
+   ],
+   "authority": "",
+   "uci": "G002+AKS-KHF_24C21CC6D0C655B1789X0",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_24C21CC6D0C655B1789X0 원장 2건(v3.31)",
+   "sameAs": [],
+   "records": [
+    "jsg:JSG_K2-2595",
+    "jsg:K2-2859"
+   ],
+   "sources": [
+    "jsg"
+   ],
+   "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-168cf7e2.json"
+  },
+  "金思穆": {
+   "labels": [
+    "金思穆",
+    "金思穆"
+   ],
+   "authority": "",
+   "uci": "G002+AKS-KHF_13AE40C0ACBAA9B1740X0",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_13AE40C0ACBAA9B1740X0 원장 2건(v3.31)",
+   "sameAs": [],
+   "records": [
+    "jsg:JSG_K2-2214",
+    "jsg:K2-2859"
+   ],
+   "sources": [
+    "jsg"
+   ],
+   "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-395805ff.json"
+  },
   "정조": {
    "labels": [
     "정조"
    ],
    "authority": "",
    "uci": "G002+AKS-KHF_12C815C870FFFFB1752X0",
-   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_12C815C870FFFFB1752X0 원장 3건(v3.31)",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_12C815C870FFFFB1752X0 원장 5건(v3.31)",
    "sameAs": [],
    "records": [
     "jsg:JSG_K2-1131",
+    "jsg:JSG_K2-2214",
+    "jsg:JSG_K2-2595",
     "jsg:JSG_K4-14",
     "jsg:K2-3556"
    ],
@@ -201,6 +239,43 @@
     "jsg"
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-57489399.json"
+  },
+  "순조": {
+   "labels": [
+    "純祖",
+    "순조"
+   ],
+   "authority": "",
+   "uci": "G002+AKS-KHF_12C21CC870FFFFB1790X0",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_12C21CC870FFFFB1790X0 원장 3건(v3.31)",
+   "sameAs": [],
+   "records": [
+    "jsg:JSG_K2-2214",
+    "jsg:JSG_K2-2595",
+    "jsg:JSG_K4-14"
+   ],
+   "sources": [
+    "jsg"
+   ],
+   "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-b8eb572d.json"
+  },
+  "숙종": {
+   "labels": [
+    "肅宗",
+    "숙종"
+   ],
+   "authority": "",
+   "uci": "G002+AKS-KHF_12C219C885FFFFB1661X0",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_12C219C885FFFFB1661X0 원장 2건(v3.31)",
+   "sameAs": [],
+   "records": [
+    "jsg:JSG_K2-2589",
+    "jsg:JSG_K4-14"
+   ],
+   "sources": [
+    "jsg"
+   ],
+   "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-8f1a832e.json"
   },
   "동명왕": {
    "labels": [

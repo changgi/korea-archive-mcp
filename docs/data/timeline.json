@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-14T20:06:23Z",
+"updated": "2026-12-15T12:08:12Z",
 "note": "구간 = 연대(4자리 연도·8자리 날짜·연호 연도 明治·大正·昭和·光武·隆熙·檀紀 환산) → 세기 → 왕조·시대명. 근거 순서 date → 제목 → 메타(생산·시대·출판). 세기·시대 구간은 시간축 근사 정렬",
 "timeline": [
 {
@@ -565,13 +565,14 @@
 },
 {
 "decade": "1670년대",
-"records": 3,
+"records": 5,
 "by_source": {
 "gallica": 2,
-"commons": 1
+"commons": 1,
+"jsg": 2
 },
 "by_kind": {
-"document": 3
+"document": 5
 },
 "samples": [
 {
@@ -588,9 +589,19 @@
 "title": "NLC403-312001065582-112446 三水縣誌 清康熙16年(1677) 卷一.pdf",
 "url": "https://commons.wikimedia.org/wiki/File%3ANLC403-312001065582-112446_%E4%B8%89%E6%B0%B4%E7%B8%A3%E8%AA%8C_%E6%B8%85%E5%BA%B7%E7%86%9916%E5%B9%B4(1677)_%E5%8D%B7%E4%B8%80.pdf",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/commons/File%3ANLC403-312001065582-112446%20%E4%B8%89%E6%B0%B4%E7%B8%A3%E8%AA%8C%20%E6%B8%85%E5%BA%B7%E7%86%9916%E5%B9%B4%281677%29%20%E5%8D%B7%E4%B8%80.pdf/manifest.json"
+},
+{
+"title": "還下秩 / 부묘도감도청의궤(祔廟都監都廳儀軌) / K2-2227 / 디지털아카이브(TXT_ARC_AA) [원문텍스트]",
+"url": "https://jsg.aks.ac.kr/dir/view?dataId=JSG_K2-2227",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVsoqTleK1VEqUbJSetnU8mRH9_PlKxX0FV5va3i9Zsbr_pZXGyYAyTeb1r6ZO-PVtiUaz5dOebp7_svmvc9nLwaST3dvftrS8GJ3jyZQk7eRrpGRkTlI-5Qpb5Y3vG3Z8WZqy5udW97M3fJ6R49GSERIvGOQc7yjo6ZC9JvZE16v2fG2tfdN15K3XTtilXSUUoCOAFKZQMor2D0eahxQpBQoklFSUlBspa8PdLBeYnaxXmKyXnaRfkpmkX5ZZmq5fUpiSaJnii2qvgKgvqezZ79sXqHwqGGXApqVQAV5QAWgENBRyoXYXQikXm-Y82rTGoXXHS1vFjSCNL2ZtxQolQgKIyMDIzNdQyNdQ9MQA1MrU3MrQwOlWgA/manifest.json"
+},
+{
+"title": "還下秩 / 가례도감(嘉禮都監) / K2-2589 / 디지털아카이브(TXT_ARC_AA) [원문텍스트]",
+"url": "https://jsg.aks.ac.kr/dir/view?dataId=JSG_K2-2589",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVsoqTleK1VEqUbJSetnU8mRH9_PlKxX0FV5taHi9sOF1f8urDRM0ns7ofL5s3cvmvc9nL9YESnob6RqZWlgCWa-nTHmzvOFty443U1ve7NzyZu6W1zt6NEIiQuIdg5zjHR01FaLfzJ7wes2Ot629b7qWvO3aEauko5QCtAxIZQIpr2D3eKhxQJFSoEhGSUlBsZW-PtBheonZxXqJyXrZRfopmUX6ZZmp5fYpiSWJnim2qPoKgPqezp79snmFwqOGXQpoVgIV5AEVgHyqo5QLsbsQSL3eMOfVpjUKrzta3ixoBGl6M28pUCoRFBZGBkZmuoZGuoamIQamVqbmVoYGSrUA/manifest.json"
 }
 ],
-"derived": 1
+"derived": 3
 },
 {
 "decade": "1700년대",
@@ -852,31 +863,37 @@
 },
 {
 "decade": "1800년대",
-"records": 1,
+"records": 2,
 "by_source": {
-"commons": 1
+"commons": 1,
+"jsg": 1
 },
 "by_kind": {
-"document": 1
+"document": 2
 },
 "samples": [
 {
 "title": "NLC403-312001082374-109538 汶志紀略 清嘉慶10年(1805) 卷二.pdf",
 "url": "https://commons.wikimedia.org/wiki/File%3ANLC403-312001082374-109538_%E6%B1%B6%E5%BF%97%E7%B4%80%E7%95%A5_%E6%B8%85%E5%98%89%E6%85%B610%E5%B9%B4(1805)_%E5%8D%B7%E4%BA%8C.pdf",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/commons/File%3ANLC403-312001082374-109538%20%E6%B1%B6%E5%BF%97%E7%B4%80%E7%95%A5%20%E6%B8%85%E5%98%89%E6%85%B610%E5%B9%B4%281805%29%20%E5%8D%B7%E4%BA%8C.pdf/manifest.json"
+},
+{
+"title": "還下秩 / 가례도감의궤(嘉禮都監儀軌v2) / K2-2595 / 디지털아카이브(TXT_ARC_AA) [원문텍스트]",
+"url": "https://jsg.aks.ac.kr/dir/view?dataId=JSG_K2-2595",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVsoqTleK1VEqUbJSetnU8mRH9_PlKxX0FV5taHi9sOF1f8urDRPezJ3xatsSjaczOp8vW_eyee_z2YuftjS82N1TZqQJVOptpGtkamkKZL2eMuXN8oa3LTveTG15s3PLm7lbXu_o0QiJCIl3DHKOd3TUVIh-M3vC6zU73rb2vula8rZrR6ySjlIK0GoglQmkvILd46HGAUVKgSIZJSUFxVb6-kBn6iVmF-slJutlF-mnZBbpl2WmltunJJYkeqbYouorAOp7Onv2y-YVCo8adimgWQlUkAdUAPK3jlIuxO5CIPV6w5xXm9YovO5oebOgEaTpzbylQKlEUMgYGRiZ6Roa6RqahhiYWpmaWxkaKNUCAA/manifest.json"
 }
 ],
-"derived": 1
+"derived": 2
 },
 {
 "decade": "1820년대",
-"records": 2,
+"records": 3,
 "by_source": {
-"jsg": 1,
+"jsg": 2,
 "aks": 1
 },
 "by_kind": {
-"document": 2
+"document": 3
 },
 "samples": [
 {
@@ -888,9 +905,14 @@
 "title": "1825년 이사후(李師厚) 영정(影幀)",
 "url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XZ.1825.1144-20250415.F11301-01-W000011",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMrQwMn3d2qLwZu6WN01r3s5u0Xg2t-_pjtVP-2ZpKryZ0fhmwVSNp3s3Pt3ZoKmko5QC1AGkMoGUu4GBkbajd7C2d7CvbkSUHsggPUNDExNdIwMjUwMTQ1M9N0NDYwNDXSAKNwACQ0Og1lKg1oySkoJiK339xKLkjMyyVD2gc_QSk_Wyi_RzMvOy9VLy7VMSSxJDnT1tybSkAGjJ26lzXm1d-2rzgtdrdrxpmfNm3oTXi3tebWlQeNSwSwEuDOaBmEsm2oFUzdrxtmvn680tb7ohUhAxhdfLO972rwHyNr5ZvAcUVFNWKLzuaXizqPXtrB6ghXlAC0GBqqOUCwmhQiD1esOcV5vWKLzuaHmzoFHhzewJb-YtBUolgoId6HwzXUNDXSOTEAMDKzBSqgUA/manifest.json"
+},
+{
+"title": "還下秩 / 현목수빈입묘도감의궤(顯穆綏嬪入廟都監儀軌) / K2-2214 / 디지털아카이브(TXT_ARC_AA) [원문텍스트]",
+"url": "https://jsg.aks.ac.kr/dir/view?dataId=JSG_K2-2214",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVsoqTleK1VEqUbJSetnU8mRH9_PlKxX0Fd7OaHm9auWbjhmvd3a8mdf6es2M1_0trzZMeDN3xqttSzReLlz_fGXb8239T9esetq69Onu-S-b9z6fvfhpS8OL3T2aQAO8jXSNjAxNgKzXU6a8Wd7wtmXHm6ktb3ZueTN3y-sdPRohESHxjkHO8Y6OmgrRb2ZPeL1mx9vW3jddS9527YhV0lFKAToISGUCKa9g93iocUCRUqBIRklJQbGVvj7Q8XqJ2cV6icl62UX6KZlF-mWZqeX2KYkliZ4ptqj6CoD6ns6e_bJ5hcKjhl0KaFYCFeQBFYBCQ0cpF2J3IZB6vWHOq01rFF53tLxZ0AjS9GbeUqBUIii8jAyMzHQNjXQNTUMMTK1Mza0MDZRqAQ/manifest.json"
 }
 ],
-"derived": 2
+"derived": 3
 },
 {
 "decade": "1830년대",
@@ -1185,7 +1207,7 @@
 },
 {
 "decade": "1900년대",
-"records": 36,
+"records": 39,
 "by_source": {
 "jacar": 5,
 "heritage": 1,
@@ -1196,10 +1218,11 @@
 "nara": 4,
 "nedb": 1,
 "i815": 5,
-"jsg": 1
+"jsg": 2,
+"earchive": 2
 },
 "by_kind": {
-"document": 31,
+"document": 34,
 "graphic": 5
 },
 "samples": [
@@ -1229,7 +1252,7 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/TVCxTsMwFPyVJy8saeM4adp4pBJICDa2qoPTuK3b1A62y4KQQGJgZAchFoZKHSomxNo_YaT9CF6ASEx379073eldEUf4gExEWaqRIMOAeMLJ6YGxSmoPpVHaC6WBQ3-qtAygb-x2hXhm9MSUCtmJqIwOQC0qK51TRjuQHpxZXkqtrINCgtuuZmZp6z1OHqlyCwmD499Y2D8-7NbvQxKQAtOjjMZIFVJh5zyMWJT0wlEe04x2Ke2NUFyiOPW-cjwM_8q3cz1uj234z5NXPp13EpayrDNDV4WuJvPz5gMO9dEPFsI3drzSeNU8JCALnBAuEHabp6-3Nezu7_Yvt3Xp_fMrSqJ-GaMsbUVRi8XnUcwTypMuuf4G/manifest.json"
 }
 ],
-"derived": 11
+"derived": 12
 },
 {
 "decade": "근대",
@@ -1270,7 +1293,7 @@
 },
 {
 "decade": "1910년대",
-"records": 40,
+"records": 41,
 "by_source": {
 "ndl": 8,
 "indy": 4,
@@ -1283,10 +1306,11 @@
 "tna": 3,
 "nara": 4,
 "gallery": 1,
-"nlk": 1
+"nlk": 1,
+"earchive": 1
 },
 "by_kind": {
-"document": 28,
+"document": 29,
 "graphic": 12
 },
 "samples": [
@@ -1368,10 +1392,10 @@
 },
 {
 "decade": "1930년대",
-"records": 39,
+"records": 40,
 "by_source": {
 "okchf": 2,
-"earchive": 2,
+"earchive": 3,
 "ndl": 4,
 "europeana": 1,
 "indy": 3,
@@ -1382,7 +1406,7 @@
 },
 "by_kind": {
 "graphic": 3,
-"document": 36
+"document": 37
 },
 "samples": [
 {
@@ -1701,7 +1725,7 @@
 },
 {
 "decade": "1980년대",
-"records": 43,
+"records": 44,
 "by_source": {
 "ktv": 13,
 "nara": 11,
@@ -1709,7 +1733,7 @@
 "europeana": 1,
 "gallica": 2,
 "ia": 7,
-"nlk": 1,
+"nlk": 2,
 "awm": 1,
 "ndl": 1,
 "earchive": 1,
@@ -1718,7 +1742,7 @@
 "seoul": 1
 },
 "by_kind": {
-"document": 29,
+"document": 30,
 "motion_picture": 1,
 "map": 1,
 "graphic": 12
@@ -1862,9 +1886,9 @@
 },
 {
 "decade": "2010년대",
-"records": 60,
+"records": 65,
 "by_source": {
-"ia": 10,
+"ia": 15,
 "un": 12,
 "gonghun": 1,
 "archives": 2,
@@ -1881,8 +1905,9 @@
 "wellcome": 1
 },
 "by_kind": {
-"document": 38,
-"graphic": 22
+"document": 42,
+"graphic": 22,
+"motion_picture": 1
 },
 "samples": [
 {
@@ -1964,7 +1989,7 @@
 },
 {
 "decade": "연대 미상",
-"records": 127,
+"records": 163,
 "by_source": {
 "nara": 14,
 "seoul": 14,
@@ -1972,24 +1997,24 @@
 "i815": 6,
 "jacar": 4,
 "nrich": 7,
-"earchive": 2,
-"jsg": 2,
+"earchive": 13,
+"jsg": 7,
 "kyudb": 1,
 "ndl": 4,
-"ia": 8,
+"ia": 9,
 "aks": 8,
 "commons": 8,
-"nlk": 3,
+"nlk": 8,
 "koreanwar": 4,
 "much": 2,
 "heritage": 1,
 "nzarch": 1,
 "foia": 17,
 "awm": 1,
-"itkc": 7
+"itkc": 21
 },
 "by_kind": {
-"document": 87,
+"document": 123,
 "graphic": 39,
 "motion_picture": 1
 },
