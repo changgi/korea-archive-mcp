@@ -1,10 +1,29 @@
 {
-"updated": "2026-12-15T12:07:50Z",
-"watched": 1297,
-"changed_records": 350,
-"suspected_source_changes": 0,
+"updated": "2026-12-15T23:57:18Z",
+"watched": 1303,
+"changed_records": 351,
+"suspected_source_changes": 1,
 "note": "지문 = 원 기관 응답(우리 판독기 정규형, 판독 시각 등 변동 항목 제외)의 SHA-256-16. pv = 판독기(route.js·lib) 지문. 이력은 지우지 않는다.",
 "changes": [
+{
+"key": "ia:bwb_C0-CEI-593",
+"title": "Twenty years after liberation/part 3 : the suffering of the nation : Battle of Inchon Landing:90 days Under Enemy Rule",
+"url": "https://archive.org/details/bwb_C0-CEI-593",
+"history": [
+{
+"at": "2026-11-24",
+"h": "8129a56435d7059e",
+"pv": "src1",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-15",
+"h": "1ca6c7bd9b4512d8",
+"pv": "src1",
+"kind": "원문 변경 의심"
+}
+]
+},
 {
 "key": "nara:NAID 75408",
 "title": "ACTIVITIES IN HUNGNAM HARBOR",

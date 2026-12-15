@@ -1,5 +1,26 @@
 {
- "updated": "2026-12-15T12:07:49+00:00",
+ "updated": "2026-12-15T23:57:18+00:00",
  "note": "검증 대기열 — ① 날짜 불일치: 같은 기록(다른 소장처)인데 기관 날짜가 서로 다른 기록 ② 원문 변경 의심(v3.89): 판독기는 그대로인데 기관 응답 지문이 바뀐 기록. 둘 다 원 기관 원문으로 확인할 단서(오류·개정 단정 아님)",
- "items": []
+ "items": [
+  {
+   "key": "ia:bwb_C0-CEI-593",
+   "title": "Twenty years after liberation/part 3 : the suffering of the nation : Battle of Inchon Landing:90 days Under Enemy Rule",
+   "kind": "원문 변경 의심",
+   "at": "2026-12-15",
+   "fixity": [
+    {
+     "at": "2026-11-24",
+     "h": "8129a56435d7059e",
+     "kind": "첫 지문"
+    },
+    {
+     "at": "2026-12-15",
+     "h": "1ca6c7bd9b4512d8",
+     "kind": "원문 변경 의심"
+    }
+   ],
+   "page": "https://changgi.github.io/korea-archive-mcp/data/r/434f8ea5837a.html",
+   "url": "https://archive.org/details/bwb_C0-CEI-593"
+  }
+ ]
 }

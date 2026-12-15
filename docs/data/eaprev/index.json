@@ -600,6 +600,137 @@
    "made": "2026-12-15",
    "via": "https://korea-archive-mcp.vercel.app/iiif/ea/DDG026_06_05K0000_474/p/N.jpg",
    "how": "브리지 원본 JPEG(기관 PDF 속 이미지 그대로) 1쪽 → 긴 변 1600px JPEG q82(화면용 파생본 — 원본 아님)"
+  },
+  "DDG026_06_05K0000_475": {
+   "title": "簡札4133",
+   "total": 1,
+   "vol": "vol04",
+   "chunk": "001",
+   "access": "ACCESS_CONDITION-0-A",
+   "copy": "COPY_CONDITION-0-B",
+   "level": "LVL05-0-ITEM",
+   "pdf_first": "https://archive.history.go.kr/proxy/pdf/get.do?vol=vol04&catalogId=DDG026_06_05K0000_475&chunk=001&pageNo=1&size=1",
+   "pdf_full": "https://archive.history.go.kr/proxy/pdf/down.do?catalogId=DDG026_06_05K0000_475",
+   "src_sha256": "3346623d8b53bd20b8ba69100cdced1211366f5a219c5b1a1e75d38428737ca3",
+   "src_bytes": 1387254,
+   "pages": [
+    {
+     "f": "eaprev/DDG026_06_05K0000_475-1.jpg",
+     "px": [
+      1600,
+      785
+     ]
+    }
+   ],
+   "made": "2026-12-15",
+   "how": "poppler pdftoppm 앞 1쪽 → 긴 변 1600px JPEG q82(화면용 파생본 — 원본 아님)"
+  },
+  "DGJ032_05_05C0004": {
+   "title": "용하질",
+   "total": 13,
+   "vol": "vol12",
+   "chunk": "001",
+   "access": "ACCESS_CONDITION-0-A",
+   "copy": "COPY_CONDITION-0-B",
+   "level": "LVL04-0-FILE",
+   "pdf_first": "https://archive.history.go.kr/proxy/pdf/get.do?vol=vol12&catalogId=DGJ032_05_05C0004&chunk=001&pageNo=1&size=6",
+   "pdf_full": "https://archive.history.go.kr/proxy/pdf/down.do?catalogId=DGJ032_05_05C0004",
+   "src_sha256": "a8a47a8e80bf74bc34aac621f617a14b51fcd3227d20f9ef85d5760ac3ea680b",
+   "src_bytes": 8947434,
+   "pages": [
+    {
+     "f": "eaprev/DGJ032_05_05C0004-1.jpg",
+     "px": [
+      1600,
+      1580
+     ]
+    },
+    {
+     "f": "eaprev/DGJ032_05_05C0004-2.jpg",
+     "px": [
+      1600,
+      1200
+     ]
+    },
+    {
+     "f": "eaprev/DGJ032_05_05C0004-3.jpg",
+     "px": [
+      1600,
+      1200
+     ]
+    },
+    {
+     "f": "eaprev/DGJ032_05_05C0004-4.jpg",
+     "px": [
+      1600,
+      1200
+     ]
+    },
+    {
+     "f": "eaprev/DGJ032_05_05C0004-5.jpg",
+     "px": [
+      1600,
+      1200
+     ]
+    },
+    {
+     "f": "eaprev/DGJ032_05_05C0004-6.jpg",
+     "px": [
+      1600,
+      1200
+     ]
+    }
+   ],
+   "made": "2026-12-15",
+   "how": "poppler pdftoppm 앞 6쪽 → 긴 변 1600px JPEG q82(화면용 파생본 — 원본 아님)"
+  },
+  "DGJ057_01_00K1999": {
+   "title": "용하질(用下秩)",
+   "total": 1,
+   "vol": "vol18",
+   "chunk": "001",
+   "access": "ACCESS_CONDITION-0-A",
+   "copy": "COPY_CONDITION-0-A",
+   "level": "LVL04-0-FILE",
+   "pdf_first": "https://archive.history.go.kr/proxy/pdf/get.do?vol=vol18&catalogId=DGJ057_01_00K1999&chunk=001&pageNo=1&size=1",
+   "pdf_full": "https://archive.history.go.kr/proxy/pdf/down.do?catalogId=DGJ057_01_00K1999",
+   "src_sha256": "2332897c9aec0f7e57bde576be03e92fa005e5ebb1f29e4fd7af39e7b0e7b86e",
+   "src_bytes": 275656,
+   "pages": [
+    {
+     "f": "eaprev/DGJ057_01_00K1999-1.jpg",
+     "px": [
+      1600,
+      946
+     ]
+    }
+   ],
+   "made": "2026-12-15",
+   "how": "poppler pdftoppm 앞 1쪽 → 긴 변 1600px JPEG q82(화면용 파생본 — 원본 아님)"
+  },
+  "DGJ080_02_00C1085": {
+   "title": "연도미상 고(雇) 계환(桂煥)·성수(成水) 대하질(貸下秩)",
+   "total": 1,
+   "vol": "test",
+   "chunk": "001",
+   "access": "ACCESS_CONDITION-0-A",
+   "copy": "COPY_CONDITION-0-B",
+   "level": "LVL04-0-FILE",
+   "pdf_first": "https://archive.history.go.kr/proxy/pdf/get.do?vol=test&catalogId=DGJ080_02_00C1085&chunk=001&pageNo=1&size=1",
+   "pdf_full": "https://archive.history.go.kr/proxy/pdf/down.do?catalogId=DGJ080_02_00C1085",
+   "src_sha256": "f06b7d04d0d9653232ecde1d7e0c393c55cc964197d51fb41f316767a644f96b",
+   "src_bytes": 721243,
+   "pages": [
+    {
+     "f": "eaprev/DGJ080_02_00C1085-1.jpg",
+     "px": [
+      1600,
+      1067
+     ]
+    }
+   ],
+   "made": "2026-12-15",
+   "how": "poppler pdftoppm 앞 1쪽 → 긴 변 1600px JPEG q82(화면용 파생본 — 원본 아님)"
   }
  }
 }
