@@ -731,6 +731,65 @@
    ],
    "made": "2026-12-15",
    "how": "poppler pdftoppm 앞 1쪽 → 긴 변 1600px JPEG q82(화면용 파생본 — 원본 아님)"
+  },
+  "DDC018_00_00K0000_186": {
+   "title": "5月以後用下秩",
+   "total": 6,
+   "vol": "vol04",
+   "chunk": "001",
+   "access": "ACCESS_CONDITION-0-A",
+   "copy": "COPY_CONDITION-0-B",
+   "level": "LVL05-0-ITEM",
+   "pdf_first": "https://archive.history.go.kr/proxy/pdf/get.do?vol=vol04&catalogId=DDC018_00_00K0000_186&chunk=001&pageNo=1&size=6",
+   "pdf_full": "https://archive.history.go.kr/proxy/pdf/down.do?catalogId=DDC018_00_00K0000_186",
+   "src_sha256": "9d2fc45fd9db3e8ba550c2871a7acd0d554e8ae99180d05baf2b8fe30c804b37",
+   "src_bytes": 1247176,
+   "pages": [
+    {
+     "f": "eaprev/DDC018_00_00K0000_186-1.jpg",
+     "px": [
+      1482,
+      1600
+     ]
+    },
+    {
+     "f": "eaprev/DDC018_00_00K0000_186-2.jpg",
+     "px": [
+      1600,
+      1010
+     ]
+    },
+    {
+     "f": "eaprev/DDC018_00_00K0000_186-3.jpg",
+     "px": [
+      1600,
+      973
+     ]
+    },
+    {
+     "f": "eaprev/DDC018_00_00K0000_186-4.jpg",
+     "px": [
+      1600,
+      977
+     ]
+    },
+    {
+     "f": "eaprev/DDC018_00_00K0000_186-5.jpg",
+     "px": [
+      1600,
+      1009
+     ]
+    },
+    {
+     "f": "eaprev/DDC018_00_00K0000_186-6.jpg",
+     "px": [
+      1600,
+      985
+     ]
+    }
+   ],
+   "made": "2026-12-16",
+   "how": "poppler pdftoppm 앞 6쪽 → 긴 변 1600px JPEG q82(화면용 파생본 — 원본 아님)"
   }
  }
 }
