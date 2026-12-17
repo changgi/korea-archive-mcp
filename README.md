@@ -407,7 +407,7 @@ npx next build
 그 위에 두 층을 더 뒀습니다 — **숫자**를 등록 원본에서 다시 재는 층과, 그 게이트가 정말 멈추는지 확인하는 층.
 
 ```bash
-node scripts/measure-facts.mjs              # 등록 원본에서 다시 잰 수치 (채널 43 · 도구 20 · 프롬프트 6 · 골든 181)
+node scripts/measure-facts.mjs              # 등록 원본에서 다시 잰 수치 (채널 43 · 도구 20 · 프롬프트 6 · 골든 182)
 python3 scripts/verify_doc_sync.py --gate   # 문서 수치 ↔ 코드 실물 대조 (지난 채널 수·골든 옛 케이스 수가 남으면 실패)
 python3 scripts/gate_selftest.py            # 게이트 자기시험 — 결함을 넣어 실제로 멈추는지(4케이스)
 ```
@@ -545,7 +545,7 @@ python3 scripts/gate_selftest.py            # 게이트 자기시험 — 결함�
 
 | 성분 | 지금 값 | 재는 것 | 명령 |
 |---|---|---|---|
-| 등록 원본 계수 | 채널 **43**(국내 20·국외 21·자체 2·8개국) · 도구 **20** · 프롬프트 6 · 리소스 2 · 골든 **181** | `lib/channels.js`·등록 원본에서 다시 센다(문서가 아니라 코드) | `npm run facts` |
+| 등록 원본 계수 | 채널 **43**(국내 20·국외 21·자체 2·8개국) · 도구 **20** · 프롬프트 6 · 리소스 2 · 골든 **182** | `lib/channels.js`·등록 원본에서 다시 센다(문서가 아니라 코드) | `npm run facts` |
 | 문서–코드 수치 동기화 | **어긋남 0** (README·랜딩·콘솔·도움말 9면) | 옛 표기(채널 수 42·문서고 30곳·골든 회귀 180 같은 지난 값)가 현재 주장으로 남아 있으면 실패 | `python3 scripts/verify_doc_sync.py --gate` |
 | 게이트 자기시험 | **4/4** | 금지어·도구 수 가드를 일부러 깨서 게이트가 실제로 멈추는가 | `python3 scripts/gate_selftest.py` |
 | **E2E 배포 관문** | **4/4** | 라이브 랜딩 HTTP 200 · 배포 MCP `tools/list` 20종 · `report_template(help)` 실제 호출 · 저장소 원본 계수 | `python3 scripts/e2e_gate.py` |
