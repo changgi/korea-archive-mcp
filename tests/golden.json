@@ -1,5 +1,5 @@
 {
- "note": "골든 회귀 — 각 도구가 '모양'을 지키는지 본다(건수·순서가 아니라 구조). 외부 사이트 개편으로 파서가 깨지면 여기서 먼저 걸린다. 파서를 고칠 때마다 케이스를 추가할 것. level: error=실패 처리, warn=경고만(외부 쿼터·차단이 잦은 채널).",
+ "note": "골든 회귀 — 각 도구가 '모양'을 지키는지 본다(건수·순서가 아니라 구조). 외부 사이트 개편으로 파서가 깨지면 여기서 먼저 걸린다. 파서를 고칠 때마다 케이스를 추가할 것. level: error=실패 처리, warn=경고만(외부 쿼터·차단이 잦은 채널). 2026-12-18: NARA HTTP 429(기관 호출 한도)가 도구 출력에도 일시 조회 불가 표지로 적히게 되어, NARA 응답 내용을 보는 케이스에 block_ok·block_must를 붙였다 — 정직한 폴백이 없으면 다시 채점된다.",
  "max_bytes": 24576,
  "cases": [
   {
@@ -35,7 +35,12 @@
    "must": [
     "Unrestricted"
    ],
-   "level": "warn"
+   "level": "warn",
+   "block_ok": true,
+   "block_must": [
+    "일시 조회 불가[^\\n]*외부 기관 점검",
+    "0건 아님"
+   ]
   },
   {
    "id": "koreanwar-pair",
@@ -333,7 +338,12 @@
     "\"partOf\"",
     "navDate"
    ],
-   "level": "warn"
+   "level": "warn",
+   "block_ok": true,
+   "block_must": [
+    "일시 조회 불가[^\\n]*외부 기관 점검",
+    "0건 아님"
+   ]
   },
   {
    "id": "manifest-iiif-field",
@@ -347,7 +357,11 @@
    "must": [
     "\"iiif\":\"https://korea-archive-mcp\\.vercel\\.app/iiif/nara/\\d+/manifest\\.json\""
    ],
-   "level": "warn"
+   "level": "warn",
+   "block_ok": true,
+   "block_must": [
+    "일시 조회 불가"
+   ]
   },
   {
    "id": "bridge2-manifest",
@@ -1484,7 +1498,12 @@
    "must_not": [
     "변환 'Seoul recapture 1950'"
    ],
-   "level": "warn"
+   "level": "warn",
+   "block_ok": true,
+   "block_must": [
+    "일시 조회 불가[^\\n]*외부 기관 점검",
+    "0건 아님"
+   ]
   },
   {
    "id": "variants-era-year",
@@ -1614,7 +1633,12 @@
     "포괄 기간\\(상위 계층\\)"
    ],
    "level": "warn",
-   "note": "v3.0 productionDates 없는 파일단위 — 기관 coverage 기간을 메타로(옛 결함: 날짜 칸 공란)"
+   "note": "v3.0 productionDates 없는 파일단위 — 기관 coverage 기간을 메타로(옛 결함: 날짜 칸 공란)",
+   "block_ok": true,
+   "block_must": [
+    "일시 조회 불가[^\\n]*외부 기관 점검",
+    "0건 아님"
+   ]
   },
   {
    "id": "nara-coverage-ancestor",
@@ -1634,7 +1658,12 @@
     "1860~1985"
    ],
    "level": "warn",
-   "note": "v3.0 가장 가까운 상위 계층(series) 범위 — RG 범위(1860~1985)를 쓰지 않는다"
+   "note": "v3.0 가장 가까운 상위 계층(series) 범위 — RG 범위(1860~1985)를 쓰지 않는다",
+   "block_ok": true,
+   "block_must": [
+    "일시 조회 불가[^\\n]*외부 기관 점검",
+    "0건 아님"
+   ]
   },
   {
    "id": "awm-date-made",
@@ -1737,7 +1766,12 @@
     "\\[object Object\\]"
    ],
    "level": "warn",
-   "note": "v3.6.3 NARA specificAccessRestrictions 객체 — 옛 결함: '[object Object]'로 보안 분류 사유 소실"
+   "note": "v3.6.3 NARA specificAccessRestrictions 객체 — 옛 결함: '[object Object]'로 보안 분류 사유 소실",
+   "block_ok": true,
+   "block_must": [
+    "일시 조회 불가[^\\n]*외부 기관 점검",
+    "0건 아님"
+   ]
   },
   {
    "id": "ledger-iiif-same-note",
@@ -1813,7 +1847,12 @@
     "tna_search"
    ],
    "level": "warn",
-   "note": "v3.8.7 1945년 이전 연도 질의 — NARA·IA 색인 드묾 안내(alt_trials 결론의 도구 노출)"
+   "note": "v3.8.7 1945년 이전 연도 질의 — NARA·IA 색인 드묾 안내(alt_trials 결론의 도구 노출)",
+   "block_ok": true,
+   "block_must": [
+    "일시 조회 불가[^\\n]*외부 기관 점검",
+    "0건 아님"
+   ]
   },
   {
    "id": "nara-no-prewar-hint-1950",
@@ -1829,7 +1868,12 @@
     "1945년 이전 한국 사건"
    ],
    "level": "warn",
-   "note": "v3.8.7 1950년대 질의엔 안내 없음"
+   "note": "v3.8.7 1950년대 질의엔 안내 없음",
+   "block_ok": true,
+   "block_must": [
+    "일시 조회 불가[^\\n]*외부 기관 점검",
+    "0건 아님"
+   ]
   },
   {
    "id": "ledger-gallica-iiif-origin",
@@ -2258,7 +2302,12 @@
     "기록 카드\\(기술 메타데이터 — 디지털 이미지 없음\\)"
    ],
    "level": "error",
-   "note": "v3.63 NARA 영상(111-ADC-8579 mp4, 2026-11-30 실측 758.17s·720×480 — ffprobe 758.12s)을 IIIF AV 캔버스로 — 옛 출력은 기록 카드만 띄우고 영상은 rendering에만"
+   "note": "v3.63 NARA 영상(111-ADC-8579 mp4, 2026-11-30 실측 758.17s·720×480 — ffprobe 758.12s)을 IIIF AV 캔버스로 — 옛 출력은 기록 카드만 띄우고 영상은 rendering에만",
+   "block_ok": true,
+   "block_must": [
+    "일시 조회 불가[^\\n]*외부 기관 점검",
+    "0건 아님"
+   ]
   },
   {
    "id": "nara-iiif-video-double-mdat",
@@ -2275,7 +2324,12 @@
     "기록 카드\\(기술 메타데이터 — 디지털 이미지 없음\\)"
    ],
    "level": "error",
-   "note": "v3.63.1 빈 mdat(8B) 뒤 실제 mdat·moov 끝배치(428-NPC-43612, 2026-11-30 실측 673.27s·720×480) — 옛 판독기는 첫 mdat 끝에서 멈춰 기록 카드로 남김"
+   "note": "v3.63.1 빈 mdat(8B) 뒤 실제 mdat·moov 끝배치(428-NPC-43612, 2026-11-30 실측 673.27s·720×480) — 옛 판독기는 첫 mdat 끝에서 멈춰 기록 카드로 남김",
+   "block_ok": true,
+   "block_must": [
+    "일시 조회 불가[^\\n]*외부 기관 점검",
+    "0건 아님"
+   ]
   },
   {
    "id": "nara-iiif-tiff-derivative",
@@ -2296,7 +2350,12 @@
     "\\(0\\.0 MB\\)"
    ],
    "level": "error",
-   "note": "v3.64 TIFF뿐인 NARA 기록(111-SCA-6425, 원본 99.8MB·6956×4780) → 원장이 만든 화면용 파생본(2000×1374 JPEG) 캔버스. warn: 파생본은 원장 실행 후 Pages에 실린 뒤 나타난다(실린 것 확인 후 error로 올린다) · 2026-12-01 운영 게시 확인(2000×1374) → error 승격. v3.64.1 objectFileSize가 바이트로 볼 수 없는 작은 값이면 '단위 미표기' 원래 값 + 원본 HEAD 실측(99788100 bytes) — 옛 출력 '(0.0 MB)' · 도구 응답은 rendering 앞 10건만(옛 출력: TIFF 170점 rendering이 24KB를 채워 캔버스가 잘림)"
+   "note": "v3.64 TIFF뿐인 NARA 기록(111-SCA-6425, 원본 99.8MB·6956×4780) → 원장이 만든 화면용 파생본(2000×1374 JPEG) 캔버스. warn: 파생본은 원장 실행 후 Pages에 실린 뒤 나타난다(실린 것 확인 후 error로 올린다) · 2026-12-01 운영 게시 확인(2000×1374) → error 승격. v3.64.1 objectFileSize가 바이트로 볼 수 없는 작은 값이면 '단위 미표기' 원래 값 + 원본 HEAD 실측(99788100 bytes) — 옛 출력 '(0.0 MB)' · 도구 응답은 rendering 앞 10건만(옛 출력: TIFF 170점 rendering이 24KB를 채워 캔버스가 잘림)",
+   "block_ok": true,
+   "block_must": [
+    "일시 조회 불가[^\\n]*외부 기관 점검",
+    "0건 아님"
+   ]
   },
   {
    "id": "nara-span-day-precision",
@@ -2312,7 +2371,12 @@
     "포괄 기간\\(이 기록\\)\",\"value\":\\{\"none\":\\[\"1950\"\\]"
    ],
    "level": "error",
-   "note": "v3.66 NARA 포괄 기간을 연도로 자르던 손실 — 월·일 필드가 있으면 YYYY-MM-DD(IA 사본 기술 'Covers: December 8, 1950–December 10, 1950'과 대조). warn: 원응답 구조 실측 후 error 승격 · 2026-12-01 운영 실측 22344 '1950-12-08~1950-12-10'(NARA 날짜 객체에 month·day 필드 확인) → error 승격"
+   "note": "v3.66 NARA 포괄 기간을 연도로 자르던 손실 — 월·일 필드가 있으면 YYYY-MM-DD(IA 사본 기술 'Covers: December 8, 1950–December 10, 1950'과 대조). warn: 원응답 구조 실측 후 error 승격 · 2026-12-01 운영 실측 22344 '1950-12-08~1950-12-10'(NARA 날짜 객체에 month·day 필드 확인) → error 승격",
+   "block_ok": true,
+   "block_must": [
+    "일시 조회 불가[^\\n]*외부 기관 점검",
+    "0건 아님"
+   ]
   },
   {
    "id": "archives-gw-or-alt",
@@ -2477,7 +2541,12 @@
     "query_bank\\(topic='record:nara:NAID \\d+'\\)"
    ],
    "level": "error",
-   "note": "v3.81 단독 검색 도구에도 원장 맥락(textCtx)"
+   "note": "v3.81 단독 검색 도구에도 원장 맥락(textCtx)",
+   "block_ok": true,
+   "block_must": [
+    "일시 조회 불가[^\\n]*외부 기관 점검",
+    "0건 아님"
+   ]
   },
   {
    "id": "koreanwar-ledger-context",

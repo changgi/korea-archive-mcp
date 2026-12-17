@@ -76,6 +76,22 @@ ok(merged['transient'] == ['nara'] and merged['exit'] == 1, '재확인에서도 
 merged = W.merge_reprobe(first, W.judge(health('🟢 ia: 3건 · 1098ms'), portal=NO))
 ok(merged['failed'] == ['nara'] and merged['exit'] == 1, '재확인 응답에 채널이 없으면 회복으로 보지 않는다', merged)
 
+# ── 4a. HTTP 429 — 기관 호출 한도는 transient, 5xx·파싱은 회귀 ─────────
+#   2026-12-15 실측: NARA가 429를 돌려주자 도구가 'Error: HTTP 429'를 냈고 classifyChannelError가 failed(우리 회귀)로 셌다.
+#   /api/channels/status의 '일시 조회 불가 — 외부 기관 점검·과부하(HTTP 429)'와 같은 판정을 쓴다. 5xx·파싱은 failed 그대로.
+N429 = '🔴 nara: 미국 NARA 일시 조회 불가 — 외부 기관 점검·과부하(HTTP 429 · 응답 28B) · 0건 아님 · 잠시 후 재시도 · 823ms'
+r = W.judge(health(N429), portal=NO)
+ok(r['transient'] == ['nara'] and r['exit'] == 1, 'HTTP 429 일시 조회 불가는 transient(재확인 대상)', r)
+r = W.judge(health('🔴 nara: Error: HTTP 429'), portal=NO)
+ok(r['transient'] == ['nara'] and r['exit'] == 1, 'Error: HTTP 429 만 있는 행도 transient', r)
+ok(W.kind('Error: HTTP 429') == 'transient', 'Error: HTTP 429 는 transient 로 분류', W.kind('Error: HTTP 429'))
+ok(W.kind('Error: HTTP 500') == 'failed' and W.kind('Error: HTTP 503') == 'failed', 'HTTP 5xx 는 failed 로 남는다', W.kind('Error: HTTP 503'))
+ok(W.kind('응답 구조 판독 불가(hits 없음 · 452B — 기관 API 개편 의심)') == 'failed', '파싱 오류는 failed 로 남는다')
+ok(W.kind('Error: HTTP 4290') == 'failed', '4290 은 429 로 읽지 않는다(숫자 경계)', W.kind('Error: HTTP 4290'))
+first429 = W.judge(health(N429), portal=NO)
+merged429 = W.merge_reprobe(first429, W.judge(health('🟢 nara: 3건 · 2404ms (질의 \'Korea\')'), portal=NO))
+ok(merged429['recovered'] == ['nara'] and merged429['exit'] == 0, '429 재확인에서 회복하면 실패 아님', merged429)
+
 # ── 4b. 연결 불가 — 러너 망에서도 안 열릴 때만 '기관 측 접속 제한' ────────
 #   2026-12-08: 서울정보소통광장이 데이터센터·해외 망 접속을 받지 않아(연결 시간 초과) foia가 매일 🔴이었다.
 #   기관 사정인지 우리 출구 문제인지 가르는 근거는 '러너 망에서 같은 호스트가 열리는가' 하나다.

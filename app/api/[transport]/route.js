@@ -2374,21 +2374,31 @@ const handler = createMcpHandler((server) => {
           return text(`NARA→IIIF [NAID ${naid}] ${String(man.label.en[0]).slice(0, 90)}\n캔버스 ${man.items.length}장 · 원본 매체(rendering) ${(man.rendering || []).length}건 · 계보 ${man.partOf ? '있음(partOf → 상위 컬렉션)' : '없음'} · navDate ${man.navDate || '—'}\n`
             + `■ 공개 매니페스트(누구나·어느 IIIF 뷰어든): ${U.manifest}\n■ KV로 보기: ${U.kv}\n■ 상위 계층 컬렉션: ${man.partOf ? man.partOf[0].id : '—'} · 이 기록의 하위 컬렉션: ${U.collection}\n■ RiC-O JSON-LD(지식그래프·기록관리 등재): ${U.ric}\n`
             + `■ 매니페스트 JSON${man.items.length > lite.items.length ? `(앞 ${JSON.parse(js).items.length}장 — 전체는 위 URL)` : ''}:\n${js}`);
-        } catch (e) { return text(`NARA→IIIF 실패(${String(e && e.message || e).slice(0, 80)}) — 공개 URL로 재시도: ${naraUrls(naid).manifest}`); }
+        } catch (e) {
+          const m = String((e && e.message) || e);
+          if (/HTTP\s+429(?!\d)/.test(m)) return text(`미국 NARA 일시 조회 불가 — 외부 기관 점검·과부하(HTTP 429) · 0건 아님 · 잠시 후 재시도\n· 질의 NAID ${naid} IIIF 매니페스트 · 응답: ${m.slice(0, 80)}\n· 공개 매니페스트 URL로 재확인: ${naraUrls(naid).manifest}`);
+          return text(`NARA→IIIF 실패(${m.slice(0, 80)}) — 공개 URL로 재시도: ${naraUrls(naid).manifest}`);
+        }
       }
       if (naid) { // NAID ± 인접 채굴 — 사진 ±3·색인 ±1 간격 실무 지식. v2는 단수 naId만 수용(naIds=400 실측) → 순차 조회
         const ids = []; for (let i = naid - radius; i <= naid + radius; i++) if (i > 0) ids.push(i);
-        const lines = [];
+        const lines = []; let rateLimited = false;
         for (const i of ids) {
           try {
             const d2 = await jget(`https://catalog.archives.gov/api/v2/records/search?naId=${i}&limit=1`, { 'x-api-key': key });
             const rec = (((((d2.body || {}).hits || {}).hits) || [])[0] || { _source: {} })._source.record || null;
             const po2 = rec ? naraChain(rec) : ''; // v1.82: 인접 채굴에도 계보 — 중심과 같은 시리즈인지 즉시 판별
             lines.push(rec && Number(rec.naId) === i ? `${i === naid ? '★' : ' '} [NAID ${i}] ${(rec.title || '').slice(0, 95)} | ${rec.localIdentifier || ''}${po2 ? ` | ${po2}` : ''} | https://catalog.archives.gov/id/${i}` : `  [NAID ${i}] (없음)`);
-          } catch (e) { lines.push(`  [NAID ${i}] 오류(${e.message})`); }
+          } catch (e) {
+            const m = String((e && e.message) || e);
+            if (/HTTP\s+429(?!\d)/.test(m)) { rateLimited = true; lines.push(`  [NAID ${i}] 일시 조회 불가 — 외부 기관 점검·과부하(HTTP 429) · 0건 아님`); }
+            else lines.push(`  [NAID ${i}] 오류(${m})`);
+          }
           await sleep(150);
         }
-        return text(`NARA NAID 인접 채굴 ${naid}±${radius} (★=중심, 한국 관련 여부는 제목으로 판별):\n` + lines.join('\n') + '\n※ 간격 지식: 사진 계열 ±3·색인 ±1 — 하나 찾으면 양옆을 훑는다(query_bank identifiers).');
+        return text(`NARA NAID 인접 채굴 ${naid}±${radius} (★=중심, 한국 관련 여부는 제목으로 판별):\n` + lines.join('\n')
+          + (rateLimited ? '\n※ 미국 NARA 일시 조회 불가 — 외부 기관 점검·과부하(HTTP 429) · 0건 아님 · 잠시 후 재시도' : '')
+          + '\n※ 간격 지식: 사진 계열 ±3·색인 ±1 — 하나 찾으면 양옆을 훑는다(query_bank identifiers).');
       }
       const en = koToEn(query);
       const eff = en || query;
@@ -2399,16 +2409,21 @@ const handler = createMcpHandler((server) => {
       // v5.9 기관 실패를 사실대로 — 2026-12-17 실측: NARA가 서버 API 키에 HTTP 429(호출 한도)를 돌려주는 동안
       //   이 길은 'Error: HTTP 429' 한 줄만 냈다. 결과 0건과 구분되지 않고 '기록이 없다'로 읽힐 수 있어,
       //   cross_search(COLLECT.nara)와 같은 원칙('0건 아님'·기관 사정 명시·대체 경로)으로 적는다.
+      // 2026-12-18 정합화: HTTP 429 는 /api/channels/status(COLLECT.nara)와 같은 transient 표지로 적는다 —
+      //   '일시 조회 불가 — 외부 기관 점검·과부하(HTTP 429)'. classifyChannelError 가 transient 로 읽는다.
+      //   HTTP 5xx·파싱 오류는 이 표지를 쓰지 않는다(우리 회귀·일반 장애를 429 와 섞지 않는다).
       let d;
       try { d = await jget(u.toString(), { 'x-api-key': key }); }
       catch (e) {
         const m = String((e && e.message) || e).slice(0, 120);
-        const why = /HTTP 429/.test(m)
-          ? '· 원인: 기관 호출 한도(HTTP 429) — 서버 API 키의 시간당 호출 한도를 넘었거나 기관이 과부하 상태입니다. 수십 분 뒤 같은 질의로 다시 부르면 대개 풀립니다(같은 요청을 연달아 보내면 한도만 더 깎입니다).'
-          : /HTTP 5\d\d|timeout|terminated|fetch failed|응답 지연/i.test(m)
-            ? '· 원인: 기관 일시 장애·과부하(응답 지연·5xx) — 잠시 뒤 같은 질의로 재시도하십시오.'
-            : '· 잠시 뒤 같은 질의로 재시도하십시오.';
-        return text(`NARA '${query}'${en ? ` → 영문 자동 변환 '${eff}'` : ''} — 조회 실패(${m})\n· 이번 응답에 없다는 뜻이지 NARA에 그 기록이 없다는 뜻이 아닙니다(0건 아님).\n${why}\n· 이어 보기: cross_search(query='${String(query).replace(/'/g, '')}', sources='ia,koreanwar') · 브라우저: https://catalog.archives.gov/search?q=${encodeURIComponent(eff)}`);
+        const head = `NARA '${query}'${en ? ` → 영문 자동 변환 '${eff}'` : ''}`;
+        if (/HTTP\s+429(?!\d)/.test(m)) {
+          return text(`미국 NARA 일시 조회 불가 — 외부 기관 점검·과부하(HTTP 429) · 0건 아님 · 잠시 후 재시도\n· ${head} · 응답: ${m}\n· 원인: 기관 호출 한도(HTTP 429) — 서버 API 키의 시간당 호출 한도를 넘었거나 기관이 과부하 상태입니다. 수십 분 뒤 같은 질의로 다시 부르면 대개 풀립니다(같은 요청을 연달아 보내면 한도만 더 깎입니다).\n· 이어 보기: cross_search(query='${String(query).replace(/'/g, '')}', sources='ia,koreanwar') · 브라우저: https://catalog.archives.gov/search?q=${encodeURIComponent(eff)}`);
+        }
+        const why = /HTTP 5\d\d|timeout|terminated|fetch failed/i.test(m)
+          ? '· 원인: 기관 응답 오류·지연(HTTP 5xx) — 잠시 뒤 같은 질의로 재시도하십시오.'
+          : '· 잠시 뒤 같은 질의로 재시도하십시오.';
+        return text(`${head} — 조회 실패(${m})\n· 이번 응답에 없다는 뜻이지 NARA에 그 기록이 없다는 뜻이 아닙니다(0건 아님).\n${why}\n· 이어 보기: cross_search(query='${String(query).replace(/'/g, '')}', sources='ia,koreanwar') · 브라우저: https://catalog.archives.gov/search?q=${encodeURIComponent(eff)}`);
       }
       const hits = ((d.body || {}).hits || {});
       const rows = (hits.hits || []).map((h) => {
@@ -2745,7 +2760,11 @@ const JB_CROSS = `국내외 대조 절차 — 순서를 틀리면 헛수고한�
             + (dob.length ? `디지털 객체 ${dob.length}점 — 최선 원본: ${String(d0.objectUrl || '').slice(0, 160)}${d0.objectType ? ` (${String(d0.objectType).slice(0, 30)}${d0.objectFileSize ? `, ${(Number(d0.objectFileSize) / 1e6).toFixed(1)}MB` : ''})` : ''}\n` : '디지털 사본 없음 — 카탈로그에 디지털 객체 미등록(medialz URL도 HTML만 반환 실측) · 열람은 소장단위에 복제 청구\n')
             + (scope ? `【범위·내용】 ${scope.slice(0, 400)}\n본문 지문(sha256-16): ${sfp} — 판독 시점 기술(記述) 전문 기준. 재판독 지문 불일치=카탈로그 기술 개정 발생.\n` : '')
             + `Class: ${cls}\nBasis: ${basis}\n※ 카탈로그 실확인 기반 자동판정 — 게재 전 최종 확인은 사람이. Class D must not be published.\n※ 인접 채굴: nara_search(query='', naid=${naid}, radius=3) — 사진 ±3·색인 ±1 간격.`);
-        } catch (e) { return text(`[NAID ${naid}] 카탈로그 조회 실패(${String(e && e.message || e).slice(0, 60)}) — rg_series 초판정으로 폴백하십시오.`); }
+        } catch (e) {
+          const m = String((e && e.message) || e);
+          if (/HTTP\s+429(?!\d)/.test(m)) return text(`[NAID ${naid}] 미국 NARA 일시 조회 불가 — 외부 기관 점검·과부하(HTTP 429) · 0건 아님 · 잠시 후 재시도 — rg_series 초판정으로 폴백하십시오.`);
+          return text(`[NAID ${naid}] 카탈로그 조회 실패(${m.slice(0, 60)}) — rg_series 초판정으로 폴백하십시오.`);
+        }
       }
       const res = judgeRights(rg_series, title, archive);
       let sameR = ''; // v3.82 같은 기록(다른 소장처)의 권리 표기 — 참고(등급은 이 기록 자체 표기로만)

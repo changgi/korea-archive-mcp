@@ -82,10 +82,10 @@
 | 판정 | 문구 근거 | 조치 |
 |---|---|---|
 | 차단(⛔) | `WAF 차단`·`접근 차단`·`접근 거부`·`HTTP 401/403`·`Forbidden` | 우회하지 않고 표시만(경로 안내). **실패 아님** |
-| 일시 지연 | `일시 조회 불가`·`timebox`·`응답 지연` | 20초 뒤 **한 번 더 확인** — 회복되면 경고, 계속되면 실패 |
+| 일시 지연 | `일시 조회 불가`·`timebox`·`응답 지연`·`HTTP 429` | 20초 뒤 **한 번 더 확인** — 회복되면 경고, 계속되면 실패 |
 | 회귀(🔴) | 그 밖(결과 판독 불가·총 건수 표기 없음·판독 불가 표지) | 즉시 실패 · `auto-health` 이슈 |
 
-표지 목록은 `lib/health_classify.js`(서버)와 `scripts/health_watchdog.py`(감시 CLI)가 **같은 문자열**을 쓰고, `scripts/ci-retry-budget-unit.mjs`·`scripts/ci-health-watchdog-unit.py`가 어긋남(드리프트)을 `verify`(ci-verify) 단계에서 잡는다. 채널별 요청 상한은 `lib/retry_budget.js` — 교차검색 타임박스 12s 안에서(예산 10.5s) 채널이 **제 사유로** 실패해야 기관 장애와 파서 회귀가 갈린다.
+표지 목록은 `lib/health_classify.js`(서버)와 `scripts/health_watchdog.py`(감시 CLI)가 **같은 문자열**을 쓰고, `scripts/ci-retry-budget-unit.mjs`·`scripts/ci-health-watchdog-unit.py`가 어긋남(드리프트)을 `verify`(ci-verify) 단계에서 잡는다. **2026-12-18**: `HTTP 429`(기관 호출 한도·과부하)를 transient 표지에 넣었다 — NARA가 429를 돌려줄 때 도구 출력(`nara_search` 검색·인접·IIIF·권리판정)도 현황판과 같은 `일시 조회 불가 — 외부 기관 점검·과부하(HTTP 429) · 0건 아님` 표지를 쓴다. 일반 `HTTP 5xx`·파싱 오류는 여전히 `failed`(우리 회귀)로 남긴다. 채널별 요청 상한은 `lib/retry_budget.js` — 교차검색 타임박스 12s 안에서(예산 10.5s) 채널이 **제 사유로** 실패해야 기관 장애와 파서 회귀가 갈린다.
 
 **2026-12-10 — 응답이 아예 없는 실패.** 헬스 probe 가 채널 하나에 끌려 Vercel 함수 상한(`maxDuration = 60`)에 닿으면 결과 없는 응답이 오고, 인라인 판정은 `KeyError: 'result'` 로 죽어 어느 채널이 느린지 남기지 못한다(실행 48518668103, step 61초). 이제 서버는 `HEALTH_CH_BUDGET_MS`(50s — 함수 상한 60s 안, 콜드 실측 최악 47.5s)로 **채널마다** 예산을 걸어 느린 채널만 '일시 조회 불가: 응답 지연'으로 적고 나머지 결과를 그대로 돌려준다. 감시 CLI 는 응답의 첫 JSON 줄을 결과로 가정하지 않고(알림·오류 봉투가 먼저 와도 됨) 사유를 남기며 3회 재시도한다 — `--attempts`·`--retry-wait`·`--no-retry`. 즉: 실패 실행을 받으면 먼저 이 CLI 를 `--no-retry` 로 돌려 **사유**를 읽는다.
 

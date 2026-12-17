@@ -3,6 +3,8 @@
 // 2026-12-07: 한국사DB WAF 차단이 health에서 🔴로 세어져 매일 실패했고(이슈 #537), NARA 재시도가 교차검색
 //   타임박스에 잘려 사유가 'timebox'로 덮이던 문제를 같은 뿌리(규칙이 코드마다 따로)에서 고쳤다.
 //   이 시험이 그 규칙이 다시 갈라지지 않게 지킨다.
+// 2026-12-18: 'Error: HTTP 429'(기관 호출 한도)가 failed(우리 회귀)로 떨어지던 분류 불일치를 transient로 맞췄다.
+//   HTTP 5xx·파싱 오류는 여전히 failed — 429와 섞어 진짜 회귀를 숨기지 않는다.
 import fs from 'fs';
 import { BLOCKED_RX, TRANSIENT_RX, classifyChannelError, healthChannels } from '../lib/health_classify.js';
 import { SOURCE_TIMEBOX_MS, SOURCE_RETRY_BUDGET_MS, MIN_ATTEMPT_MS, deadlineOf, remainingOf, canAfford, attemptTimeout } from '../lib/retry_budget.js';
@@ -23,6 +25,9 @@ const transient = [
   'timebox 12s — 일시 조회 불가: 응답 지연(기관 혼잡 또는 외부 기관 점검) · 0건 아님 · 잠시 후 재시도',
   '미국 NARA 일시 조회 불가 — 외부 기관 점검·과부하(TimeoutError: ...) · 0건 아님 · 잠시 후 재시도',
   '국가기록원 일시 조회 불가 — 응답 지연(교차검색 예산 10.5s 소진) · 0건 아님',
+  'Error: HTTP 429',
+  'HTTP 429 · 응답 28B',
+  '미국 NARA 일시 조회 불가 — 외부 기관 점검·과부하(HTTP 429) · 0건 아님 · 잠시 후 재시도',
 ];
 for (const m of transient) ok(classifyChannelError(m) === 'transient', `일시 지연으로 분류: ${m.slice(0, 40)}`, classifyChannelError(m));
 const failed = [
@@ -30,10 +35,19 @@ const failed = [
   '응답 구조 판독 불가(hits 없음 · 452B — 기관 API 개편 의심)',
   'NARA_API_KEY 미설정 — 0건이 아니라 조회 불가',
   '결과 판독 불가 · 표지 후보: 등록된 문서가 없습니다',
+  'Error: HTTP 500',
+  'Error: HTTP 502',
+  'Error: HTTP 503',
+  'Error: HTTP 504',
+  'HTTP 4290',
+  'NARA→IIIF 실패(NARA HTTP 500) — 공개 URL로 재시도',
 ];
 for (const m of failed) ok(classifyChannelError(m) === 'failed', `회귀로 분류: ${m.slice(0, 40)}`, classifyChannelError(m));
 ok(BLOCKED_RX.test('⛔ 기관 WAF 차단') && !BLOCKED_RX.test('한국사DB 주요 DB 전부 응답 이상'), 'WAF 차단이 차단 표지에 들어 있다');
 ok(TRANSIENT_RX.test('timebox') && !TRANSIENT_RX.test('판독 불가'), '일시 지연 표지에 timebox가 들어 있다');
+ok(TRANSIENT_RX.test('HTTP 429') && !TRANSIENT_RX.test('HTTP 4290'), '429 표지는 숫자 경계를 지킨다');
+ok(classifyChannelError('Error: HTTP 429') === 'transient', 'HTTP 429는 transient — /api/channels/status의 일시 조회 불가 표지와 같다', classifyChannelError('Error: HTTP 429'));
+ok(classifyChannelError('Error: HTTP 503') === 'failed' && classifyChannelError('Error: HTTP 500') === 'failed', '일반 5xx는 회귀로 남는다 — 429와 섞지 않는다', classifyChannelError('Error: HTTP 503'));
 
 // ── 2. health 텍스트 파싱 — 채널 줄만 센다 ─────────────────────────
 const sample = [
@@ -76,6 +90,10 @@ ok(/Promise\.race\(\[COLLECT\[k\]\(GOLD\[k\], 3\), sleep\(HEALTH_CH_BUDGET_MS\)/
 ok(/deadlineOf\(SOURCE_RETRY_BUDGET_MS\)/.test(route), 'NARA·artmus가 예산 시계를 쓴다');
 ok((route.match(/attemptTimeout\(/g) || []).length >= 2, '요청 상한을 예산에서 계산한다(NARA·artmus)');
 ok(/국가기록원 일시 조회 불가 — 응답 지연\(교차검색 예산/.test(route), '국가기록원 지연도 제 사유로 실패한다');
+// 2026-12-18: 429는 두 표면(도구 출력·현황판)이 같은 transient 표지를 쓴다 — NARA 4곳(검색·인접·IIIF·권리판정).
+const nara429 = (route.match(/미국 NARA 일시 조회 불가 — 외부 기관 점검·과부하\(HTTP 429\)/g) || []).length;
+ok(nara429 >= 4, 'NARA 429 출력이 4곳 모두 현황판과 같은 일시 조회 불가 표지를 쓴다', nara429);
+ok(/const why = \/HTTP 5\\d\\d\|timeout/.test(route) && !/응답 지연·5xx/.test(route), 'NARA 5xx 안내는 일시 지연 표지를 쓰지 않는다(429와 구분)');
 // WAF 차단 문구에는 반드시 갈 곳(대체 경로·원문 주소)을 붙인다 — 차단만 알리고 끝내면 사용자가 다음 단계를 모른다.
 //   2026-12-07 골든 nedb-item-body-retry가 '차단 폴백 표지 없음' 경고를 냈다(쿨다운 문구에 주소가 없었다).
 const wafLines = route.split('\n').filter((l) => l.includes('WAF_MARK') && !/^import|: WAF_MARK|WAF_MARK \}/.test(l.trim()));
