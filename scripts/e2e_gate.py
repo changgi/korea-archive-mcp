@@ -57,6 +57,7 @@ import json
 import os
 import pathlib
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -279,6 +280,54 @@ def judge_render(expect: dict, got: dict) -> list[str]:
     return problems
 
 
+# ── 스펙 명령 실행 — 셸을 거치지 않는다 ─────────────────────────────────────
+# 스펙(JSON)의 명령 문자열을 `shell=True` 로 넘기면 `{tmp}`·`{py}` 치환값이나 기여자가 보낸
+# 스펙 안의 `;`·`$()`·백틱이 그대로 해석되어 한 줄이 임의 명령 실행이 된다(CWE-78).
+# 그래서 명령을 인자 목록으로 쪼개 실행하고, 치환은 **쪼갠 뒤**에 한다.
+# 파이프·리다이렉션이 꼭 필요한 스펙만 `"shell": true` 를 적는다(그때는 적힌 그대로 실행).
+_SHELL_META = set("|&;<>$`\\\n")
+_QUOTED = re.compile(r"'[^']*'|\"[^\"]*\"")
+
+
+def _unquoted(cmd: str) -> str:
+    """따옴표 밖의 글자만 남긴다 — 따옴표 안의 기호는 셸도 해석하지 않는다."""
+    return _QUOTED.sub("''", str(cmd))
+_PY_TOKEN = "\x00PY\x00"
+_TMP_TOKEN = "\x00TMP\x00"
+
+
+def _needs_shell(cmd: str) -> bool:
+    return any(ch in _SHELL_META for ch in _unquoted(cmd))
+
+
+def _spec_argv(cmd: str, tmp: pathlib.Path | None = None) -> list[str]:
+    text = str(cmd).replace("{py}", _PY_TOKEN).replace("{tmp}", _TMP_TOKEN)
+    argv = shlex.split(text, posix=True)
+    return [
+        t.replace(_PY_TOKEN, sys.executable).replace(_TMP_TOKEN, str(tmp) if tmp else "")
+        for t in argv
+    ]
+
+
+def _run_spec(
+    cmd: str,
+    root: pathlib.Path,
+    timeout: int | float,
+    *,
+    shell_ok: bool = False,
+    tmp: pathlib.Path | None = None,
+    **kw,
+):
+    """스펙 명령 실행. `shell_ok` 는 스펙의 `"shell": true` 일 때만 참으로 넘긴다."""
+    if shell_ok:
+        return subprocess.run(str(cmd), cwd=str(root), shell=True, timeout=timeout, **kw)
+    if _needs_shell(cmd):
+        raise ValueError(
+            f"스펙 명령에 셸 문자가 있습니다 — 파이프·리다이렉션이 필요하면 스펙에 \"shell\": true 를 적으세요: {cmd}"
+        )
+    return subprocess.run(_spec_argv(cmd, tmp), cwd=str(root), shell=False, timeout=timeout, **kw)
+
+
 # ── cli ────────────────────────────────────────────────────────────────
 def expand(cmd: str, tmp: pathlib.Path) -> str:
     return (cmd.replace("{py}", f'"{sys.executable}"')
@@ -286,11 +335,10 @@ def expand(cmd: str, tmp: pathlib.Path) -> str:
 
 
 def run_cli(check: dict, root: pathlib.Path, tmp: pathlib.Path, timeout: int) -> dict:
-    cmd = expand(check["command"], tmp)
     t0 = time.perf_counter()
     try:
-        r = subprocess.run(cmd, cwd=str(root), shell=True, capture_output=True,
-                           text=True, encoding="utf-8", errors="replace", timeout=timeout)
+        r = _run_spec(check["command"], root, timeout, shell_ok=bool(check.get("shell")), tmp=tmp,
+                      capture_output=True, text=True, encoding="utf-8", errors="replace")
         rc, out = r.returncode, (r.stdout or "") + (r.stderr or "")
     except subprocess.TimeoutExpired as exc:
         out = ""
