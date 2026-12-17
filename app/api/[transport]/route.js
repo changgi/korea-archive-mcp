@@ -2396,7 +2396,20 @@ const handler = createMcpHandler((server) => {
       u.searchParams.set('q', eff); u.searchParams.set('limit', String(max_results)); u.searchParams.set('page', String(page));
       if (record_group) u.searchParams.set('recordGroupNumber', String(record_group));
       if (moving_images_only) u.searchParams.set('typeOfMaterials', 'Moving Images');
-      const d = await jget(u.toString(), { 'x-api-key': key });
+      // v5.9 기관 실패를 사실대로 — 2026-12-17 실측: NARA가 서버 API 키에 HTTP 429(호출 한도)를 돌려주는 동안
+      //   이 길은 'Error: HTTP 429' 한 줄만 냈다. 결과 0건과 구분되지 않고 '기록이 없다'로 읽힐 수 있어,
+      //   cross_search(COLLECT.nara)와 같은 원칙('0건 아님'·기관 사정 명시·대체 경로)으로 적는다.
+      let d;
+      try { d = await jget(u.toString(), { 'x-api-key': key }); }
+      catch (e) {
+        const m = String((e && e.message) || e).slice(0, 120);
+        const why = /HTTP 429/.test(m)
+          ? '· 원인: 기관 호출 한도(HTTP 429) — 서버 API 키의 시간당 호출 한도를 넘었거나 기관이 과부하 상태입니다. 수십 분 뒤 같은 질의로 다시 부르면 대개 풀립니다(같은 요청을 연달아 보내면 한도만 더 깎입니다).'
+          : /HTTP 5\d\d|timeout|terminated|fetch failed|응답 지연/i.test(m)
+            ? '· 원인: 기관 일시 장애·과부하(응답 지연·5xx) — 잠시 뒤 같은 질의로 재시도하십시오.'
+            : '· 잠시 뒤 같은 질의로 재시도하십시오.';
+        return text(`NARA '${query}'${en ? ` → 영문 자동 변환 '${eff}'` : ''} — 조회 실패(${m})\n· 이번 응답에 없다는 뜻이지 NARA에 그 기록이 없다는 뜻이 아닙니다(0건 아님).\n${why}\n· 이어 보기: cross_search(query='${String(query).replace(/'/g, '')}', sources='ia,koreanwar') · 브라우저: https://catalog.archives.gov/search?q=${encodeURIComponent(eff)}`);
+      }
       const hits = ((d.body || {}).hits || {});
       const rows = (hits.hits || []).map((h) => {
         const rec = (h._source || {}).record || {};
