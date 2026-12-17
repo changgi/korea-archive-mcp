@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "_note": "E2E 배포 관문 — 실제 MCP 왕복. 스크립트는 ai-dev-toolkit skills/deploy-e2e-gate 의 것을 저장소 안에 복사해 두었다. 요구가 없으면 '건너뜀'으로 남고 통과로 세지 않는다(대상 서버가 죽은 것은 실패).",
+  "name": "korea-archive-mcp",
+  "root": "..",
+  "timeout": 120,
+  "issue": {
+    "repo": "changgi/korea-archive-mcp",
+    "labels": ["gate", "e2e"]
+  },
+  "checks": [
+    {
+      "id": "live-landing",
+      "kind": "http",
+      "why": "배포된 랜딩이 실제로 열리는가",
+      "url": "https://korea.archives.ai.kr/",
+      "requires": ["network"],
+      "expect": { "status": 200, "contains": ["Korea Archive"], "min_bytes": 40000, "max_seconds": 20 }
+    },
+    {
+      "id": "mcp-tools",
+      "kind": "http",
+      "method": "POST",
+      "why": "등록한 도구 20종이 배포본에도 있는가 (SSE 응답 포함)",
+      "url": "https://korea.archives.ai.kr/api/mcp",
+      "headers": { "Accept": "application/json, text/event-stream" },
+      "body": { "jsonrpc": "2.0", "id": 1, "method": "tools/list" },
+      "requires": ["network"],
+      "expect": { "status": 200, "json": { "path": "result.tools", "min": 20 }, "max_seconds": 30 }
+    },
+    {
+      "id": "mcp-call",
+      "kind": "http",
+      "method": "POST",
+      "why": "도구를 실제로 불렀을 때 답이 오는가 (report_template help → 채널 43개 안내)",
+      "url": "https://korea.archives.ai.kr/api/mcp",
+      "headers": { "Accept": "application/json, text/event-stream" },
+      "body": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": { "name": "report_template", "arguments": { "kind": "help" } }
+      },
+      "requires": ["network"],
+      "expect": {
+        "status": 200,
+        "json": { "path": "result.content.0.text", "pattern": "43개 채널" },
+        "max_seconds": 45
+      }
+    },
+    {
+      "id": "local-registry",
+      "kind": "cli",
+      "why": "배포본과 같은 수(채널 43·도구 20)를 저장소 원본에서도 세는가",
+      "command": "node scripts/measure-facts.mjs",
+      "requires": ["command:node"],
+      "expect": { "exit": 0, "pattern": "\"tools\": 20", "output_has": ["\"channels_total\": 43"], "max_seconds": 60 }
+    }
+  ]
+}
