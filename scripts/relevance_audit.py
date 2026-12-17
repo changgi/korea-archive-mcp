@@ -67,17 +67,29 @@ for src, (q, toks, need) in CASES.items():
     if only and src not in only:
         continue
     t0 = time.time(); prob = ""
-    try:
-        txt = call(sid, "cross_search", {"query": q, "sources": src, "max_per_source": 5, "format": "csv"})
+    def read(txt):
+        """응답 CSV 에서 결과 행·일치 수·오답 패턴을 센다."""
         L = txt.split("\n"); s = next((i for i, l in enumerate(L) if l.startswith("node,")), None)
         recs = [r for r in csv.DictReader(io.StringIO("\n".join(L[s:])))] if s is not None else []
         recs = [r for r in recs if cell(r, "sources")]
         hit = sum(1 for r in recs if any(t.lower() in (cell(r, "title") + " " + cell(r, "partOf")).lower() for t in toks))
         junk = [cell(r, "title")[:60] for r in recs if any(re.search(p, cell(r, "title")) for p in JUNK)]
+        return recs, hit, junk
+    try:
+        args_ = {"query": q, "sources": src, "max_per_source": 5, "format": "csv"}
+        recs, hit, junk = read(call(sid, "cross_search", args_))
+        # v2.26 결과 표본 흔들림 — 2026-12-17 실측: 같은 질의를 몇 시간 뒤에 다시 던지면 nedb '한강'(한자 제목)·
+        #   i815 '안중근'(집계 안내 행만)·dnz 'Korean War' 가 일치 0→1·3·4 로 바뀌었다. 감사는 그 순간의 두세 건만
+        #   보므로 '파서 오인'으로 잘못 적었다(이슈 #554). golden 과 같은 원칙으로 한 번만 다시 부르고, 다시 불러
+        #   통과했으면 표에 그 사실을 적는다(숨기지 않음 — 두 번 다 0이면 그대로 실패다).
+        retried = False
+        if need and recs and hit < need and not junk:
+            retried = True; time.sleep(3)
+            recs, hit, junk = read(call(sid, "cross_search", args_))
         if junk: prob = f"오답 패턴: {junk[0]}"
         elif need and not recs: prob = "결과 0건(채널 장애 — health와 대조)"
         elif need and hit < need: prob = f"검색어·번역어 미포함 {len(recs)}건 중 {hit}건 — 파서 오인 의심"
-        note = f"{len(recs)}건 · 일치 {hit}"
+        note = f"{len(recs)}건 · 일치 {hit}" + (" (재조회 뒤)" if retried else "")
     except Exception as e:
         prob, note = f"호출 실패 {type(e).__name__}: {str(e)[:60]}", "—"
     ms = int((time.time() - t0) * 1000)
