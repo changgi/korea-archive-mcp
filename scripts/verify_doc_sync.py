@@ -116,8 +116,8 @@ _QUOTED = re.compile(r"'[^']*'|\"[^\"]*\"")
 def _unquoted(cmd: str) -> str:
     """따옴표 밖의 글자만 남긴다 — 따옴표 안의 기호는 셸도 해석하지 않는다."""
     return _QUOTED.sub("''", str(cmd))
-_PY_TOKEN = "@@SPEC_PY@@"
-_TMP_TOKEN = "@@SPEC_TMP@@"
+_PY_SLOT = "@@SPEC_PY@@"
+_TMP_SLOT = "@@SPEC_TMP@@"
 
 
 def _needs_shell(cmd: str) -> bool:
@@ -125,10 +125,10 @@ def _needs_shell(cmd: str) -> bool:
 
 
 def _spec_argv(cmd: str, tmp: pathlib.Path | None = None) -> list[str]:
-    text = str(cmd).replace("{py}", _PY_TOKEN).replace("{tmp}", _TMP_TOKEN)
+    text = str(cmd).replace("{py}", _PY_SLOT).replace("{tmp}", _TMP_SLOT)
     argv = shlex.split(text, posix=True)
     return [
-        t.replace(_PY_TOKEN, sys.executable).replace(_TMP_TOKEN, str(tmp) if tmp else "")
+        t.replace(_PY_SLOT, sys.executable).replace(_TMP_SLOT, str(tmp) if tmp else "")
         for t in argv
     ]
 
