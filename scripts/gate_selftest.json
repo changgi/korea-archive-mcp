@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "_note": "게이트 결함 주입 자기시험 스펙. '결함이 있을 때 빨강 / 없을 때 초록'을 한 쌍으로 둔다. 실행: python3 scripts/gate_selftest.py (scripts/ 기준 ../ 가 저장소 뿌리). node 게이트는 PATH 의 node 를 쓴다(CI: setup-node 24).",
+  "root": "..",
+  "timeout": 600,
+  "cases": [
+    {
+      "id": "clean-counts",
+      "why": "망가뜨리지 않은 상태에서 채널 수 표기 정합 시험이 초록인가",
+      "mutations": [],
+      "gate": "node scripts/ci-counts.mjs",
+      "expect": { "exit": "zero" }
+    },
+    {
+      "id": "banned-channel-phrase",
+      "why": "랜딩에 옛 채널 표기('9개국')를 넣으면 채널 수 정합 시험이 0이 아닌 코드로 멈추는가",
+      "mutations": [
+        { "file": "docs/index.html", "find": "<body", "replace": "<body data-doc-sync-selftest=\"9개국 30개 문서고\"" }
+      ],
+      "gate": "node scripts/ci-counts.mjs",
+      "expect": { "exit": "nonzero", "output_has": ["옛 표기"] }
+    },
+    {
+      "id": "tools-dropped",
+      "why": "도구 등록이 하나 줄면 정적 검증(도구 20종)이 멈추는가",
+      "mutations": [
+        { "file": "app/api/[transport]/route.js", "find": "server.tool('", "replace": "server.toolX('", "count": 1 }
+      ],
+      "gate": "node scripts/ci-verify.mjs",
+      "expect": { "exit": "nonzero", "output_has": ["도구 수"] }
+    },
+    {
+      "id": "svc-constant-removed",
+      "why": "도구 설명에 붙는 SVC 상수가 사라지면 정적 검증이 멈추는가(1024자 계산의 기준 상수)",
+      "mutations": [
+        { "file": "app/api/[transport]/route.js", "find": "const SVC = ' — KOREA ARCHIVE 통합검색'", "replace": "const SVCX = ' — KOREA ARCHIVE 통합검색'" }
+      ],
+      "gate": "node scripts/ci-verify.mjs",
+      "expect": { "exit": "nonzero", "output_has": ["SVC"] }
+    }
+  ]
+}

@@ -5,7 +5,7 @@
   "private": true,
   "homepage": "https://korea.archives.ai.kr",
   "repository": { "type": "git", "url": "git+https://github.com/changgi/korea-archive-mcp.git" },
-  "scripts": { "build": "next build", "dev": "next dev", "start": "next start", "test": "node scripts/ci-channels-preset-unit.mjs" },
+  "scripts": { "build": "next build", "dev": "next dev", "start": "next start", "test": "node scripts/ci-channels-preset-unit.mjs", "test:gates": "python3 scripts/gate_selftest.py && python3 scripts/verify_doc_sync.py --gate", "facts": "node scripts/measure-facts.mjs" },
   "dependencies": {
     "mcp-handler": "^1.0.1",
     "zod": "^3.24.1",

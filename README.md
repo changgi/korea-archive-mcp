@@ -399,6 +399,21 @@ npx next build
 
 `ci-agentic-web-unit.mjs`는 공개 네트워크를 **브라우저 런타임 자신의 파서·검증기**(`public/runtime/kernel.js`)로 검사합니다 — 우리 검증기가 아니라 실제 실행 코드가 통과해야 합니다.
 
+### 게이트 자기시험 · 문서–코드 수치 동기화
+
+채널 수 표기 정합(`scripts/ci-counts.mjs`)은 이미 **문장**에 남은 옛 서비스 범위 표기를 잡습니다.
+그 위에 두 층을 더 뒀습니다 — **숫자**를 등록 원본에서 다시 재는 층과, 그 게이트가 정말 멈추는지 확인하는 층.
+
+```bash
+node scripts/measure-facts.mjs              # 등록 원본에서 다시 잰 수치 (채널 43 · 도구 20 · 프롬프트 6 · 골든 181)
+python3 scripts/verify_doc_sync.py --gate   # 문서 수치 ↔ 코드 실물 대조 (지난 채널 수·골든 옛 케이스 수가 남으면 실패)
+python3 scripts/gate_selftest.py            # 게이트 자기시험 — 결함을 넣어 실제로 멈추는지(4케이스)
+```
+
+`gate_selftest.py` 가 넣어 보는 결함: 랜딩에 옛 서비스 범위 문구 삽입 → `ci-counts` 실패 · `server.tool(`
+등록 하나 제거 → `ci-verify` 「도구 수 19 ≠ 20」 · 도구 설명에 붙는 `SVC` 상수 제거 → `ci-verify` 실패.
+결함을 넣은 파일은 끝나면 원본 바이트로 되돌리고 sha256·`git status` 로 확인합니다.
+
 ---
 
 ## 📖 용어 풀이

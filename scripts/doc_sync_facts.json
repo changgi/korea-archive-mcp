@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "updated": "2026-12-17",
+  "note": "문서에 적힌 수치의 '지금 값'과 '지난 값'. 지난 값이 현재 주장으로 남아 있으면 scripts/verify_doc_sync.py 가 잡는다. 값은 scripts/measure-facts.mjs 로 등록 원본(lib/channels.js·route.js·tests/golden.json)에서 다시 잰 것만 적는다. 화면·문서 문장의 옛 표기(9개국·30곳·42개 채널)는 이미 scripts/ci-counts.mjs 가 따로 잡는다 — 이 표는 그 위의 수치 층이다.",
+  "scan": [
+    "README.md",
+    "MAINTAINING.md",
+    "docs/index.html",
+    "docs/console.html",
+    "docs/examples.html",
+    "app/page.jsx",
+    "app/channels/page.jsx",
+    "public/help.html",
+    "public/help-en.html"
+  ],
+  "history_window_lines": 6,
+  "history_markers": [
+    "\\b20\\d{2}-\\d{2}-\\d{2}\\b",
+    "\\b20\\d{2}\\.\\s?\\d{2}\\.\\s?\\d{2}\\b",
+    "\\b20\\d{2}년\\s?\\d{1,2}월",
+    "\\b[0-9a-f]{7,40}\\b"
+  ],
+  "keep_marker": "doc-sync:keep",
+  "exempt_files": {},
+  "history_files": {
+    "MAINTAINING.md": "유지보수 기록 — 날짜별로 그때의 채널·도구 수를 적은 이력"
+  },
+  "facts": [
+    {
+      "id": "channels-total",
+      "project": "korea-archive-mcp",
+      "label": "연합 검색 채널",
+      "value": "43",
+      "as_of": "2026-12-17",
+      "source": "scripts/measure-facts.mjs — lib/channels.js inventory() = 43 (국내 20 · 국외 21 · 자체 2 · 8개국)",
+      "stale": [
+        "42개 채널",
+        "42 channels",
+        "30개 채널",
+        "9개국 30곳",
+        "30개 문서고"
+      ],
+      "severity": "fail",
+      "why": "채널은 lib/channels.js 에서 계산되지만 정적 HTML·문서의 문장은 사람이 쓴다. 42·30·9개국은 43채널 이전 표기다.",
+      "probe": {
+        "kind": "command",
+        "command": "node scripts/measure-facts.mjs",
+        "field": "channels_total",
+        "timeout": 120
+      }
+    },
+    {
+      "id": "tools",
+      "project": "korea-archive-mcp",
+      "label": "MCP 도구 수",
+      "value": "20",
+      "as_of": "2026-12-17",
+      "source": "scripts/measure-facts.mjs — app/api/[transport]/route.js 의 server.tool('…') 20개",
+      "stale": [
+        "도구 19",
+        "19 tools",
+        "도구 21"
+      ],
+      "severity": "warn",
+      "why": "도구를 더하거나 빼면 설명 길이(1024자)·스키마 문서도 같이 움직인다. ci-verify.mjs 가 20종을 강제하므로 수를 바꿀 때는 그 게이트를 먼저 고친다.",
+      "probe": {
+        "kind": "command",
+        "command": "node scripts/measure-facts.mjs",
+        "field": "tools",
+        "timeout": 120
+      }
+    },
+    {
+      "id": "prompts",
+      "project": "korea-archive-mcp",
+      "label": "MCP 프롬프트 수",
+      "value": "6",
+      "as_of": "2026-12-17",
+      "source": "scripts/measure-facts.mjs — server.prompt('…') 6개",
+      "stale": [],
+      "severity": "info",
+      "why": "지킴이(ci-verify 가 6종 미달을 실패로 본다).",
+      "probe": {
+        "kind": "command",
+        "command": "node scripts/measure-facts.mjs",
+        "field": "prompts",
+        "timeout": 120
+      }
+    },
+    {
+      "id": "golden-cases",
+      "project": "korea-archive-mcp",
+      "label": "골든 회귀 케이스",
+      "value": "181",
+      "as_of": "2026-12-17",
+      "source": "scripts/measure-facts.mjs — tests/golden.json cases 181",
+      "stale": [
+        "180/180",
+        "골든 180",
+        "179/179"
+      ],
+      "severity": "fail",
+      "why": "골든 케이스가 늘면 README·문서의 수를 같이 올린다. 180은 12-07 시점 값이다.",
+      "probe": {
+        "kind": "command",
+        "command": "node scripts/measure-facts.mjs",
+        "field": "golden_cases",
+        "timeout": 120
+      }
+    }
+  ]
+}
