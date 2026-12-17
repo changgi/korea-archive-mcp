@@ -170,8 +170,8 @@ _QUOTED = re.compile(r"'[^']*'|\"[^\"]*\"")
 def _unquoted(cmd: str) -> str:
     """따옴표 밖의 글자만 남긴다 — 따옴표 안의 기호는 셸도 해석하지 않는다."""
     return _QUOTED.sub("''", str(cmd))
-_PY_TOKEN = "\x00PY\x00"
-_TMP_TOKEN = "\x00TMP\x00"
+_PY_TOKEN = "@@SPEC_PY@@"
+_TMP_TOKEN = "@@SPEC_TMP@@"
 
 
 def _needs_shell(cmd: str) -> bool:
@@ -198,7 +198,8 @@ def _run_spec(
 ):
     """스펙 명령 실행. `shell_ok` 는 스펙의 `"shell": true` 일 때만 참으로 넘긴다."""
     if shell_ok:
-        return subprocess.run(str(cmd), cwd=str(root), shell=True, timeout=timeout, **kw)
+        # 스펙이 "shell": true 를 적은 경우만 — 치환값을 넣지 않고 적힌 그대로 실행한다.
+        return subprocess.run(str(cmd), cwd=str(root), shell=True, timeout=timeout, **kw)  # nextsast:ignore KR-GOV-KISA-1-05-CMD-001, ULTRA-ATTCK-003 — 스펙 명시 예외
     if _needs_shell(cmd):
         raise ValueError(
             f"스펙 명령에 셸 문자가 있습니다 — 파이프·리다이렉션이 필요하면 스펙에 \"shell\": true 를 적으세요: {cmd}"
