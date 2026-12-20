@@ -1,10 +1,48 @@
 {
-"updated": "2026-12-19T19:09:56Z",
+"updated": "2026-12-20T09:50:51Z",
 "watched": 1314,
-"changed_records": 351,
+"changed_records": 353,
 "suspected_source_changes": 1,
 "note": "지문 = 원 기관 응답(우리 판독기 정규형, 판독 시각 등 변동 항목 제외)의 SHA-256-16. pv = 판독기(route.js·lib) 지문. 이력은 지우지 않는다.",
 "changes": [
+{
+"key": "jacar:A05020350600",
+"title": "韓国警察報告資料巻の３",
+"url": "https://www.jacar.archives.go.jp/das/meta/A05020350600",
+"history": [
+{
+"at": "2026-11-25",
+"h": "48fa24abb44fc89a",
+"pv": "469ca1a54c52",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-20",
+"h": "867a7e195d6fc52c",
+"pv": "585b4d7d7bca",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "jacar:A10112699000",
+"title": "露国浦潮斯徳地方裁判所検事正アレクサンドル、アリベルトウイチ、シウリツ叙勲ノ件",
+"url": "https://www.jacar.archives.go.jp/das/meta/A10112699000",
+"history": [
+{
+"at": "2026-11-25",
+"h": "b603084ce0052f11",
+"pv": "469ca1a54c52",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-20",
+"h": "57176f20df831c62",
+"pv": "585b4d7d7bca",
+"kind": "판독기 변경 동반"
+}
+]
+},
 {
 "key": "ia:bwb_C0-CEI-593",
 "title": "Twenty years after liberation/part 3 : the suffering of the nation : Battle of Inchon Landing:90 days Under Enemy Rule",
