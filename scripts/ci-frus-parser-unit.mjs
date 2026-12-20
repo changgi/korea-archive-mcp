@@ -47,6 +47,10 @@ ok(FRUS_ZERO_RX.test(zero), "0건 표지 'No results were found'");
 const nolabel = parseFrusResults('<h3 class="usa-collection__heading"><a href="/historicaldocuments/frus1969-76v19p1/d74">74. Telegram</a></h3>', 3);
 ok(nolabel.length === 1 && nolabel[0].series === 'FRUS 1969–1976, Vol. 19 Part 1', '권 제목이 없으면 권 ID로 표시 이름을 만든다', nolabel[0] && nolabel[0].series);
 ok(nolabel[0] && nolabel[0].date === '1969~1976', '새 판본에 날짜도 없으면 권 연도로 떨어진다', nolabel[0] && nolabel[0].date);
+// 기관이 값 없는 항목을 '<dd>(None)</dd>'로 낸다(실측 2026-12-21 'Korea armistice' d508-a1) — 그 문자열을 날짜로 쓰지 않고 권 연도로 떨어진다.
+const noneDate = '<li class="usa-collection__item"><div class="usa-collection__body"><h3 class="usa-collection__heading"><a href="/historicaldocuments/frus1952-54v15p1/d508#d508-a1">Comments on Points Raised</a></h3><dl class="hsg-result__meta"><dt>Recorded Date</dt><dd>(None)</dd><dt>Recorded Location</dt><dd>(None)</dd></dl></div></li>';
+const noneItems = parseFrusResults(noneDate, 2);
+ok(noneItems.length === 1 && noneItems[0].date === '1952~1954', 'Recorded Date가 (None)이면 날짜 없음으로 보고 권 연도로 떨어진다', noneItems[0] && noneItems[0].date);
 
 // ── 4. 실서비스가 이 판독식을 쓰는가(드리프트 방지) ─────────────────────
 const route = fs.readFileSync(new URL('../app/api/[transport]/route.js', import.meta.url), 'utf8');
