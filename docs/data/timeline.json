@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-20T09:51:08Z",
+"updated": "2026-12-20T19:26:44Z",
 "note": "구간 = 연대(4자리 연도·8자리 날짜·연호 연도 明治·大正·昭和·光武·隆熙·檀紀 환산) → 세기 → 왕조·시대명. 근거 순서 date → 제목 → 메타(생산·시대·출판). 세기·시대 구간은 시간축 근사 정렬",
 "timeline": [
 {
@@ -1411,7 +1411,7 @@
 },
 {
 "decade": "1930년대",
-"records": 40,
+"records": 45,
 "by_source": {
 "okchf": 2,
 "earchive": 3,
@@ -1421,11 +1421,12 @@
 "nedb": 3,
 "oldnews": 20,
 "nara": 1,
-"nlk": 3
+"nlk": 3,
+"jacar": 5
 },
 "by_kind": {
 "graphic": 3,
-"document": 37
+"document": 42
 },
 "samples": [
 {
@@ -1454,7 +1455,7 @@
 "iiif": "https://iiif.europeana.eu/presentation/10001/5207913015F426D6F71EE6D6E703C3453356D859/manifest"
 }
 ],
-"derived": 4
+"derived": 8
 },
 {
 "decade": "1940년대",
@@ -1701,19 +1702,19 @@
 },
 {
 "decade": "1970년대",
-"records": 30,
+"records": 33,
 "by_source": {
 "nzarch": 1,
 "earchive": 3,
 "ia": 8,
-"ktv": 5,
+"ktv": 8,
 "nara": 9,
 "seoul": 3,
 "delpher": 1
 },
 "by_kind": {
 "document": 18,
-"graphic": 12
+"graphic": 15
 },
 "samples": [
 {
@@ -1746,9 +1747,9 @@
 },
 {
 "decade": "1980년대",
-"records": 46,
+"records": 57,
 "by_source": {
-"ktv": 13,
+"ktv": 24,
 "nara": 11,
 "nzarch": 1,
 "europeana": 2,
@@ -1766,7 +1767,7 @@
 "document": 31,
 "motion_picture": 1,
 "map": 1,
-"graphic": 13
+"graphic": 24
 },
 "samples": [
 {
@@ -1799,13 +1800,13 @@
 },
 {
 "decade": "1990년대",
-"records": 80,
+"records": 88,
 "by_source": {
 "archives": 6,
 "commons": 3,
 "ndl": 1,
 "nlk": 8,
-"ktv": 30,
+"ktv": 38,
 "nara": 21,
 "ia": 4,
 "awm": 1,
@@ -1817,8 +1818,8 @@
 },
 "by_kind": {
 "document": 42,
-"graphic": 32,
-"motion_picture": 6
+"graphic": 38,
+"motion_picture": 8
 },
 "samples": [
 {
@@ -1851,15 +1852,15 @@
 },
 {
 "decade": "2000년대",
-"records": 73,
+"records": 77,
 "by_source": {
 "archives": 4,
-"ktv": 9,
+"ktv": 11,
 "okchf": 5,
 "commons": 5,
 "nrich": 5,
 "much": 2,
-"ndl": 2,
+"ndl": 4,
 "nlk": 10,
 "ia": 10,
 "nara": 4,
@@ -1873,8 +1874,8 @@
 "dpla": 5
 },
 "by_kind": {
-"document": 47,
-"graphic": 26
+"document": 49,
+"graphic": 28
 },
 "samples": [
 {
@@ -1907,7 +1908,7 @@
 },
 {
 "decade": "2010년대",
-"records": 65,
+"records": 70,
 "by_source": {
 "ia": 15,
 "un": 12,
@@ -1915,7 +1916,7 @@
 "archives": 2,
 "nlk": 2,
 "commons": 14,
-"ktv": 3,
+"ktv": 8,
 "okchf": 1,
 "dnz": 2,
 "nrich": 4,
@@ -1927,7 +1928,7 @@
 },
 "by_kind": {
 "document": 42,
-"graphic": 22,
+"graphic": 27,
 "motion_picture": 1
 },
 "samples": [
@@ -2010,7 +2011,7 @@
 },
 {
 "decade": "연대 미상",
-"records": 165,
+"records": 171,
 "by_source": {
 "nara": 14,
 "seoul": 14,
@@ -2021,7 +2022,7 @@
 "earchive": 13,
 "jsg": 7,
 "kyudb": 1,
-"ndl": 4,
+"ndl": 10,
 "ia": 9,
 "aks": 8,
 "commons": 8,
@@ -2035,7 +2036,7 @@
 "itkc": 22
 },
 "by_kind": {
-"document": 125,
+"document": 131,
 "graphic": 39,
 "motion_picture": 1
 },
