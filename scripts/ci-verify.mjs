@@ -310,6 +310,16 @@ try {
   bad('NEDB WAF 판별 단위 시험 실패 — ' + said.split('\n').filter((l) => l.includes('✗')).join(' / ').slice(0, 300));
 }
 
+// v5.8 FRUS 결과 판독 — 기관 개편(2026-12-21 결과 머리글 hsg-search-result-heading → usa-collection__heading)으로
+// 판독 불가로 죽지 않게, 옛·새 머리글과 새 메타(Recorded Date·Volumes 권 제목)를 lib/frus_parse.js 한 곳에서 읽는지(오프라인)
+try {
+  const out = execFileSync(process.execPath, [new URL('./ci-frus-parser-unit.mjs', import.meta.url).pathname], { encoding: 'utf8' });
+  ok(out.trim().split('\n').pop());
+} catch (e) {
+  const said = String((e && e.stdout) || '') + String((e && e.stderr) || '');
+  bad('FRUS 결과 판독 단위 시험 실패 — ' + said.split('\n').filter((l) => l.includes('✗')).join(' / ').slice(0, 300));
+}
+
 // 43채널 표기 정합 — 랜딩·콘솔·안내·README·i18n의 채널/국가 수를 등록 원본(lib/channels.js)과 대조한다.
 // (2026-12-06: 43채널로 늘린 뒤 정적 랜딩이 '9개국 30곳'을 계속 보여 준 사고를 되풀이하지 않는다)
 try {

@@ -15,6 +15,7 @@ import { ARCHIVE_META, CH_KEY, CH_NOTE, CH_FLAG, keyOn, GOLD } from '../../../li
 import { RESEARCH_PRESETS, pickKnown } from '../../../lib/presets.js';
 import { WAF_RX, WAF_MARK, ZERO_RX, classifyNedbPage, isWafPage, wafSummary, stampKst } from '../../../lib/nedb_waf.js';
 import { BLOCKED_RX, classifyChannelError } from '../../../lib/health_classify.js';
+import { parseFrusResults, FRUS_ZERO_RX } from '../../../lib/frus_parse.js';
 import { deadlineOf, canAfford, attemptTimeout, SOURCE_RETRY_BUDGET_MS } from '../../../lib/retry_budget.js';
 import { checkRate, clientIp, costOf, bodyForCost, RL } from '../../../lib/ratelimit.js'; // v5.6 공개 MCP 보호 — IP별 요청 상한(감사 K-2)
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -1590,14 +1591,11 @@ const COLLECT = {
   },
   frus: async (q, n) => { // v4.1 미 국무부 역사실 FRUS(Foreign Relations of the United States) — 한미 외교문서 원문(미 정부 저작물·퍼블릭 도메인). 검색 페이지(무키 HTML, 2026-12-01 실측 1.1s — 'Korea' 11,812건).
     // robots: /search Disallow·Crawl-delay 20 — 발굴 우선 원칙(사용자 지시 2026-12-01)에 따라 정직 UA·질의당 1회·6시간 캐시로 쓰고 결과에 표시. 0건 = 'No results were found.'
+    // v5.8 2026-12-21 개편 대응: 결과 머리글이 hsg-search-result-heading → usa-collection__heading(usa-collection__item)으로 바뀌어 판독 불가로 죽었다.
+    //   판독식은 lib/frus_parse.js로 옮겼다(옛·새 머리글 모두 받고, 새 결과의 Recorded Date·Volumes 권 제목을 읽는다 — 단위 시험과 같은 식).
     const en = koToEn(q) || q;
     const b = await cachedText('frus:' + en, 6 * 3600e3, () => gtext('https://history.state.gov/search?within=documents&q=' + encodeURIComponent(en)), 'Results');
-    const out = []; const re = /<h3 class="hsg-search-result-heading">\s*<a href="(\/historicaldocuments\/([^"]+))"[^>]*>([\s\S]*?)<\/a>/g; let m;
-    while ((m = re.exec(b)) && out.length < n) { const t = norm(m[3]); const vol = m[2].split('/')[0]; const pm = t.match(/^(.*?)\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*$/);
-      const yr = (vol.match(/^frus(\d{4})(?:-(\d{2,4}))?/) || []); const y2 = yr[2] ? (yr[2].length === 2 ? yr[1].slice(0, 2) + yr[2] : yr[2]) : '';
-      out.push({ title: ((pm ? pm[1] : t) || t).replace(/^No\.\s*(\d+)/, '$1.').slice(0, 160) + (/\/toc$/.test(m[2]) ? ' [권 목차]' : ''), date: yr[1] ? (y2 ? `${yr[1]}~${y2}` : yr[1]) : '',
-        id: m[2], series: `FRUS ${(pm ? pm[2] : vol).slice(0, 90)}`, url: 'https://history.state.gov' + m[1], note: '날짜는 수록 권의 연도(문서 날짜는 원문 dateline) · 미 정부 저작물(퍼블릭 도메인) · robots /search Disallow — 발굴 우선 원칙으로 질의당 1회' }); }
-    return zeroOr(out, b, /No results were found/, 'FRUS');
+    return zeroOr(parseFrusResults(b, n), b, FRUS_ZERO_RX, 'FRUS');
   },
   wellcome: async (q, n) => { // v3.99 영국 웰컴 컬렉션 — 공식 카탈로그 API(api.wellcomecollection.org, 무키 JSON, 2026-12-01 실측 0.7s). 0건 = totalResults 0.
     // 웹사이트(wellcomecollection.org)는 robots로 AI 크롤러를 거부 — 페이지는 가져오지 않고 공식 API·IIIF 호스트(전체 허용, Crawl-delay 30)만 쓴다. 기관 IIIF 매니페스트(iiif-presentation)는 그대로 iiif로.
