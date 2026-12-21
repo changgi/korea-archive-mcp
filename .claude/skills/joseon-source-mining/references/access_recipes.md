@@ -9,9 +9,7 @@
 ```python
 import urllib.request, urllib.parse, ssl, gzip, re, html, time
 
-ctx = ssl.create_default_context()
-ctx.check_hostname = False
-ctx.verify_mode = ssl.CERT_NONE
+ctx = ssl.create_default_context()  # 신뢰 CA 번들(시스템 기본)로 인증서·호스트명 검증
 HDR = {
     "User-Agent": "KoreaArchiveMCP/2.36 (+https://github.com/changgi/korea-archive-mcp; archival discovery; non-commercial research)",  # 정직 UA — 위장 금지
     "Referer": "https://db.history.go.kr/",
