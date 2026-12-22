@@ -1,10 +1,48 @@
 {
-"updated": "2026-12-21T22:41:06Z",
+"updated": "2026-12-22T10:55:27Z",
 "watched": 1348,
-"changed_records": 353,
+"changed_records": 355,
 "suspected_source_changes": 1,
 "note": "지문 = 원 기관 응답(우리 판독기 정규형, 판독 시각 등 변동 항목 제외)의 SHA-256-16. pv = 판독기(route.js·lib) 지문. 이력은 지우지 않는다.",
 "changes": [
+{
+"key": "earchive:DDG048_03_00K0012_001",
+"title": "1882년 함양군(咸陽郡) 장진호(張進昊) 준호구",
+"url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000001165077",
+"history": [
+{
+"at": "2026-11-27",
+"h": "0b231e5869ab8017",
+"pv": "6de40a088c29",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-22",
+"h": "cb2dd684a247b68c",
+"pv": "ca823689a9e2",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "earchive:DDG048_03_00K0012_002",
+"title": "1885년 함양군(咸陽郡) 장진호(張進昊) 준호구",
+"url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000001165078",
+"history": [
+{
+"at": "2026-11-27",
+"h": "623655ea704ecd7f",
+"pv": "6de40a088c29",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-22",
+"h": "3a429e78ba7fb6d4",
+"pv": "ca823689a9e2",
+"kind": "판독기 변경 동반"
+}
+]
+},
 {
 "key": "much:PS01002025001-008144-00000",
 "title": "3.1운동비사",
