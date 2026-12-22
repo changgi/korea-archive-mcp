@@ -1,7 +1,7 @@
 {
-"updated": "2026-12-22T10:55:27Z",
-"watched": 1348,
-"changed_records": 355,
+"updated": "2026-12-22T20:55:32Z",
+"watched": 1349,
+"changed_records": 357,
 "suspected_source_changes": 1,
 "note": "지문 = 원 기관 응답(우리 판독기 정규형, 판독 시각 등 변동 항목 제외)의 SHA-256-16. pv = 판독기(route.js·lib) 지문. 이력은 지우지 않는다.",
 "changes": [
@@ -38,6 +38,44 @@
 {
 "at": "2026-12-22",
 "h": "3a429e78ba7fb6d4",
+"pv": "ca823689a9e2",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "earchive:DSE001_01_00V0000_330",
+"title": "유관순",
+"url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000000296116",
+"history": [
+{
+"at": "2026-11-28",
+"h": "7eb72407f76205f1",
+"pv": "6de40a088c29",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-22",
+"h": "baa3c5f8bd77d49b",
+"pv": "ca823689a9e2",
+"kind": "판독기 변경 동반"
+}
+]
+},
+{
+"key": "heritage:13-0002300000000-34",
+"title": "천안 유관순 열사 유적(天安 柳寬順 烈士 遺蹟) [사적] — 충남 천안시",
+"url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=1333402300000",
+"history": [
+{
+"at": "2026-11-28",
+"h": "d7dabc2ebc42171d",
+"pv": "6de40a088c29",
+"kind": "첫 지문"
+},
+{
+"at": "2026-12-22",
+"h": "2cfb9c5ca4e9fbfe",
 "pv": "ca823689a9e2",
 "kind": "판독기 변경 동반"
 }
