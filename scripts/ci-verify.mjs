@@ -388,4 +388,13 @@ try {
   bad('CSV 토큰 상한 시험 실패 — ' + said.split('\n').filter((l) => l.includes('✗')).join(' / ').slice(0, 300));
 }
 
+// v6.x Tool Search(경량 도구 인덱스) + Code Execution 요약 헬퍼 — 20도구 상한을 지키며 source_profile(tools)·ka://tools/index 로 제공(오프라인).
+try {
+  const out = execFileSync(process.execPath, [new URL('./ci-tool-index-unit.mjs', import.meta.url).pathname], { encoding: 'utf8' });
+  ok(out.trim().split('\n').pop());
+} catch (e) {
+  const said = String((e && e.stdout) || '') + String((e && e.stderr) || '');
+  bad('Tool Search·요약 단위 시험 실패 — ' + said.split('\n').filter((l) => l.includes('✗')).join(' / ').slice(0, 300));
+}
+
 process.exit(fail ? 1 : 0);

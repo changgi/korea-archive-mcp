@@ -448,8 +448,10 @@ python3 scripts/gate_selftest.py            # 게이트 자기시험 — 결함�
 카카오 PlayMCP 기준(도구 20개 이하, 응답 24KB 이하, 읽기 전용)을 코드를 올릴 때마다 자동으로 검사합니다.
 </details>
 
+**Tool Search · Code Execution 요약 (2026-12-23)** — PlayMCP 20도구 상한을 지키기 위해 21번째 도구를 만들지 않고, 경량 도구 인덱스(`lib/tool_index.js`, 20종)를 `source_profile(institution="tools", query="장진호", category="search", limit=5)`(또는 리소스 `ka://tools/index`)로 찾게 했습니다 — 전체 inputSchema 대신 이름·분류·한 줄 요약·인자만 돌려주고 `schema_loaded=false`. 대용량 검색 결과는 `summary_only=true` 로 원문 목록 대신 집계 요약(레코드 수·연대 분포·표본 3건 + `원문 {n}토큰 → 요약 {m}토큰 ({saved}% 절감 · bytes_div_4)`)만 받습니다 — `cross_search` 와 기관 검색 14종(`tna_search`·`tna_adjacent_mine`·`nara_search`·`ia_search`·`gallica_search`·`europeana_search`·`nedb_search`·`archives_search`·`nlk_search`·`seoul_archives_search`·`warmemo_search`·`koreanwar_search`·`koreanwar_item`·`foia_search`)이 지원하며 기본값 `false` 는 기존 응답과 바이트까지 같습니다. 실측 리포트: `deliverables/agent-patterns-20261223/TOKEN_BENCHMARK_REPORT.md`.
+
 <details>
-<summary><b>프롬프트 6종 · 리소스 2종 (MCP 풀스펙 — prompts/list · resources/list)</b></summary>
+<summary><b>프롬프트 6종 · 리소스 3종 (MCP 풀스펙 — prompts/list · resources/list)</b></summary>
 
 클라이언트의 프롬프트 메뉴에 그대로 뜨는 실무 절차입니다. 프롬프트를 고르면 도구를 어떤 순서로 부를지가 함께 전달됩니다.
 
@@ -545,7 +547,7 @@ python3 scripts/gate_selftest.py            # 게이트 자기시험 — 결함�
 
 | 성분 | 지금 값 | 재는 것 | 명령 |
 |---|---|---|---|
-| 등록 원본 계수 | 채널 **43**(국내 20·국외 21·자체 2·8개국) · 도구 **20** · 프롬프트 6 · 리소스 2 · 골든 **182** | `lib/channels.js`·등록 원본에서 다시 센다(문서가 아니라 코드) | `npm run facts` |
+| 등록 원본 계수 | 채널 **43**(국내 20·국외 21·자체 2·8개국) · 도구 **20** · 프롬프트 6 · 리소스 3 · 골든 **182** | `lib/channels.js`·등록 원본에서 다시 센다(문서가 아니라 코드) | `npm run facts` |
 | 문서–코드 수치 동기화 | **어긋남 0** (README·랜딩·콘솔·도움말 9면) | 옛 표기(채널 수 42·문서고 30곳·골든 회귀 180 같은 지난 값)가 현재 주장으로 남아 있으면 실패 | `python3 scripts/verify_doc_sync.py --gate` |
 | 게이트 자기시험 | **4/4** | 금지어·도구 수 가드를 일부러 깨서 게이트가 실제로 멈추는가 | `python3 scripts/gate_selftest.py` |
 | **E2E 배포 관문** | **4/4** | 라이브 랜딩 HTTP 200 · 배포 MCP `tools/list` 20종 · `report_template(help)` 실제 호출 · 저장소 원본 계수 | `python3 scripts/e2e_gate.py` |

@@ -31,7 +31,7 @@ const rpc = async (method, params) => {
 };
 
 const EXPECT_PROMPTS = ['full-package', 'changgi-help', 'cross-archive-investigation', 'multi-archive-compare', 'source-of-record-check', 'citation-digest'];
-const EXPECT_RESOURCES = ['ka://channels', 'ka://guide/cross-search'];
+const EXPECT_RESOURCES = ['ka://channels', 'ka://tools/index', 'ka://guide/cross-search'];
 const ARGS = {
   'full-package': { topic: '장진호 전투' },
   'changgi-help': {},

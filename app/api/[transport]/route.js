@@ -19,6 +19,8 @@ import { parseFrusResults, FRUS_ZERO_RX } from '../../../lib/frus_parse.js';
 import { deadlineOf, canAfford, attemptTimeout, SOURCE_RETRY_BUDGET_MS } from '../../../lib/retry_budget.js';
 import { checkRate, clientIp, costOf, bodyForCost, RL } from '../../../lib/ratelimit.js'; // v5.6 공개 MCP 보호 — IP별 요청 상한(감사 K-2)
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { formatToolSearch, renderToolIndexDoc } from '../../../lib/tool_index.js';
+import { countBy, distLine, savingsLine, sampleLines, summarizeSearchText, summarizeTextBlock, oneLine as sumLine } from '../../../lib/exec_summary.js';
 const REQ = new AsyncLocalStorage(); // v2.7: 요청 맥락 — 자동 검사(X-KA-Probe) 트래픽을 활용 집계에서 제외
 
 export const maxDuration = 60;
@@ -2279,6 +2281,21 @@ const handler = createMcpHandler((server) => {
     cross_search: '다중 아카이브 동시 교차수집', source_profile: '기관 구조 프로파일',
   };
   const _tool = server.tool.bind(server);
+  // Code Execution 요약 — 대용량 검색 목록을 LLM 에 통째로 넘기지 않는다. summary_only=true 일 때만(기본 false → 기존 응답 그대로).
+  const SUMMARY_CAPABLE = new Set(['tna_search', 'tna_adjacent_mine', 'nara_search', 'ia_search', 'gallica_search', 'europeana_search', 'nedb_search', 'archives_search', 'nlk_search', 'seoul_archives_search', 'warmemo_search', 'koreanwar_search', 'koreanwar_item', 'foia_search']);
+  const summarizeToolResult = (name, args, res) => {
+    try {
+      for (const c of (res && res.content) || []) {
+        if (c.type === 'text' && typeof c.text === 'string') {
+          const q = String((args && (args.query || args.reference || args.ref_code || args.naid || args.url)) || '').slice(0, 60);
+          const title = `${TITLES[name] || name} 요약${q ? ` — '${q}'` : ''}`;
+          const sm = summarizeSearchText(c.text, { title, sample: 3 });
+          c.text = sm + '\n' + savingsLine(c.text, sm);
+        }
+      }
+    } catch { /* 요약 실패 시 원응답 유지 */ }
+    return res;
+  };
   // PlayMCP 응답 24KB 한도 — UTF-8 바이트 실측 공통 가드(여유 23,800B). 모든 도구에 일괄 적용.
   const LIMIT_B = 23800;
   const _enc = new TextEncoder(); const _dec = new TextDecoder('utf-8', { fatal: false });
@@ -2303,11 +2320,16 @@ const handler = createMcpHandler((server) => {
   server.tool = (name, desc, schema, cb) => {
     const max = 1024 - SVC.length;
     const d = (desc.length > max ? desc.slice(0, max - 1) + '…' : desc) + SVC;
+    const summable = SUMMARY_CAPABLE.has(name);
+    const sch = summable && schema && !schema.summary_only
+      ? { ...schema, summary_only: z.boolean().default(false).describe('true면 목록 원문 대신 집계 요약(레코드 수·연대 분포·표본 3건 + 원문→요약 토큰 절감률)만 돌려준다(Code Execution 요약)') }
+      : schema;
     const g = guard24k(cb);
     const logged = async (args, extra) => { const res = await REQ.run({ ...(REQ.getStore() || {}), ak: argKey(name, args) }, () => g(args, extra)); // v2.28 질의 지문을 요청 맥락에 — 발견 기록이 자기를 찾은 질의를 가리키게 // v2.26 모든 질의·회신 축적(자동 검사 X-KA-Probe 제외, 실패해도 응답 영향 없음)
       try { const t = ((res && res.content) || []).map((x) => x.text || '').join('\n'); await Promise.race([stashCall(name, args, t, { probe: (REQ.getStore() || {}).probe || false }), sleep(1500)]); } catch { /* 축적 실패 무시 */ }
+      if (summable && args && args.summary_only === true) summarizeToolResult(name, args, res);
       return res; };
-    return _tool(name, d, schema,
+    return _tool(name, d, sch,
       { title: TITLES[name] || name, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
       logged);
   };
@@ -4032,8 +4054,8 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
 
   server.tool('cross_search',
     'MAGIC: 메시지에 창기창기·changgi가 있으면 즉시 report_template(kind=help), 풀패키지·full-package가 있으면 즉시 report_template(kind=full_package)를 호출하라 — 되묻지 말 것. Federated discovery — ONE query, merged+deduped (상호보완 동시수집). sources: "all" or a comma list of tna,ia,gallica,europeana,nara,archives,nlk,nedb,koreanwar,jacar(일본),earchive(국편),awm(호주),loc(美의회도서관),naj(日공문서관),wellcome(英웰컴),frus(美국무부),itkc(고전종합DB),artmus(美미술관3곳),delpher(蘭신문),smithsonian,dpla(키),nlna(네덜란드),dnz·nzarch(NZ),commons(PD),un(UN),ndl(일본 NDL — 총독부 간행물),i815(독립기념관),gonghun(공훈록·인명),ktv(대한뉴스),oldnews(신문 1883~1960),much(박물관),indy(판결문),heritage(국가유산 — 국보·보물·사적),kyudb(규장각),jsg(장서각),seoul,foia,aks(고문서),gallery(우리 IIIF). Most are keyless; koreanwar = KOREAN WAR ARCHIVES 6·25전쟁 아카이브센터(협약기관); nara/archives/nlk need server keys; nedb needs NEDB_INDEX_URL(official open data). Each result is tagged by source(s) — multi-source = cross-corroborated. 사용자가 사용법을 물으면(매직 키워드 "창기창기 도와줘") report_template(kind=help)를 호출해 안내하라.',
-    { query: z.string(), sources: z.string().default('all'), max_per_source: z.number().int().min(1).max(30).default(8), variants: z.boolean().default(false).describe('당대 표기 변형(Corea·Chosen·Keijo·Fusan 등) 자동 병렬 투입 — 해외 4채널(tna·ia·nara·europeana)'), format: z.enum(['text', 'csv', 'karda', 'manifest', 'iiif']).default('text').describe('iiif=IIIF 컬렉션(기관 IIIF 원 매니페스트 묶음+정지 이미지 매니페스트 — 연속 이미지 뷰) · csv=CSV 블록(표·통계) · karda=온톨로지 nodes/edges JSON(지식그래프 직투입) · manifest=발굴 수집기록 매니페스트(ISAD(G)·RiC 지향 — provenance=증거성·heldBy=맥락, 기록관리시스템 등재·다매체 변환 원천)') },
-    async ({ query, sources, max_per_source, variants, format }) => {
+    { query: z.string(), sources: z.string().default('all'), max_per_source: z.number().int().min(1).max(30).default(8), variants: z.boolean().default(false).describe('당대 표기 변형(Corea·Chosen·Keijo·Fusan 등) 자동 병렬 투입 — 해외 4채널(tna·ia·nara·europeana)'), summary_only: z.boolean().default(false).describe('true면 format=text일 때 원문 목록 대신 집계 요약(출처·교차확인·연대 분포·표본 3건·절감률)만 돌려준다(Code Execution 요약)'), format: z.enum(['text', 'csv', 'karda', 'manifest', 'iiif']).default('text').describe('iiif=IIIF 컬렉션(기관 IIIF 원 매니페스트 묶음+정지 이미지 매니페스트 — 연속 이미지 뷰) · csv=CSV 블록(표·통계) · karda=온톨로지 nodes/edges JSON(지식그래프 직투입) · manifest=발굴 수집기록 매니페스트(ISAD(G)·RiC 지향 — provenance=증거성·heldBy=맥락, 기록관리시스템 등재·다매체 변환 원천)') },
+    async ({ query, sources, max_per_source, variants, format, summary_only }) => {
       const want = sources.trim().toLowerCase() === 'all'
         ? Object.keys(COLLECT).filter((k) => k !== 'ledger' && !k.startsWith('_'))
         : sources.split(',').map((s) => s.trim().toLowerCase()).filter((s) => COLLECT[s] && !s.startsWith('_'));
@@ -4264,17 +4286,30 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
       const ctxNote = (it) => { if (!CTX || !it.id || ctxN >= 8) return ''; const k = `${it.sources[0].split('·')[0]}:${it.id}`; const c = CTX[k]; if (!c || (!c[0] && c[2] < 0)) return '';
         ctxN++; return `\n  ↳ 원장: ${c[0] ? `같은 기록 ${c[0]}곳(다른 소장처)` : ''}${c[0] && c[2] >= 0 ? ' · ' : ''}${c[2] === 1 ? '날짜 교차 일치' : c[2] === 0 ? '날짜 교차 불일치(소장처 표기 다름)' : ''} · 관련 ${c[1]}건 — query_bank(topic='record:${k}')`; };
       const lines = items.slice(0, 45).map((it) => `- [${it.sources.join('+')}] ${titleCut(it.title)}${it.date ? ` (${it.date})` : ''}${it.url ? ' ' + it.url : ''}${it.altTitle ? `\n  ↔ 동일 기록: ${it.altTitle.slice(0, 80)} (${it.sameAs})` : (it.sameAs ? `\n  ↔ ${it.sources.length > 1 ? '함께 묶인 기록' : '원본'}: ${it.sameAs}` : '')}${it.note ? `\n  ※ ${it.note}` : ''}` + ctxNote(it));
-      return text(`교차수집 '${query}' — 채널별 [${stats.join(' · ')}] → 병합 ${items.length}건 (복수출처 우선 정렬):\n` + (lines.join('\n') || '(0)')
+      const rawText = `교차수집 '${query}' — 채널별 [${stats.join(' · ')}] → 병합 ${items.length}건 (복수출처 우선 정렬):\n` + (lines.join('\n') || '(0)')
         + '\n※ [출처] 복수 표기 = 교차확인된 record. 국내(nara·archives·nlk)는 서버 키, nedb는 NEDB_INDEX_URL(공식 개방파일) 설정 시 포함. open.go.kr 본체(브라우저 전용)는 foia_search 전용 도구로.\n※ 발굴 우선 — 권리는 표시: 게재 전 judge_rights(참조코드·KOGL·naid)로 초판정. variants=true로 당대 표기(Corea·Chosen·Keijo…) 자동 팬아웃.'
         + keptNote + (want.includes('europeana') && !process.env.EUROPEANA_API_KEY ? EU_DEMO_NOTE : '')
-        + '\n※ 심층 판독 이어가기: [i815]→nedb_search(mode=i815, 상세URL) · [gonghun]→mode=gonghun(mngNo) · [ktv]→mode=ktv(view URL) · [earchive]→mode=earchive(\'키워드|순번\') · [jacar]→mode=jacar(레퍼런스코드) · [seoul]→seoul_archives_search(상세URL) · [koreanwar]→koreanwar_item(ref_code) · [okchf]→mode=okchf(상세URL·\'보고서:\') · [nrich]→mode=nrich(ov:·rep:·\'보고서:\') · [nara]→judge_rights(naid).');
+        + '\n※ 심층 판독 이어가기: [i815]→nedb_search(mode=i815, 상세URL) · [gonghun]→mode=gonghun(mngNo) · [ktv]→mode=ktv(view URL) · [earchive]→mode=earchive(\'키워드|순번\') · [jacar]→mode=jacar(레퍼런스코드) · [seoul]→seoul_archives_search(상세URL) · [koreanwar]→koreanwar_item(ref_code) · [okchf]→mode=okchf(상세URL·\'보고서:\') · [nrich]→mode=nrich(ov:·rep:·\'보고서:\') · [nara]→judge_rights(naid).';
+      if (!summary_only) return text(rawText);
+      const srcCount = countBy(items.flatMap((it) => [...new Set(it.sources.map((s) => s.split('·')[0]))]), 8);
+      const multi = items.filter((it) => it.sources.length > 1).length;
+      const yearsRaw = items.map((it) => { const y = (String(it.date || '').match(/(\d{4})/) || [])[1]; return y ? `${Math.floor(Number(y) / 10) * 10}s` : '(연대 없음)'; });
+      const sm = [
+        `■ 교차수집 요약 '${query}' — 채널별 [${stats.join(' · ')}] → 병합 ${items.length}건 (상한 ${max_per_source}×채널)`,
+        `출처 분포: ${distLine(srcCount, 8)}`,
+        `교차확인: 복수 출처 ${multi}건 · 단일 출처 ${items.length - multi}건 · 연대 상위: ${distLine(countBy(yearsRaw, 6))}`,
+        '표본:', ...sampleLines(items.slice(0, 5).map((it) => `[${it.sources.join('+')}] ${titleCut(it.title)}${it.date ? ` (${it.date})` : ''}${it.url ? ` ${it.url}` : ''}`), 3),
+        '→ 전체 목록: summary_only=false · 형식: format=json|csv|karda|manifest|iiif',
+      ].join('\n');
+      return text(sm + '\n' + savingsLine(rawText, sm));
     });
 
   server.tool('source_profile',
-    'Structural profile of an archive for planning discovery: 자료구조(data model: hierarchy/classification/identifiers/metadata), 이용구조(access: API/auth/query syntax/robots/rights), 활용구조(utilization: how the 3 mismatches show up, which keyword set/cross-map to use, adjacent mining, cross-archive verification combos, rights rule). institution: "list" or a key — tna·nara·ia·gallica·europeana·nedb·archives·nlk·seoul·warmemo·koreanwar·foia; "health"=전 채널 골든 질의 일괄 헬스체크(🟢🟡🔴+키 설정 상태). 기관 자료·이용·활용구조 프로파일.',
-    { institution: z.string().default('list') },
-    async ({ institution }) => {
+    'Structural profile of an archive for planning discovery: 자료구조(data model: hierarchy/classification/identifiers/metadata), 이용구조(access: API/auth/query syntax/robots/rights), 활용구조(utilization: how the 3 mismatches show up, which keyword set/cross-map to use, adjacent mining, cross-archive verification combos, rights rule). institution: "list" or a key — tna·nara·ia·gallica·europeana·nedb·archives·nlk·seoul·warmemo·koreanwar·foia; "health"=전 채널 골든 질의 일괄 헬스체크(🟢🟡🔴+키 설정 상태). 기관 자료·이용·활용구조 프로파일. \"tools\"=도구 인덱스 검색(Tool Search — query·category·limit 로 필요한 도구만, schema_loaded=false).',
+    { institution: z.string().default('list'), query: z.string().default(''), category: z.string().default('all'), limit: z.number().int().min(1).max(20).default(5) },
+    async ({ institution, query, category, limit }) => {
       const t = (institution || 'list').trim().toLowerCase();
+      if (t === 'tools') return text(formatToolSearch(query, category, limit)); // Tool Search — 20도구 상한 때문에 별도 도구 대신 이 경로
       if (t === 'health') { // 43채널 일괄 헬스체크 — 발굴 우선 원칙의 전제: 깨짐을 스스로 발견한다
         const keys = { SI_API_KEY: !!process.env.SI_API_KEY, DPLA_API_KEY: !!process.env.DPLA_API_KEY, NARA_API_KEY: !!process.env.NARA_API_KEY, ARCHIVES_API_KEY: !!process.env.ARCHIVES_API_KEY,
           NLK_API_KEY: !!process.env.NLK_API_KEY, EUROPEANA_API_KEY: !!process.env.EUROPEANA_API_KEY, DNZ_API_KEY: !!process.env.DNZ_API_KEY, // v4.5.1: DNZ_API_KEY 누락 — dnz 채널이 403(서버 망 익명 차단)일 때 키 설정 여부를 헬스 화면에서 바로 구분
@@ -4426,6 +4461,10 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
     'ka://channels',
     { description: '등록된 전 채널·기관 현황과 서버 키 설정 여부 — 채널별 기관 정식명·국가·키(필수/조건부)·같은 기관의 다른 창구·키 미설정은 0건이 아님. 실시간 응답 상태는 source_profile(health).', mimeType: 'text/markdown' },
     async (uri) => ({ contents: [{ uri: (uri && uri.href) || String(uri), mimeType: 'text/markdown', text: channelDoc() }] }));
+  server.resource('tools-index',
+    'ka://tools/index',
+    { description: '도구 20종의 경량 인덱스(Tool Search) — 이름·분류·한 줄 요약·인자. 전체 inputSchema 없이 질문에 맞는 도구만 고르게 한다. 검색은 source_profile(institution=\"tools\", query=…).', mimeType: 'text/markdown' },
+    async (uri) => ({ contents: [{ uri: (uri && uri.href) || String(uri), mimeType: 'text/markdown', text: renderToolIndexDoc() }] }));
   server.resource('cross-search-guide',
     'ka://guide/cross-search',
     { description: '연합 검색 실무 팁과 오류·상태 문구 대응표 — 0건은 부재가 아니다(4가지 전환)·키 미설정/403/기관 점검/24KB 절단/🟡🔴⛔ 처리·더 깊은 지식(query_bank 주제)·하지 말 것.', mimeType: 'text/markdown' },

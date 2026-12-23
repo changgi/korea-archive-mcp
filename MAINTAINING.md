@@ -6,7 +6,7 @@
 
 | 위치 | 역할 | 비고 |
 |---|---|---|
-| `app/api/[transport]/route.js` | **원본** — Vercel 원격 MCP 서버(Node). 도구 20종 · 프롬프트 6종 · 리소스 2종 | main 병합 = Vercel 자동 배포(icn1) |
+| `app/api/[transport]/route.js` | **원본** — Vercel 원격 MCP 서버(Node). 도구 20종 · 프롬프트 6종 · 리소스 3종 | main 병합 = Vercel 자동 배포(icn1) |
 | `lib/` | 권리 판정(`rights.js`)·기관 프로파일·키워드 | |
 | `korea-archive-marketplace/plugins/korea-archive/servers/server.py` | Python 플러그인 서버 — **원본과 같은 동작(패리티)** | |
 | `korea-archive-marketplace/mcp/server.py` | 위 파일의 본문 사본(머리말만 다름) | `python3 scripts/splice_mcp.py`로만 갱신 |
@@ -55,6 +55,8 @@
 | 프롬프트 | `citation-digest` | `topic`·`audience` | 다기관 인용 정리 — 5요소·원문/국역 2층위·권리 등급 |
 | 리소스 | `ka://channels` | — | 채널 인벤토리 — `channelDoc()`이 `COLLECT`·`ARCHIVE_META`·환경변수에서 **매 읽기마다** 계산(정적 목록 금지 — 채널이 늘어도 낡지 않는다) |
 | 리소스 | `ka://guide/cross-search` | — | 연합 검색 팁·오류 대응표 — `CROSS_GUIDE` 상수 |
+| 리소스 | `ka://tools/index` | — | 도구 인덱스(Tool Search) — `lib/tool_index.js` `renderToolIndexDoc()` · 검색은 `source_profile(institution="tools", query=…)` |
+| lib | `lib/tool_index.js` · `lib/exec_summary.js` | — | 경량 도구 인덱스 20종(ci-verify 가 이름 집합 일치 검사) · Code Execution 요약 헬퍼(bytes_div_4) |
 
 - 리소스는 **키 값을 절대 내보내지 않는다** — `process.env.X`의 존재 여부(✓/✗)만.
 - 채널을 추가하면 `ka://channels`는 저절로 따라온다. 다만 키가 필요하면 `CH_KEY`, 같은 기관의 다른 창구면 `CH_NOTE`에 한 줄을 더한다.
