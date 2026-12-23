@@ -10,7 +10,7 @@ docs/data/nrich_db.jsonl(정규화 1줄=1기록)로 만든다. 서버 cross_sear
 """
 import json, os, re, sys, time, unicodedata, urllib.request, html as _h
 
-API = "http://portal.nrich.go.kr/kor/openapi.do?idx={idx}&firstindex={first}&recordcountperpage={last}"  # 실측: firstindex=시작 행, recordcountperpage=끝 행(포함) — 명세 설명과 다름  # https는 응답 불안정(실측) — 공식 End Point 그대로 http
+API = os.environ.get("NRICH_API", "https://portal.nrich.go.kr/kor/openapi.do?idx={idx}&firstindex={first}&recordcountperpage={last}")  # 실측: firstindex=시작 행, recordcountperpage=끝 행(포함) — 명세 설명과 다름  # 2026-12-23 실측: http는 전 요청 503(Server Error) — https로 수집
 UA = "KoreaArchiveMCP/1.0 (+https://github.com/changgi/korea-archive-mcp; weekly open-API index)"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "data")
 PAGE = int(os.environ.get("NRICH_PAGE", "500"))
