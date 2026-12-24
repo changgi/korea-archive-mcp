@@ -1,6 +1,6 @@
 {
  "note": "KOREA ARCHIVE 지명 사전 — 다국어 변환표(TOPICS) 지명 대응 + 기관 로마자 변형을 표준명으로. 표제·기관 장소 칸에서만 매칭(요약 본문 제외). 기관 표기 장소는 subjects.json 그대로 — 이 사전은 그 위의 연결 층. 지우지 않음.",
- "updated": "2026-12-23T20:56:54Z",
+ "updated": "2026-12-24T11:15:23Z",
  "places": {
   "흥남": {
    "labels": [
@@ -123,6 +123,7 @@
     "earchive:AUS001_36_01V0000_767",
     "ia:111-adc-8579",
     "ia:111-adc-8839",
+    "jsg:JSG_K2-1171",
     "koreanwar:2022-US-02-AV-D-00215",
     "koreanwar:2022-US-02-AV-D-00315",
     "nara:NAID 22344",
@@ -136,6 +137,7 @@
     "dpla",
     "earchive",
     "ia",
+    "jsg",
     "koreanwar",
     "nara",
     "nedb",
@@ -370,18 +372,28 @@
     "Keijo"
    ],
    "records": [
+    "aks:L011117",
     "aks:L011143",
     "aks:L011144",
     "aks:L011145",
     "aks:L011146",
     "aks:L011148",
+    "aks:L031119",
+    "aks:L031121",
     "archives:201205069333-5",
     "archives:202311400025-9",
+    "awm:ART40372",
+    "awm:ART40377",
     "awm:ART40393",
+    "awm:ART90321.005",
+    "awm:HOBJ1868",
     "awm:HOBJ2135",
     "awm:HOBJ2144",
     "awm:HOBJ2794",
     "awm:JK0465",
+    "awm:JK0476",
+    "awm:JK0581",
+    "awm:JK0645",
     "commons:https://commons.wikimedia.org/wiki/File%3A%EC%84%9C%EC%9A%B8%2C_%ED%95%9C%EA%B0%95%2C_%EC%97%AC%EC%9D%98%EB%8F%84-1969%EB%85%84.jpg",
     "commons:https://commons.wikimedia.org/wiki/File%3A%EC%84%9C%EC%9A%B8_%EB%B4%89%EC%9D%80%EC%82%AC_%EA%B0%90%EB%A1%9C%EB%8F%84.jpg",
     "commons:https://commons.wikimedia.org/wiki/File%3A%EC%84%9C%EC%9A%B8_%EC%95%88%EC%96%91%EC%95%94_%EA%B0%90%EB%A1%9C%EB%8F%84.jpg",
@@ -395,9 +407,28 @@
     "commons:https://commons.wikimedia.org/wiki/File%3AUN_forces_during_the_Second_Battle_of_Seoul%2C_1950.webm",
     "commons:https://commons.wikimedia.org/wiki/File%3AWomen_parade_and_celebrate_in_front_of_Namdaemun_after_the_North_Korean_capture_of_Seoul%2C_1950.jpg",
     "commons:https://commons.wikimedia.org/wiki/File%3AYeouido%2C_Seoul.jpg",
+    "delpher:MMNIOD04:000093810:mpeg21:a0020",
+    "delpher:ddd:010476518:mpeg21:a0072",
+    "dpla:008647083d63b5926b93f2a2d74ecd80",
+    "dpla:259a7ff68acb52185477c333befe6c4a",
+    "dpla:32276a8204bcd20370430eb94d8ce429",
+    "dpla:3c14078401f7a16d2ee3d55135a00831",
+    "dpla:4090b32eec13582f1cb60a28f3bd6ac4",
+    "dpla:71e776b8a96b862140ab4f1d1e48c365",
+    "dpla:b2be3eb03d51ddae2974ec2115b89030",
+    "dpla:dd6854969838541b832ccd3929716ccd",
     "earchive:COH008_15_00A0008",
+    "earchive:DKI058_01_00C0145",
+    "earchive:DKI058_01_00C0167",
+    "earchive:DKI058_01_00C0210",
+    "earchive:DSK013_02_00C0036",
+    "earchive:DSK013_02_00C0037",
+    "earchive:DSK013_02_00C0038",
+    "earchive:DSK013_02_00C0039",
+    "earchive:DSK013_02_00C0040",
     "europeana:/08602/IL5000015457",
     "europeana:/08602/IL5000015794",
+    "europeana:/08604/_filmportal_de_node_1845205",
     "europeana:/08611/censorship3433",
     "europeana:/2022039/11088_de_bo133_29675",
     "foia:https://opengov.seoul.go.kr/sanction/37152357",
@@ -422,6 +453,7 @@
     "jacar:A10112616400",
     "jacar:B13080451400",
     "jsg:ANC_G002+KSMC+KSM-XA.1395.1100-20101027.ECD00086",
+    "jsg:JSG_K2-1171",
     "jsg:K2-3556",
     "koreanwar:2022-KR-02-PF-D-00194",
     "koreanwar:2022-KR-02-PF-D-00214",
@@ -483,6 +515,8 @@
     "archives",
     "awm",
     "commons",
+    "delpher",
+    "dpla",
     "earchive",
     "europeana",
     "foia",
@@ -834,6 +868,7 @@
    "records": [
     "ia:111-adc-8389",
     "indy:https://theme.archives.go.kr/next/indy/viewIndyDetail.do?IMSI_ARCHIVE_ID=0001352109&FK_ARCHIVE_EVNT_ID=0034986760&evntdowngbn=N&indpnId=0000018129&actionType=det&flag=1&search_region=",
+    "jsg:K2-4553",
     "ktv:44438",
     "ktv:5034",
     "ktv:5078",
@@ -859,6 +894,7 @@
    "sources": [
     "ia",
     "indy",
+    "jsg",
     "ktv",
     "nlk",
     "oldnews"
@@ -917,6 +953,7 @@
     "Han River"
    ],
    "records": [
+    "artmus:cma:1986.86",
     "commons:https://commons.wikimedia.org/wiki/File%3A%EC%84%9C%EC%9A%B8%2C_%ED%95%9C%EA%B0%95%2C_%EC%97%AC%EC%9D%98%EB%8F%84-1969%EB%85%84.jpg",
     "commons:https://commons.wikimedia.org/wiki/File%3AYeouido_Han_River.jpg",
     "ktv:165415",
@@ -977,6 +1014,7 @@
     "seoul:86312"
    ],
    "sources": [
+    "artmus",
     "commons",
     "ktv",
     "much",
@@ -1028,6 +1066,7 @@
     "Jinju"
    ],
    "records": [
+    "aks:L011117",
     "archives:201205069333-1",
     "archives:201205069333-11",
     "archives:201205069333-12",
@@ -1040,6 +1079,7 @@
     "archives:201205069333-9"
    ],
    "sources": [
+    "aks",
     "archives"
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/place/chinju.json"

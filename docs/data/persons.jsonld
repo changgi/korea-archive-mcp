@@ -149,7 +149,7 @@
 "rdfs:seeAlso": {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-246f5d7f.json"
 },
-"ka:records": 6
+"ka:records": 7
 },
 {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EA%B3%A0%EC%A2%85",
@@ -173,7 +173,7 @@
 "rdfs:seeAlso": {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-392c91d0.json"
 },
-"ka:records": 2
+"ka:records": 3
 },
 {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EC%9D%B5%EC%A2%85",
@@ -274,7 +274,7 @@
 "rdfs:seeAlso": {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-4dc0fcbc.json"
 },
-"ka:records": 5
+"ka:records": 6
 },
 {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EC%9E%A5%EC%A2%85",
@@ -330,6 +330,32 @@
 "ka:records": 2
 },
 {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EC%B2%A0%EC%A2%85",
+"@type": [
+"skos:Concept",
+"rico:Person"
+],
+"skos:inScheme": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld"
+},
+"skos:prefLabel": {
+"@value": "철종",
+"@language": "ko"
+},
+"skos:altLabel": [
+"哲宗"
+],
+"skos:notation": {
+"@value": "G002+AKS-KHF_12CCA0C885FFFFB1831X0",
+"@type": "ka:UCI"
+},
+"owl:sameAs": [],
+"rdfs:seeAlso": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-fd383b70.json"
+},
+"ka:records": 3
+},
+{
 "@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EC%88%9C%EC%A1%B0",
 "@type": [
 "skos:Concept",
@@ -353,7 +379,31 @@
 "rdfs:seeAlso": {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-b8eb572d.json"
 },
-"ka:records": 3
+"ka:records": 4
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EC%9D%B8%EC%A1%B0",
+"@type": [
+"skos:Concept",
+"rico:Person"
+],
+"skos:inScheme": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld"
+},
+"skos:prefLabel": {
+"@value": "인조",
+"@language": "ko"
+},
+"skos:altLabel": [],
+"skos:notation": {
+"@value": "G002+AKS-KHF_12C778C870FFFFB1595X0",
+"@type": "ka:UCI"
+},
+"owl:sameAs": [],
+"rdfs:seeAlso": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-6f234786.json"
+},
+"ka:records": 2
 },
 {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EC%88%99%EC%A2%85",
@@ -378,6 +428,30 @@
 "owl:sameAs": [],
 "rdfs:seeAlso": {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-8f1a832e.json"
+},
+"ka:records": 3
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EA%B2%BD%EC%A2%85",
+"@type": [
+"skos:Concept",
+"rico:Person"
+],
+"skos:inScheme": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld"
+},
+"skos:prefLabel": {
+"@value": "경종",
+"@language": "ko"
+},
+"skos:altLabel": [],
+"skos:notation": {
+"@value": "G002+AKS-KHF_12ACBDC885FFFFB1688X0",
+"@type": "ka:UCI"
+},
+"owl:sameAs": [],
+"rdfs:seeAlso": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-90bba0de.json"
 },
 "ka:records": 2
 },
@@ -411,6 +485,57 @@
 ],
 "rdfs:seeAlso": {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-f834df1b.json"
+},
+"ka:records": 2
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%ED%98%84%EC%A2%85",
+"@type": [
+"skos:Concept",
+"rico:Person"
+],
+"skos:inScheme": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld"
+},
+"skos:prefLabel": {
+"@value": "현종",
+"@language": "ko"
+},
+"skos:altLabel": [
+"棩",
+"顯宗"
+],
+"skos:notation": {
+"@value": "G002+AKS-KHF_12D604C885FFFFB1641X0",
+"@type": "ka:UCI"
+},
+"owl:sameAs": [],
+"rdfs:seeAlso": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-c952a923.json"
+},
+"ka:records": 2
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%ED%9A%A8%EC%A2%85",
+"@type": [
+"skos:Concept",
+"rico:Person"
+],
+"skos:inScheme": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld"
+},
+"skos:prefLabel": {
+"@value": "효종",
+"@language": "ko"
+},
+"skos:altLabel": [],
+"skos:notation": {
+"@value": "G002+AKS-KHF_12D6A8C885FFFFB1619X0",
+"@type": "ka:UCI"
+},
+"owl:sameAs": [],
+"rdfs:seeAlso": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-b0539948.json"
 },
 "ka:records": 2
 }
