@@ -68,10 +68,21 @@ for src, (q, toks, need) in CASES.items():
         continue
     t0 = time.time(); prob = ""
     def read(txt):
-        """응답 CSV 에서 결과 행·일치 수·오답 패턴을 센다."""
+        """응답 CSV 에서 결과 행·일치 수·오답 패턴을 센다.
+
+        2026-12-24 실측(tna 1건·nzarch 2건): 채널이 실패해 결과 행이 0건이면 CSV 표 뒤에 각주(※ 같은 질의로 이전에
+        찾은 기록… · 조회 실패 채널 안내…)가 붙는다. 각주 줄에도 쉼표가 있어 csv.DictReader 가 그것을 'sources 가 있는
+        행'으로 읽었고, 감사는 0건이 아니라 '일치 0 — 파서 오인 의심'으로 적었다(이슈 #554). 표는 머리줄 뒤
+        CSV 행 모양(따옴표로 시작하는 행 — route.js esc())만 읽고 각주에서 끊는다.
+        """
         L = txt.split("\n"); s = next((i for i, l in enumerate(L) if l.startswith("node,")), None)
-        recs = [r for r in csv.DictReader(io.StringIO("\n".join(L[s:])))] if s is not None else []
-        recs = [r for r in recs if cell(r, "sources")]
+        recs = []
+        if s is not None:
+            rows = []
+            for l in L[s + 1:]:
+                if not (l.startswith('"') or l.startswith('rec:') or re.match(r'^\d+,', l)): break  # 각주(※·  ··📥)는 행이 아니다
+                rows.append(l)
+            recs = [r for r in csv.DictReader(io.StringIO("\n".join([L[s]] + rows))) if cell(r, "sources")]
         hit = sum(1 for r in recs if any(t.lower() in (cell(r, "title") + " " + cell(r, "partOf")).lower() for t in toks))
         junk = [cell(r, "title")[:60] for r in recs if any(re.search(p, cell(r, "title")) for p in JUNK)]
         return recs, hit, junk
