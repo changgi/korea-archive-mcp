@@ -1,0 +1,60 @@
+{
+  "schema": "verify-recipe.v1",
+  "project": "korea-archive-mcp",
+  "stack": "mcp",
+  "build": [
+    "node scripts/ci-verify.mjs",
+    "python3 scripts/verify_doc_sync.py --gate"
+  ],
+  "launch": {
+    "command": "npx next dev --port 3000",
+    "port": 3000,
+    "health_url": "http://127.0.0.1:3000/llms.txt",
+    "ready_timeout_s": 120
+  },
+  "checks": [
+    {
+      "name": "llms-txt",
+      "command": "python3 -c \"import urllib.request;print(urllib.request.urlopen('http://127.0.0.1:3000/llms.txt',timeout=60).read().decode()[:400])\"",
+      "expect": {"exit_code": 0, "contains": "KOREA ARCHIVE 통합검색"}
+    },
+    {
+      "name": "unit-presets",
+      "command": "npm test",
+      "expect": {"exit_code": 0, "contains": "전부 통과"}
+    },
+    {
+      "name": "gate-selftest",
+      "command": "python3 scripts/gate_selftest.py",
+      "expect": {"exit_code": 0, "contains": "실패 0"}
+    },
+    {
+      "name": "ledger-unit",
+      "command": "node scripts/ci-ledger-unit.mjs",
+      "expect": {"exit_code": 0}
+    },
+    {
+      "name": "ledger-offline",
+      "command": "mkdir -p .verify-tmp && TMPDIR=\"$PWD/.verify-tmp\" python3 scripts/ci-ledger-offline.py; rc=$?; rm -rf .verify-tmp; exit $rc",
+      "expect": {"exit_code": 0, "contains": "원장 오프라인 시험"}
+    },
+    {
+      "name": "docs-integrity",
+      "command": "python3 scripts/check-docs.py",
+      "expect": {"exit_code": 0, "contains": "문제 0건"}
+    },
+    {
+      "name": "iiif-structure",
+      "command": "python3 scripts/iiif_check.py",
+      "expect": {"exit_code": 0, "contains": "오류 0"}
+    },
+    {
+      "name": "golden-format",
+      "command": "python3 -c \"import json,re;g=json.load(open('tests/golden.json'));[re.compile(r) for c in g['cases'] for r in c.get('must',[])+c.get('must_not',[])];print('golden',len(g['cases']),'cases OK')\"",
+      "expect": {"exit_code": 0, "contains": "cases OK"}
+    }
+  ],
+  "budgets": {"ready_ms": 15000, "ci_p90_minutes": 6},
+  "timeout_s": 600,
+  "skip_policy": "fail"
+}
