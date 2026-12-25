@@ -995,6 +995,98 @@
    "made": "2026-12-24",
    "via": "https://korea-archive-mcp.vercel.app/iiif/ea/DKI058_01_00C0145/p/N.jpg",
    "how": "브리지 원본 JPEG(기관 PDF 속 이미지 그대로) 1쪽 → 긴 변 1600px JPEG q82(화면용 파생본 — 원본 아님)"
+  },
+  "DKI058_01_00C0167": {
+   "title": "서울학생시내버스승차표",
+   "total": 1,
+   "vol": "vol15",
+   "chunk": "001",
+   "access": "ACCESS_CONDITION-0-A",
+   "copy": "COPY_CONDITION-0-A",
+   "level": "LVL04-0-FILE",
+   "pdf_first": "https://archive.history.go.kr/proxy/pdf/get.do?vol=vol15&catalogId=DKI058_01_00C0167&chunk=001&pageNo=1&size=1",
+   "pdf_full": "https://archive.history.go.kr/proxy/pdf/down.do?catalogId=DKI058_01_00C0167",
+   "src_sha256": "f1342de99bb0ed3148302ed81a54744e0391753c484b1603785da070dd006c51",
+   "src_bytes": 472988,
+   "pages": [
+    {
+     "f": "eaprev/DKI058_01_00C0167-1.jpg",
+     "px": [
+      1600,
+      593
+     ]
+    }
+   ],
+   "made": "2026-12-25",
+   "how": "poppler pdftoppm 앞 1쪽 → 긴 변 1600px JPEG q82(화면용 파생본 — 원본 아님)"
+  },
+  "DKI058_01_00C0210": {
+   "total": null,
+   "pages": [
+    {
+     "f": "eaprev/DKI058_01_00C0210-1.jpg",
+     "px": [
+      1600,
+      650
+     ]
+    }
+   ],
+   "made": "2026-12-25",
+   "via": "https://korea-archive-mcp.vercel.app/iiif/ea/DKI058_01_00C0210/p/N.jpg",
+   "how": "브리지 원본 JPEG(기관 PDF 속 이미지 그대로) 1쪽 → 긴 변 1600px JPEG q82(화면용 파생본 — 원본 아님)"
+  },
+  "AUS005_06_03V0000_556": {
+   "total": null,
+   "pages": [
+    {
+     "f": "eaprev/AUS005_06_03V0000_556-1.jpg",
+     "px": [
+      1600,
+      1067
+     ]
+    },
+    {
+     "f": "eaprev/AUS005_06_03V0000_556-2.jpg",
+     "px": [
+      1600,
+      1067
+     ]
+    }
+   ],
+   "made": "2026-12-25",
+   "via": "https://korea-archive-mcp.vercel.app/iiif/ea/AUS005_06_03V0000_556/p/N.jpg",
+   "how": "브리지 원본 JPEG(기관 PDF 속 이미지 그대로) 2쪽 → 긴 변 1600px JPEG q82(화면용 파생본 — 원본 아님)"
+  },
+  "AUS005_06_03V0000_557": {
+   "title": "A Japanese Girl Captured[중국의 쑹산(Sung Shan) 고지에 있는 마을에서 중국군 8군 예하 부대원이 1명의 일본군 위안부를 생포한 모습]",
+   "total": 2,
+   "vol": "vol12",
+   "chunk": "001",
+   "access": "ACCESS_CONDITION-0-A",
+   "copy": "COPY_CONDITION-0-B",
+   "level": "LVL05-0-ITEM",
+   "pdf_first": "https://archive.history.go.kr/proxy/pdf/get.do?vol=vol12&catalogId=AUS005_06_03V0000_557&chunk=001&pageNo=1&size=2",
+   "pdf_full": "https://archive.history.go.kr/proxy/pdf/down.do?catalogId=AUS005_06_03V0000_557",
+   "src_sha256": "246366ead9b50677eeba1e42eb8cf7109b6856ccf19bef35fa40af52e60a24ba",
+   "src_bytes": 1412162,
+   "pages": [
+    {
+     "f": "eaprev/AUS005_06_03V0000_557-1.jpg",
+     "px": [
+      1600,
+      1067
+     ]
+    },
+    {
+     "f": "eaprev/AUS005_06_03V0000_557-2.jpg",
+     "px": [
+      1600,
+      1067
+     ]
+    }
+   ],
+   "made": "2026-12-25",
+   "how": "poppler pdftoppm 앞 2쪽 → 긴 변 1600px JPEG q82(화면용 파생본 — 원본 아님)"
   }
  }
 }
