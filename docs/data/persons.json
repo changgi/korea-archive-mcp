@@ -1,6 +1,6 @@
 {
  "note": "KOREA ARCHIVE 인물 사전 — 원장 실측 2건 이상 인물, 표제·인물/주제/색인어 칸 매칭. sameAs = 국립중앙도서관 LOD 전거와 그 외부 전거(authorities.json). 누적, 지우지 않음.",
- "updated": "2026-12-24T20:48:36Z",
+ "updated": "2026-12-25T11:18:31Z",
  "persons": {
   "맥아더": {
    "labels": [
@@ -102,6 +102,9 @@
    "uci": "G002+AKS-KHF_12C601C870FFFFB1694X0",
    "sameAs": [],
    "records": [
+    "itkc:ITKC_JT_U0_A30_04B_03A_00040",
+    "itkc:ITKC_ST_U0_A02_10A_28A_00210",
+    "itkc:ITKC_ST_U0_A03_06A_15A_00080",
     "jsg:JSG_K2-1131",
     "jsg:JSG_K2-2214",
     "jsg:JSG_K2-3349",
@@ -111,6 +114,7 @@
     "jsg:K2-5210"
    ],
    "sources": [
+    "itkc",
     "jsg"
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-246f5d7f.json"
