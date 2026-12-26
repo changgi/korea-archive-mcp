@@ -1,6 +1,6 @@
 {
  "note": "KOREA ARCHIVE 지명 사전 — 다국어 변환표(TOPICS) 지명 대응 + 기관 로마자 변형을 표준명으로. 표제·기관 장소 칸에서만 매칭(요약 본문 제외). 기관 표기 장소는 subjects.json 그대로 — 이 사전은 그 위의 연결 층. 지우지 않음.",
- "updated": "2026-12-26T10:46:47Z",
+ "updated": "2026-12-26T19:31:26Z",
  "places": {
   "흥남": {
    "labels": [
@@ -191,8 +191,11 @@
     "ia:ADC-10271",
     "ia:ADC-9438",
     "ia:CSPAN2_20260207_195700_1950_Korean_War_Battle_of_Chosin_Reservoir",
+    "ia:CSPAN2_20260208_075700_1950_Korean_War_Battle_of_Chosin_Reservoir",
+    "ia:CSPAN3_20260215_195800_1950_Korean_War_Battle_of_Chosin_Reservoir",
     "ia:CSPAN3_20260812_165300_1950_Korean_War_Battle_of_Chosin_Reservoir",
     "ia:CSPAN3_20260813_010900_1950_Korean_War_Battle_of_Chosin_Reservoir",
+    "ia:CSPAN3_20260813_092500_1950_Korean_War_Battle_of_Chosin_Reservoir",
     "ia:DTIC_ADA149352",
     "ia:DTIC_ADA429076",
     "ia:DTIC_ADA471198",
@@ -205,6 +208,7 @@
     "ia:litvin-korea-physician-inchon-chosin",
     "ia:lkfil-Ben_Wagner_-_The_Battle_of_the_Chosin_Reservoir",
     "ia:malmo-korea-corpsman-chosin",
+    "ia:oday-korea-corpsman-chosin",
     "ia:owen-korea-usmc-officer-chosin",
     "ia:silver-korea-dentist-chosin",
     "ia:the-frozen-chosen-the-1st-u.-s.-marine-division-and-the-battle-of-the-chosin-reservoir",
@@ -228,11 +232,15 @@
     "nedb:npda_1936_04_03_w0005_0910",
     "nedb:npda_1936_07_09_w0005_1090",
     "nlk:1072001497",
+    "nlk:122329919",
+    "nlk:392603519",
     "nlk:477010118",
     "nlk:718392893",
     "nlk:887000087",
     "nlk:CNTS-00047902969",
     "nlk:CNTS-00124075431",
+    "nlk:CNTS-00134673805",
+    "nlk:CNTS-00135014628",
     "nlk:CNTS-00135038353",
     "nlk:CNTS-00135038354",
     "oldnews:CNTS-00133841718",
@@ -379,6 +387,7 @@
     "nara:NAID 22142",
     "nara:NAID 79592",
     "nara:NAID 79609",
+    "nlk:122329919",
     "nlk:12434495",
     "tna:ADM 116/6226",
     "tna:ADM 116/6405",
@@ -459,6 +468,7 @@
     "dpla:71e776b8a96b862140ab4f1d1e48c365",
     "dpla:b2be3eb03d51ddae2974ec2115b89030",
     "dpla:dd6854969838541b832ccd3929716ccd",
+    "earchive:AUS005_08_00V0000_137",
     "earchive:COH008_15_00A0008",
     "earchive:DKI058_01_00C0145",
     "earchive:DKI058_01_00C0167",
@@ -631,6 +641,7 @@
     "nara:NAID 22684",
     "nara:NAID 519786886",
     "nara:NAID 519786908",
+    "nlk:122329919",
     "oldnews:CNTS-00114290860",
     "oldnews:CNTS-00114293566",
     "oldnews:CNTS-00114351715",
@@ -644,6 +655,7 @@
     "koreanwar",
     "ktv",
     "nara",
+    "nlk",
     "oldnews",
     "smithsonian"
    ],
@@ -835,11 +847,13 @@
     "awm:HOBJ3143",
     "awm:HOBJ3144",
     "awm:HOBJ3145",
-    "jsg:K2-4201"
+    "jsg:K2-4201",
+    "nlk:122329919"
    ],
    "sources": [
     "awm",
-    "jsg"
+    "jsg",
+    "nlk"
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/place/kapyong.json"
   },
