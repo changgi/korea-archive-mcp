@@ -1539,6 +1539,45 @@
    ],
    "made": "2026-12-26",
    "how": "poppler pdftoppm 앞 2쪽 → 긴 변 1600px JPEG q82(화면용 파생본 — 원본 아님)"
+  },
+  "DBG037_06_01V0012": {
+   "total": null,
+   "pages": [
+    {
+     "f": "eaprev/DBG037_06_01V0012-1.jpg",
+     "px": [
+      861,
+      920
+     ]
+    }
+   ],
+   "made": "2026-12-27",
+   "via": "https://korea-archive-mcp.vercel.app/iiif/ea/DBG037_06_01V0012/p/N.jpg",
+   "how": "브리지 원본 JPEG(기관 PDF 속 이미지 그대로) 1쪽 → 긴 변 1600px JPEG q82(화면용 파생본 — 원본 아님)"
+  },
+  "DBG037_06_01V0018": {
+   "title": "포항영흥교 1975년제58회졸업앨범의 용두산공원 이순신 장군 동상 앞 6학년 3반 학급 전체",
+   "total": 1,
+   "vol": "test",
+   "chunk": "001",
+   "access": "ACCESS_CONDITION-0-A",
+   "copy": "COPY_CONDITION-0-B",
+   "level": "LVL04-0-FILE",
+   "pdf_first": "https://archive.history.go.kr/proxy/pdf/get.do?vol=test&catalogId=DBG037_06_01V0018&chunk=001&pageNo=1&size=1",
+   "pdf_full": "https://archive.history.go.kr/proxy/pdf/down.do?catalogId=DBG037_06_01V0018",
+   "src_sha256": "7b5e1f731da95f3288cde13b68056e032edc24179daca240de3377ce755b46b2",
+   "src_bytes": 341023,
+   "pages": [
+    {
+     "f": "eaprev/DBG037_06_01V0018-1.jpg",
+     "px": [
+      1600,
+      1589
+     ]
+    }
+   ],
+   "made": "2026-12-27",
+   "how": "poppler pdftoppm 앞 1쪽 → 긴 변 1600px JPEG q82(화면용 파생본 — 원본 아님)"
   }
  }
 }
