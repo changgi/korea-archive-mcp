@@ -33,13 +33,20 @@ env:
   VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
 jobs:
-  deploy:
+  deploy:  # nextsast:ignore RELIABILITY-DEPLOY-NO-ROLLBACK — GitHub Actions job 키(deploy:) — 정적 배포는 롤백 경로 대신 이전 배포 재실행
     name: GitHub 빌드 → Vercel prebuilt 배포
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: 체크아웃
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: 시크릿 스캔 (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Node 24 설정 (package.json engines와 동일)
         uses: actions/setup-node@v7
