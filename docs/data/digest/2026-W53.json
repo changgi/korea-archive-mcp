@@ -1,15 +1,27 @@
 {
 "week": "2026-W53",
-"records": 22,
+"records": 205,
 "by_source": {
 "국편 전자사료관": 3,
 "foia": 3,
-"미 국무부 외교문서(FRUS)": 3,
-"Gallica(BnF)": 3,
+"미 국무부 외교문서(FRUS)": 11,
+"Gallica(BnF)": 6,
 "공훈전자사료관": 3,
-"국가유산청": 3,
+"국가유산청": 9,
 "독립운동판결문": 3,
-"한국고전종합DB": 1
+"한국고전종합DB": 1,
+"KTV": 6,
+"한국사DB": 1,
+"대한민국신문아카이브": 8,
+"국립중앙도서관": 40,
+"네덜란드 왕립도서관 Delpher": 32,
+"네덜란드 국립기록관": 1,
+"일본 아시아역사자료센터": 24,
+"호주 전쟁기념관": 14,
+"DigitalNZ": 8,
+"독립기념관": 11,
+"인터넷 아카이브": 20,
+"대한민국역사박물관": 1
 },
 "items": [
 {
@@ -165,6 +177,1287 @@
 "first_seen": "2026-12-28T10:46:22Z",
 "page": "r/34fa8464f85e.html",
 "url": "https://db.itkc.or.kr/inLink?DCI=ITKC_BT_0014A_0150_010_0050_2008_002_XML"
+},
+{
+"key": "frus:frus1945v06/d769",
+"title": "The Ambassador in China (Hurley) to the Secretary of State",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/a59db3e9cd71.html",
+"url": "https://history.state.gov/historicaldocuments/frus1945v06/d769"
+},
+{
+"key": "frus:frus1945v06/d779",
+"title": "The Acting Secretary of State to the Ambassador in the United Kingdom (Winant)",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/e68cb17f0315.html",
+"url": "https://history.state.gov/historicaldocuments/frus1945v06/d779"
+},
+{
+"key": "frus:frus1945v06/d801",
+"title": "Report by the State-War-Navy Coordinating Subcommittee for the Far East",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/9fad6c5f1608.html",
+"url": "https://history.state.gov/historicaldocuments/frus1945v06/d801"
+},
+{
+"key": "frus:frus1945v06/d803",
+"title": "The Acting Chairman of the Korean Commission (Limb) to the Secretary of State",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/4bccea034131.html",
+"url": "https://history.state.gov/historicaldocuments/frus1945v06/d803"
+},
+{
+"key": "frus:frus1945v06/d804",
+"title": "The Secretary of State to the Acting Political Adviser in Japan (Atcheson)",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/76ce3b84922a.html",
+"url": "https://history.state.gov/historicaldocuments/frus1945v06/d804"
+},
+{
+"key": "frus:frus1945v06/d814",
+"title": "The Acting Political Adviser in Japan (Atcheson) to the Secretary of State",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/c4ff1fcc9c62.html",
+"url": "https://history.state.gov/historicaldocuments/frus1945v06/d814"
+},
+{
+"key": "frus:frus1946v08/d457",
+"title": "The Acting Secretary of State to the Political Adviser in Korea (Benninghoff)",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/a67f05a83f4c.html",
+"url": "https://history.state.gov/historicaldocuments/frus1946v08/d457"
+},
+{
+"key": "frus:frus1948v06/d850",
+"title": "The Secretary of State to the Political Adviser in Korea (Jacobs)",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/719472e54569.html",
+"url": "https://history.state.gov/historicaldocuments/frus1948v06/d850"
+},
+{
+"key": "ktv:120624",
+"title": "여름 독서실",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/77f2fbe5603f.html",
+"url": "https://www.ehistory.go.kr/view/photo?mediasrcgbn=PT&mediagbn=PG&mediaid=14735&mediadtl=120624"
+},
+{
+"key": "ktv:1643",
+"title": "이화여자대학교 입구",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/8c69e73a4f06.html",
+"url": "https://www.ehistory.go.kr/view/photo?mediasrcgbn=FP&mediagbn=&mediaid=0&mediadtl=1643"
+},
+{
+"key": "ktv:179416",
+"title": "중앙박물관 스케치",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/86061a04152e.html",
+"url": "https://www.ehistory.go.kr/view/photo?mediasrcgbn=PT&mediagbn=PG&mediaid=22844&mediadtl=179416"
+},
+{
+"key": "ktv:23425",
+"title": "선진국으로의 전환점 (1761호)",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/3b82d522a699.html",
+"url": "https://www.ehistory.go.kr/view/movie?mediasrcgbn=KV&mediagbn=DH&mediaid=10840&mediadtl=23425"
+},
+{
+"key": "ktv:28527",
+"title": "한국 환상곡 (1833호)",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/991dc6202064.html",
+"url": "https://www.ehistory.go.kr/view/movie?mediasrcgbn=KV&mediagbn=DH&mediaid=12213&mediadtl=28527"
+},
+{
+"key": "ktv:7293",
+"title": "지나온 50년",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/f83c4db1a1b6.html",
+"url": "https://www.ehistory.go.kr/view/movie?mediasrcgbn=KV&mediagbn=MH&mediaid=1160&mediadtl=7293"
+},
+{
+"key": "nedb:ij_025_0040_00020",
+"title": "2. 『使韓回憶錄』 중에서 임정 관련 회고 부분",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/d9be8ee23bad.html",
+"url": "https://db.history.go.kr/id/ij_025_0040_00020"
+},
+{
+"key": "oldnews:CNTS-00115158927",
+"title": "[연재소설] 1945년 8·15 (2) — 자유신문 [2면 11단]",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/4d9cf7cda920.html",
+"url": "https://nl.go.kr/newspaper/detail.do?content_id=CNTS-00115158927"
+},
+{
+"key": "oldnews:CNTS-00115158966",
+"title": "[연재소설] 1945년 8·15 (4) — 자유신문 [2면 11단]",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/57436676ee8a.html",
+"url": "https://nl.go.kr/newspaper/detail.do?content_id=CNTS-00115158966"
+},
+{
+"key": "oldnews:CNTS-00115159014",
+"title": "[연재소설] 1945년 8·15 (6) — 자유신문 [2면 11단]",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/3608e0401e7d.html",
+"url": "https://nl.go.kr/newspaper/detail.do?content_id=CNTS-00115159014"
+},
+{
+"key": "oldnews:CNTS-00115159032",
+"title": "[연재소설] 1945년 8·15 (7) — 자유신문 [2면 11단]",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/e6890e6e73c8.html",
+"url": "https://nl.go.kr/newspaper/detail.do?content_id=CNTS-00115159032"
+},
+{
+"key": "oldnews:CNTS-00115159072",
+"title": "[연재소설] 1945년 8·15 (8) — 자유신문 [2면 11단]",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/bbf131a1f425.html",
+"url": "https://nl.go.kr/newspaper/detail.do?content_id=CNTS-00115159072"
+},
+{
+"key": "oldnews:CNTS-00115159093",
+"title": "[연재소설] 1945년 8·15 (9) — 자유신문 [2면 11단]",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/9ce037e55dde.html",
+"url": "https://nl.go.kr/newspaper/detail.do?content_id=CNTS-00115159093"
+},
+{
+"key": "oldnews:CNTS-00115160730",
+"title": "[연재소설] 1945년 8·15 (61) — 자유신문 [2면 9단]",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/7927863653a1.html",
+"url": "https://nl.go.kr/newspaper/detail.do?content_id=CNTS-00115160730"
+},
+{
+"key": "oldnews:CNTS-00115165072",
+"title": "[연재소설] 1945년 8·15 (145) — 자유신문 [2면 9단]",
+"first_seen": "2026-12-28T12:41:35Z",
+"page": "r/097e300a32ff.html",
+"url": "https://nl.go.kr/newspaper/detail.do?content_id=CNTS-00115165072"
+},
+{
+"key": "nlk:105331750",
+"title": "사진신부",
+"first_seen": "2026-12-28T12:44:41Z",
+"page": "r/ff1d9171d971.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=105331750&viewType=AH1"
+},
+{
+"key": "nlk:202887367",
+"title": "사진신부 진이",
+"first_seen": "2026-12-28T12:44:41Z",
+"page": "r/1da8da751321.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=202887367&viewType=AH1"
+},
+{
+"key": "nlk:698671557",
+"title": "사진신부에 대한 하와이 백인의 인식 : 언론을 중심으로",
+"first_seen": "2026-12-28T12:44:41Z",
+"page": "r/042fd7e73674.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=698671557&viewType=AH1"
+},
+{
+"key": "nlk:785522459",
+"title": "사진 신부 : 재미 대표작가 문학선",
+"first_seen": "2026-12-28T12:44:41Z",
+"page": "r/1eeacf32d404.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=785522459&viewType=AH1"
+},
+{
+"key": "nlk:CNTS-00114446350",
+"title": "사진신부",
+"first_seen": "2026-12-28T12:44:41Z",
+"page": "r/c4f77d8c389c.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00114446350&viewType=C"
+},
+{
+"key": "nlk:CNTS-00114482714",
+"title": "사진신부 진이",
+"first_seen": "2026-12-28T12:44:41Z",
+"page": "r/58a6745148ac.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00114482714&viewType=C"
+},
+{
+"key": "nlk:CNTS-00133209272",
+"title": "사진신부와 전쟁신부의 사이에서 : 해방 전후 하와이 출신 한국계 미국인과 한인 여성의 결혼 및 이주 = Between the picture bride and the war bride : marriage and migration of Korean-Americans and Korean women from Hawaii before and after liberat",
+"first_seen": "2026-12-28T12:44:41Z",
+"page": "r/d159718b1f1e.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00133209272&viewType=C"
+},
+{
+"key": "nlk:CNTS-00134032457",
+"title": "‘사진신부의 독립운동 이야기’ 발제문에 대한 질문 : 토론문",
+"first_seen": "2026-12-28T12:44:41Z",
+"page": "r/9e79e657e2fe.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00134032457&viewType=C"
+},
+{
+"key": "nlk:CNTS-00134870917",
+"title": "서평 : 이언호 희곡집「사진신부의 사랑」 : 공간의 조화 : 사진 속의 신랑과 신부",
+"first_seen": "2026-12-28T12:44:41Z",
+"page": "r/efd312d084b0.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00134870917&viewType=C"
+},
+{
+"key": "nlk:CNTS-00135225250",
+"title": "한인 사진신부 연구와 여성 기억의 공공화 : 앨리스 윤 최(Alice Yun Chai)를 중심으로 = Making women's memory public : Alice Yun Chai's picture brides research and Asian American women's history",
+"first_seen": "2026-12-28T12:44:41Z",
+"page": "r/1e9ed2fe1438.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00135225250&viewType=C"
+},
+{
+"key": "nlk:20976",
+"title": "장기",
+"first_seen": "2026-12-28T12:54:37Z",
+"page": "r/0dea1d36526b.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=20976&viewType=AH2"
+},
+{
+"key": "nlk:366652",
+"title": "장기 : 이기는 수 비기는 수",
+"first_seen": "2026-12-28T12:54:37Z",
+"page": "r/1e8c30889437.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=366652&viewType=AH1"
+},
+{
+"key": "nlk:CNTS-00037184281",
+"title": "장기",
+"first_seen": "2026-12-28T12:54:37Z",
+"page": "r/4d1f3c7c7511.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00037184281&viewType=C"
+},
+{
+"key": "nlk:CNTS-00037185036",
+"title": "장기 = A Game of chess, or changki.",
+"first_seen": "2026-12-28T12:54:37Z",
+"page": "r/26a15133e8f3.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00037185036&viewType=C"
+},
+{
+"key": "nlk:CNTS-00129121419",
+"title": "掌記",
+"first_seen": "2026-12-28T12:54:37Z",
+"page": "r/f48b05c1382d.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00129121419&viewType=C"
+},
+{
+"key": "nlk:CNTS-00129292332",
+"title": "長崎",
+"first_seen": "2026-12-28T12:54:37Z",
+"page": "r/03435ce63d2d.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00129292332&viewType=C"
+},
+{
+"key": "nlk:CNTS-00130985414",
+"title": "[장기]",
+"first_seen": "2026-12-28T12:54:37Z",
+"page": "r/101fd4248da6.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00130985414&viewType=C"
+},
+{
+"key": "nlk:CNTS-00131051627",
+"title": "장기",
+"first_seen": "2026-12-28T12:54:37Z",
+"page": "r/efdc2e2f6ec9.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00131051627&viewType=C"
+},
+{
+"key": "nlk:CNTS-00131091430",
+"title": "[장기]",
+"first_seen": "2026-12-28T12:54:37Z",
+"page": "r/13ecaebf30a7.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00131091430&viewType=C"
+},
+{
+"key": "nlk:CNTS-00131109901",
+"title": "장기",
+"first_seen": "2026-12-28T12:54:37Z",
+"page": "r/05d17e6976e1.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00131109901&viewType=C"
+},
+{
+"key": "nlk:1223991942",
+"title": "원폭과 조선인 : 나가사키 조선인 피폭자 실태조사. 1-2",
+"first_seen": "2026-12-28T12:54:53Z",
+"page": "r/1939b231537a.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=1223991942&viewType=AH1"
+},
+{
+"key": "nlk:14617044",
+"title": "1940年代 初, 日本 石炭鑛業聯合會 所屬炭鑛의 朝鮮人勞動者 募集 狀況",
+"first_seen": "2026-12-28T12:54:53Z",
+"page": "r/6f99671c95e8.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=14617044&viewType=AH4"
+},
+{
+"key": "nlk:645423736",
+"title": "広島·長崎 朝鮮人の原爆被害に関する真相調査 : 強制動員された朝鮮人労務者を中心に",
+"first_seen": "2026-12-28T12:54:53Z",
+"page": "r/9337d5b3bee3.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=645423736&viewType=AH1"
+},
+{
+"key": "nlk:82497582",
+"title": "異稱日本傳. 下2-4",
+"first_seen": "2026-12-28T12:54:53Z",
+"page": "r/5667fb5ecc44.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=82497582&viewType=AH1"
+},
+{
+"key": "nlk:CNTS-00048026098",
+"title": "長期戰에對한全國民의覺悟",
+"first_seen": "2026-12-28T12:54:53Z",
+"page": "r/77e8999dd771.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00048026098&viewType=C"
+},
+{
+"key": "nlk:CNTS-00048071650",
+"title": "長期戰과軍備",
+"first_seen": "2026-12-28T12:54:53Z",
+"page": "r/14b8688bd2e3.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00048071650&viewType=C"
+},
+{
+"key": "nlk:CNTS-00094752671",
+"title": "一千年、長期信託 朝鮮人某氏 朝信에 信託史上初記錄",
+"first_seen": "2026-12-28T12:54:53Z",
+"page": "r/4dd49715540b.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00094752671&viewType=C"
+},
+{
+"key": "nlk:CNTS-00099229174",
+"title": "朝鮮人チボ長崎で, 逮捕さる",
+"first_seen": "2026-12-28T12:54:53Z",
+"page": "r/599aa37dc44f.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00099229174&viewType=C"
+},
+{
+"key": "nlk:CNTS-00124827413",
+"title": "広島·長崎 朝鮮人の原爆被害に関する真相調査 : 強制動員された朝鮮人労務者を中心に",
+"first_seen": "2026-12-28T12:54:53Z",
+"page": "r/9c060b7b0b00.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00124827413&viewType=C"
+},
+{
+"key": "nlk:CNTS-00133134766",
+"title": "長期戰과 軍備",
+"first_seen": "2026-12-28T12:54:53Z",
+"page": "r/777e26cc9fa4.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00133134766&viewType=C"
+},
+{
+"key": "delpher:MMCC01:047999051:mpeg21:a00001",
+"title": "Wysjinski pleitte tegen beter weten in, maar werd verslagen Zestien landen naar vredesconferentie over Korea — Gazet van Limburg",
+"first_seen": "2026-12-28T13:14:15Z",
+"page": "r/c1dc967d3669.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=MMCC01%3A047999051%3Ampeg21%3Aa00001"
+},
+{
+"key": "delpher:MMCC01:048000010:mpeg21:a00013",
+"title": "Conferentie over Korea — Gazet van Limburg",
+"first_seen": "2026-12-28T13:14:15Z",
+"page": "r/2cea057e8a9e.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=MMCC01%3A048000010%3Ampeg21%3Aa00013"
+},
+{
+"key": "delpher:MMNIOD04:000093370:mpeg21:a0018",
+"title": "NOORDKOREAANSE OPROEP — Nieuwe courant",
+"first_seen": "2026-12-28T13:14:15Z",
+"page": "r/d4dba8aac4f7.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=MMNIOD04%3A000093370%3Ampeg21%3Aa0018"
+},
+{
+"key": "delpher:anp:1951:08:30:65:mpeg21",
+"title": "ANP Nieuwsbericht - 30-08-1951 - 65",
+"first_seen": "2026-12-28T13:14:15Z",
+"page": "r/e4245f81d088.html",
+"url": "https://www.delpher.nl/nl/radiobulletins/view?identifier=anp%3A1951%3A08%3A30%3A65%3Ampeg21"
+},
+{
+"key": "delpher:anp:1953:11:07:53:mpeg21",
+"title": "ANP Nieuwsbericht - 07-11-1953 - 53",
+"first_seen": "2026-12-28T13:14:15Z",
+"page": "r/3309bc381427.html",
+"url": "https://www.delpher.nl/nl/radiobulletins/view?identifier=anp%3A1953%3A11%3A07%3A53%3Ampeg21"
+},
+{
+"key": "delpher:anp:1954:01:12:18:mpeg21",
+"title": "ANP Nieuwsbericht - 12-01-1954 - 18",
+"first_seen": "2026-12-28T13:14:15Z",
+"page": "r/5f014bde4de0.html",
+"url": "https://www.delpher.nl/nl/radiobulletins/view?identifier=anp%3A1954%3A01%3A12%3A18%3Ampeg21"
+},
+{
+"key": "delpher:anp:1954:03:02:43:mpeg21",
+"title": "ANP Nieuwsbericht - 02-03-1954 - 43",
+"first_seen": "2026-12-28T13:14:15Z",
+"page": "r/87dfe455eae8.html",
+"url": "https://www.delpher.nl/nl/radiobulletins/view?identifier=anp%3A1954%3A03%3A02%3A43%3Ampeg21"
+},
+{
+"key": "delpher:ddd:010896853:mpeg21:a0014",
+"title": "Noordkoreaanse oproep tot Verenigde Naties „Trek terug; straf Amerika en Zuid Korea !” — Algemeen Indisch dagblad : de Preangerbode",
+"first_seen": "2026-12-28T13:14:15Z",
+"page": "r/c61f5783a9d5.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=ddd%3A010896853%3Ampeg21%3Aa0014"
+},
+{
+"key": "nlna:2.05.02",
+"title": "Inventaris van het archief van het Ministerie van Buitenlandse Zaken: ratificaties van verdrage [문서군]",
+"first_seen": "2026-12-28T13:14:15Z",
+"page": "r/f87aef27d877.html",
+"url": "https://www.nationaalarchief.nl/onderzoeken/archief/2.05.02"
+},
+{
+"key": "delpher:MMCC01:048304063:mpeg21:a00013",
+"title": "JAPAN. — De Zuid-Limburger",
+"first_seen": "2026-12-28T13:14:32Z",
+"page": "r/d444f67d3107.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=MMCC01%3A048304063%3Ampeg21%3Aa00013"
+},
+{
+"key": "delpher:MMKB12:000176075:mpeg21:a00005",
+"title": "Koreaansch protest. — Land en volk",
+"first_seen": "2026-12-28T13:14:32Z",
+"page": "r/10d3ec5e7b55.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=MMKB12%3A000176075%3Ampeg21%3Aa00005"
+},
+{
+"key": "delpher:ddd:010321445:mpeg21:a0060",
+"title": "Korea. — De Sumatra post",
+"first_seen": "2026-12-28T13:14:32Z",
+"page": "r/d870bf35297b.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=ddd%3A010321445%3Ampeg21%3Aa0060"
+},
+{
+"key": "delpher:ddd:011087949:mpeg21:a0033",
+"title": "Korea een Japansche vazalstaat. — Soerabaijasch handelsblad",
+"first_seen": "2026-12-28T13:14:32Z",
+"page": "r/ee00b3d6d0aa.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=ddd%3A011087949%3Ampeg21%3Aa0033"
+},
+{
+"key": "delpher:MMKB15:000715148:mpeg21:a00001",
+"title": "TELEGRAMMEN. — De nieuwe courant",
+"first_seen": "2026-12-28T13:14:54Z",
+"page": "r/0ab9b59a1630.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=MMKB15%3A000715148%3Ampeg21%3Aa00001"
+},
+{
+"key": "delpher:MMKB27:017828344:mpeg21:a00028",
+"title": "De Haagsche kouter der N. Gron. — De avondpost",
+"first_seen": "2026-12-28T13:14:54Z",
+"page": "r/c68c852fd10f.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=MMKB27%3A017828344%3Ampeg21%3Aa00028"
+},
+{
+"key": "delpher:ddd:010189377:mpeg21:a0031",
+"title": "DE TWEEDE HAAGSCHE VREDES-CONFERENTIE. — Tilburgsche courant",
+"first_seen": "2026-12-28T13:14:54Z",
+"page": "r/021dceb68963.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=ddd%3A010189377%3Ampeg21%3Aa0031"
+},
+{
+"key": "delpher:ddd:010890461:mpeg21:a0113",
+"title": "Korea. — Nieuwsblad van het Noorden",
+"first_seen": "2026-12-28T13:14:54Z",
+"page": "r/4b09906d80be.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=ddd%3A010890461%3Ampeg21%3Aa0113"
+},
+{
+"key": "jacar:A01100064600",
+"title": "三原少尉外二名中国等ヘ出張届",
+"first_seen": "2026-12-28T13:17:55Z",
+"page": "r/b611d7b431e1.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A01100064600"
+},
+{
+"key": "jacar:A01100064700",
+"title": "所蔵館における請求番号",
+"first_seen": "2026-12-28T13:17:55Z",
+"page": "r/376c73c4a83d.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A01100064700"
+},
+{
+"key": "jacar:A01100064900",
+"title": "所蔵館における請求番号",
+"first_seen": "2026-12-28T13:17:55Z",
+"page": "r/c5b496716e6c.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A01100064900"
+},
+{
+"key": "jacar:A01100065300",
+"title": "所蔵館における請求番号",
+"first_seen": "2026-12-28T13:17:55Z",
+"page": "r/d3b5f370f547.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A01100065300"
+},
+{
+"key": "jacar:A01100096200",
+"title": "同人建白朝鮮国問罪ノ議",
+"first_seen": "2026-12-28T13:17:55Z",
+"page": "r/80cc1b069a94.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A01100096200"
+},
+{
+"key": "jacar:A01100106200",
+"title": "所蔵館における請求番号",
+"first_seen": "2026-12-28T13:17:55Z",
+"page": "r/b51aad13328f.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A01100106200"
+},
+{
+"key": "jacar:A01100106700",
+"title": "所蔵館における請求番号",
+"first_seen": "2026-12-28T13:17:55Z",
+"page": "r/8a432a65e4e0.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A01100106700"
+},
+{
+"key": "jacar:A01100106800",
+"title": "同件同艦長井上少佐ヨリ上陳ニ付上申",
+"first_seen": "2026-12-28T13:17:55Z",
+"page": "r/bef185bb8f32.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A01100106800"
+},
+{
+"key": "delpher:MMTRES03:000823044:mpeg21:a00032",
+"title": "Korea. — Dragtster courant",
+"first_seen": "2026-12-28T13:18:25Z",
+"page": "r/12e12f5be84b.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=MMTRES03%3A000823044%3Ampeg21%3Aa00032"
+},
+{
+"key": "delpher:ddd:010294127:mpeg21:a0032",
+"title": "Batavia, 17 October. — De locomotief : Samarangsch handels- en advertentie-blad",
+"first_seen": "2026-12-28T13:18:25Z",
+"page": "r/bb6a84ce2f6a.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=ddd%3A010294127%3Ampeg21%3Aa0032"
+},
+{
+"key": "delpher:ddd:010496282:mpeg21:a0028",
+"title": "Macassar, 16 October. — Java-bode : nieuws, handels- en advertentieblad voor Nederlandsch-Indie",
+"first_seen": "2026-12-28T13:18:25Z",
+"page": "r/510d0ea865a3.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=ddd%3A010496282%3Ampeg21%3Aa0028"
+},
+{
+"key": "delpher:ddd:010885692:mpeg21:a0032",
+"title": "Latere berichten. De revolutie op Korea. — Nieuwsblad van het Noorden",
+"first_seen": "2026-12-28T13:18:25Z",
+"page": "r/f591e279a8f1.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=ddd%3A010885692%3Ampeg21%3Aa0032"
+},
+{
+"key": "jacar:A03020291100",
+"title": "御署名原本・明治三十年・勅令第百六十九号・葉煙草専売法ヲ施行セサル地方指定",
+"first_seen": "2026-12-28T13:18:49Z",
+"page": "r/d44cef797575.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A03020291100"
+},
+{
+"key": "jacar:A03020512200",
+"title": "御署名原本・明治三十四年・勅令第二百十九号・東京府下及沖縄県下ノ島嶼ニ在勤スル地方官庁ノ判任官及巡査雇員ニ手当給与ノ件中追加",
+"first_seen": "2026-12-28T13:18:49Z",
+"page": "r/ffbcd6a700dc.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A03020512200"
+},
+{
+"key": "jacar:A03020549200",
+"title": "御署名原本・明治三十五年・勅令第二百七十七号・沖縄県宮古郡八重山郡地租納期ニ関スル件",
+"first_seen": "2026-12-28T13:18:49Z",
+"page": "r/2f533725fe2a.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A03020549200"
+},
+{
+"key": "jacar:A20040468300",
+"title": "副領事佐藤甚策叙位の件",
+"first_seen": "2026-12-28T13:18:49Z",
+"page": "r/f3db920ec956.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A20040468300"
+},
+{
+"key": "jacar:A22100151300",
+"title": "海外出張について（運輸省）",
+"first_seen": "2026-12-28T13:18:49Z",
+"page": "r/cf237f1982af.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A22100151300"
+},
+{
+"key": "jacar:A22100180900",
+"title": "海外出張について（運輸省）",
+"first_seen": "2026-12-28T13:18:49Z",
+"page": "r/af584b1fc111.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A22100180900"
+},
+{
+"key": "jacar:A22100571700",
+"title": "運輸事務官（観光局長）",
+"first_seen": "2026-12-28T13:18:49Z",
+"page": "r/af7b45277a50.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A22100571700"
+},
+{
+"key": "jacar:A24050188300",
+"title": "国際旅行及び観光会議日本政府代表等任命について",
+"first_seen": "2026-12-28T13:18:49Z",
+"page": "r/5b0cea27f9b5.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A24050188300"
+},
+{
+"key": "jacar:A03010078600",
+"title": "所蔵館における請求番号",
+"first_seen": "2026-12-28T13:19:06Z",
+"page": "r/46d5376575b6.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A03010078600"
+},
+{
+"key": "jacar:A03010115100",
+"title": "大東亜省所管在外公館設置諸費・以下同文",
+"first_seen": "2026-12-28T13:19:06Z",
+"page": "r/f3000d3d1f4a.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A03010115100"
+},
+{
+"key": "jacar:A03023679900",
+"title": "韓国併合ノ際ニ於ケル処理法案大要閣議決定",
+"first_seen": "2026-12-28T13:19:06Z",
+"page": "r/aa853395e425.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A03023679900"
+},
+{
+"key": "jacar:A03033361100",
+"title": "朝鮮総督府書記官及事務官特別任用ニ関スル件",
+"first_seen": "2026-12-28T13:19:06Z",
+"page": "r/8f1ccbde736c.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A03033361100"
+},
+{
+"key": "jacar:A03033373700",
+"title": "外務省警視特別任用ニ関スル件",
+"first_seen": "2026-12-28T13:19:06Z",
+"page": "r/98a2561a0c80.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A03033373700"
+},
+{
+"key": "jacar:A03033589500",
+"title": "朝鮮総督府書記官及事務官ノ特別任用ニ関スル件",
+"first_seen": "2026-12-28T13:19:06Z",
+"page": "r/65e40c439945.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A03033589500"
+},
+{
+"key": "jacar:A14080322400",
+"title": "所蔵館における請求番号",
+"first_seen": "2026-12-28T13:19:06Z",
+"page": "r/4c81566a0b14.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A14080322400"
+},
+{
+"key": "jacar:A15113767400",
+"title": "所蔵館における請求番号",
+"first_seen": "2026-12-28T13:19:06Z",
+"page": "r/2ba0098a0f0a.html",
+"url": "https://www.jacar.archives.go.jp/das/meta/A15113767400"
+},
+{
+"key": "awm:147839",
+"title": "Kapyong Valley, Korea. 1952-04-16. Mountain terrain fought over during the Battle of Kapyong ... · 권리:PD(저작권 만료)",
+"first_seen": "2026-12-28T13:28:14Z",
+"page": "r/91e9cdc6fe5f.html",
+"url": "https://www.awm.gov.au/collection/C276857"
+},
+{
+"key": "awm:147843",
+"title": "Kapyong Valley, Korea. 1952-04-16. During the Battle of Kapyong 1951-04-26 \"B\" Company, 3rd ... · 권리:PD(저작권 만료)",
+"first_seen": "2026-12-28T13:28:14Z",
+"page": "r/877251012364.html",
+"url": "https://www.awm.gov.au/collection/C276865"
+},
+{
+"key": "awm:ART40317",
+"title": "Private John Growns · 권리:PD(저작권 만료)",
+"first_seen": "2026-12-28T13:28:14Z",
+"page": "r/caa454c5f589.html",
+"url": "https://www.awm.gov.au/collection/C170787"
+},
+{
+"key": "awm:ART93115",
+"title": "Figure for Kapyong diorama",
+"first_seen": "2026-12-28T13:28:14Z",
+"page": "r/7a34e3e7c3e1.html",
+"url": "https://www.awm.gov.au/collection/C1201310"
+},
+{
+"key": "awm:ART93930",
+"title": "Figure for Kapyong Diorama",
+"first_seen": "2026-12-28T13:28:14Z",
+"page": "r/f76c01b9e104.html",
+"url": "https://www.awm.gov.au/collection/C1236326"
+},
+{
+"key": "awm:HOBJ3141",
+"title": "Kapyong, South Korea. June 1952. Wooden markers showing two Chinese graves. · 권리:PD(저작권 만료)",
+"first_seen": "2026-12-28T13:28:14Z",
+"page": "r/b3206188851f.html",
+"url": "https://www.awm.gov.au/collection/C372518"
+},
+{
+"key": "dnz:33054321",
+"title": "Laurie Valentine describes the battle of Kapyong — Manatū Taonga, the Ministry for Culture and Heritage·NZ History",
+"first_seen": "2026-12-28T13:28:14Z",
+"page": "r/18d947260116.html",
+"url": "https://nzhistory.govt.nz/media/sound/laurie-valentine-describes-battle-kapyong"
+},
+{
+"key": "dnz:35522400",
+"title": "Korean War citation presented to NZ veterans — Radio New Zealand·Radio New Zealand",
+"first_seen": "2026-12-28T13:28:14Z",
+"page": "r/813119cc5b15.html",
+"url": "http://www.radionz.co.nz/news/national/76256/korean-war-citation-presented-to-nz-veterans"
+},
+{
+"key": "dnz:36410499",
+"title": "Memories of Service 1 - Les Hughes — NZ On Screen·NZ On Screen",
+"first_seen": "2026-12-28T13:28:14Z",
+"page": "r/bab1b08bfa1c.html",
+"url": "https://www.nzonscreen.com/title/memories-service-les-hughes-2015"
+},
+{
+"key": "dnz:37352320",
+"title": "Memories of Service 3 - Vince Pierson — NZ On Screen·NZ On Screen",
+"first_seen": "2026-12-28T13:28:14Z",
+"page": "r/dc78696bb275.html",
+"url": "https://www.nzonscreen.com/title/memories-service-vince-pierson-2016"
+},
+{
+"key": "dnz:37408254",
+"title": "Barrel change after the Battle of Kapyong — Christchurch City Libraries·Christchurch City Libraries Heritage Images",
+"first_seen": "2026-12-28T13:28:14Z",
+"page": "r/9ea28f49c911.html",
+"url": "http://heritage.christchurchcitylibraries.com/Archives/Pierson/Pages/Pierson-PH-0009.asp"
+},
+{
+"key": "dnz:41229736",
+"title": "Jack Hutchinson Frewin — Auckland War Memorial Museum Tāmaki Paenga Hira·Cenotaph Database",
+"first_seen": "2026-12-28T13:28:14Z",
+"page": "r/543a363c9426.html",
+"url": "https://www.aucklandmuseum.com/war-memorial/online-cenotaph/record/96960"
+},
+{
+"key": "dnz:58770784",
+"title": "Nelson George — Auckland War Memorial Museum Tāmaki Paenga Hira·Cenotaph Database",
+"first_seen": "2026-12-28T13:28:14Z",
+"page": "r/af9e80ccbb9a.html",
+"url": "https://www.aucklandmuseum.com/war-memorial/online-cenotaph/record/248905"
+},
+{
+"key": "dnz:59124331",
+"title": "Clarence Reuben Kinzett — Auckland War Memorial Museum Tāmaki Paenga Hira·Cenotaph Database",
+"first_seen": "2026-12-28T13:28:14Z",
+"page": "r/da9a7f100b07.html",
+"url": "https://www.aucklandmuseum.com/war-memorial/online-cenotaph/record/248902"
+},
+{
+"key": "nlk:1059369394",
+"title": "커버스토리 : 가평 전투 참전용사 조셉 베즈고프 용 : 가평 전투, 가평 길, 가평 프로젝트",
+"first_seen": "2026-12-28T13:31:25Z",
+"page": "r/773690e0a403.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=1059369394&viewType=AH7"
+},
+{
+"key": "nlk:782812606",
+"title": "6·25전쟁기 호주군의 참전 과정과 가평지구전투",
+"first_seen": "2026-12-28T13:31:25Z",
+"page": "r/fe4b3eb4b3a9.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=782812606&viewType=AH4"
+},
+{
+"key": "nlk:861291080",
+"title": "국가보훈처 : 가평전투 65주년 계기 한국을 찾은 백발의 영연방 참전용사들",
+"first_seen": "2026-12-28T13:31:25Z",
+"page": "r/73cc69b43436.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=861291080&viewType=AH7"
+},
+{
+"key": "nlk:945513678",
+"title": "커버스토리 : 안작 전쟁기념관 큐레이터 브래들리 마네라 : 호주 전장 역사 전문가와 가평전투를 이야기하다",
+"first_seen": "2026-12-28T13:31:25Z",
+"page": "r/f7da253b6082.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=945513678&viewType=AH7"
+},
+{
+"key": "nlk:945514150",
+"title": "카메라뉴스 : 가맹군, 우정의 호주 정원 조성 : 6.25 전정 당시 가평전투 '호주 참전 용사' 넋기려",
+"first_seen": "2026-12-28T13:31:25Z",
+"page": "r/a3d1f2a689f1.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=945514150&viewType=AH7"
+},
+{
+"key": "nlk:945514225",
+"title": "카메라뉴스 : 가평 전투 70주년 기념전 : 6.25 전쟁의 의미와 한호 우정을 되새기다",
+"first_seen": "2026-12-28T13:31:25Z",
+"page": "r/129bff1d02c6.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=945514225&viewType=AH7"
+},
+{
+"key": "nlk:CNTS-00118087593",
+"title": "6·25전쟁기 호주군의 참전 과정과 가평지구전투 = The Australian army's participation in the Korean war and the battle of Gapyeong district",
+"first_seen": "2026-12-28T13:31:25Z",
+"page": "r/7383347d2013.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00118087593&viewType=C"
+},
+{
+"key": "nlk:CNTS-00131038660",
+"title": "2. 詩 : 젊은 호국 영웅들 : 용문산 전투가평지구 전적비준공식에 부쳐",
+"first_seen": "2026-12-28T13:31:25Z",
+"page": "r/8f9944e7c00a.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00131038660&viewType=C"
+},
+{
+"key": "nlk:CNTS-00134034769",
+"title": "에어드리 한국전 가평 전투 승전비 제막식 참석 및 의회협력관계 구축을 위한 캐나다 방문 결과보고서 : 2023. 7. 5.(수) ~ 7. 10.(월) (4박 6일) : 캐나다(밴쿠버, 캘거리)",
+"first_seen": "2026-12-28T13:31:25Z",
+"page": "r/b2c4a3353040.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00134034769&viewType=C"
+},
+{
+"key": "nlk:CNTS-00135546847",
+"title": "KOREA TODAY : 호국보훈 : 임진강·가평전투 60주년 영연방 참전용사 230여명 방한 : UN기념공원·국가별 참전비 참배, 서마리·가평기념식...",
+"first_seen": "2026-12-28T13:31:25Z",
+"page": "r/e8a12a839a03.html",
+"url": "https://www.nl.go.kr/NL/contents/search.do#viewKey=CNTS-00135546847&viewType=C"
+},
+{
+"key": "awm:044421",
+"title": "KOREA, 1951-09. HILL 317 (MARYANG SAN) CAPTURED BY 3RD BATTALION, THE ROYAL AUSTRALIAN REGIMENT, ... · 권리:PD(저작권 만료)",
+"first_seen": "2026-12-28T13:31:43Z",
+"page": "r/fe3c66d7cb8a.html",
+"url": "https://www.awm.gov.au/collection/C14395"
+},
+{
+"key": "awm:F04818",
+"title": "DMZ 27 May 1994 (The battle of Maryang San)",
+"first_seen": "2026-12-28T13:31:43Z",
+"page": "r/18c06649337e.html",
+"url": "https://www.awm.gov.au/collection/C299526"
+},
+{
+"key": "awm:F04819",
+"title": "Interview with Sergeant Len Opie CSM \"D\" Coy 3 RAR (The battle of Maryang San)",
+"first_seen": "2026-12-28T13:31:43Z",
+"page": "r/8638169e7423.html",
+"url": "https://www.awm.gov.au/collection/C299527"
+},
+{
+"key": "awm:F04834",
+"title": "Still photographs from the battle of Maryang San and Korea. (The battle of Maryang San)",
+"first_seen": "2026-12-28T13:31:43Z",
+"page": "r/a73b3dc62727.html",
+"url": "https://www.awm.gov.au/collection/C299542"
+},
+{
+"key": "awm:F04836",
+"title": "Presenter Steve Bisley (The battle of Maryang San)",
+"first_seen": "2026-12-28T13:31:43Z",
+"page": "r/3478ca378ba7.html",
+"url": "https://www.awm.gov.au/collection/C299544"
+},
+{
+"key": "awm:HOBJ2610",
+"title": "Unidentified members of the 3rd Battalion, The Royal Australian Regiment (3RAR), on a hill in ... · 권리:PD(저작권 만료)",
+"first_seen": "2026-12-28T13:31:43Z",
+"page": "r/19f4f82be29f.html",
+"url": "https://www.awm.gov.au/collection/C363378"
+},
+{
+"key": "awm:HOBJ2612",
+"title": "Unidentified members of the 3rd Battalion, The Royal Australian Regiment (3RAR), in Korea, ... · 권리:PD(저작권 만료)",
+"first_seen": "2026-12-28T13:31:43Z",
+"page": "r/2e801e4ca4f7.html",
+"url": "https://www.awm.gov.au/collection/C363380"
+},
+{
+"key": "awm:P05162.001",
+"title": "Studio portrait of 48000 Colonel Archibald Frederick P Lukyn, of Perth, WA. Lukyn served with the ...",
+"first_seen": "2026-12-28T13:31:43Z",
+"page": "r/8b4837a231e4.html",
+"url": "https://www.awm.gov.au/collection/C1141386"
+},
+{
+"key": "heritage:13-0002990000000-31",
+"title": "화성 제암리 3·1운동 순국 유적(華城 堤岩里 3·1運動 殉國 遺蹟) [사적] — 경기 화성시",
+"first_seen": "2026-12-28T13:59:21Z",
+"page": "r/7f6dbd058419.html",
+"url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=1333102990000"
+},
+{
+"key": "i815:3-003860-119",
+"title": "[독립운동가 자료] 영국연방회의에 보낸 한국인의 독립호소문",
+"first_seen": "2026-12-28T13:59:21Z",
+"page": "r/2acaec7fd657.html",
+"url": "https://search.i815.or.kr/contents/independenceFighter/detail.do?independenceFighterId=3-003860-119&sortNo=4"
+},
+{
+"key": "i815:3-003860-237",
+"title": "[독립운동가 자료] 제암리 소요사건에 관한 보고",
+"first_seen": "2026-12-28T13:59:21Z",
+"page": "r/99772aad351d.html",
+"url": "https://search.i815.or.kr/contents/independenceFighter/detail.do?independenceFighterId=3-003860-237&sortNo=4"
+},
+{
+"key": "i815:9-HS0001-003",
+"title": "[독립운동가 자료] 사진과 자필서명",
+"first_seen": "2026-12-28T13:59:21Z",
+"page": "r/8c0697dcd4e0.html",
+"url": "https://search.i815.or.kr/contents/independenceFighter/detail.do?independenceFighterId=9-HS0001-003&sortNo=4"
+},
+{
+"key": "i815:9-HS0006-002",
+"title": "[독립운동가 자료] 현순 미국 전권대사 1920-1921 part2",
+"first_seen": "2026-12-28T13:59:21Z",
+"page": "r/9568d062146a.html",
+"url": "https://search.i815.or.kr/contents/independenceFighter/detail.do?independenceFighterId=9-HS0006-002&sortNo=4"
+},
+{
+"key": "i815:9-KW0001-002",
+"title": "[독립운동가 자료] 꿈속의 꿈 (下)",
+"first_seen": "2026-12-28T13:59:21Z",
+"page": "r/564e16b7919a.html",
+"url": "https://search.i815.or.kr/contents/independenceFighter/detail.do?independenceFighterId=9-KW0001-002&sortNo=4"
+},
+{
+"key": "delpher:MMKB23:001689023:mpeg21:a00002",
+"title": "Uit het land der Rijzende Zon. De Japansche koloniale politiek in theorie en in praktijk. — De locomotief",
+"first_seen": "2026-12-28T13:59:51Z",
+"page": "r/ae3915cfc46e.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=MMKB23%3A001689023%3Ampeg21%3Aa00002"
+},
+{
+"key": "delpher:MMWFA01:000196043:mpeg21:a00003",
+"title": "Buitenland. — Hoornsche courant",
+"first_seen": "2026-12-28T13:59:51Z",
+"page": "r/21a5b7240bd8.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=MMWFA01%3A000196043%3Ampeg21%3Aa00003"
+},
+{
+"key": "delpher:ddd:010368803:mpeg21:a0013",
+"title": "Amerikaanse krijgsgevangenen in Korea verklaren: Wij kregen instructie in gebruik bacteriën-wapens — De waarheid",
+"first_seen": "2026-12-28T13:59:51Z",
+"page": "r/2c284acfd5b7.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=ddd%3A010368803%3Ampeg21%3Aa0013"
+},
+{
+"key": "delpher:ddd:010962311:mpeg21:a0151",
+"title": "BBC 1 — Het vrĳe volk : democratisch-socialistisch dagblad",
+"first_seen": "2026-12-28T13:59:51Z",
+"page": "r/12f343be9345.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=ddd%3A010962311%3Ampeg21%3Aa0151"
+},
+{
+"key": "ia:BBCNEWS_20170912_040000_BBC_News",
+"title": "BBC News : BBCNEWS : September 12, 2017 5:00am-5:31am BST",
+"first_seen": "2026-12-28T13:59:51Z",
+"page": "r/ec7223e221e2.html",
+"url": "https://archive.org/details/BBCNEWS_20170912_040000_BBC_News"
+},
+{
+"key": "ia:KQED_20180210_013000_BBC_World_News_America",
+"title": "BBC World News America : KQED : February 9, 2018 5:30pm-6:01pm PST",
+"first_seen": "2026-12-28T13:59:51Z",
+"page": "r/0f18655e2869.html",
+"url": "https://archive.org/details/KQED_20180210_013000_BBC_World_News_America"
+},
+{
+"key": "ia:KQED_20180526_003000_BBC_World_News_America",
+"title": "BBC World News America : KQED : May 25, 2018 5:30pm-6:01pm PDT",
+"first_seen": "2026-12-28T13:59:51Z",
+"page": "r/8ba305d27534.html",
+"url": "https://archive.org/details/KQED_20180526_003000_BBC_World_News_America"
+},
+{
+"key": "ia:VOA_Africa_20180603_180000",
+"title": "VOA [Voice of America] Africa : June 03, 2018 02:00PM-03:00PM EDT",
+"first_seen": "2026-12-28T13:59:51Z",
+"page": "r/e65a128467ab.html",
+"url": "https://archive.org/details/VOA_Africa_20180603_180000"
+},
+{
+"key": "ia:e_history_StreamRoot_DH_0179_19580907_01",
+"title": "e_history_StreamRoot_DH_0179_19580907_01",
+"first_seen": "2026-12-28T13:59:51Z",
+"page": "r/eff409475721.html",
+"url": "https://archive.org/details/e_history_StreamRoot_DH_0179_19580907_01"
+},
+{
+"key": "ia:guidetouninkorea00unit",
+"title": "Guide to the U.N. in Korea; a year of collective action",
+"first_seen": "2026-12-28T13:59:51Z",
+"page": "r/07333dc6becb.html",
+"url": "https://archive.org/details/guidetouninkorea00unit"
+},
+{
+"key": "ia:officialminuteso1900meth",
+"title": "Official minutes of the ... annual meeting, Korea Mission, Methodist Episcopal Church",
+"first_seen": "2026-12-28T13:59:51Z",
+"page": "r/2b57d84a4574.html",
+"url": "https://archive.org/details/officialminuteso1900meth"
+},
+{
+"key": "ia:thingiverse-4495769",
+"title": "25th Infantry Division patch (4495769)",
+"first_seen": "2026-12-28T13:59:51Z",
+"page": "r/3b6b0006de38.html",
+"url": "https://archive.org/details/thingiverse-4495769"
+},
+{
+"key": "delpher:ABCDDD:010831330:mpeg21:a0117",
+"title": "VISMARKTEN — Het Parool",
+"first_seen": "2026-12-28T23:59:55Z",
+"page": "r/9526e4bd2474.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=ABCDDD%3A010831330%3Ampeg21%3Aa0117"
+},
+{
+"key": "delpher:MMKB19:000433044:mpeg21:a00021",
+"title": "Liefdadigheids-voorsfeliing. — Algemeen handelsblad voor Nederlandsch-Indië",
+"first_seen": "2026-12-28T23:59:55Z",
+"page": "r/276fd6c34ed0.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=MMKB19%3A000433044%3Ampeg21%3Aa00021"
+},
+{
+"key": "delpher:ddd:010034266:mpeg21:a0115",
+"title": "Visscherij. — Nieuwe Rotterdamsche Courant",
+"first_seen": "2026-12-28T23:59:55Z",
+"page": "r/2c5d5b3cdba1.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=ddd%3A010034266%3Ampeg21%3Aa0115"
+},
+{
+"key": "delpher:ddd:011177255:mpeg21:a0279",
+"title": "Kecept van de week GEGRATINEERDE ZEETONG — De Sumatra post",
+"first_seen": "2026-12-28T23:59:55Z",
+"page": "r/a5e548c97273.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=ddd%3A011177255%3Ampeg21%3Aa0279"
+},
+{
+"key": "gallica:ark:/12148/cb39453122n",
+"title": "Une source idéologique de l'éducation coréenne. Les conceptions éducatives de la pensée Tong-hak",
+"first_seen": "2026-12-28T23:59:55Z",
+"page": "r/4723fc6f9fdd.html",
+"url": "http://data.bnf.fr/ark:/12148/cb39453122n"
+},
+{
+"key": "ia:cia-readingroom-document-cia-rdp80s01540r003400030009-8",
+"title": "CIA Reading Room cia-rdp80s01540r003400030009-8: TRANSLATIONS OF NORTH KOREAN NEWSPAPERS",
+"first_seen": "2026-12-28T23:59:55Z",
+"page": "r/4a51c2668eb6.html",
+"url": "https://archive.org/details/cia-readingroom-document-cia-rdp80s01540r003400030009-8"
+},
+{
+"key": "ia:cia-readingroom-document-cia-rdp80s01540r003800080001-7",
+"title": "CIA Reading Room cia-rdp80s01540r003800080001-7: TRANSLATIONS OF NORTH KOREAN NEWSPAPERS",
+"first_seen": "2026-12-28T23:59:55Z",
+"page": "r/35af891708c6.html",
+"url": "https://archive.org/details/cia-readingroom-document-cia-rdp80s01540r003800080001-7"
+},
+{
+"key": "ia:missionsmodernhi0000spee",
+"title": "Missions and modern history : a study of the missionary aspects of some great movements of the nineteenth century",
+"first_seen": "2026-12-28T23:59:55Z",
+"page": "r/b8f8d0622f6b.html",
+"url": "https://archive.org/details/missionsmodernhi0000spee"
+},
+{
+"key": "ia:missionsmodernhi0001spee",
+"title": "Missions and modern history : a study of the missionary aspects of some great movements of the nineteenth century",
+"first_seen": "2026-12-28T23:59:55Z",
+"page": "r/a2a6a1eb5a90.html",
+"url": "https://archive.org/details/missionsmodernhi0001spee"
+},
+{
+"key": "heritage:23-0001290000000-35",
+"title": "고창 무장동학농민혁명 기포지(高敞 茂長東學農民革命 起包地) [시도기념물] — 전북 고창군",
+"first_seen": "2026-12-28T23:59:56Z",
+"page": "r/5127e0236c48.html",
+"url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=2333501290000"
+},
+{
+"key": "heritage:23-0001310000000-35",
+"title": "완주 대둔산 동학농민혁명 전적지(完州 大屯山 東學農民革命 戰蹟地) [시도기념물] — 전북 완주군",
+"first_seen": "2026-12-28T23:59:56Z",
+"page": "r/bb587e4376d4.html",
+"url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=2333501310000"
+},
+{
+"key": "heritage:23-0001640000000-35",
+"title": "부안 행안 동학농민혁명 도소터(扶安 幸安 東學農民革命 都所址) [시도기념물] — 전북 부안군",
+"first_seen": "2026-12-28T23:59:56Z",
+"page": "r/d07c141aab3f.html",
+"url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=2332412160002"
+},
+{
+"key": "heritage:79-0008110000000-35",
+"title": "동학농민군 유광화 편지 [국가등록문화유산] — 전북 정읍시",
+"first_seen": "2026-12-28T23:59:56Z",
+"page": "r/f6fce52f198f.html",
+"url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=4413508110000"
+},
+{
+"key": "heritage:79-0008250000000-35",
+"title": "동학농민군 한달문 편지 [국가등록문화유산] — 전북 정읍시",
+"first_seen": "2026-12-28T23:59:56Z",
+"page": "r/9fda71efdcec.html",
+"url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=4413508250000"
+},
+{
+"key": "i815:9-HS0007-003",
+"title": "[독립운동가 자료] 현순의 초기- 워싱턴시기(1920~1921)",
+"first_seen": "2026-12-28T23:59:56Z",
+"page": "r/f856df8c96ad.html",
+"url": "https://search.i815.or.kr/contents/independenceFighter/detail.do?independenceFighterId=9-HS0007-003&sortNo=4"
+},
+{
+"key": "i815:9-KJ0001-003",
+"title": "[독립운동가 자료] 第三部 志士에 對한 追慕",
+"first_seen": "2026-12-28T23:59:56Z",
+"page": "r/fcefbc7a2e6b.html",
+"url": "https://search.i815.or.kr/contents/independenceFighter/detail.do?independenceFighterId=9-KJ0001-003&sortNo=4"
+},
+{
+"key": "i815:9-KJ0001-006",
+"title": "[독립운동가 자료] 第六部 獨立志士 金光濟 先生의 民族運動史的 硏究",
+"first_seen": "2026-12-28T23:59:56Z",
+"page": "r/7fa0f8dc1aa5.html",
+"url": "https://search.i815.or.kr/contents/independenceFighter/detail.do?independenceFighterId=9-KJ0001-006&sortNo=4"
+},
+{
+"key": "i815:9-KW0002-007",
+"title": "[독립운동가 자료] 東學黨暴動(동학당폭동)",
+"first_seen": "2026-12-28T23:59:56Z",
+"page": "r/ee4d25f2b631.html",
+"url": "https://search.i815.or.kr/contents/independenceFighter/detail.do?independenceFighterId=9-KW0002-007&sortNo=4"
+},
+{
+"key": "i815:9-KW0002-A01",
+"title": "[독립운동가 자료] 간행사",
+"first_seen": "2026-12-28T23:59:56Z",
+"page": "r/786f4673fa16.html",
+"url": "https://search.i815.or.kr/contents/independenceFighter/detail.do?independenceFighterId=9-KW0002-A01&sortNo=4"
+},
+{
+"key": "i815:9-SH0007-005",
+"title": "[독립운동가 자료] 비평",
+"first_seen": "2026-12-28T23:59:56Z",
+"page": "r/d71e8724031b.html",
+"url": "https://search.i815.or.kr/contents/independenceFighter/detail.do?independenceFighterId=9-SH0007-005&sortNo=4"
+},
+{
+"key": "much:PS01002025008-014818-00000",
+"title": "朝鮮內亂大戰爭之圖",
+"first_seen": "2026-12-28T23:59:56Z",
+"page": "r/0a9bb53ca573.html",
+"url": "https://archive.much.go.kr/archive/nrms/view.do?idnbr=PS01002025008-014818-00000"
+},
+{
+"key": "delpher:MMKB04:000190082:mpeg21:a0042",
+"title": "De Katholieke Kerk in Korea. — De Maasbode",
+"first_seen": "2026-12-29T00:00:12Z",
+"page": "r/267de32e7554.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=MMKB04%3A000190082%3Ampeg21%3Aa0042"
+},
+{
+"key": "delpher:MMKB23:001468097:mpeg21:a00013",
+"title": "In Korea. — Het vaderland",
+"first_seen": "2026-12-29T00:00:12Z",
+"page": "r/9fe78ae2dabe.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=MMKB23%3A001468097%3Ampeg21%3Aa00013"
+},
+{
+"key": "delpher:ddd:010647778:mpeg21:a0004",
+"title": "In Korea. — Algemeen Handelsblad",
+"first_seen": "2026-12-29T00:00:12Z",
+"page": "r/b829a7884775.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=ddd%3A010647778%3Ampeg21%3Aa0004"
+},
+{
+"key": "delpher:ddd:010679559:mpeg21:a0014",
+"title": "Syngman Rhee wordt weer president van Zuid-Korea — Nieuwsblad van het Noorden",
+"first_seen": "2026-12-29T00:00:12Z",
+"page": "r/0eeb6c7c283d.html",
+"url": "https://www.delpher.nl/nl/kranten/view?identifier=ddd%3A010679559%3Ampeg21%3Aa0014"
+},
+{
+"key": "gallica:ark:/12148/cb436176443",
+"title": "Salvation through dissent : Tonghak heterodoxy and early modern Korea",
+"first_seen": "2026-12-29T00:00:12Z",
+"page": "r/14531156e883.html",
+"url": "http://data.bnf.fr/ark:/12148/cb436176443"
+},
+{
+"key": "gallica:http://data.bnf.fr/temp-work/808c2d23220cf57ce73d6f4a6317043c/",
+"title": "Salvation through dissent, Tonghak heterodoxy and early modern Korea",
+"first_seen": "2026-12-29T00:00:12Z",
+"page": "r/7ce734b43803.html",
+"url": "http://data.bnf.fr/temp-work/808c2d23220cf57ce73d6f4a6317043c/"
+},
+{
+"key": "ia:DTIC_AD1031461",
+"title": "DTIC AD1031461: Impact of the 16th Presidential Election on Political and Socio-Economic Cleavages in the ROK",
+"first_seen": "2026-12-29T00:00:12Z",
+"page": "r/4a14b8524409.html",
+"url": "https://archive.org/details/DTIC_AD1031461"
+},
+{
+"key": "ia:focusonkorea0000kore",
+"title": "Focus on Korea",
+"first_seen": "2026-12-29T00:00:12Z",
+"page": "r/57031919cce7.html",
+"url": "https://archive.org/details/focusonkorea0000kore"
+},
+{
+"key": "ia:focusonkorea0000kore_n5n8",
+"title": "Focus on Korea",
+"first_seen": "2026-12-29T00:00:12Z",
+"page": "r/11c15eb9e6ab.html",
+"url": "https://archive.org/details/focusonkorea0000kore_n5n8"
+},
+{
+"key": "ia:focusonkorea0000kore_o9c2",
+"title": "Focus on Korea",
+"first_seen": "2026-12-29T00:00:12Z",
+"page": "r/95f3f7fc03e3.html",
+"url": "https://archive.org/details/focusonkorea0000kore_o9c2"
+},
+{
+"key": "ia:kankokutekiminzo0000sinc",
+"title": "Kankokuteki minzoku shugi no seiritsu to shūkyō : Tōgaku Shinnichi Bukkyō Kaishinkyō (Purotesutanto) no bunseki o tsūjite",
+"first_seen": "2026-12-29T00:00:12Z",
+"page": "r/9c5250d1b015.html",
+"url": "https://archive.org/details/kankokutekiminzo0000sinc"
+},
+{
+"key": "ia:koreasglobalstud0000conn",
+"title": "The Koreas : a global studies handbook",
+"first_seen": "2026-12-29T00:00:12Z",
+"page": "r/6fd47a82843e.html",
+"url": "https://archive.org/details/koreasglobalstud0000conn"
+},
+{
+"key": "ia:murasakishikibu0000unse",
+"title": "Kenkenroku : a diplomatic record of the Sino-Japanese War, 1894-95",
+"first_seen": "2026-12-29T00:00:12Z",
+"page": "r/399e053c7183.html",
+"url": "https://archive.org/details/murasakishikibu0000unse"
+},
+{
+"key": "ia:yanghochototungn00rich",
+"title": "Yangho choto tungnok",
+"first_seen": "2026-12-29T00:00:12Z",
+"page": "r/33e14294757e.html",
+"url": "https://archive.org/details/yanghochototungn00rich"
 }
 ]
 }

@@ -1,6 +1,6 @@
 {
  "note": "KOREA ARCHIVE 인물 사전 — 원장 실측 2건 이상 인물, 표제·인물/주제/색인어 칸 매칭. sameAs = 국립중앙도서관 LOD 전거와 그 외부 전거(authorities.json). 누적, 지우지 않음.",
- "updated": "2026-12-28T12:41:19Z",
+ "updated": "2026-12-29T00:19:05Z",
  "persons": {
   "맥아더": {
    "labels": [
@@ -67,12 +67,14 @@
    ],
    "records": [
     "archives:201808301444-30",
+    "delpher:ddd:010679559:mpeg21:a0014",
     "koreanwar:2022-KR-02-PF-D-00012",
     "oldnews:CNTS-00134989837",
     "oldnews:CNTS-00135338285"
    ],
    "sources": [
     "archives",
+    "delpher",
     "koreanwar",
     "oldnews"
    ],

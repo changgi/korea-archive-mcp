@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-28T12:41:19Z",
+"updated": "2026-12-29T00:19:06Z",
 "note": "구간 = 연대(4자리 연도·8자리 날짜·연호 연도 明治·大正·昭和·光武·隆熙·檀紀 환산) → 세기 → 왕조·시대명. 근거 순서 date → 제목 → 메타(생산·시대·출판). 세기·시대 구간은 시간축 근사 정렬",
 "timeline": [
 {
@@ -959,6 +959,23 @@
 "derived": 2
 },
 {
+"decade": "1810년대",
+"records": 1,
+"by_source": {
+"nlna": 1
+},
+"by_kind": {
+"document": 1
+},
+"samples": [
+{
+"title": "Inventaris van het archief van het Ministerie van Buitenlandse Zaken: ratificaties van verdrage [문서군]",
+"url": "https://www.nationaalarchief.nl/onderzoeken/archief/2.05.02",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/ZZC_SgNBEMZfZdkqgfu3l0TidtoJmsrKkGLJTbzFcy7ube5AESKksLQVg9jYXRGCSvBxLHP3EE5i0MJmZn4zzPcNc8MzLvscE1R84HDLJT_CHNAqozOWK2QxWKbMMNYw-uUTjTqzYDRsW4cTbQEThVEG7ExdAEpmlNUjPaQIPzo5mMioc2D9qlzVs_n6fTHgDo_IUXRFyxX77YBYE4de0PGCkGhCFFs7zqTvF0XhIemlqFSyu8jDxE8xAnOdAtn6u7b_pzAmhd5Bo3fcZF_TT7YZsPpxVZVv1ce08f_yJu0g7Ww_4vBLKildUaoW8_WyZNX9rH65Y_XTQ_38SiO1-VkYhHuuCN2weypaUrSl6PDbbw/manifest.json"
+}
+]
+},
+{
 "decade": "1820년대",
 "records": 4,
 "by_source": {
@@ -1163,16 +1180,17 @@
 },
 {
 "decade": "1870년대",
-"records": 22,
+"records": 29,
 "by_source": {
 "kyudb": 2,
 "ia": 10,
 "nara": 4,
 "tna": 5,
-"jsg": 1
+"jsg": 1,
+"jacar": 7
 },
 "by_kind": {
-"document": 18,
+"document": 25,
 "graphic": 4
 },
 "samples": [
@@ -1255,21 +1273,23 @@
 },
 {
 "decade": "1890년대",
-"records": 66,
+"records": 77,
 "by_source": {
 "kyudb": 9,
 "oldnews": 6,
-"heritage": 1,
+"heritage": 4,
 "tna": 15,
 "gallica": 2,
 "commons": 1,
-"ia": 7,
+"ia": 8,
 "nara": 5,
 "jsg": 1,
-"aks": 19
+"aks": 19,
+"delpher": 6,
+"jacar": 1
 },
 "by_kind": {
-"document": 60,
+"document": 71,
 "graphic": 5,
 "motion_picture": 1
 },
@@ -1300,13 +1320,13 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/heritage/21-0001160000000-11/manifest.json"
 }
 ],
-"derived": 26
+"derived": 28
 },
 {
 "decade": "1900년대",
-"records": 80,
+"records": 95,
 "by_source": {
-"jacar": 9,
+"jacar": 11,
 "heritage": 1,
 "gallica": 3,
 "oldnews": 13,
@@ -1320,10 +1340,12 @@
 "europeana": 5,
 "dpla": 2,
 "kyudb": 21,
-"artmus": 1
+"artmus": 1,
+"delpher": 10,
+"ia": 3
 },
 "by_kind": {
-"document": 72,
+"document": 87,
 "graphic": 6,
 "map": 2
 },
@@ -1358,12 +1380,12 @@
 },
 {
 "decade": "근대",
-"records": 5,
+"records": 6,
 "by_source": {
-"nedb": 5
+"nedb": 6
 },
 "by_kind": {
-"document": 5
+"document": 6
 },
 "samples": [
 {
@@ -1394,14 +1416,31 @@
 ]
 },
 {
+"decade": "대한제국시대",
+"records": 1,
+"by_source": {
+"much": 1
+},
+"by_kind": {
+"graphic": 1
+},
+"samples": [
+{
+"title": "朝鮮內亂大戰爭之圖",
+"url": "https://archive.much.go.kr/archive/nrms/view.do?idnbr=PS01002025008-014818-00000",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/much/PS01002025008-014818-00000/manifest.json"
+}
+]
+},
+{
 "decade": "1910년대",
-"records": 82,
+"records": 87,
 "by_source": {
 "ndl": 8,
 "indy": 4,
 "okchf": 3,
 "heritage": 1,
-"jacar": 16,
+"jacar": 20,
 "oldnews": 18,
 "i815": 1,
 "jsg": 5,
@@ -1415,11 +1454,11 @@
 "awm": 5,
 "europeana": 1,
 "kyudb": 1,
-"delpher": 1,
+"delpher": 2,
 "gallica": 1
 },
 "by_kind": {
-"document": 66,
+"document": 71,
 "graphic": 16
 },
 "samples": [
@@ -1453,26 +1492,26 @@
 },
 {
 "decade": "1920년대",
-"records": 62,
+"records": 68,
 "by_source": {
 "nedb": 2,
 "tna": 1,
 "indy": 5,
 "nlna": 1,
 "ndl": 3,
-"i815": 1,
-"dnz": 4,
+"i815": 3,
+"dnz": 5,
 "naj": 2,
 "oldnews": 19,
-"nlk": 5,
+"nlk": 6,
 "europeana": 3,
 "jacar": 7,
-"delpher": 5,
+"delpher": 7,
 "frus": 3,
 "wellcome": 1
 },
 "by_kind": {
-"document": 57,
+"document": 63,
 "graphic": 5
 },
 "samples": [
@@ -1506,7 +1545,7 @@
 },
 {
 "decade": "1930년대",
-"records": 89,
+"records": 94,
 "by_source": {
 "okchf": 2,
 "earchive": 4,
@@ -1516,8 +1555,8 @@
 "nedb": 3,
 "oldnews": 36,
 "nara": 1,
-"nlk": 8,
-"jacar": 17,
+"nlk": 12,
+"jacar": 18,
 "naj": 2,
 "delpher": 2,
 "dnz": 1,
@@ -1527,7 +1566,7 @@
 },
 "by_kind": {
 "graphic": 3,
-"document": 86
+"document": 91
 },
 "samples": [
 {
@@ -1560,7 +1599,7 @@
 },
 {
 "decade": "1940년대",
-"records": 145,
+"records": 165,
 "by_source": {
 "nara": 31,
 "archives": 4,
@@ -1570,22 +1609,23 @@
 "nlna": 2,
 "ia": 4,
 "koreanwar": 4,
-"oldnews": 34,
+"oldnews": 42,
 "indy": 2,
 "earchive": 4,
 "naj": 3,
-"jacar": 13,
+"jacar": 16,
 "commons": 8,
 "awm": 14,
 "europeana": 1,
 "dpla": 3,
 "dnz": 1,
 "smithsonian": 1,
-"delpher": 1
+"delpher": 2,
+"frus": 8
 },
 "by_kind": {
 "graphic": 31,
-"document": 103,
+"document": 123,
 "motion_picture": 11
 },
 "samples": [
@@ -1619,14 +1659,14 @@
 },
 {
 "decade": "1950년대",
-"records": 539,
+"records": 566,
 "by_source": {
 "nara": 83,
 "europeana": 14,
-"ia": 57,
+"ia": 61,
 "tna": 22,
 "gallery": 5,
-"awm": 70,
+"awm": 78,
 "archives": 24,
 "commons": 26,
 "gallica": 2,
@@ -1637,13 +1677,13 @@
 "earchive": 17,
 "nlna": 5,
 "nzarch": 3,
-"jacar": 1,
+"jacar": 4,
 "i815": 2,
-"dnz": 7,
+"dnz": 8,
 "nedb": 3,
 "wellcome": 2,
 "frus": 9,
-"delpher": 28,
+"delpher": 39,
 "dpla": 11,
 "ktv": 4,
 "naj": 2,
@@ -1652,8 +1692,8 @@
 },
 "by_kind": {
 "motion_picture": 56,
-"graphic": 141,
-"document": 342
+"graphic": 142,
+"document": 368
 },
 "samples": [
 {
@@ -1682,7 +1722,7 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/nara/24033/manifest.json"
 }
 ],
-"derived": 142
+"derived": 145
 },
 {
 "decade": "20세기",
@@ -1725,7 +1765,7 @@
 },
 {
 "decade": "1960년대",
-"records": 47,
+"records": 48,
 "by_source": {
 "ia": 10,
 "i815": 2,
@@ -1737,10 +1777,11 @@
 "earchive": 2,
 "frus": 1,
 "seoul": 7,
-"delpher": 7
+"delpher": 7,
+"jacar": 1
 },
 "by_kind": {
-"document": 33,
+"document": 34,
 "motion_picture": 1,
 "graphic": 13
 },
@@ -1812,7 +1853,7 @@
 },
 {
 "decade": "1970년대",
-"records": 68,
+"records": 70,
 "by_source": {
 "nzarch": 1,
 "earchive": 13,
@@ -1824,10 +1865,12 @@
 "europeana": 1,
 "dpla": 3,
 "frus": 2,
-"wellcome": 1
+"wellcome": 1,
+"nlk": 1,
+"gallica": 1
 },
 "by_kind": {
-"document": 39,
+"document": 41,
 "graphic": 29
 },
 "samples": [
@@ -1861,29 +1904,29 @@
 },
 {
 "decade": "1980년대",
-"records": 77,
+"records": 87,
 "by_source": {
-"ktv": 27,
+"ktv": 28,
 "nara": 12,
 "nzarch": 1,
 "europeana": 2,
 "gallica": 2,
-"ia": 9,
-"nlk": 2,
+"ia": 13,
+"nlk": 6,
 "awm": 2,
 "ndl": 1,
 "earchive": 1,
-"delpher": 6,
+"delpher": 7,
 "smithsonian": 5,
 "seoul": 1,
 "dpla": 5,
 "frus": 1
 },
 "by_kind": {
-"document": 48,
+"document": 57,
 "motion_picture": 1,
 "map": 1,
-"graphic": 27
+"graphic": 28
 },
 "samples": [
 {
@@ -1916,16 +1959,16 @@
 },
 {
 "decade": "1990년대",
-"records": 121,
+"records": 135,
 "by_source": {
 "archives": 6,
 "commons": 4,
 "ndl": 1,
-"nlk": 13,
-"ktv": 48,
+"nlk": 19,
+"ktv": 52,
 "nara": 21,
 "ia": 4,
-"awm": 2,
+"awm": 6,
 "gallica": 1,
 "earchive": 3,
 "delpher": 5,
@@ -1936,8 +1979,8 @@
 "gonghun": 1
 },
 "by_kind": {
-"document": 64,
-"graphic": 49,
+"document": 71,
+"graphic": 56,
 "motion_picture": 8
 },
 "samples": [
@@ -1967,24 +2010,24 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/TVDBTsJAEP2VzR48QbvbIg1NiBc_wIM3YwiBKo1Aa7tYE2MChBhuciHBSLUeiJBg0lQJxHjiUzzubv_BASNxDjsz783Om5kb7GPzBJe9Ss2-snx8msEMmzgNJ6I7lUkk-yMkkkhMPvh7lI5WMhyhdDhN7-dIduc8meEMrsIHWihQCG0INaIRSnKE6kYhmzcAbQFaY8z1TVUNgkD5U1POHeXCU5vWNYMn8K0Nofo1Jzi0WNmuHzluy1WqzoFXKVWcqlWkOiW6YexB7p3ZdavUdIr_5baEzazGhiA72w7hwhB88cbjNl_F4iWUjwP03f5E8mHFF4P1Mr1byPBrvYQaEc9gOfna2xakwzFgMurJ5w7SoFMTOu0OlsENSMFdghPxmCdzJPo9GXUQKMinCVBl9nuWfJbSrKYfE90k1Mzt49sf/manifest.json"
 }
 ],
-"derived": 27
+"derived": 28
 },
 {
 "decade": "2000년대",
-"records": 129,
+"records": 140,
 "by_source": {
 "archives": 4,
-"ktv": 16,
+"ktv": 17,
 "okchf": 5,
 "commons": 5,
 "nrich": 5,
 "much": 6,
 "ndl": 5,
-"nlk": 18,
-"ia": 15,
+"nlk": 23,
+"ia": 18,
 "nara": 4,
 "europeana": 3,
-"awm": 2,
+"awm": 4,
 "gallica": 2,
 "seoul": 2,
 "earchive": 3,
@@ -1998,8 +2041,8 @@
 "gonghun": 1
 },
 "by_kind": {
-"document": 96,
-"graphic": 33
+"document": 104,
+"graphic": 36
 },
 "samples": [
 {
@@ -2032,30 +2075,30 @@
 },
 {
 "decade": "2010년대",
-"records": 116,
+"records": 131,
 "by_source": {
-"ia": 20,
+"ia": 24,
 "un": 13,
 "gonghun": 2,
 "archives": 2,
-"nlk": 8,
+"nlk": 14,
 "commons": 20,
 "ktv": 10,
 "okchf": 1,
-"dnz": 14,
+"dnz": 17,
 "nrich": 4,
 "ndl": 1,
 "koreanwar": 3,
 "earchive": 3,
-"gallica": 1,
+"gallica": 3,
 "wellcome": 1,
 "artmus": 1,
 "smithsonian": 7,
 "dpla": 5
 },
 "by_kind": {
-"document": 77,
-"graphic": 38,
+"document": 90,
+"graphic": 40,
 "motion_picture": 1
 },
 "samples": [
@@ -2089,9 +2132,9 @@
 },
 {
 "decade": "2020년대",
-"records": 72,
+"records": 84,
 "by_source": {
-"ia": 13,
+"ia": 14,
 "commons": 9,
 "dnz": 7,
 "un": 12,
@@ -2099,14 +2142,14 @@
 "nrich": 4,
 "ndl": 1,
 "awm": 1,
-"nlk": 8,
+"nlk": 19,
 "foia": 11,
 "dpla": 2,
 "smithsonian": 1
 },
 "by_kind": {
-"document": 56,
-"graphic": 16
+"document": 65,
+"graphic": 19
 },
 "samples": [
 {
@@ -2139,13 +2182,13 @@
 },
 {
 "decade": "연대 미상",
-"records": 350,
+"records": 369,
 "by_source": {
 "nara": 14,
 "seoul": 22,
 "europeana": 22,
-"i815": 10,
-"jacar": 8,
+"i815": 19,
+"jacar": 10,
 "nrich": 7,
 "earchive": 42,
 "jsg": 11,
@@ -2154,21 +2197,21 @@
 "ia": 10,
 "aks": 56,
 "commons": 8,
-"nlk": 14,
+"nlk": 16,
 "koreanwar": 6,
 "much": 3,
-"heritage": 1,
+"heritage": 4,
 "nzarch": 1,
 "foia": 34,
 "awm": 3,
 "itkc": 35,
 "naj": 10,
 "dpla": 15,
-"dnz": 3
+"dnz": 6
 },
 "by_kind": {
-"document": 292,
-"graphic": 55,
+"document": 309,
+"graphic": 57,
 "motion_picture": 2,
 "map": 1
 },
