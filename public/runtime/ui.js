@@ -981,7 +981,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     el.querySelectorAll("button").forEach((b) =>
       b.addEventListener("click", () => {
         const d = b.dataset.d;
-        el.querySelector(".ns-consent-actions").outerHTML =  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — trustedHtml은 Trusted Types 통과 정책이고 템플릿의 동적 값은 모두 escapeHtml()로 이스케이프한 정적 HTML
+        /* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — trustedHtml은 Trusted Types 통과 정책이고 템플릿의 동적 값은 모두 escapeHtml()로 이스케이프한 정적 HTML */ el.querySelector(".ns-consent-actions").outerHTML =
           trustedHtml(`<div class="ns-consent-done">${d === "decline" ? "✕ Declined" : "✓ Allowed"}</div>`);
         statusEl.classList.add("busy");
         statusText.textContent = d === "decline" ? "Skipping that partner…" : `Contacting ${info.peerLabel}…`;

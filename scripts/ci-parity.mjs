@@ -13,7 +13,8 @@ const nodeTools = [...SRC.matchAll(/server\.tool\('([a-z_]+)'/g)].map((m) => m[1
 const pyTools = (file) => {
   const s = fs.readFileSync(file, 'utf8');
   const out = [];
-  const re = /@mcp\.tool\(\)\s*\ndef ([a-z_]+)/g;
+  // 2026-12-29: 데코레이터 줄 끝에 주석(nextsast:ignore 근거 등)이 붙어도 도구명을 찾는다.
+  const re = /@mcp\.tool\(\)[ \t]*(?:#[^\n]*)?\n\s*def ([a-z_]+)/g;
   for (const m of s.matchAll(re)) out.push(m[1]);
   return out.sort();
 };
