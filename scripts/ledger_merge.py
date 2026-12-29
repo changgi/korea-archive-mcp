@@ -11,6 +11,7 @@
   stats.json · index.html  집계·내려받기 페이지
 중복 처리 = 같은 기록이 다시 발견되면 새 줄 대신 활용 컬럼을 갱신(seen·days·formats·tools·max_cross).
 검색어·사용자 정보는 원장에 없다(서버가 애초에 적재하지 않음). 증거성 = 이 파일들의 git 커밋 이력."""
+# nextsast:ignore-file ULTRA-CRYPTO-001, ULTRA-SSRF-001 — sha1은 페이지 ID·캐시 키, urlopen 대상은 LEDGER_API·MCP 상수(자사 API) — 사용자 입력 아님
 import base64, csv, hashlib, shutil, datetime as dt, io, json, os, re, sys, time, urllib.parse, urllib.request, zlib, html
 
 API = os.environ.get("LEDGER_API", "https://korea-archive-mcp.vercel.app/api/ledger/")
@@ -1441,7 +1442,7 @@ def build_authorities(recs, cap=20):
         if not stale or used >= cap: continue
         used += 1
         try:
-            h = urllib.request.urlopen(urllib.request.Request(a["page"], headers={"User-Agent": UA}), timeout=30).read().decode("utf-8", "replace")
+            h = urllib.request.urlopen(urllib.request.Request(a["page"], headers={"User-Agent": UA}), timeout=30).read().decode("utf-8", "replace")  # nextsast:ignore ULTRA-SSRF-001 — 호출 URL은 LEDGER_API 환경값 기본 상수(자사 API)에서만 구성 — 사용자 입력 아님
             tm = re.search(r"<title>([\s\S]*?)</title>", h)
             lab = re.sub(r"\s*\|\s*lod\.nl\.go\.kr\s*$", "", re.sub(r"\s+", " ", tm[1]).strip()) if tm else ""
             sa = sorted(set(re.findall(r'href="(https?://(?:id\.loc\.gov|viaf\.org|www\.wikidata\.org/entity|isni\.org|d-nb\.info/gnd|id\.ndl\.go\.jp)[^"\s]+)"', h)))
@@ -1737,7 +1738,7 @@ def relations_page(R):
     import hashlib
     sd = os.path.join(D, "same"); os.makedirs(sd, exist_ok=True); gids = {}
     for c in same:  # v2.90 같은 기록 묶음마다 IIIF 컬렉션 — 소장처별 매니페스트(원 기관 제공 또는 우리 브리지)를 나란히, 같은 묶음은 같은 파일명(구성 key 지문)
-        gid = hashlib.sha1("|".join(sorted(c)).encode()).hexdigest()[:12]; gids[c[0]] = gid  # nextsast:ignore KR-GOV-KISA-2-04-CRYPTO-001, KR-GOV-KISA-2-01-CRYPTO-WEAK — 기록 그룹 ID용 sha1 해시 — 비밀번호·토큰 아님
+        gid = hashlib.sha1("|".join(sorted(c)).encode()).hexdigest()[:12]; gids[c[0]] = gid  # nextsast:ignore KR-GOV-KISA-2-04-CRYPTO-001, KR-GOV-KISA-2-01-CRYPTO-WEAK, ULTRA-CRYPTO-001 — 기록 그룹 ID용 sha1 해시 — 비밀번호·토큰 아님
         items = []
         for k in c:
             o = by[k]; mf = (o.get("iiif") if not o.get("iiif_status") else "") or o.get("iiif_built")

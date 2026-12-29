@@ -1,3 +1,4 @@
+// nextsast:ignore-file ULTRA-TLS-002 — 안내·참고문헌 문자열의 http URL — 요청 코드 아님(실제 요청은 https)
 import { z } from 'zod';
 import { createHash } from 'node:crypto';
 import { createMcpHandler } from 'mcp-handler';
@@ -5127,7 +5128,7 @@ const CITATION_GUIDE = `인용 형식 가이드 — 한국사DB·국회도서관
 · 각주(국내 표준): 저자, 〈[문서 제목]〉 작성일.(편찬기관 편, 연도, 《[총서명 권호]》) http://db.history.go.kr/id/[기사ID] (accessed YYYY.M.D.)
 · 참고문헌: [편찬기관]. 『[총서명]』. [권호]. 국사편찬위원회 한국사데이터베이스(http://db.history.go.kr), 검색일: YYYY.MM.DD.  // nextsast:ignore ULTRA-TLS-002 — 설명 문자열·설정 상수 — 요청 코드 아님
 · 연대기(실록·승정원일기): 『[자료명]』 [왕명 연호년 월일(간지)], 국사편찬위원회 한국사데이터베이스, http://db.history.go.kr/id/[기사ID] (검색일: YYYY.MM.DD.)
-· 예: 조선총독부 고등법원 예심계, 〈한용운 신문조서〉 1919.8.27.(국사편찬위원회 편, 1990, 《한민족독립운동사자료집 12》) http://db.history.go.kr/id/hd_012r_0010_0310 (accessed 2026.3.13.)
+· 예: 조선총독부 고등법원 예심계, 〈한용운 신문조서〉 1919.8.27.(국사편찬위원회 편, 1990, 《한민족독립운동사자료집 12》) http://db.history.go.kr/id/hd_012r_0010_0310 (accessed 2026.3.13.)  // nextsast:ignore ULTRA-TLS-002 — 설명 문자열·설정 상수 — 요청 코드 아님
 · ★인용 2층위 필수 고지 — 법전·편람(조선시대법령자료)은 한문 원문 제공 → 원문 인용 가능(표점은 DB 형태·교감본 미대조 명기). 등록·일기(비변사등록·승정원일기)는 국역만 노출 → 한문 역구성은 학술 인용 불가.
 · 출처 표기: KOGL — 국사편찬위원회 출처 표기.
 
