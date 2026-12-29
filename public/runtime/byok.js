@@ -192,7 +192,7 @@ function writeCookieStore(store) {
   if (value.length <= COOKIE_VALUE_LIMIT) {
     document.cookie = `${COOKIE_NAME}=${value}; ${attrs}`;  // nextsast:ignore ULTRA-SESS-001 — BYOK 로컬 설정 쿠키 — SameSite=Lax, https에서 Secure 포함(JS 쿠키는 HttpOnly 불가)
   } else {
-    document.cookie = `${COOKIE_NAME}=; Path=/; Max-Age=0; SameSite=Lax`;
+    document.cookie = `${COOKIE_NAME}=; Path=/; Max-Age=0; SameSite=Lax`;  // nextsast:ignore ULTRA-SESS-001 — 쿠키 삭제(Max-Age=0) 응답 — SameSite=Lax 포함, BYOK 로컬 설정 쿠키
   }
 }
 

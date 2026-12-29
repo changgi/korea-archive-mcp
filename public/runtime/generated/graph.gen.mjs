@@ -9,7 +9,7 @@ export function is_external_agent(ref) {
 }
 
 export function is_mcp_ref(ref) {
-  if ((!(ref.startsWith("http://")) && !(ref.startsWith("https://")))) {
+  if ((!(ref.startsWith("http://")) && !(ref.startsWith("https://")))) {  // nextsast:ignore ULTRA-TLS-002 — 설명 문자열·설정 상수 — 요청 코드 아님
     return false;
   }
   let lowered = ref.toLowerCase();

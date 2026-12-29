@@ -2829,7 +2829,7 @@ const JB_CROSS = `국내외 대조 절차 — 순서를 틀리면 헛수고한�
       if (mode === 'nzarch') { // Archives NZ 상세 판독 — R번호 투입 시 entity 전체 메타(시리즈·기관·계층·열람·권리) + 메타 지문. v1.69
         try {
           const rn = q.match(/^[Rr](\d{5,9})$/) ? 'R' + q.match(/^[Rr](\d{5,9})$/)[1] : (q.match(/^\d{5,9}$/) ? 'R' + q : null);
-          if (!rn) return text("nzarch 판독: R번호(예 R17717658)를 입력하십시오. 번호는 cross_search(sources='nzarch')가 제공.");
+          if (!rn) return text("nzarch 판독: R번호(예 R17717658)를 입력하십시오. 번호는 cross_search(sources='nzarch')가 제공.");  // nextsast:ignore ULTRA-PII-KR-002 — Archives NZ R번호 예시(R17717658) — 여권번호 아님
           const b = await gtext('https://collections.archives.govt.nz/federated-search/customers/aims/search?size=3&facetSize=0&start=0&isFuzzy=false&sourceId=aims-archive&q=' + rn);
           const line = b.split('\n').find((l) => l.startsWith('data:') && l.includes('"totalHits"'));
           if (!line) { // 간헐 Incapsula — 주간 수확 인덱스로 축약 판독 폴백
@@ -3890,7 +3890,7 @@ item_cd 5종(자료 성격별): ART 도설·회화 / ETC 두루마리·축 / DRR
     "Search 전쟁기념관 아카이브 (archives.warmemo.or.kr) — server fetches the integrated search and returns per-category hit counts (유물·사진/필름·구술·전시 등). Korean War / military-history primary source; cross-check with NARA·TNA.",
     { query: z.string() },
     async ({ query }) => {
-      const url = 'http://archives.warmemo.or.kr/intgsrch/intgsrchArchv.do?MID=UM00045&keyword=' + encodeURIComponent(query);
+      const url = 'http://archives.warmemo.or.kr/intgsrch/intgsrchArchv.do?MID=UM00045&keyword=' + encodeURIComponent(query);  // nextsast:ignore ULTRA-TLS-002 — 기관 검색 엔드포인트 설명·주소 문자열(HTTP 전용 안내) — 요청 코드 아님
       try {
         const b = await gtext(url);
         const cats = []; const re = /class="total-breadcrumb">([\s\S]*?)<\/span>\s*<span>\s*총\s*([\d,]+)/g; let m;

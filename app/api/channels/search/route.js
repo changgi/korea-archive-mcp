@@ -20,7 +20,7 @@ export async function GET(req) {
   const headers = { 'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1800', 'Access-Control-Allow-Origin': '*' }; // v3.102 공개 읽기 — 웹 콘솔(docs/console.html) 교차 출처 GET  // nextsast:ignore ULTRA-FW-002 — 공개 읽기 전용 API(자격 증명·쿠키 없음)의 CORS 허용
 
   if (query.length < 1) {
-    return Response.json({ ok: false, error: '검색어를 입력해 주세요(1~80자).', query }, { headers: { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });
+    return Response.json({ ok: false, error: '검색어를 입력해 주세요(1~80자).', query }, { headers: { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });  // nextsast:ignore ULTRA-FW-002 — 로컬 관리자 대시보드·공개 읽기 API의 CORS 허용(자격 증명 없음) — 관리자 API는 ADMIN_API_TOKEN 게이트
   }
   const keys = sourcesFor(scope, override);
   const selectedOnly = Boolean(override.trim() && keys);

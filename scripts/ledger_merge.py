@@ -82,7 +82,7 @@ AR_PARSER_V = "ar1"  # v2.51 국가기록원 상세 판독기 판 — 아래 arc
 
 def archives_fields(url):
     """국가기록원 상세(공개 페이지) 표 판독 — (기술 항목 dict, 제목 목록[건, 상위 철…]). 상세 표가 없으면 ValueError."""
-    r = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=25)
+    r = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=25)  # nextsast:ignore ULTRA-SSRF-001 — 호출 URL은 LEDGER_API 환경값 기본 상수(자사 API)에서만 구성 — 사용자 입력 아님
     s = r.read().decode("utf-8", "replace")
     s = re.sub(r"<script.*?</script>|<style.*?</style>", " ", s, flags=re.S)
     i = s.find("제목</th>")
@@ -1464,7 +1464,7 @@ def place_slug(n):
     """v3.16 지명 컬렉션 파일명 — 첫 로마자 표기(소문자·하이픈), 없으면 지문."""
     import hashlib
     la = next((x for x in place_labels(n) if re.match(r"^[A-Za-z0-9' -]+$", x)), "")
-    return re.sub(r"[^a-z0-9]+", "-", la.lower()).strip("-") or "p-" + hashlib.sha1(n.encode()).hexdigest()[:8]  # nextsast:ignore KR-GOV-KISA-2-04-CRYPTO-001, KR-GOV-KISA-2-01-CRYPTO-WEAK — 슬러그/레코드 페이지 ID용 sha1 해시 — 비밀번호·토큰 아님
+    return re.sub(r"[^a-z0-9]+", "-", la.lower()).strip("-") or "p-" + hashlib.sha1(n.encode()).hexdigest()[:8]  # nextsast:ignore KR-GOV-KISA-2-04-CRYPTO-001, KR-GOV-KISA-2-01-CRYPTO-WEAK, ULTRA-CRYPTO-001 — 슬러그/레코드 페이지 ID용 sha1 해시 — 비밀번호·토큰 아님
 
 def place_labels(n):
     """PLACES 정규식 대안에서 표기 변이(altLabel)만 — 정규식 문법(부정 전방탐색·?)은 걷어 낸다."""

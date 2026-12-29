@@ -191,7 +191,7 @@ def dead(_url):
 
 
 try:
-    W.probe_with_retry('http://x', attempts=2, wait=0, fn=dead)
+    W.probe_with_retry('http://x', attempts=2, wait=0, fn=dead)  # nextsast:ignore ULTRA-TLS-002 — 시험용 가짜 URL 'http://x' — 요청 아님
     why_dead = '(예외 없음)'
 except RuntimeError as e:
     why_dead = str(e)

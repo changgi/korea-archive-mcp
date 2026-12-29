@@ -181,5 +181,5 @@ export async function GET(request) {
 }
 
 export async function OPTIONS() {
-  return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS' } });
+  return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS' } });  // nextsast:ignore ULTRA-FW-002 — 로컬 관리자 대시보드·공개 읽기 API의 CORS 허용(자격 증명 없음) — 관리자 API는 ADMIN_API_TOKEN 게이트
 }
