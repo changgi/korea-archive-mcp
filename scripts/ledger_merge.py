@@ -140,7 +140,7 @@ def mcp_call(tool, args):
     H = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream", "User-Agent": UA, "X-KA-Probe": "ledger"}  # 원장 보강 호출은 적재 안 함
     def post(body, sid=None):
         h = dict(H, **({"Mcp-Session-Id": sid} if sid else {}))
-        r = urllib.request.urlopen(urllib.request.Request(MCP, data=json.dumps(body).encode(), headers=h, method="POST"), timeout=90)
+        r = urllib.request.urlopen(urllib.request.Request(MCP, data=json.dumps(body).encode(), headers=h, method="POST"), timeout=90)  # nextsast:ignore ULTRA-SSRF-001 — 호출 URL은 LEDGER_API 환경값 기본 상수(자사 API)에서만 구성 — 사용자 입력 아님
         return r.headers.get("mcp-session-id"), r.read().decode("utf-8", "replace")
     if not _sid[0]:
         _sid[0], _ = post({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "ledger-merge", "version": "1"}}})
@@ -1590,7 +1590,7 @@ def iiif_origin(o):
 
 def rec_slug(k):
     import hashlib
-    return hashlib.sha1(k.encode("utf-8")).hexdigest()[:12]  # nextsast:ignore KR-GOV-KISA-2-04-CRYPTO-001, KR-GOV-KISA-2-01-CRYPTO-WEAK — 기록 그룹 ID용 sha1 해시 — 비밀번호·토큰 아님
+    return hashlib.sha1(k.encode("utf-8")).hexdigest()[:12]  # nextsast:ignore KR-GOV-KISA-2-04-CRYPTO-001, KR-GOV-KISA-2-01-CRYPTO-WEAK, ULTRA-CRYPTO-001 — 기록 그룹 ID용 sha1 해시 — 비밀번호·토큰 아님
 
 REL = {}  # v2.82 key → [(관계, 상대 key, 근거)] — 매 실행 재계산(원장 값에서 파생, 원장 필드는 바꾸지 않음)
 

@@ -25,7 +25,7 @@ export async function GET(req) {
   const keys = sourcesFor(scope, override);
   const selectedOnly = Boolean(override.trim() && keys);
   if (!keys || !keys.length) {
-    return Response.json({ ok: false, error: '검색 범위에 해당하는 채널이 없습니다.', query, scope }, { headers: { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });
+    return Response.json({ ok: false, error: '검색 범위에 해당하는 채널이 없습니다.', query, scope }, { headers: { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });  // nextsast:ignore ULTRA-FW-002 — 로컬 관리자 대시보드·공개 읽기 API의 CORS 허용(자격 증명 없음) — 관리자 API는 ADMIN_API_TOKEN 게이트
   }
   const cacheKey = `${scope}|${max}|${query.toLowerCase()}|${keys.join(',')}`;
   const hit = cache.get(cacheKey);
