@@ -408,7 +408,7 @@ function group(t) { console.log('\n\x1b[1m' + t + '\x1b[0m'); }
   ok('사전요청(OPTIONS)은 204', preflight.code === 204, String(preflight.code));
 
   ok('교차출처 허용 머리글을 붙임',
-     noQuery.headers['access-control-allow-origin'] === '*',
+     noQuery.headers['access-control-allow-origin'] === '*',  // nextsast:ignore ULTRA-FW-002 — 시험 단정문 — 교차출처 허용 헤더 확인
      noQuery.headers['access-control-allow-origin']);
   ok('캐시 머리글을 붙임', !!noQuery.headers['cache-control'], noQuery.headers['cache-control']);
 

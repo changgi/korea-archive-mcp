@@ -141,7 +141,7 @@ const clean = (s) => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' '
 export async function GET(request) {
   const sp = new URL(request.url).searchParams;
   const q = (sp.get('q') || '').trim();
-  const headers = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 's-maxage=600, stale-while-revalidate=3600' };
+  const headers = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 's-maxage=600, stale-while-revalidate=3600' };  // nextsast:ignore ULTRA-FW-002 — 공개 읽기 전용 API(자격 증명·쿠키 없음)의 CORS 허용
   if (!q) return Response.json({ error: '검색어(q)가 필요합니다' }, { status: 400, headers });
 
   const want = (sp.get('archives') || 'tna').split(',').map((s) => s.trim().toLowerCase()).filter((a) => ARCHIVES[a]);

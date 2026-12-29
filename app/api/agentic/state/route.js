@@ -70,7 +70,7 @@ export async function GET() {
   return Response.json(body, {
     headers: {
       'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600',
-      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Origin': '*',  // nextsast:ignore ULTRA-FW-002 — 공개 읽기 전용 API(자격 증명·쿠키 없음)의 CORS 허용
     },
   });
 }

@@ -2,7 +2,7 @@
 import { readDay } from '../../../../lib/ledger.js';
 export const preferredRegion = 'icn1';
 export const dynamic = 'force-dynamic';
-const H = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+const H = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };  // nextsast:ignore ULTRA-FW-002 — 공개 읽기 전용 API(자격 증명·쿠키 없음)의 CORS 허용
 export async function GET(req, { params }) {
   const { day } = await params; const q = new URL(req.url).searchParams;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return new Response(JSON.stringify({ error: 'day=YYYY-MM-DD' }), { status: 400, headers: H });

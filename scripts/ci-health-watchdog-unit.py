@@ -182,7 +182,7 @@ def flaky(_url):
     return '42채널 헬스체크'
 
 
-ok(W.probe_with_retry('http://x', attempts=3, wait=0, fn=flaky) == '42채널 헬스체크' and len(calls) == 3,
+ok(W.probe_with_retry('http://x', attempts=3, wait=0, fn=flaky) == '42채널 헬스체크' and len(calls) == 3,  # nextsast:ignore ULTRA-TLS-002 — 시험용 가짜 URL 'http://x' 단정문 — 요청 아님
    '흔들린 호출은 재시도로 회복한다', calls)
 
 

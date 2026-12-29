@@ -108,7 +108,7 @@ export class ActionBridgeClient {
       window.addEventListener("message", receive);
     });
     // Attach rejection immediately even while waiting for the user's click.
-    ready.catch(() => {});
+    ready.catch(() => {});  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 취소된 준비 작업의 거부를 의도적으로 무시(정리 경로)
     try {
       if (popup) { peer = await openActionWindow(this.url, signal, this.brand); this.popup = peer; }
       else {

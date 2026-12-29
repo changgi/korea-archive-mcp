@@ -6,7 +6,7 @@
 import { buildNaraManifest, buildNaraCollection, buildNaraRiC } from '../../../../lib/nara_iiif.js';
 
 export const maxDuration = 45;
-const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Cache-Control': 'public, s-maxage=21600, stale-while-revalidate=86400' };
+const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Cache-Control': 'public, s-maxage=21600, stale-while-revalidate=86400' };  // nextsast:ignore ULTRA-FW-002 — 공개 읽기 전용 API(자격 증명·쿠키 없음)의 CORS 허용
 const out = (obj, type, status = 200) => new Response(JSON.stringify(obj, null, 1), { status, headers: { ...H, 'Content-Type': type } });
 
 export async function OPTIONS() { return new Response(null, { status: 204, headers: H }); }

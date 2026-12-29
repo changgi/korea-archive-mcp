@@ -151,12 +151,12 @@
   /* Which language this visit uses — ① ?lang=ko|en  ② this site's saved choice
      ③ timezone / browser language (Asia/Seoul or ko-* → Korean, anywhere else → English). */
   var LSKEY = ds.ls || 'ls-lang';
-  function store(v) { try { localStorage.setItem(LSKEY, v); } catch (e) {} }
+  function store(v) { try { localStorage.setItem(LSKEY, v); } catch (e) {} }  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — localStorage 사용 불가(사생활 모드 등) 시 조용히 건너뛰는 의도적 가드
   function saved() { try { return localStorage.getItem(LSKEY); } catch (e) { return null; } }
   function autoLang() {
     try {
       var tz = '';
-      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — Intl 미지원 환경 타임존 조회 실패 무시 — 언어 판정 기본값 사용
       var nl = String(navigator.language || (navigator.languages && navigator.languages[0]) || '').toLowerCase();
       return (tz === 'Asia/Seoul' || nl.indexOf('ko') === 0) ? 'ko' : 'en';
     } catch (e) { return 'ko'; }
@@ -287,7 +287,7 @@
       if (t == null) continue;
       if (el.querySelector(KEEP)) continue;
       if (el.querySelector(GUARD) && t.indexOf('<a ') === -1 && t.indexOf('<button') === -1) continue;
-      el.innerHTML = t;
+      el.innerHTML = t;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 번역 사전(정적 상수)의 값만 대입 — kofiu-ai-lecture-2026 i18n.js와 같은 패턴
     }
   }
 
@@ -357,7 +357,7 @@
     box.setAttribute('data-ink', ds.ink || 'dark');
     box.setAttribute('role', 'group');
     box.setAttribute('aria-label', isEN ? 'Language' : 'Language / 언어');
-    box.innerHTML =
+    box.innerHTML =  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 현재 페이지 링크(hrefFor→esc)와 정적 태그만 조합
       '<span class="ls-d">' +
       '<a href="' + esc(hrefFor('ko')) + '" lang="ko" hreflang="ko"' + (isEN ? '' : ' aria-current="true"') + '>KO</a>' +
       '<span class="ls-sep" aria-hidden="true"></span>' +

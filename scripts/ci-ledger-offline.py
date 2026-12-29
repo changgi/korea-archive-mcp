@@ -21,8 +21,8 @@ os.environ["EA_PREV_MAX"] = "0"  # v4.0 전자사료관 파생본은 curl 하위
 # v2.83 같은 기록 추적 — IA 식별자 = NARA 로컬 식별자인 기록이 자기 자신을 '이미 있음'으로 보지 않는지(실측 결함)
 _ia = {"key": "ia:111-adc-1", "id": "111-adc-1", "sameAs": "NARA 111-ADC-1", "meta": [["identifier", "111-adc-1"]], "summary": "https://catalog.archives.gov/id/99"}
 _t = g["same_targets"](_ia)
-assert ("nara_local", "111-ADC-1") in [x[:2] for x in _t] and ("naid", "99") in [x[:2] for x in _t], _t
-assert not any(k.startswith(g["TARGET_INST"]["nara_local"]) for k in [_ia["key"]]), "자기 자신 오인"
+assert ("nara_local", "111-ADC-1") in [x[:2] for x in _t] and ("naid", "99") in [x[:2] for x in _t], _t  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
+assert not any(k.startswith(g["TARGET_INST"]["nara_local"]) for k in [_ia["key"]]), "자기 자신 오인"  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
 # v3.8.9 날짜 해석기 회귀 사례(v3.0.1~v3.6.2에서 고친 결함 포함) — 기대값과 다르면 main 전에 실패
 _md, _td = g["meta_date"], g["title_date"]
 _cases = [(_md("1910-03-15"), "1910-03-15"), (_md("c 23 March 1956")[0], "1956-03-23"), (_md("September 1950-October 1950; 1953")[0], "1950~1953"),
@@ -34,43 +34,43 @@ _cases = [(_md("1910-03-15"), "1910-03-15"), (_md("c 23 March 1956")[0], "1956-0
           (_td("USS Begor (APD-127) off Hungnam on 24 December 1950 (80-G-K-11769).jpg")[0], "1950-12-24"),
           (_td("Sept. 4, 1876 - Mar. 6, 1877")[0], "1876~1877"), (_td("서울역 피난열차에 오르는 피란민들 사진(1950.12.24.)")[0], "1950-12-24")]
 _bad_dt = [(i, got, want) for i, (got, want) in enumerate(_cases) if (got[0] if isinstance(got, tuple) else got) != want]
-assert not _bad_dt, f"날짜 해석기 회귀 {_bad_dt}"
+assert not _bad_dt, f"날짜 해석기 회귀 {_bad_dt}"  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
 _oh = g["origin_holder"]({"meta": [["소장자(처)", "국립문서기록관리청 (National Archives and Records Administration)"], ["문서번호", "SC354878"], ["계층", "국사편찬위원회 전자사료관 › 사료군 AUS005 Record Group 111: Records of the Office of the Chief Signal Officer, 1860 - 1985 › 사료계열"]]})
-assert _oh["local_id"] == "111-SC-354878" and "111-SC-354000 to 111-SC-354999" in _oh["finding_aid"]["label"] and _oh["record_group"].startswith("RG 111"), _oh  # v3.11
-assert g["origin_holder"]({"meta": [["소장자(처)", "국사편찬위원회"]]}) is None
+assert _oh["local_id"] == "111-SC-354878" and "111-SC-354000 to 111-SC-354999" in _oh["finding_aid"]["label"] and _oh["record_group"].startswith("RG 111"), _oh  # v3.11  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
+assert g["origin_holder"]({"meta": [["소장자(처)", "국사편찬위원회"]]}) is None  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
 _dn = lambda d: (g["date_norm"]({"key": "x:1", "date": d}) or {}).get("value")  # v3.51 기관 날짜 표기 변형 정규화 — 모호한 표기는 정규화하지 않는다(must_not)
-assert (_dn("1894 Aug 7"), _dn("1952 Jan 01 - 1952 Dec 31"), _dn("1950 Sep 01 - 1950 Sep 30"), _dn("1894 Jun 01 - 1894 Dec 31"), _dn("197605"), _dn("1763(영조 39)"), _dn("조선, 1789"), _dn("1934 ~")) == \
-       ("1894-08-07", "1952", "1950-09", "1894-06-01~1894-12-31", "1976-05", "1763", "1789", "1934"), "date_norm 회귀(v3.51)"
-assert not any(_dn(x) for x in ("2019/1962", "11.3.63-3.12.63", "고려시대", "조선, 19세기")), "모호한 날짜 표기가 정규화됨(v3.51 must_not)"
+assert (_dn("1894 Aug 7"), _dn("1952 Jan 01 - 1952 Dec 31"), _dn("1950 Sep 01 - 1950 Sep 30"), _dn("1894 Jun 01 - 1894 Dec 31"), _dn("197605"), _dn("1763(영조 39)"), _dn("조선, 1789"), _dn("1934 ~")) == (  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
+       ("1894-08-07", "1952", "1950-09", "1894-06-01~1894-12-31", "1976-05", "1763", "1789", "1934"), "date_norm 회귀(v3.51)")
+assert not any(_dn(x) for x in ("2019/1962", "11.3.63-3.12.63", "고려시대", "조선, 19세기")), "모호한 날짜 표기가 정규화됨(v3.51 must_not)"  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
 _eb = g["envelope_basis"]; _K = "기록 봉투(이미지 없음 — 기록 정보만 담은 브리지)"  # v3.11.1 기록 단위 봉투 사유
-assert _eb({"key": "nlk:CNTS-1", "iiif_kind": _K})["type"] == "기술" and _eb({"key": "nlk:1", "iiif_kind": _K, "meta": [["원문 열람", "소장 정보(원문 열람은 기관 확인)"]]})["type"] == "매체"
-assert _eb({"key": "nlk:2", "iiif_kind": _K})["type"] == "미구축" and _eb({"key": "nrich:rep:1", "iiif_kind": _K})["type"] == "매체" and _eb({"key": "nara:1", "iiif_kind": "원 기관 제공 매니페스트"}) is None
+assert _eb({"key": "nlk:CNTS-1", "iiif_kind": _K})["type"] == "기술" and _eb({"key": "nlk:1", "iiif_kind": _K, "meta": [["원문 열람", "소장 정보(원문 열람은 기관 확인)"]]})["type"] == "매체"  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
+assert _eb({"key": "nlk:2", "iiif_kind": _K})["type"] == "미구축" and _eb({"key": "nrich:rep:1", "iiif_kind": _K})["type"] == "매체" and _eb({"key": "nara:1", "iiif_kind": "원 기관 제공 매니페스트"}) is None  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
 _pl = g["places"]  # v3.13 지명 사전 — 다국어 표기 한 표준명, 오탐(어중·일반어) 방지
-assert _pl({"title": "EVACUATION OF HUNGNAM, KOREA"}) == {"흥남"} == _pl({"title": "흥남철수작전 당시 흥남항 전경 사진"}) and _pl({"title": "AMPHIBIOUS FORCE LANDING, D-DAY, INCHON"}) == {"인천"}
-assert not _pl({"title": "Seoulite 세계대전 원산지 개성적 수원지"}) and _pl({"title": "x", "meta": [["취급지명", "Hungnam[흥남]"]]}) == {"흥남"} and not _pl({"title": "x", "summary": "Hungnam"})
-assert _pl({"title": "[국외문화유산] 진주선 — 미국"}) == set() and _pl({"title": "增修崇慶州志 卷一"}) == set() and _pl({"title": "경주지형도(慶州地形圖)"}) == {"경주"}  # v3.15 오탐 규칙
-assert _pl({"title": "REFUGEES RESTING NEAR THE 38TH PARALLEL"}) == {"38선"} and _pl({"title": "한국전쟁 초기 진주시의 60퍼센트"}) == {"진주"} and _pl({"title": "한미 협력 강화 방안"}) == set() and _pl({"title": "강화 청련사 — 인천 강화군"}) == {"강화", "인천"}
+assert _pl({"title": "EVACUATION OF HUNGNAM, KOREA"}) == {"흥남"} == _pl({"title": "흥남철수작전 당시 흥남항 전경 사진"}) and _pl({"title": "AMPHIBIOUS FORCE LANDING, D-DAY, INCHON"}) == {"인천"}  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
+assert not _pl({"title": "Seoulite 세계대전 원산지 개성적 수원지"}) and _pl({"title": "x", "meta": [["취급지명", "Hungnam[흥남]"]]}) == {"흥남"} and not _pl({"title": "x", "summary": "Hungnam"})  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
+assert _pl({"title": "[국외문화유산] 진주선 — 미국"}) == set() and _pl({"title": "增修崇慶州志 卷一"}) == set() and _pl({"title": "경주지형도(慶州地形圖)"}) == {"경주"}  # v3.15 오탐 규칙  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
+assert _pl({"title": "REFUGEES RESTING NEAR THE 38TH PARALLEL"}) == {"38선"} and _pl({"title": "한국전쟁 초기 진주시의 60퍼센트"}) == {"진주"} and _pl({"title": "한미 협력 강화 방안"}) == set() and _pl({"title": "강화 청련사 — 인천 강화군"}) == {"강화", "인천"}  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
 _ec = g["event_date_check"]  # v3.17 사건-날짜 정합 — 연도가 앞설 때만 모순, 같은 해 직전·연도만 표기는 단정 안 함
-assert _ec({"title": "흥남 철수, 한국", "date": "1945"})["verdict"].startswith("사건 이전 연도") and _ec({"title": "EVACUATION OF HUNGNAM, KOREA", "date": "1950-12-24"})["verdict"] == "일치"
-assert _ec({"title": "인천상륙작전 전 함포 사격 사진 1", "date": "1950-09-13"})["verdict"].startswith("사건 직전") and _ec({"title": "x ; EVACUATION, HUNGNAM", "date": "1950-01-01T00:00:00Z"})["verdict"] == "일치"
-assert _ec({"title": "Hell or high water; MacArthur's landing at Inchon", "date": "1968"})["verdict"].startswith("사건 이후") and _ec({"title": "CHOSIN RESERVOIR AREA", "date": "1950-11-01"}) is None
-assert _ec({"title": "한국전쟁, 미 8군", "date": "1945"})["verdict"].startswith("사건 이전 연도") and _ec({"title": "흥남 철수 — Korean War", "date": "1950-12-20"})["event"] == "흥남 철수"  # v3.19 구체 사건 우선
-assert _ec({"title": "List: Negotiations re Policy After the Armistice Talks", "date": "1947~1952"})["verdict"] == "일치" and _ec({"title": "韓国併合ニ関スル閣議決定書", "date": "1909"}) is None and _ec({"title": "판문점 휴전회담장", "date": "0000"}) is None
+assert _ec({"title": "흥남 철수, 한국", "date": "1945"})["verdict"].startswith("사건 이전 연도") and _ec({"title": "EVACUATION OF HUNGNAM, KOREA", "date": "1950-12-24"})["verdict"] == "일치"  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
+assert _ec({"title": "인천상륙작전 전 함포 사격 사진 1", "date": "1950-09-13"})["verdict"].startswith("사건 직전") and _ec({"title": "x ; EVACUATION, HUNGNAM", "date": "1950-01-01T00:00:00Z"})["verdict"] == "일치"  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
+assert _ec({"title": "Hell or high water; MacArthur's landing at Inchon", "date": "1968"})["verdict"].startswith("사건 이후") and _ec({"title": "CHOSIN RESERVOIR AREA", "date": "1950-11-01"}) is None  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
+assert _ec({"title": "한국전쟁, 미 8군", "date": "1945"})["verdict"].startswith("사건 이전 연도") and _ec({"title": "흥남 철수 — Korean War", "date": "1950-12-20"})["event"] == "흥남 철수"  # v3.19 구체 사건 우선  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
+assert _ec({"title": "List: Negotiations re Policy After the Armistice Talks", "date": "1947~1952"})["verdict"] == "일치" and _ec({"title": "韓国併合ニ関スル閣議決定書", "date": "1909"}) is None and _ec({"title": "판문점 휴전회담장", "date": "0000"}) is None  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
 _dn = g["date_norm"]  # v3.20 비ISO 날짜 정규화 — 일/월 모호는 기관 관행 확인된 곳만
-assert _dn({"key": "dnz:1", "date": "18/04/2018"})["value"] == "2018-04-18" and _dn({"key": "x:1", "date": "05/04/2018"}) is None and _dn({"key": "x:1", "date": "18/04/2018"})["value"] == "2018-04-18"
-assert _dn({"key": "dnz:1", "date": "[1951 or 1952]"})["value"] == "1951~1952" and _dn({"key": "jacar:1", "date": "明治４２年～明治４３年"})["value"] == "1909~1910" and _dn({"key": "x:1", "date": "1950-12"}) is None and _dn({"key": "ia:1", "date": "1950-01-01T00:00:00Z"})["value"] == "1950" and _dn({"key": "indy:1", "date": "19220405"})["value"] == "1922-04-05"
+assert _dn({"key": "dnz:1", "date": "18/04/2018"})["value"] == "2018-04-18" and _dn({"key": "x:1", "date": "05/04/2018"}) is None and _dn({"key": "x:1", "date": "18/04/2018"})["value"] == "2018-04-18"  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
+assert _dn({"key": "dnz:1", "date": "[1951 or 1952]"})["value"] == "1951~1952" and _dn({"key": "jacar:1", "date": "明治４２年～明治４３年"})["value"] == "1909~1910" and _dn({"key": "x:1", "date": "1950-12"}) is None and _dn({"key": "ia:1", "date": "1950-01-01T00:00:00Z"})["value"] == "1950" and _dn({"key": "indy:1", "date": "19220405"})["value"] == "1922-04-05"  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
 _ft = g["facet_terms"]  # v3.22 기관 전거 줄 — 인명 쉼표 보존·전거 번호는 용어에서 분리
-assert _ft("인물(기관 전거)", "MacArthur, Douglas=KAC201619806 · Ridgway, Matthew B.=KAC1", "인물") == [("인물", "MacArthur, Douglas"), ("인물", "Ridgway, Matthew B.")]
-assert _pl({"title": "서울 前面을 强化?", "meta": [["장소(기관 전거)", "흥남[興南]=KSH2000026697"]]}) == {"서울", "흥남"}
+assert _ft("인물(기관 전거)", "MacArthur, Douglas=KAC201619806 · Ridgway, Matthew B.=KAC1", "인물") == [("인물", "MacArthur, Douglas"), ("인물", "Ridgway, Matthew B.")]  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
+assert _pl({"title": "서울 前面을 强化?", "meta": [["장소(기관 전거)", "흥남[興南]=KSH2000026697"]]}) == {"서울", "흥남"}  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
 _pe = g["persons"]  # v3.24 인물 사전
-assert _pe({"title": "GEN MATTHEW B RIDGWAY, YONGPYANG"}) == {"리지웨이"} and _pe({"title": "x", "meta": [["인물(기관 전거)", "MacArthur, Douglas=KAC201619806"]]}) == {"맥아더"} and not _pe({"title": "x", "summary": "MacArthur"})
-assert _pe({"title": "영조물 관리 대장"}) == set() and _pe({"title": "존숭도감의궤", "authority": {"persons": {"영조": "G002+AKS-KHF_12C601C870FFFFB1694X0"}}}) == {"영조"} and _pe({"title": "英祖實錄"}) == {"영조"}  # v3.30 UCI 연결·일반어 제외
+assert _pe({"title": "GEN MATTHEW B RIDGWAY, YONGPYANG"}) == {"리지웨이"} and _pe({"title": "x", "meta": [["인물(기관 전거)", "MacArthur, Douglas=KAC201619806"]]}) == {"맥아더"} and not _pe({"title": "x", "summary": "MacArthur"})  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
+assert _pe({"title": "영조물 관리 대장"}) == set() and _pe({"title": "존숭도감의궤", "authority": {"persons": {"영조": "G002+AKS-KHF_12C601C870FFFFB1694X0"}}}) == {"영조"} and _pe({"title": "英祖實錄"}) == {"영조"}  # v3.30 UCI 연결·일반어 제외  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
 _ap = [{"key": "jsg:A", "authority": {"persons": {"정조": "UCI-X", "영조": "G002+AKS-KHF_12C601C870FFFFB1694X0"}}}, {"key": "jsg:B", "authority": {"persons": {"正祖": "UCI-X"}}}, {"key": "jsg:C", "authority": {"persons": {"홍길동": "UCI-Y"}}}]  # v3.31 전거 자동 인물
-assert g["auto_persons"](_ap) == 1 and set(g["AUTO_PERSONS"]) == {"정조"} and _ap[1]["persons_std"] == ["정조"] and "persons_std" not in _ap[2]
+assert g["auto_persons"](_ap) == 1 and set(g["AUTO_PERSONS"]) == {"정조"} and _ap[1]["persons_std"] == ["정조"] and "persons_std" not in _ap[2]  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
 g["AUTO_PERSONS"].clear()
 _io = g["iiif_origin"]  # v3.9 Gallica 원 기관 IIIF — 디지털 원문 ark만(카탈로그 cb ark 아님), 수집 경로 iiif가 있으면 두지 않음
-assert _io({"url": "http://gallica.bnf.fr/ark:/12148/btv1b2700138b"})["manifest"] == "https://gallica.bnf.fr/iiif/ark:/12148/btv1b2700138b/manifest.json"
-assert _io({"url": "https://gallica.bnf.fr/ark:/12148/cb384972039"}) is None and _io({"url": "https://gallica.bnf.fr/ark:/12148/bpt6k1", "iiif": "x"}) is None
+assert _io({"url": "http://gallica.bnf.fr/ark:/12148/btv1b2700138b"})["manifest"] == "https://gallica.bnf.fr/iiif/ark:/12148/btv1b2700138b/manifest.json"  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
+assert _io({"url": "https://gallica.bnf.fr/ark:/12148/cb384972039"}) is None and _io({"url": "https://gallica.bnf.fr/ark:/12148/bpt6k1", "iiif": "x"}) is None  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 오프라인 원장 병합 자체 시험 스크립트의 단정문 — 보안 assert 아님
 g["main"]()
 after = sum(1 for l in open(os.path.join(data, "discovered.jsonl"), encoding="utf-8") if l.strip())
 bad = []

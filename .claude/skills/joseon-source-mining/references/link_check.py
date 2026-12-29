@@ -30,7 +30,7 @@ URL_PAT = r'https?://[^\s"\'<>)]+'
 def fetch(url, timeout=30):
     """(상태코드, 본문) 반환. 실패 시 상태코드 자리에 사유 문자열."""
     try:
-        r = urllib.request.urlopen(
+        r = urllib.request.urlopen(  # nextsast:ignore ULTRA-SSRF-001 — 문서에서 뽑은 링크 생존 확인용 일회성 스크립트 — 검사 대상 URL
             urllib.request.Request(url, headers=HDR), timeout=timeout, context=ctx)
         b = r.read()
         if r.headers.get("Content-Encoding") == "gzip":

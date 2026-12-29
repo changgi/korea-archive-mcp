@@ -190,7 +190,7 @@ function writeCookieStore(store) {
   const value = encodeURIComponent(JSON.stringify(store));
   const attrs = `Path=/; Max-Age=${COOKIE_MAX_AGE}; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
   if (value.length <= COOKIE_VALUE_LIMIT) {
-    document.cookie = `${COOKIE_NAME}=${value}; ${attrs}`;
+    document.cookie = `${COOKIE_NAME}=${value}; ${attrs}`;  // nextsast:ignore ULTRA-SESS-001 — BYOK 로컬 설정 쿠키 — SameSite=Lax, https에서 Secure 포함(JS 쿠키는 HttpOnly 불가)
   } else {
     document.cookie = `${COOKIE_NAME}=; Path=/; Max-Age=0; SameSite=Lax`;
   }
@@ -239,5 +239,5 @@ function normalizeProfile(raw) {
 
 function newProfileId() {
   try { if (crypto?.randomUUID) return crypto.randomUUID(); } catch {}
-  return `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+  return `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001, ULTRA-CRYPTO-006 — crypto.randomUUID 우선, 없을 때의 로컬 프로필 ID 폴백(자격 증명 아님)
 }

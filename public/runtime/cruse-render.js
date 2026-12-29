@@ -110,7 +110,7 @@ const dropContent = new Set("script style iframe object embed template noscript 
 export function renderSafeHtml(container, html) {
   // A template is inert while parsing: images cannot fetch, scripts cannot run.
   const template = document.createElement("template");
-  template.innerHTML = trustedHtml(html);
+  template.innerHTML = trustedHtml(html);  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — renderSafeHtml — <template>에서 파싱한 뒤 허용 태그·속성만 화이트리스트 복사하는 살균기
   const copy = (source, target) => {
     for (const child of source.childNodes) {
       if (child.nodeType === 3) { target.append(document.createTextNode(child.textContent)); continue; }

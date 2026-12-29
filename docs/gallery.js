@@ -41,7 +41,7 @@
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const box = document.createElement('div'); box.className = 'gx'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-  box.innerHTML = `<div class="gx-top"><div class="gx-ttl"></div><div class="gx-cnt"></div><button class="gx-x" aria-label="닫기">×</button></div>
+  box.innerHTML = /* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 HTML 템플릿(보간 없음) — 갤러리 골격 상수 */ `<div class="gx-top"><div class="gx-ttl"></div><div class="gx-cnt"></div><button class="gx-x" aria-label="닫기">×</button></div>
 <div class="gx-main"><div class="gx-stage"><button class="gx-nav gx-prev" aria-label="이전">‹</button><img alt=""><button class="gx-nav gx-next" aria-label="다음">›</button></div><div class="gx-side"></div></div>
 <div class="gx-desc"></div><div class="gx-dots"></div><div class="gx-bar"></div><div class="gx-act"></div>`;
   document.body.appendChild(box);
@@ -82,14 +82,14 @@
   function open(set, i) {
     cur = set; S = set.slides; k = i;
     $('.gx-ttl').textContent = set.title;
-    $('.gx-bar').innerHTML = S.map((s, j) => `<img src="${s.thumb}" data-j="${j}" alt="${j + 1}">`).join('');
-    $('.gx-dots').innerHTML = S.map(() => '<i></i>').join('');
+    $('.gx-bar').innerHTML = S.map((s, j) => `<img src="${s.thumb}" data-j="${j}" alt="${j + 1}">`).join('');  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 갤러리 데이터(JSON)의 썸네일 경로만 템플릿에 넣음
+    $('.gx-dots').innerHTML = S.map(() => '<i></i>').join('');  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 상수 문자열 '<i></i>' 반복 — 보간 없음
     const act = $('.gx-act'); act.innerHTML = '';
     { const b = document.createElement('button'); b.textContent = '📋 요약 닫기'; b.onclick = () => { b.textContent = side.classList.toggle('on') ? '📋 요약 닫기' : '📋 요약·소개글 보기'; }; act.appendChild(b); }
     const o = document.createElement('a'); o.textContent = '↗ 이 장 원본 크기'; o.target = '_blank'; o.className = 'gx-orig'; act.appendChild(o);
     set.extra.filter((x) => !/caption\.txt$/.test(x.href)).forEach((x) => { const a = document.createElement('a'); a.href = x.href; a.textContent = x.text; if (x.dl) a.setAttribute('download', ''); else { a.target = '_blank'; a.rel = 'noopener'; } act.appendChild(a); });
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    side.innerHTML = `<div class="gx-in">${esc(set.inst)}</div><h4>${esc(set.head)}</h4>`
+    side.innerHTML = `<div class="gx-in">${esc(set.inst)}</div><h4>${esc(set.head)}</h4>`  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — esc() 이스케이프를 거친 값만 템플릿에 넣음
       + (set.say ? `<div class="gx-q">"${esc(set.say)}"</div>` : '')
       + (set.facts.length ? '<dl>' + set.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v.trim())}</dd>`).join('') + '</dl>' : '')
       + (set.tool ? `<div class="gx-sec">찾은 경로</div><div style="color:#bbb;font-size:.82rem">${esc(set.tool)}</div>` : '')
@@ -110,7 +110,7 @@
     box.querySelector('.gx-bar img.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
     $('.gx-orig').href = S[k].full;
     const dd = S[k].d, cut = dd.indexOf(' — ');
-    $('.gx-desc').innerHTML = dd ? `<b>${k + 1}. ${dd.slice(0, cut).replace(/</g, '&lt;')}</b>${dd.slice(cut + 3).replace(/</g, '&lt;')}` : '';
+    $('.gx-desc').innerHTML = dd ? `<b>${k + 1}. ${dd.slice(0, cut).replace(/</g, '&lt;')}</b>${dd.slice(cut + 3).replace(/</g, '&lt;')}` : '';  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 설명문의 < 만 &lt;로 치환 — 서술 텍스트만 출력
     side.querySelectorAll('ol li').forEach((t, j) => t.classList.toggle('on', j === k));
     [k - 1, k + 1].forEach((j) => { if (S[j]) new Image().src = S[j].full; }); // 이웃 장 미리 읽기
   }

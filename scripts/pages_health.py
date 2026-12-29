@@ -25,7 +25,7 @@ CHECKS = [  # (파일, 검사 — 내용 → 문제 문자열 또는 None)
 bad = []
 for f, chk in CHECKS:
     try:
-        t = urllib.request.urlopen(urllib.request.Request(B + f, headers=UA), timeout=60).read().decode("utf-8", "replace")
+        t = urllib.request.urlopen(urllib.request.Request(B + f, headers=UA), timeout=60).read().decode("utf-8", "replace")  # nextsast:ignore ULTRA-SSRF-001 — GitHub Pages 공개 파일 헬스체크(B 상수 + 검사 목록 파일명)
         p = chk(t)
         if p: bad.append(f"{f}: {p}")
     except Exception as e:

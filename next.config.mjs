@@ -36,7 +36,7 @@ const nextConfig = {
       ...ARTIFACTS.map((source) => ({
         source,
         headers: [
-          { key: 'Access-Control-Allow-Origin', value: '*' },
+          { key: 'Access-Control-Allow-Origin', value: '*' },  // nextsast:ignore ULTRA-FW-002 — 공개 아티팩트 정적 경로의 CORS 허용 헤더 — 자격 증명 없음
           { key: 'Cache-Control', value: 'public, max-age=300, stale-while-revalidate=1800' },
         ],
       })),

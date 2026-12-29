@@ -2,7 +2,7 @@
 import { buildRecManifest, buildRecRiC, cardSvg, decodeEnv } from '../../../../lib/rec_iiif.js';
 
 export const maxDuration = 30;
-const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Cache-Control': 'public, max-age=86400, s-maxage=31536000, immutable' }; // 토큰이 내용 — 불변
+const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Cache-Control': 'public, max-age=86400, s-maxage=31536000, immutable' }; // 토큰이 내용 — 불변  // nextsast:ignore ULTRA-FW-002 — 공개 읽기 전용 API(자격 증명·쿠키 없음)의 CORS 허용
 const json = (o, s = 200, t = 'application/ld+json;profile="http://iiif.io/api/presentation/3/context.json"') => new Response(JSON.stringify(o, null, 1), { status: s, headers: { ...H, 'Content-Type': s === 200 ? t : 'application/json' } });
 
 export async function OPTIONS() { return new Response(null, { status: 204, headers: H }); }

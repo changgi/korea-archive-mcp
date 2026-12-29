@@ -811,8 +811,8 @@ export default function ChannelsPage() {
 
   useEffect(() => {
     let dead = false;
-    fetch('/api/channels').then((r) => r.json()).then((d) => { if (!dead && d && d.total) setInv(d); }).catch(() => {});
-    fetch(SNAP, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (!dead && d && d.channels) setSnap(d); }).catch(() => {});
+    fetch('/api/channels').then((r) => r.json()).then((d) => { if (!dead && d && d.total) setInv(d); }).catch(() => {});  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 폴링 갱신 실패를 의도적으로 무시(다음 주기에 재시도)
+    fetch(SNAP, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (!dead && d && d.channels) setSnap(d); }).catch(() => {});  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 폴링 갱신 실패를 의도적으로 무시(다음 주기에 재시도)
     try {
       const raw = window.localStorage.getItem(LS);
       if (raw) { const d = JSON.parse(raw); if (!dead && d && d.ok && d.channels) setLast(d); }

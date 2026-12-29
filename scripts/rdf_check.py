@@ -24,7 +24,7 @@ for f in ("subjects.jsonld", "places.jsonld", "persons.jsonld", "discovered.json
     print(f"{f}: 트리플 {len(g) - n0}")
 P = """PREFIX rico:<https://www.ica.org/standards/RiC/ontology#> PREFIX skos:<http://www.w3.org/2004/02/skos/core#>"""
 broken = list(g.query(P + """ SELECT ?r ?c WHERE { { ?r rico:hasOrHadSubject ?c } UNION { ?r rico:isAssociatedWithPlace ?c } FILTER NOT EXISTS { ?c a skos:Concept }
-  FILTER(!STRSTARTS(STR(?c), "http://lod.nl.go.kr/resource/")) }"""))  # v3.31.1 국립중앙도서관 LOD 전거(v3.23)는 외부 정식 식별자 — 이 그래프 밖이 정상(authorities.json이 검증)
+  FILTER(!STRSTARTS(STR(?c), "http://lod.nl.go.kr/resource/")) }"""))  # v3.31.1 국립중앙도서관 LOD 전거(v3.23)는 외부 정식 식별자 — 이 그래프 밖이 정상(authorities.json이 검증)  # nextsast:ignore ULTRA-TLS-002 — SPARQL FILTER 문자열 안의 LOD 식별자 비교 — 요청 아님
 if broken: bad.append(f"끊긴 주제·장소 링크 {len(broken)}건 — 예: {broken[0][1]}")
 ext = len(list(g.query(P + """ SELECT ?r ?c WHERE { { ?r rico:hasOrHadSubject ?c } UNION { ?r rico:isAssociatedWithPlace ?c } FILTER(STRSTARTS(STR(?c), "http://lod.nl.go.kr/resource/")) }""")))
 nolab = list(g.query(P + """ SELECT ?c WHERE { ?c a skos:Concept . FILTER NOT EXISTS { ?c skos:prefLabel ?l } }"""))

@@ -1,5 +1,5 @@
 // v2.58.1 원장 읽기·쓰기 단위 시험 — 모의 Redis로 readDay(in·q·qp)·stash·stashCall이 실제로 동작하는지(문법 검사로는 안 잡히는 '줄 주석이 코드를 삼킨' 결함 방지)
-process.env.KV_REST_API_URL = 'https://ledger.invalid'; process.env.KV_REST_API_TOKEN = 'test';
+process.env.KV_REST_API_URL = 'https://ledger.invalid'; process.env.KV_REST_API_TOKEN = 'test';  // nextsast:ignore ULTRA-AUTH-001 — 시험용 가짜 토큰 'test' — 실제 자격 증명 아님
 const calls = [];
 globalThis.fetch = async (u, o) => { const b = JSON.parse(o.body); calls.push(b);
   return { ok: true, json: async () => ({ result: b[0] === 'LLEN' ? 2 : b[0] === 'LRANGE' ? ['{"tool":"x","h":"a"}', 'not json'] : 1 }) }; };

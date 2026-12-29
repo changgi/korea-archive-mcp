@@ -5,7 +5,7 @@
 //   벗어나면 조용히 400으로 거절한다. 정상 링크는 URL 12,000자·CSV 45행 상한에서 만들어지므로 상한에 닿지 않는다.
 import { inflateRawSync } from 'node:zlib';
 export const preferredRegion = 'icn1';
-const H = { 'Access-Control-Allow-Origin': '*' };
+const H = { 'Access-Control-Allow-Origin': '*' };  // nextsast:ignore ULTRA-FW-002 — 공개 읽기 전용 API(자격 증명·쿠키 없음)의 CORS 허용
 const MAX_OUT = 1_000_000; // 팽창 결과 상한(1MB) — 정상 CSV(≤24KB)의 40배 이상
 const MAX_TOK = 100_000; // base64url 토큰 상한 — 정상 토큰은 12,000자 링크 안에 들어간다
 const bad = (msg) => new Response(msg, { status: 400, headers: { ...H, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });

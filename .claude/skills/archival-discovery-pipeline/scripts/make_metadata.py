@@ -124,7 +124,7 @@ def cmd_check(a):
 
 CTX = {
     "rico": "https://www.ica.org/standards/RiC/ontology#",
-    "crm": "http://www.cidoc-crm.org/cidoc-crm/",
+    "crm": "http://www.cidoc-crm.org/cidoc-crm/",  # nextsast:ignore ULTRA-TLS-002 — CIDOC-CRM 이름공간 URL 상수 — 요청 아님
     "dct": "http://purl.org/dc/terms/",
     "schema": "https://schema.org/",
     "skos": "http://www.w3.org/2004/02/skos/core#",

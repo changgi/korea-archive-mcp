@@ -3,7 +3,7 @@ import { buildBridgeManifest, eaPageJpeg } from '../../../../lib/ka_iiif.js';
 
 export const maxDuration = 45;
 export const preferredRegion = 'icn1'; // 국내 기관(국가유산청·역사박물관)은 해외·데이터센터 IP를 막는다 — 서울 리전에서 요청
-const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Cache-Control': 'public, s-maxage=21600, stale-while-revalidate=86400' };
+const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Cache-Control': 'public, s-maxage=21600, stale-while-revalidate=86400' };  // nextsast:ignore ULTRA-FW-002 — 공개 읽기 전용 API(자격 증명·쿠키 없음)의 CORS 허용
 const out = (obj, status = 200) => new Response(JSON.stringify(obj, null, 1), { status, headers: { ...H, 'Content-Type': status === 200 ? 'application/ld+json;profile="http://iiif.io/api/presentation/3/context.json"' : 'application/json' } });
 
 export async function OPTIONS() { return new Response(null, { status: 204, headers: H }); }

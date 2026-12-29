@@ -51,7 +51,7 @@ CH_HOST = {'foia': 'https://opengov.seoul.go.kr/', 'nrich': 'https://portal.nric
 def host_open(url: str, timeout: float = 10) -> bool:
     """러너 망에서 기관 호스트가 열리는지 1회 확인(HTTP 오류도 '닿았다'로 본다 — 거부는 접근 제한 표지다)."""
     try:
-        urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'KoreaArchiveMCP/1.0 (ci-unreachable-check)'}), timeout=timeout)
+        urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'KoreaArchiveMCP/1.0 (ci-unreachable-check)'}), timeout=timeout)  # nextsast:ignore ULTRA-SSRF-001 — 헬스체크 — 상수 CH_HOST 목록의 기관 호스트만 확인
         return True
     except urllib.error.HTTPError:  # 403 등은 응답이 온 것 — 접근 거부는 blocked 표지가 따로 다룬다
         return True

@@ -103,6 +103,6 @@ if (WITH_HEALTH) {
   ok(`헬스 상태 표시 ${rows}개(🟢🟡🔴⛔)`);
 }
 
-if (sid) await fetch(`${BASE}/api/mcp`, { method: 'DELETE', headers: { ...H, 'mcp-session-id': sid } }).catch(() => {});
+if (sid) await fetch(`${BASE}/api/mcp`, { method: 'DELETE', headers: { ...H, 'mcp-session-id': sid } }).catch(() => {});  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 시험 정리 DELETE 실패 무시
 console.log(`\n${PROBLEMS.length ? `실패 ${PROBLEMS.length}건` : '전부 통과'} — ${BASE}`);
 process.exit(PROBLEMS.length ? 1 : 0);

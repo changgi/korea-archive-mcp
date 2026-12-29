@@ -225,7 +225,7 @@ check(called.result.isError === false && calledText.length <= bridge.MAX_RESULT_
 const boom = await bridge.handleRpc({ jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'cross_search', arguments: {} } }, { listTools: deps.listTools, callTool: async () => { throw new Error('upstream 500'); } });
 check(boom.result.isError === true && /upstream 500/.test(boom.result.content[0].text), '도구 실패를 성공으로 돌려주지 않는다(fail closed)', '도구 실패 처리 이상');
 check((await bridge.handleRpc({ jsonrpc: '2.0', id: 7, method: 'nope' }, deps)).error?.code === -32601, '모르는 메서드는 -32601', '모르는 메서드 처리 이상');
-check(bridge.CORS_HEADERS['Access-Control-Allow-Origin'] === '*', '브리지 응답은 CORS를 허용한다', 'CORS 헤더 없음');
+check(bridge.CORS_HEADERS['Access-Control-Allow-Origin'] === '*', '브리지 응답은 CORS를 허용한다', 'CORS 헤더 없음');  // nextsast:ignore ULTRA-FW-002 — 시험 단정문 — 브리지 응답 CORS 허용 확인
 check(bridge.SHARED_TOOLS.every((t) => !/delete|write|send|order/i.test(t)), '브리지 공유 도구는 읽기뿐', '브리지에 쓰기 성격 도구가 섞임');
 
 // 라우트가 그 모듈을 쓰고, OPTIONS/POST/GET을 갖추는지

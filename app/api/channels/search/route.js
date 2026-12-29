@@ -17,7 +17,7 @@ export async function GET(req) {
   const max = Math.min(3, Math.max(1, Number(p.get('max')) || 2));
   // sources=채널,채널 — 화면의 연구 프리셋·채널 선택과 딥링크(?ch=…)가 같은 자리를 쓴다
   const override = (p.get('sources') || p.get('ch') || '').slice(0, 600);
-  const headers = { 'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1800', 'Access-Control-Allow-Origin': '*' }; // v3.102 공개 읽기 — 웹 콘솔(docs/console.html) 교차 출처 GET
+  const headers = { 'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1800', 'Access-Control-Allow-Origin': '*' }; // v3.102 공개 읽기 — 웹 콘솔(docs/console.html) 교차 출처 GET  // nextsast:ignore ULTRA-FW-002 — 공개 읽기 전용 API(자격 증명·쿠키 없음)의 CORS 허용
 
   if (query.length < 1) {
     return Response.json({ ok: false, error: '검색어를 입력해 주세요(1~80자).', query }, { headers: { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' } });

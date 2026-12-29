@@ -32,7 +32,7 @@ def post(body, sid=None, t=120):
     h = dict(H)
     if sid:
         h['Mcp-Session-Id'] = sid
-    r = urllib.request.urlopen(urllib.request.Request(a.url, json.dumps(body).encode(), h), timeout=t)
+    r = urllib.request.urlopen(urllib.request.Request(a.url, json.dumps(body).encode(), h), timeout=t)  # nextsast:ignore ULTRA-SSRF-001 — 골든 시험 클라이언트 — 대상은 a.url(로컬/상수 서버)
     return r.headers.get('mcp-session-id'), r.read().decode('utf-8', 'replace')
 
 

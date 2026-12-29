@@ -48,7 +48,7 @@ def cell(r, key):
 
 def post(body, sid=None, t=150):
     h = dict(H, **({"Mcp-Session-Id": sid} if sid else {}))
-    r = urllib.request.urlopen(urllib.request.Request(a.url, json.dumps(body).encode(), h), timeout=t)
+    r = urllib.request.urlopen(urllib.request.Request(a.url, json.dumps(body).encode(), h), timeout=t)  # nextsast:ignore ULTRA-SSRF-001 — 자사 MCP 서버(a.url 상수) 호출 — 사용자 입력 URL 아님
     return r.headers.get("mcp-session-id"), r.read().decode("utf-8", "replace")
 
 

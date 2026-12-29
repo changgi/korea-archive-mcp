@@ -105,7 +105,7 @@ async function searchVariants(query, terms) {
 
 /* ── Vercel 핸들러 ────────────────────────────────── */
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Origin', '*');  // nextsast:ignore ULTRA-FW-002 — 출품 예시 세트의 공개 읽기 전용 API(자격 증명·쿠키 없음) CORS
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=3600');
 

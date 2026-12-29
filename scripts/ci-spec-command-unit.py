@@ -64,20 +64,20 @@ def main() -> int:
     for name, mod in mods.items():
         def split_ok(mod=mod, name=name):
             argv = mod._spec_argv("node scripts/measure-facts.mjs")
-            assert argv == ["node", "scripts/measure-facts.mjs"], f"{name}: {argv}"
+            assert argv == ["node", "scripts/measure-facts.mjs"], f"{name}: {argv}"  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 명령 치환 자체 시험 스크립트의 단정문 — 보안 assert 아님
 
         check(f"{name} — 명령을 인자 목록으로 쪼갠다", split_ok)
 
         def py_token(mod=mod, name=name):
             weird = "/tmp/python with space/python"
             argv = mod._spec_argv("{py} -c print", None)
-            assert argv[0] == sys.executable, f"{name}: {{py}} 치환 실패 {argv[:1]}"
+            assert argv[0] == sys.executable, f"{name}: {{py}} 치환 실패 {argv[:1]}"  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 명령 치환 자체 시험 스크립트의 단정문 — 보안 assert 아님
             # 경로에 공백·따옴표가 있어도 한 인자로 남는지 (모듈의 sys.executable 을 바꿔 확인)
             old = mod.sys.executable
             try:
                 mod.sys.executable = weird
                 argv = mod._spec_argv("{py} run.py")
-                assert argv == [weird, "run.py"], f"{name}: {argv}"
+                assert argv == [weird, "run.py"], f"{name}: {argv}"  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 명령 치환 자체 시험 스크립트의 단정문 — 보안 assert 아님
             finally:
                 mod.sys.executable = old
 
@@ -87,7 +87,7 @@ def main() -> int:
             with tempfile.TemporaryDirectory() as d:
                 p = pathlib.Path(d) / "a b"  # 공백 포함
                 argv = mod._spec_argv("{tmp}/out.json", p)
-                assert argv == [f"{p}/out.json"], f"{name}: {argv}"
+                assert argv == [f"{p}/out.json"], f"{name}: {argv}"  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 명령 치환 자체 시험 스크립트의 단정문 — 보안 assert 아님
 
         check(f"{name} — {{tmp}} 도 한 인자로", tmp_token)
 
@@ -101,7 +101,7 @@ def main() -> int:
                     pass
                 else:
                     raise AssertionError(f"{name}: 셸 문자 명령이 그대로 실행됨")
-                assert not marker.exists(), f"{name}: 주입이 실행되어 파일이 생김"
+                assert not marker.exists(), f"{name}: 주입이 실행되어 파일이 생김"  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 명령 치환 자체 시험 스크립트의 단정문 — 보안 assert 아님
                 # 파이프도 마찬가지
                 try:
                     mod._run_spec("echo hi | cat", pathlib.Path(d), 30, capture_output=True, text=True)
@@ -116,8 +116,8 @@ def main() -> int:
             with tempfile.TemporaryDirectory() as d:
                 r = mod._run_spec("{py} -c \"print(6*7)\"", pathlib.Path(d), 60,
                                   capture_output=True, text=True)
-                assert r.returncode == 0, f"{name}: rc={r.returncode} {r.stderr[:120]}"
-                assert r.stdout.strip() == "42", f"{name}: stdout={r.stdout!r}"
+                assert r.returncode == 0, f"{name}: rc={r.returncode} {r.stderr[:120]}"  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 명령 치환 자체 시험 스크립트의 단정문 — 보안 assert 아님
+                assert r.stdout.strip() == "42", f"{name}: stdout={r.stdout!r}"  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 명령 치환 자체 시험 스크립트의 단정문 — 보안 assert 아님
 
         check(f"{name} — 정상 명령은 실제로 돌아 결과가 온다", real_run)
 
@@ -125,7 +125,7 @@ def main() -> int:
             with tempfile.TemporaryDirectory() as d:
                 r = mod._run_spec("echo hi | tr a-z A-Z", pathlib.Path(d), 60,
                                   shell_ok=True, capture_output=True, text=True)
-                assert r.returncode == 0 and r.stdout.strip() == "HI", f"{name}: {r.stdout!r}"
+                assert r.returncode == 0 and r.stdout.strip() == "HI", f"{name}: {r.stdout!r}"  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — CI 명령 치환 자체 시험 스크립트의 단정문 — 보안 assert 아님
 
         check(f"{name} — 스펙이 shell:true 면 파이프가 된다(의도한 예외)", shell_exception)
 

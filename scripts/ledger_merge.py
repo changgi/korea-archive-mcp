@@ -19,7 +19,7 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "data
 UA = "KoreaArchiveMCP/1.0 (+https://github.com/changgi/korea-archive-mcp; ledger merge)"
 
 def get(u):
-    r = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=30)
+    r = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=30)  # nextsast:ignore ULTRA-SSRF-001 — 호출 URL은 LEDGER_API 환경값 기본 상수(자사 API)에서만 구성 — 사용자 입력 아님
     return json.load(r)
 
 def clean_url(u):  # v2.7.1: 원 기관 API가 &amp;로 내려준 링크(국가기록원)는 클릭 시 빈 페이지 — 해제·https 정규화(기존 원장도 소급)
@@ -1252,7 +1252,7 @@ def event_date_check(o):
         return {"event": n, "event_period": a if a == b else f"{a}~{b}", "recorded": d, "date_source": src, "verdict": v, "basis": f"표제의 사건명 '{n}' ↔ 기록 날짜 {d}"}
     return None
 
-LOD_NLK = "http://lod.nl.go.kr/resource/"  # v3.23 국립중앙도서관 LOD 전거 리소스(정식 식별자) — 사람용 페이지는 https://lod.nl.go.kr/page/<번호>
+LOD_NLK = "http://lod.nl.go.kr/resource/"  # v3.23 국립중앙도서관 LOD 전거 리소스(정식 식별자) — 사람용 페이지는 https://lod.nl.go.kr/page/<번호>  # nextsast:ignore ULTRA-TLS-002 — 국립중앙도서관 LOD 정식 식별자 상수(http://lod.nl.go.kr/resource/) — 요청 코드 아님
 
 # v3.24 인물 사전 — 원장 실측 2건 이상(2026-11-25), 기관 전거(KAC)가 있으면 잇는다. 표제·인물/주제/색인어 칸에서만(요약 본문 제외).
 PERSONS = {"맥아더": (r"MacArthur|Mac Arthur|맥아더|맥아-더|麥克阿瑟|マッカーサー", "KAC201619806"),
@@ -1299,7 +1299,7 @@ def person_slug(n):
     """v3.30.1 인물 컬렉션 파일명 — 첫 로마자 표기(소문자·하이픈), 로마자가 없으면 지문(영조 → person/.json 빈 이름 결함)."""
     import hashlib
     la = next((x for x in (PERSONS[n][0].split("|") if n in PERSONS else (AUTO_PERSONS.get(n) or {}).get("labels", [])) if re.match(r"^[A-Za-z]", x)), "")
-    return re.sub(r"[^a-z0-9]+", "-", la.lower()).strip("-") or "p-" + hashlib.sha1(n.encode()).hexdigest()[:8]
+    return re.sub(r"[^a-z0-9]+", "-", la.lower()).strip("-") or "p-" + hashlib.sha1(n.encode()).hexdigest()[:8]  # nextsast:ignore KR-GOV-KISA-2-04-CRYPTO-001, KR-GOV-KISA-2-01-CRYPTO-WEAK, ULTRA-CRYPTO-001 — 슬러그/레코드 페이지 ID용 sha1 해시 — 비밀번호·토큰 아님(기존 링크 유지 위해 유지)
 
 def build_persons(recs):
     """v3.24 persons.json·persons.jsonld(SKOS — owl:sameAs = 국립중앙도서관 LOD 전거 + 그 LOD의 외부 전거)·인물별 IIIF 컬렉션 person/<슬러그>.json(연대순). 기록은 누적."""
@@ -1464,7 +1464,7 @@ def place_slug(n):
     """v3.16 지명 컬렉션 파일명 — 첫 로마자 표기(소문자·하이픈), 없으면 지문."""
     import hashlib
     la = next((x for x in place_labels(n) if re.match(r"^[A-Za-z0-9' -]+$", x)), "")
-    return re.sub(r"[^a-z0-9]+", "-", la.lower()).strip("-") or "p-" + hashlib.sha1(n.encode()).hexdigest()[:8]
+    return re.sub(r"[^a-z0-9]+", "-", la.lower()).strip("-") or "p-" + hashlib.sha1(n.encode()).hexdigest()[:8]  # nextsast:ignore KR-GOV-KISA-2-04-CRYPTO-001, KR-GOV-KISA-2-01-CRYPTO-WEAK — 슬러그/레코드 페이지 ID용 sha1 해시 — 비밀번호·토큰 아님
 
 def place_labels(n):
     """PLACES 정규식 대안에서 표기 변이(altLabel)만 — 정규식 문법(부정 전방탐색·?)은 걷어 낸다."""
@@ -1590,7 +1590,7 @@ def iiif_origin(o):
 
 def rec_slug(k):
     import hashlib
-    return hashlib.sha1(k.encode("utf-8")).hexdigest()[:12]
+    return hashlib.sha1(k.encode("utf-8")).hexdigest()[:12]  # nextsast:ignore KR-GOV-KISA-2-04-CRYPTO-001, KR-GOV-KISA-2-01-CRYPTO-WEAK — 기록 그룹 ID용 sha1 해시 — 비밀번호·토큰 아님
 
 REL = {}  # v2.82 key → [(관계, 상대 key, 근거)] — 매 실행 재계산(원장 값에서 파생, 원장 필드는 바꾸지 않음)
 
@@ -1737,7 +1737,7 @@ def relations_page(R):
     import hashlib
     sd = os.path.join(D, "same"); os.makedirs(sd, exist_ok=True); gids = {}
     for c in same:  # v2.90 같은 기록 묶음마다 IIIF 컬렉션 — 소장처별 매니페스트(원 기관 제공 또는 우리 브리지)를 나란히, 같은 묶음은 같은 파일명(구성 key 지문)
-        gid = hashlib.sha1("|".join(sorted(c)).encode()).hexdigest()[:12]; gids[c[0]] = gid
+        gid = hashlib.sha1("|".join(sorted(c)).encode()).hexdigest()[:12]; gids[c[0]] = gid  # nextsast:ignore KR-GOV-KISA-2-04-CRYPTO-001, KR-GOV-KISA-2-01-CRYPTO-WEAK — 기록 그룹 ID용 sha1 해시 — 비밀번호·토큰 아님
         items = []
         for k in c:
             o = by[k]; mf = (o.get("iiif") if not o.get("iiif_status") else "") or o.get("iiif_built")
@@ -1751,7 +1751,7 @@ def relations_page(R):
     for c in day:  # v3.6 같은 날(다른 기관) 묶음마다 IIIF 컬렉션 — 기관별 매니페스트를 한 날짜로(예: 1950-12-24 흥남 — NARA 필름·협약기관 사진·공용 사진). 날짜 근거는 간선 basis 그대로
         dm = re.search(r"\d{4}-\d{2}-\d{2}", basis(c, "같은 날(다른 기관)")); dk_ = dm[0] if dm else ""
         if not dk_: continue
-        did = f"{dk_}-{hashlib.sha1('|'.join(sorted(c)).encode()).hexdigest()[:6]}"; dids[c[0]] = did
+        did = f"{dk_}-{hashlib.sha1('|'.join(sorted(c)).encode()).hexdigest()[:6]}"; dids[c[0]] = did  # nextsast:ignore KR-GOV-KISA-2-04-CRYPTO-001, KR-GOV-KISA-2-01-CRYPTO-WEAK — 기록 그룹 ID용 sha1 해시 — 비밀번호·토큰 아님
         items = []
         for k in c:
             o = by[k]; mf = (o.get("iiif") if not o.get("iiif_status") else "") or o.get("iiif_built")
@@ -2815,7 +2815,7 @@ def concept_id(fac, term):
 def subj_anchor(fac, term):
     """v2.80 주제 색인 항목 앵커 — 기록 페이지에서 subjects.html#<앵커>로 바로 간다(패싯 slug + 용어 지문)."""
     import hashlib
-    return f"{FACET_SLUG.get(fac, 'x')}-{hashlib.sha1(term.encode('utf-8')).hexdigest()[:10]}"
+    return f"{FACET_SLUG.get(fac, 'x')}-{hashlib.sha1(term.encode('utf-8')).hexdigest()[:10]}"  # nextsast:ignore KR-GOV-KISA-2-04-CRYPTO-001, KR-GOV-KISA-2-01-CRYPTO-WEAK — 패싯 슬러그 ID용 sha1 해시 — 비밀번호·토큰 아님
 
 NOT_SUBJECT = {"장소": "rico:isAssociatedWithPlace", "생산자": "rico:hasCreator", "소장처": "rico:hasOrHadHolder"}  # v2.99.9 패싯 → RiC-O 속성(주제가 아닌 것)
 

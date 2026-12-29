@@ -41,7 +41,7 @@ def nara_ctx(naid):
     k = str(naid)
     if k not in _NCACHE and os.environ.get('KA_NARA', '1') != '0':
         try:
-            r = json.load(urllib.request.urlopen(urllib.request.Request(BRIDGE + k + '/record.jsonld', headers={'User-Agent': 'KoreaArchive build_iiif'}), timeout=30))
+            r = json.load(urllib.request.urlopen(urllib.request.Request(BRIDGE + k + '/record.jsonld', headers={'User-Agent': 'KoreaArchive build_iiif'}), timeout=30))  # nextsast:ignore ULTRA-SSRF-001 — 자사 브리지(BRIDGE 상수) 호출 — 사용자 입력 URL 아님
             anc = r.get('rico:isOrWasIncludedInTransitive') or []
             _NCACHE[k] = {'chain': ' › '.join(f"{a.get('rico:identifier', '')} {a.get('rico:title', '')}".strip() for a in anc),
                           'use': r.get('rico:conditionsOfUse', ''), 'date': r.get('rico:isAssociatedWithDate', ''), 'level': r.get('rico:hasRecordSetType', '')}

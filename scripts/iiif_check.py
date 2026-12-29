@@ -78,10 +78,10 @@ def main():
     print(f"정적 IIIF {n}개 검사")
     if remote and refs:
         random.seed(len(refs))  # 같은 원장이면 같은 표본(재현)
-        sample = random.sample(sorted(refs), min(remote, len(refs))); ok = 0
+        sample = random.sample(sorted(refs), min(remote, len(refs))); ok = 0  # nextsast:ignore KR-GOV-KISA-2-03-RAND-WEAK — 표본 추출용 고정 시드(재현성) — 보안 난수 아님
         for u in sample:
             try:
-                j = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=40).read().decode("utf-8"))
+                j = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=40).read().decode("utf-8"))  # nextsast:ignore ULTRA-SSRF-001 — 원장에서 뽑은 IIIF 매니페스트 표본 검사(수집 대상 URL)
                 check(j, "브리지 " + u.split("/iiif/")[1][:60]); ok += 1
             except Exception as ex:
                 warns.append(f"브리지 {u[:80]}: 받기 실패 {type(ex).__name__}")
