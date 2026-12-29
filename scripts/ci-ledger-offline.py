@@ -99,7 +99,8 @@ try:  # v3.0.1 날짜 칸 의미 검사 — 날짜에 숫자가 없는 값(분�
     _ks = {o["key"] for o in _L}  # v3.1 같은 기록 실물 이미지 — 상대가 원장에 있고 근거가 있어야
     _is = [o["key"] for o in _L if o.get("iiif_same") and (o["iiif_same"].get("key") not in _ks or not o["iiif_same"].get("basis") or not o["iiif_same"].get("manifest"))]
     if _is: bad.append(f"iiif_same 상대·근거 없음 {len(_is)}건")
-    _go = [o["key"] for o in _L if o["key"].startswith("gallica:") and "/ark:/12148/cb" not in str(o.get("url")) and not (o.get("iiif") or o.get("iiif_origin"))]  # v3.9
+    # v3.9 · 12-29: data.bnf.fr 서지 레코드(temp-work·catalogue 페이지)는 디지털 원문이 아니라 IIIF가 없다 — 예외
+    _go = [o["key"] for o in _L if o["key"].startswith("gallica:") and "/ark:/12148/cb" not in str(o.get("url")) and "data.bnf.fr" not in str(o.get("url")) and not (o.get("iiif") or o.get("iiif_origin"))]
     if _go: bad.append(f"Gallica 디지털 원문인데 원 기관 IIIF 주소 없음 {len(_go)}건")
     _gb = [o["key"] for o in _L if o.get("iiif_origin") and not (o.get("iiif_built") or o.get("iiif"))]
     if _gb: bad.append(f"iiif_origin 기록의 봉투 매니페스트 소실 {len(_gb)}건(지우지 않는다)")
