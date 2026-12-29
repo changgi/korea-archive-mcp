@@ -14,7 +14,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with: { fetch-depth: 200 }
+        with: { fetch-depth: 0 }
+
+      - name: 시크릿 스캔 (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: 원장 신선도 확인
         env:
           GH_TOKEN: ${{ github.token }}
