@@ -92,6 +92,15 @@ first429 = W.judge(health(N429), portal=NO)
 merged429 = W.merge_reprobe(first429, W.judge(health('🟢 nara: 3건 · 2404ms (질의 \'Korea\')'), portal=NO))
 ok(merged429['recovered'] == ['nara'] and merged429['exit'] == 0, '429 재확인에서 회복하면 실패 아님', merged429)
 
+# ── 4a-2. 위키미디어 CirrusSearch 과부하('too busy') — 외부 기관 일시 장애(transient) ──────
+#   2026-12-30 health 실패(#552)에서 commons가 'cirrussearch-too-busy-error'로 떨어졌고 12-31 회복(🟢).
+BUSY = '🔴 commons: Commons API 오류: cirrussearch-too-busy-error · 1794ms'
+ok(W.kind('Commons API 오류: cirrussearch-too-busy-error') == 'transient', 'commons too-busy 는 transient 로 분류', W.kind('Commons API 오류: cirrussearch-too-busy-error'))
+r = W.judge(health(BUSY), portal=NO)
+ok(r['transient'] == ['commons'] and r['exit'] == 1, 'commons too-busy 는 재확인 대상(1차 통과 아님)', r)
+merged_busy = W.merge_reprobe(r, W.judge(health('🟢 commons: 3건 · 800ms'), portal=NO))
+ok(merged_busy['recovered'] == ['commons'] and merged_busy['exit'] == 0, 'too-busy 재확인에서 회복하면 실패 아님', merged_busy)
+
 # ── 4b. 연결 불가 — 러너 망에서도 안 열릴 때만 '기관 측 접속 제한' ────────
 #   2026-12-08: 서울정보소통광장이 데이터센터·해외 망 접속을 받지 않아(연결 시간 초과) foia가 매일 🔴이었다.
 #   기관 사정인지 우리 출구 문제인지 가르는 근거는 '러너 망에서 같은 호스트가 열리는가' 하나다.

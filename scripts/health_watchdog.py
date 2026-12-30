@@ -12,6 +12,7 @@ health 워크플로(매일 06:23 KST)가 이 스크립트를 부른다. 판정 �
 (이슈 #537). 차단은 기관 사정이고(15:15Z 차단 → 15:47Z 회복 실측), 우리 회귀가 아니다. 반대로 표지 없이
 구조가 틀어지면 그대로 실패해야 한다 — 그래서 '차단'과 '회귀'를 문구로 가른다.
 2026-12-18: HTTP 429(기관 호출 한도·과부하)를 transient 표지에 넣어 lib/health_classify.js 와 같게 했다.
+2026-12-31: 위키미디어 CirrusSearch 과부하('cirrussearch-too-busy-error')도 transient 표지에 넣었다 — 12-30 실측 commons.
   일반 5xx·파싱 오류는 여전히 failed 다 — 진짜 버그를 숨기지 않는다.
 
 사용
@@ -32,7 +33,7 @@ import urllib.request
 
 # lib/health_classify.js BLOCKED_MARKERS와 같은 문자열(다르면 scripts/ci-health-watchdog-unit.py가 실패한다).
 BLOCK_MARKERS = ('접근 차단', 'WAF 차단', '접근 거부', '접속 불가', 'HTTP 401', 'HTTP 403', 'Forbidden')
-TRANSIENT_MARKERS = ('일시 조회 불가', 'timebox', '응답 지연', 'HTTP 429')
+TRANSIENT_MARKERS = ('일시 조회 불가', 'timebox', '응답 지연', 'HTTP 429', 'cirrussearch-too-busy')
 TRANSIENT_429_RX = re.compile(r'HTTP\s+429(?!\d)')  # 'HTTP 4290' 같은 다른 코드를 429로 읽지 않는다
 CH_LINE = re.compile(r'^(🟢|🟡|🔴|⛔)\s+([a-z0-9_]+):\s*(.+)$')
 PORTAL = 'https://www.archives.go.kr/next/newsearch/listSubjectDescription.do?query=%ED%95%9C%EA%B5%AD%EC%A0%84%EC%9F%81'

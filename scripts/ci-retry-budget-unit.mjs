@@ -28,6 +28,7 @@ const transient = [
   'Error: HTTP 429',
   'HTTP 429 · 응답 28B',
   '미국 NARA 일시 조회 불가 — 외부 기관 점검·과부하(HTTP 429) · 0건 아님 · 잠시 후 재시도',
+  'Commons API 오류: cirrussearch-too-busy-error',
 ];
 for (const m of transient) ok(classifyChannelError(m) === 'transient', `일시 지연으로 분류: ${m.slice(0, 40)}`, classifyChannelError(m));
 const failed = [
@@ -47,6 +48,7 @@ ok(BLOCKED_RX.test('⛔ 기관 WAF 차단') && !BLOCKED_RX.test('한국사DB 주
 ok(TRANSIENT_RX.test('timebox') && !TRANSIENT_RX.test('판독 불가'), '일시 지연 표지에 timebox가 들어 있다');
 ok(TRANSIENT_RX.test('HTTP 429') && !TRANSIENT_RX.test('HTTP 4290'), '429 표지는 숫자 경계를 지킨다');
 ok(classifyChannelError('Error: HTTP 429') === 'transient', 'HTTP 429는 transient — /api/channels/status의 일시 조회 불가 표지와 같다', classifyChannelError('Error: HTTP 429'));
+ok(classifyChannelError('Commons API 오류: cirrussearch-too-busy-error') === 'transient', '위키미디어 CirrusSearch 과부하(too-busy)는 transient — 12-30 commons 실측', classifyChannelError('Commons API 오류: cirrussearch-too-busy-error'));
 ok(classifyChannelError('Error: HTTP 503') === 'failed' && classifyChannelError('Error: HTTP 500') === 'failed', '일반 5xx는 회귀로 남는다 — 429와 섞지 않는다', classifyChannelError('Error: HTTP 503'));
 
 // ── 2. health 텍스트 파싱 — 채널 줄만 센다 ─────────────────────────
