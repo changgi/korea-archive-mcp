@@ -11,6 +11,10 @@ name: health
 # v3.55 foia가 복구되면(숫자 판정) '0건 표지 실측 필요' 이슈를 자동으로 연다(미실측 후보 표지를 확정하기 위해).
 # v5.2 2026-12-07 표지 실측 확정('등록된 문서가 없습니다') — 이후로는 정상 상태(zqxjvwkpq=0·청계천=건수)면 아무것도 열지 않고,
 #   표지가 사라졌거나(foia:—·판독 불가) 기관이 응답하지 않을 때만 이슈를 연다.
+# v5.3 2026-12-31 판정을 scripts/health_watchdog.py 로 옮긴다(12-07 커밋의 판정기·CI 단위시험이 이미 지킨다). 표지는 golden.yml 외부 차단 표지
+#   원칙과 같다 — ⛔ 차단(접속 불가·WAF·403)·기관 점검·HTTP 429/timebox 일시 지연은 근거가 있을 때만 '회귀 아님'으로 세고
+#   일시 지연은 20초 뒤 다시 확인해도 지속되면 실패. 표지 없는 구조 회귀는 바로 실패. foia 단계도 ⛔ 접속 불가 표지는 회귀로 열지 않고
+#   회복되면 열린 이슈를 닫는다. 기지(known) 목록·기준은 바꾸지 않는다(정책 결정은 사람 몫).
 on:
   schedule:
     - cron: '23 21 * * *'   # 매일 06:23 KST
@@ -30,59 +34,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: production 헬스체크 호출
+      - name: production 헬스체크 판정 — 차단·일시 지연·회귀 3분류(scripts/health_watchdog.py)
+        # v5.3 12-07 판정기(health_watchdog.py·CI 단위시험 41항목)를 워크플로에 연결한다. 표지는 golden.yml 의 외부 차단 표지 원칙과 같다:
+        #   ⛔ 접속 불가·WAF 차단·접근 거부는 경고만(회귀 아님), HTTP 429·timebox·일시 조회 불가는 20초 뒤 한 번 더 확인해 회복하면 경고만,
+        #   표지 없는 구조 회귀와 재확인에도 지속되는 지연·기관 점검(archives 포털 근거)만 실패. 기지 목록은 이 파일 그대로다.
         run: |
           PV="https://korea-archive-mcp.vercel.app/api/mcp"
-          H1='Content-Type: application/json'
-          H2='Accept: application/json, text/event-stream'
-          curl -sS -m 30 -D /tmp/h.txt -H "$H1" -H "$H2" -H "X-KA-Probe: health" -X POST "$PV" \
-            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"ci-health","version":"1.0"}}}' -o /dev/null
-          SID=$(grep -i '^mcp-session-id:' /tmp/h.txt | tr -d '\r' | awk '{print $2}')
-          curl -sS -m 30 -H "$H1" -H "$H2" -H "X-KA-Probe: health" -H "Mcp-Session-Id: $SID" -X POST "$PV" \
-            -d '{"jsonrpc":"2.0","method":"notifications/initialized"}' -o /dev/null
-          curl -sS -m 150 -H "$H1" -H "$H2" -H "X-KA-Probe: health" -H "Mcp-Session-Id: $SID" -X POST "$PV" \
-            -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"source_profile","arguments":{"institution":"health"}}}' \
-            -o /tmp/health.raw
-          sed 's/^data: //' /tmp/health.raw | grep -m1 '^{' > /tmp/health.json
-          python3 - <<'EOF'
-          import json, os, re, sys, urllib.request
-          # v5.1 기지를 고정 목록으로 두지 않고 '이번 실행의 근거'로 확인한다(2026-12-07 기준 고정 기지 없음 — foia 복구).
-          PORTAL = 'https://www.archives.go.kr/next/newsearch/listSubjectDescription.do?query=%ED%95%9C%EA%B5%AD%EC%A0%84%EC%9F%81'
-          DOWN_RX = re.compile(r'Service Failure|시스템 점검')
+          python3 scripts/health_watchdog.py --url "$PV" --summary "$GITHUB_STEP_SUMMARY"
 
-          def portal_maintenance():
-              # 기관 자기 포털을 1회 직접 읽어 점검 안내를 확인한다(우리 수집기 상태가 아니라 기관 사정인지 가른다).
-              try:
-                  r = urllib.request.urlopen(urllib.request.Request(PORTAL, headers={'User-Agent': 'KoreaArchiveMCP/1.0 (ci-health)'}), timeout=12)
-                  return bool(DOWN_RX.search(r.read(12000).decode('utf-8', 'replace')))
-              except Exception:
-                  return False
-
-          d = json.load(open('/tmp/health.json'))
-          text = d['result']['content'][0]['text']
-          print(text)
-          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
-              f.write('## 소스 헬스체크\n```\n' + text + '\n```\n')
-          # 채널 줄만 센다('🔴 archives: …' — 소문자 채널 키). 파이프라인 신선도 줄('🔴 연구원 연구DB 색인(…)')과 범례는 제외
-          red = re.findall(r'^🔴\s*([a-z0-9_]+)\s*:', text, re.M)
-          known = {}
-          if 'archives' in red:
-              if portal_maintenance():
-                  known['archives'] = '국가기록포털 자체 점검(Service Failure) — 이번 실행에서 포털 직접 확인'
-              elif re.search(r'외부 기관 점검\s*\(코드 04\)[^\n]*0건 아님', text):
-                  # 러너 망에서 포털이 안 열리는 경우의 대체 근거 — 실서비스가 기관 장애 코드 04(인증 이후 단계)와 '0건 아님'을 적은 경우만.
-                  # 구조 변경(파서 회귀)이면 이 문구가 아니라 '결과 판독 불가'가 나온다 — 그래서 회귀를 놓치지 않는다.
-                  known['archives'] = '실서비스가 기관 장애 코드 04(HTTP_ERROR)로 표시 — 포털 확인은 러너 망에서 안 됨(우회 안 함)'
-          unknown = sorted({c for c in red if c not in known})
-          for c, why in known.items():
-              print(f'::warning::기지 🔴 {c} — {why} (우리 회귀 아님 · 기관 복구 대기)')
-          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
-              f.write(f'\n- 🔴 {len(red)}채널 {sorted(set(red))} · 기지 {sorted(known)} · 기지 외 {unknown}\n')
-          if unknown:
-              print(f'::error::🔴 기지 외 채널 장애 {len(unknown)}곳({", ".join(unknown)}) — 기지 {sorted(known)} 외 🔴는 즉시 점검(대표 기관이 죽은 채 심사에 들어가면 실행 완성도 점수 전체가 위험).')
-              sys.exit(1)
-          print(f'기지 외 🔴 없음(기지 {sorted(known) or "해당 없음"})')
-          EOF
       - name: foia 확정 0 표지 감시 — 표지 회귀·차단 시 이슈
         if: always()  # v3.60 앞 단계(다른 채널 장애)로 실패해도 복구 감지는 돈다 — 2026-11-29·30 archives 장애로 건너뛰어진 실측
         env:
@@ -117,14 +76,19 @@ jobs:
           # v5.2 2026-12-07 표지 실측 확정 — 무의미 질의(zqxjvwkpq)가 foia:0(확정 0)·실제 질의(청계천)가 건수면 정상이다.
           #   이제 이 단계는 '표지가 사라졌거나 기관이 응답하지 않는' 회귀만 알린다(0건 표지 재실측 필요 → 표지 변경·차단 의심).
           ok_state = res["zqxjvwkpq"][0] == "0" and res["청계천"][0].isdigit()
-          if not ok_state:
-              title = "foia 0건 표지 회귀·차단 — 서울정보소통광장 응답 재확인 필요"
-              # v5.1 정확히 같은 제목만 '이미 있음'으로 본다 — --search는 부분일치라 매일 새 이슈가 생겼다(#525·#528·#532 중복).
-              have = subprocess.run(["gh", "issue", "list", "--repo", os.environ["GITHUB_REPOSITORY"], "--state", "open", "--limit", "100", "--json", "number,title"], capture_output=True, text=True).stdout
-              try:
-                  have = next((i["number"] for i in json.loads(have or "[]") if i["title"] == title), "")
-              except Exception:
-                  have = ""
+          # v5.3 golden.yml 외부 차단 표지 원칙과 같은 표지(BLOCK_RX·NET_RX) — 기관이 응답하지 않아 '—'인 경우는 0건 표지 회귀가 아니다.
+          #   2026-12-30 실측: foia:— 는 ⛔ 서울정보소통광장 접속 불가(연결 실패: 시간 초과)였다 — 러너 망 접속이 막힌 외부 사정이다.
+          blk = bool(re.search(r"⛔[^\n]*(?:접속 불가|기관 WAF 차단|접근 차단|접근 거부)|일시 조회 불가[^\n]*외부 기관 점검", "\n".join(v[1] for v in res.values())))
+          title = "foia 0건 표지 회귀·차단 — 서울정보소통광장 응답 재확인 필요"
+          # v5.1 정확히 같은 제목만 '이미 있음'으로 본다 — --search는 부분일치라 매일 새 이슈가 생겼다(#525·#528·#532 중복).
+          have = subprocess.run(["gh", "issue", "list", "--repo", os.environ["GITHUB_REPOSITORY"], "--state", "open", "--limit", "100", "--json", "number,title"], capture_output=True, text=True).stdout
+          try:
+              have = next((i["number"] for i in json.loads(have or "[]") if i["title"] == title), "")
+          except Exception:
+              have = ""
+          if not ok_state and blk:
+              print("::warning::foia 접근 제한 ⛔ — 기관이 이 서버 망의 요청을 거부하거나 응답하지 않음(우회하지 않음 · 0건 표지 회귀 아님)")
+          elif not ok_state:
               if not have:
                   body = (f"헬스체크가 foia 응답을 판독했습니다({line}).\n\n" + (f"0건 판정 실패 응답(표지 후보 포함): {cue[:500]}\n\n" if cue else "")
                           + 
@@ -133,6 +97,8 @@ jobs:
                           "③ 바뀌었으면 route.js foia·server.py _c_foia의 zeroOr 표지를 새 실측값으로(v5.2 확정 표지: '등록된 문서가 없습니다' · ledger_merge.py COVERAGE_STRICT에 foia 있음 · 골든 foia-no-false-result).\n\n"
                           + "\n".join(f"- {q}: {v[1][:300]}" for q, v in res.items()))
                   subprocess.run(["gh", "issue", "create", "--repo", os.environ["GITHUB_REPOSITORY"], "--title", title, "--label", "auto-health", "--body", body], check=False)
+          elif have:  # v5.3 회복 — 열린 foia 이슈가 있으면 닫는다(헬스 실패 이슈처럼 열린 채 남지 않게)
+              subprocess.run(["gh", "issue", "close", str(have), "--repo", os.environ["GITHUB_REPOSITORY"], "--comment", f"foia 확정 0 표지 정상({line}) — 자동 종료"], check=False)
           elif cue:  # 표지는 살아 있는데 다른 질의만 판독 불가 — 조용히 넘기지 않고 기록만 남긴다
               print(f"::warning::foia 판독 불가 표지 — {cue[:160]}")
           EOF
