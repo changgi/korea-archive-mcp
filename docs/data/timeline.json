@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-30T11:29:46Z",
+"updated": "2026-12-30T21:35:19Z",
 "note": "구간 = 연대(4자리 연도·8자리 날짜·연호 연도 明治·大正·昭和·光武·隆熙·檀紀 환산) → 세기 → 왕조·시대명. 근거 순서 date → 제목 → 메타(생산·시대·출판). 세기·시대 구간은 시간축 근사 정렬",
 "timeline": [
 {
@@ -33,6 +33,23 @@
 "title": "[한국고고학저널(유적)] 풍납토성, 능산리유적, 왕흥사지, 왕궁리유적, 미륵사지",
 "url": "http://portal.nrich.go.kr/kor/journalUsrDtlView.do?menuIdx=801&idx=5&d_idx=169",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/nrich/arch-169/manifest.json"
+}
+]
+},
+{
+"decade": "1010년대",
+"records": 1,
+"by_source": {
+"commons": 1
+},
+"by_kind": {
+"document": 1
+},
+"samples": [
+{
+"title": "East gate edition - USACE-p16021coll8-1014.pdf",
+"url": "https://commons.wikimedia.org/wiki/File%3AEast_gate_edition_-_USACE-p16021coll8-1014.pdf",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/commons/File%3AEast%20gate%20edition%20-%20USACE-p16021coll8-1014.pdf/manifest.json"
 }
 ]
 },
@@ -350,14 +367,170 @@
 "derived": 2
 },
 {
-"decade": "1590년대",
+"decade": "1530년대",
 "records": 2,
 "by_source": {
-"nrich": 1,
-"heritage": 1
+"aks": 2
 },
 "by_kind": {
 "document": 2
+},
+"samples": [
+{
+"title": "1534년 윤복(尹復) 백패(白牌)",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XA.1534.1111-20101008.B003a_003_00001_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQ1Nnnd2qLwZs6S15u3ajzdsPPpvpWaCq83bHzbs0Lj-cy9zzt7NJV0lFKAaoFUJpByNzAw0nb0Dtb2DvbVjXDUAxmhZwgEukYGhkBoYKHnZGBgnBgPJIDYwMAwPiIiAqi5FKg5o6SkoNhKXz-xKDkjsyxVD-gUvcRkvewi_ZzMvGy9lHz7lMSSxFBnT1uyrSkAWvN26pxXW9e-2rzg9Zodb1rmvJk34fXinldbGhQeNexSgAuDeSDmkol2bxa0vJ6753XTitf9LWDxt1O3AHkKb6ZveN0_E8oDhtKbKSsUXrfufDNrw-vunUDb8oC2gcJTRykXEkSFQOr1hjmvNq1ReN3R8mZBo8Kb2RPezFsKlEoEhbiRgZGZrqGRrrFBiIGBFRgp1QIA/manifest.json"
+},
+{
+"title": "1538년 윤복(尹復) 홍패(紅牌)",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XA.1538.1111-20101008.B003a_003_00002_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQ1tnjd2qLwZs6S15u3ajzdsPPpvpWaCm9n9r7tWaHxfEvr884eTSUdpRSgWiCVCaTcDQyMtB29g7W9g311Ixz1QEboGQKBrpGBIRAaWOg5GRgYJ8YDCSAGqo6PiIgAai4Fas4oKSkottLXTyxKzsgsS9UDOkUvMVkvu0g_JzMvWy8l3z4lsSQx1NnTlmxrCoDWvJ0659XWta82L3i9Zsebljlv5k14vbjn1ZYGhUcNuxTgwmAeiLlkot2bBS2v5-553bTidX8LWPzt1C1AnsKb6Rte98-E8oCh9GbKCoXXrTvfzNrwunsn0LY8oG2g8NRRyoUEUSGQer1hzqtNaxRed7S8WdCo8Gb2hDfzlgKlEkEhbmRgZKZraKRrbBBiYGAFRkq1AA/manifest.json"
+}
+],
+"derived": 2
+},
+{
+"decade": "1540년대",
+"records": 1,
+"by_source": {
+"aks": 1
+},
+"by_kind": {
+"document": 1
+},
+"samples": [
+{
+"title": "1547년 윤복(尹復) 교첩(敎牒)",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XA.1547.1111-20101008.B003a_003_00073_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQ1MX_d2qLwZs6S15u3ajzdsPPpvpWaCq-2TnizaaXGs6l9zzsnaSrpKKUA1QKpTCDlbmBgpO3oHaztHeyrG-GoBzJCzxAIdI0MDIHQwELPycDAODEeSACxgblxfEREBFBzKVBzRklJQbGVvn5iUXJGZlmqHtApeonJetlF-jmZedl6Kfn2KYkliaHOnrZkW1MAtObt1Dmvtq59tXnB6zU73rTMeTNvwuvFPa-2NCg8atilABcG80DMJRPt3ixoeT13z-umFa_7W8Dib6duAfIU3kzf8Lp_JpQHDKU3U1YovG7d-WbWhtfdO4G25QFtA4WnjlIuJIgKgdTrDXNebVqj8Lqj5c2CRoU3sye8mbcUKJUICnEjAyMzXUMjXWODEAMDKzBSqgUA/manifest.json"
+}
+],
+"derived": 1
+},
+{
+"decade": "1550년대",
+"records": 6,
+"by_source": {
+"aks": 6
+},
+"by_kind": {
+"document": 6
+},
+"samples": [
+{
+"title": "1551년 윤복(尹復) 교첩(敎牒)－1",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XA.1551.1111-20101008.B003a_003_00074_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQ1NXzd2qLwZs6S15u3ajzdsPPpvpWaCq-2TnizaaXGs6l9zzsnab7f02uopKOUAlQPpDKBlLuBgZG2o3ewtnewr26Eox7IGD1DINA1MjAEQgMLPScDA-PEeCABxAbmJvERERFAzaVAzRklJQXFVvr6iUXJGZllqXpA5-glJutlF-nnZOZl66Xk26ckliSGOnvakm1NAdCat1PnvNq69tXmBa_X7HjTMufNvAmvF_e82tKg8KhhlwJcGMwDMZdMtHuzoOX13D2vm1a87m8Bi7-dugXIU3gzfcPr_plQHjCk3kxZofC6deebWRted-8E2pYHtA0UpjpKuZAgKgRSrzfMebVpjcLrjpY3CxoV3sye8GbeUqBUIijUjQyMzHQNjXSNDUIMDKzASKkWAA/manifest.json"
+},
+{
+"title": "1551년 윤복(尹復) 교첩(敎牒)－2",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XA.1551.1111-20101008.B003a_003_00075_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQ1NXzd2qLwZs6S15u3ajzdsPPpvpWaCq-2TnizaaXGs6l9zzsnab7f02ukpKOUAlQPpDKBlLuBgZG2o3ewtnewr26Eox7IGD1DINA1MjAEQgMLPScDA-PEeCABxAbmpvERERFAzaVAzRklJQXFVvr6iUXJGZllqXpA5-glJutlF-nnZOZl66Xk26ckliSGOnvakm1NAdCat1PnvNq69tXmBa_X7HjTMufNvAmvF_e82tKg8KhhlwJcGMwDMZdMtHuzoOX13D2vm1a87m8Bi7-dugXIU3gzfcPr_plQHjCk3kxZofC6deebWRted-8E2pYHtA0UpjpKuZAgKgRSrzfMebVpjcLrjpY3CxoV3sye8GbeUqBUIijUjQyMzHQNjXSNDUIMDKzASKkWAA/manifest.json"
+},
+{
+"title": "1551년 윤복(尹復) 교첩(敎牒)－3",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XA.1551.1111-20101008.B003a_003_00076_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQ1NXzd2qLwZs6S15u3ajzdsPPpvpWaCq-2TnizaaXGs6l9zzsnab7f02uspKOUAlQPpDKBlLuBgZG2o3ewtnewr26Eox7IGD1DINA1MjAEQgMLPScDA-PEeCABxAbmZvERERFAzaVAzRklJQXFVvr6iUXJGZllqXpA5-glJutlF-nnZOZl66Xk26ckliSGOnvakm1NAdCat1PnvNq69tXmBa_X7HjTMufNvAmvF_e82tKg8KhhlwJcGMwDMZdMtHuzoOX13D2vm1a87m8Bi7-dugXIU3gzfcPr_plQHjCk3kxZofC6deebWRted-8E2pYHtA0UpjpKuZAgKgRSrzfMebVpjcLrjpY3CxoV3sye8GbeUqBUIijUjQyMzHQNjXSNDUIMDKzASKkWAA/manifest.json"
+},
+{
+"title": "1552년 윤복(尹復) 교첩(敎牒)",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XA.1552.1111-20101008.B003a_003_00077_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQ1NXrd2qLwZs6S15u3ajzdsPPpvpWaCq-2TnizaaXGs6l9zzsnaSrpKKUA1QKpTCDlbmBgpO3oHaztHeyrG-GoBzJCzxAIdI0MDIHQwELPycDAODEeSACxgbl5fEREBFBzKVBzRklJQbGVvn5iUXJGZlmqHtApeonJetlF-jmZedl6Kfn2KYkliaHOnrZkW1MAtObt1Dmvtq59tXnB6zU73rTMeTNvwuvFPa-2NCg8atilABcG80DMJRPt3ixoeT13z-umFa_7W8Dib6duAfIU3kzf8Lp_JpQHDKU3U1YovG7d-WbWhtfdO4G25QFtA4WnjlIuJIgKgdTrDXNebVqj8Lqj5c2CRoU3sye8mbcUKJUICnEjAyMzXUMjXWODEAMDKzBSqgUA/manifest.json"
+},
+{
+"title": "1555년 윤복(尹復) 고신(告身)－1",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XA.1555.1111-20101008.B003a_003_00003_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQ1NX3d2qLwZs6S15u3ajzdsPPpvpWaCq82L3jTvUDj6cSuF7tWa77f02uopKOUAlQPpDKBlLuBgZG2o3ewtnewr26Eox7IGD1DINA1MjAEQgMLPScDA-PEeCABxCAyIiICqLkUqDmjpKSg2EpfP7EoOSOzLFUP6By9xGS97CL9nMy8bL2UfPuUxJLEUGdPW7KtKQBa83bqnFdb1wJ98nrNjjctc97Mm_B6cc-rLQ0Kjxp2KcCFwTwQc8lEuzcLWl7P3fO6acXr_haw-NupW4A8hTfTN7zunwnlAUPqzZQVCq9bd76ZteF1906gbXlA20BhqqOUCwmiQiD1esOcV5vWKLzuaHmzoFHhzewJb-YtBUolgkLdyMDITNfQSNfYIMTAwAqMlGoB/manifest.json"
+}
+],
+"derived": 6
+},
+{
+"decade": "1560년대",
+"records": 6,
+"by_source": {
+"aks": 6
+},
+"by_kind": {
+"document": 6
+},
+"samples": [
+{
+"title": "1560년 윤복(尹復) 고신(告身)",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XA.1560.1111-20101008.B003a_003_00005_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQ1M3jd2qLwZs6S15u3ajzdsPPpvpWaCq82L3jTvUDj6cSuF7tWayrpKKUA1QKpTCDlbmBgpO3oHaztHeyrG-GoBzJCzxAIdI0MDIHQwELPycDAODEeSACxgYFpfEREBFBzKVBzRklJQbGVvn5iUXJGZlmqHtApeonJetlF-jmZedl6Kfn2KYkliaHOnrZkW1MAtObt1Dmvtq4F-uL1mh1vWua8mTfh9eKeV1saFB417FKAC4N5IOaSiXZvFrS8nrvnddOK1_0tYPG3U7cAeQpvpm943T8TygOG0pspKxRet-58M2vD6-6dQNvygLaBwlNHKRcSRIVA6vWGOa82rVF43dHyZkGjwpvZE97MWwqUSgSFuJGBkZmuoZGusUGIgYEVGCnVAgA/manifest.json"
+},
+{
+"title": "1562년 윤복(尹復) 고신(告身)",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XA.1562.1111-20101008.B003a_003_00006_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQ1M3rd2qLwZs6S15u3ajzdsPPpvpWaCq82L3jTvUDj6cSuF7tWayrpKKUA1QKpTCDlbmBgpO3oHaztHeyrG-GoBzJCzxAIdI0MDIHQwELPycDAODEeSACxgYFZfEREBFBzKVBzRklJQbGVvn5iUXJGZlmqHtApeonJetlF-jmZedl6Kfn2KYkliaHOnrZkW1MAtObt1Dmvtq4F-uL1mh1vWua8mTfh9eKeV1saFB417FKAC4N5IOaSiXZvFrS8nrvnddOK1_0tYPG3U7cAeQpvpm943T8TygOG0pspKxRet-58M2vD6-6dQNvygLaBwlNHKRcSRIVA6vWGOa82rVF43dHyZkGjwpvZE97MWwqUSgSFuJGBkZmuoZGusUGIgYEVGCnVAgA/manifest.json"
+},
+{
+"title": "1564년 윤복(尹復) 고신(告身)",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XA.1564.1111-20101008.B003a_003_00007_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQ1M3nd2qLwZs6S15u3ajzdsPPpvpWaCq82L3jTvUDj6cSuF7tWayrpKKUA1QKpTCDlbmBgpO3oHaztHeyrG-GoBzJCzxAIdI0MDIHQwELPycDAODEeSACxgYF5fEREBFBzKVBzRklJQbGVvn5iUXJGZlmqHtApeonJetlF-jmZedl6Kfn2KYkliaHOnrZkW1MAtObt1Dmvtq4F-uL1mh1vWua8mTfh9eKeV1saFB417FKAC4N5IOaSiXZvFrS8nrvnddOK1_0tYPG3U7cAeQpvpm943T8TygOG0pspKxRet-58M2vD6-6dQNvygLaBwlNHKRcSRIVA6vWGOa82rVF43dHyZkGjwpvZE97MWwqUSgSFuJGBkZmuoZGusUGIgYEVGCnVAgA/manifest.json"
+},
+{
+"title": "1565년 윤복(尹復) 고신(告身)",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XA.1565.1111-20101008.B003a_003_00008_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQ1M33d2qLwZs6S15u3ajzdsPPpvpWaCq82L3jTvUDj6cSuF7tWayrpKKUA1QKpTCDlbmBgpO3oHaztHeyrG-GoBzJCzxAIdI0MDIHQwELPycDAODEeSAAxkB8fEREB1FwK1JxRUlJQbKWvn1iUnJFZlqoHdIpeYrJedpF-TmZetl5Kvn1KYkliqLOnLdnWFACteTt1zquta4G-eL1mx5uWOW_mTXi9uOfVlgaFRw27FODCYB6IuWSi3ZsFLa_n7nndtOJ1fwtY_O3ULUCewpvpG173z4TygKH0ZsoKhdetO9_M2vC6eyfQtjygbaDw1FHKhQRRIZB6vWHOq01rFF53tLxZ0KjwZvaEN_OWAqUSQSFuZGBkpmtopGtsEGJgYAVGSrUA/manifest.json"
+},
+{
+"title": "1567년 윤복(尹復) 고신(告身)",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XA.1567.1111-20101008.B003a_003_00009_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQ1M3_d2qLwZs6S15u3ajzdsPPpvpWaCq82L3jTvUDj6cSuF7tWayrpKKUA1QKpTCDlbmBgpO3oHaztHeyrG-GoBzJCzxAIdI0MDIHQwELPycDAODEeSACxgYFlfEREBFBzKVBzRklJQbGVvn5iUXJGZlmqHtApeonJetlF-jmZedl6Kfn2KYkliaHOnrZkW1MAtObt1Dmvtq4F-uL1mh1vWua8mTfh9eKeV1saFB417FKAC4N5IOaSiXZvFrS8nrvnddOK1_0tYPG3U7cAeQpvpm943T8TygOG0pspKxRet-58M2vD6-6dQNvygLaBwlNHKRcSRIVA6vWGOa82rVF43dHyZkGjwpvZE97MWwqUSgSFuJGBkZmuoZGusUGIgYEVGCnVAgA/manifest.json"
+}
+],
+"derived": 6
+},
+{
+"decade": "1570년대",
+"records": 10,
+"by_source": {
+"aks": 10
+},
+"by_kind": {
+"document": 10
+},
+"samples": [
+{
+"title": "1572년 윤복(尹復) 고신(告身)－01",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XA.1572.1111-20101008.B003a_003_00011_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQ1N3rd2qLwZs6S15u3ajzdsPPpvpWaCq82L3jTvUDj6cSuF7tWa77f02tgqKSjlALUAKQygZS7gYGRtqN3sLZ3sK9uhKMeyBw9QyDQNTIwBEIDCz0nAwPjxHggAcQGhobxERERQM2lQM0ZJSUFxVb6-olFyRmZZal6QPfoJSbrZRfp52TmZeul5NunJJYkhjp72pJtTQHQmrdT57zauhbolddrdrxpmfNm3oTXi3tebWlQeNSwSwEuDOaBmEsm2r1Z0PJ67p7XTSte97eAxd9O3QLkKbyZvuF1_0woDxhUb6asUHjduvPNrA2vu3cCbcsD2gYKVB2lXEgQFQKp1xvmvNq0RuF1R8ubBY0Kb2ZPeDNvKVAqERTsRgZGZrqGRrrGBiEGBlZgpFQLAA/manifest.json"
+},
+{
+"title": "1572년 윤복(尹復) 고신(告身)－02",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XA.1572.1111-20101008.B003a_003_00012_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQ1N3rd2qLwZs6S15u3ajzdsPPpvpWaCq82L3jTvUDj6cSuF7tWa77f02tgpKSjlALUAKQygZS7gYGRtqN3sLZ3sK9uhKMeyBw9QyDQNTIwBEIDCz0nAwPjxHggAcQGhkbxERERQM2lQM0ZJSUFxVb6-olFyRmZZal6QPfoJSbrZRfp52TmZeul5NunJJYkhjp72pJtTQHQmrdT57zauhbolddrdrxpmfNm3oTXi3tebWlQeNSwSwEuDOaBmEsm2r1Z0PJ67p7XTSte97eAxd9O3QLkKbyZvuF1_0woDxhUb6asUHjduvPNrA2vu3cCbcsD2gYKVB2lXEgQFQKp1xvmvNq0RuF1R8ubBY0Kb2ZPeDNvKVAqERTsRgZGZrqGRrrGBiEGBlZgpFQLAA/manifest.json"
+},
+{
+"title": "1572년 윤복(尹復) 고신(告身)－03",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XA.1572.1111-20101008.B003a_003_00013_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQ1N3rd2qLwZs6S15u3ajzdsPPpvpWaCq82L3jTvUDj6cSuF7tWa77f02tgrKSjlALUAKQygZS7gYGRtqN3sLZ3sK9uhKMeyBw9QyDQNTIwBEIDCz0nAwPjxHggAcQGhsbxERERQM2lQM0ZJSUFxVb6-olFyRmZZal6QPfoJSbrZRfp52TmZeul5NunJJYkhjp72pJtTQHQmrdT57zauhbolddrdrxpmfNm3oTXi3tebWlQeNSwSwEuDOaBmEsm2r1Z0PJ67p7XTSte97eAxd9O3QLkKbyZvuF1_0woDxhUb6asUHjduvPNrA2vu3cCbcsD2gYKVB2lXEgQFQKp1xvmvNq0RuF1R8ubBY0Kb2ZPeDNvKVAqERTsRgZGZrqGRrrGBiEGBlZgpFQLAA/manifest.json"
+},
+{
+"title": "1572년 윤복(尹復) 고신(告身)－04",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XA.1572.1111-20101008.B003a_003_00014_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQ1N3rd2qLwZs6S15u3ajzdsPPpvpWaCq82L3jTvUDj6cSuF7tWa77f02tgoqSjlALUAKQygZS7gYGRtqN3sLZ3sK9uhKMeyBw9QyDQNTIwBEIDCz0nAwPjxHggAcQGhibxERERQM2lQM0ZJSUFxVb6-olFyRmZZal6QPfoJSbrZRfp52TmZeul5NunJJYkhjp72pJtTQHQmrdT57zauhbolddrdrxpmfNm3oTXi3tebWlQeNSwSwEuDOaBmEsm2r1Z0PJ67p7XTSte97eAxd9O3QLkKbyZvuF1_0woDxhUb6asUHjduvPNrA2vu3cCbcsD2gYKVB2lXEgQFQKp1xvmvNq0RuF1R8ubBY0Kb2ZPeDNvKVAqERTsRgZGZrqGRrrGBiEGBlZgpFQLAA/manifest.json"
+},
+{
+"title": "1572년 윤복(尹復) 고신(告身)－05",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XA.1572.1111-20101008.B003a_003_00015_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQ1N3rd2qLwZs6S15u3ajzdsPPpvpWaCq82L3jTvUDj6cSuF7tWa77f02tgqqSjlALUAKQygZS7gYGRtqN3sLZ3sK9uhKMeyBw9QyDQNTIwBEIDCz0nAwPjxHggAcQGhqbxERERQM2lQM0ZJSUFxVb6-olFyRmZZal6QPfoJSbrZRfp52TmZeul5NunJJYkhjp72pJtTQHQmrdT57zauhbolddrdrxpmfNm3oTXi3tebWlQeNSwSwEuDOaBmEsm2r1Z0PJ67p7XTSte97eAxd9O3QLkKbyZvuF1_0woDxhUb6asUHjduvPNrA2vu3cCbcsD2gYKVB2lXEgQFQKp1xvmvNq0RuF1R8ubBY0Kb2ZPeDNvKVAqERTsRgZGZrqGRrrGBiEGBlZgpFQLAA/manifest.json"
+}
+],
+"derived": 10
+},
+{
+"decade": "1590년대",
+"records": 3,
+"by_source": {
+"nrich": 1,
+"heritage": 1,
+"aks": 1
+},
+"by_kind": {
+"document": 3
 },
 "samples": [
 {
@@ -369,9 +542,14 @@
 "title": "여수 진남관(麗水 鎭南館) [국보] — 전남광주 여수시",
 "url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=1113603040000",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/heritage/11-0003040000000-36/manifest.json"
+},
+{
+"title": "1596년 노인(老人) 신증(信證) 소지(所志)",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XB.1596.4682-20101008.B003a_003_00406_001",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjS1NHvd2qLwunXHm7k7NF40ND7ZtUtT4U33gjfL5mo82b_wxdpOILet583yBo1nnQ1P90_XVNJRSgFqBVKZQMrdwMBI29E7WNs72Fc3wkkPZKKeiZmFka6RgSEQGljoORkYGCfGAwkgNjEwA5KGQM2lQM0ZJSUFxVb6-olFyRmZZal6QJfpJSbrZRfp52TmZeul5NunJJYkhjp72pJtTQHQmrdT57zauvbV5gWv1-x40zLnzbwJrxf3vNrSoPCoYZcCXBjMAzGXTLR7s6Dl9dw9r5tWvO5vAYu_nboFyFN4M33D6_6ZUN6bOUveTFkBDLudb2ZteN29E2hbHtA2UPDqKOVCgqgQSL3eMOfVpjUKrzta3ixoVHgze8KbeUuBUomgCDAyMDLTNTTSNTYIMTCwAiOlWgA/manifest.json"
 }
 ],
-"derived": 1
+"derived": 2
 },
 {
 "decade": "조선시대",
@@ -415,30 +593,42 @@
 },
 {
 "decade": "1600년대",
-"records": 1,
+"records": 3,
 "by_source": {
-"aks": 1
+"aks": 2,
+"ia": 1
 },
 "by_kind": {
-"document": 1
+"document": 3
 },
 "samples": [
 {
 "title": "1604년 김응남(金應南) 호성공신교서(扈聖功臣敎書)",
 "url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XA.1604.1147-20250415.F13801-01-W000001",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQzMHnd2qLwamfDm7kTXzet0HjZPvFZe-fT3umaCm9n7HjTsvHV5q1vuhe82jrhTcscjWedHS8apz3tmv-iffGzqX3PZu_QVNJRSgGaBKQygZS7gYGRtqN3sLZ3sK9uhKMeyAI9Q0MTc10jAyNTAxNDUz03Q2MLA0NdIAo3AAFDoNZSoNaMkpKCYit9_cSi5IzMslQ9oDP1EpP1sov0czLzsvVS8u1TEksSQ509bcm0pABoydupc15tXftq84LXa4Cem_Nm3oTXi3tebWlQeNSwSwEuDOaBmEsm2oFUzdrxtmvn680tb7ohUhAxhTezJ7xZvAcUdlNWKLyeOOHN1CmIkFR4s6j11YYGoL15QHtBYa6jlAsJqEIg9XrDnFeb1ii87mh5s6ARbNK8pUCpRFCsAH1hpmtoqGtkEmJgYAVGSrUA/manifest.json"
+},
+{
+"title": "1603년 윤도사댁(尹都事宅) 노(奴) 복철(卜哲) 소지(所志)",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XB.1603.4682-20101008.B003a_003_00304_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/nVFdSwJBFP0rwzyt6K7jGiILFdlDhPRkgRAhiwaKZaZbLxGstkahoVEi1SYLKflgsfgBKkX_JdqgnfE_dNeiHxBzZ849d7j3DGeOcB5Lm1hO5_GWBytYwr4A8dOShpjeolWNFbu0UuAsc_x18voxKVvPJReipRFntQeQ9IesZ3DWhW5d9VyInVbYo8p9nqvWW8OFPTgB8wBSACuEiO6lcMQdjqzx0ZDgyAhzgaDIi8QHiwSFECF-OQaHs8lcLBqNQvMBNCcVJZuXvF45F0-mDrcFeK4gx4V0zruTyqSFxN5iQlbkjeXV-X_LZEFmWtft4ZPdN2h3xDSdNWv0oWIPVPSuTtBfecactHW5wAyN3r_QYgesmtWn9QEwxBomrd78MnCSXXfAtTG7NWl5DGoZUHM89-DdH4v2Aaip270uomcaMwqI3dVYsw1XsvMrIhEDvE_k_WSdEGkW-Pgb/manifest.json"
+},
+{
+"title": "Kyongguk taejon : kwon 1-6",
+"url": "https://archive.org/details/kyongguktaejonkw028800",
+"iiif": "https://iiif.archive.org/iiif/3/kyongguktaejonkw028800/manifest.json"
 }
 ],
-"derived": 1
+"derived": 2
 },
 {
 "decade": "1610년대",
-"records": 5,
+"records": 7,
 "by_source": {
-"nedb": 5
+"nedb": 5,
+"aks": 2
 },
 "by_kind": {
-"document": 5
+"document": 7
 },
 "samples": [
 {
@@ -467,17 +657,18 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/bZDfSgJBFMZfZZhrdf-EBnsZPUJ3EdKykRKp6XYREdi2UG1Ugg4prbaGXhQrbWvS-qeXiYbNndl36GhdBsN8M-c7v5mPc4wrWNnEhR1NxVsJrGMFz6dn9L3D-jMUvlzSh5uYNKPAQ9w2Y_KGwoYXjmrf0-toOENfgRWSZ7jwtonmrR49n0A3sxqIeU_MJ4sy73rcIVDmdy4KySP9GPMrOzZ68OjiE-4P_hhqtOaGRW8D3m4iSuo4gTXIA5IHUdWsKEpl2NJZUQLJiOAcgpPT9VJFEQRNTeXyFb1YPkrtFlN7ZSGvCf9TJaBiYkejATfc9TX0WZ0sc5rO8sjGJhtWwWL1V9ZtA1AAYDmjBN7_jXQAwjw78l3ELkzunCJ-X-OdPljbiynKopxJSnJSTm-IGWVlFRY--QE/manifest.json"
 }
 ],
-"derived": 5
+"derived": 7
 },
 {
 "decade": "1620년대",
-"records": 2,
+"records": 9,
 "by_source": {
 "nlk": 1,
-"jsg": 1
+"jsg": 1,
+"aks": 7
 },
 "by_kind": {
-"document": 2
+"document": 9
 },
 "samples": [
 {
@@ -489,37 +680,69 @@
 "title": "헌종 12년(1846, 병오) 8월 일 / 御營廳謄錄 / K2-3349 / 장서각기록유산(TXT_JVJ) [원문텍스트]",
 "url": "https://jsg.aks.ac.kr/dir/view?dataId=JSG_K2-3349",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVsoqTleK1VEqUbJSeju9582iVgVDo9etLRqGFiZmOgqvN098M2OJpoLFm9lTFN7M3aOgr_B038Ln7fOf7t78Yk3Ly54WoIi3ka6xsYklkPVm3tI3LXNebWh8tWPD64Vz38xZ8KZpg0ZIREi8V5iXpkL0m9kTXq_Z8ba1903XkrddO2KVdJRSgBYDqUwg5RXsHg81CyhSChTJKCkpKLbS1wc6Ui8xu1gvMVkvu0g_JbNIvywztdw-JbEk0TPFFlVfAVDf09mzXzavUHjUsEsBzUqggjygApCvdZRyIXYXAqnXG-a82rRG4XVHy5sFjSBNQK8ApRJB4WJkYGSma2ika2QSYmBhZWpmZWCgVAsA/manifest.json"
+},
+{
+"title": "1620년 사노(私奴) 몽남(夢南) 소지(所志)",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XB.1620.4682-20101008.B003a_003_00328_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/nVHdSgJBGH2VYa4U3XEcQ2ShIruIkK4sWIiQRQPFMtOtmwhWWaPI0CCRahMpRQkDqQ00it4l2IKd8R361qIHiPk5c76PM2c4c4CLWF7HaraIN_xYwzIOhhnlFQOJ8oBXRp6vXsnuWl7E7994ue-xO7f2WdOLxFFV9HTP54luvze92I9TIAXIACxRynwLsbgvFl-RlChxbyQz4QiTGA3CoBESpTSkJmBzF4skFEUB8R6I05qWL8qBgFpIpjP7mwReRtQkyRYCW5lclqR25lOqpq4tLs_-2yYPNpOG6Tw_OE9tPhgJwxStOr-rOpaOPvQX9FeeMvfYOZ8TbYPfvEIGvGZM65OGBQyJ5pDXLn-ZMDvioo94ZSyuhvx0DG45cHPj9ePtn4h2AfjQdB4HiB8bol1C4rouWl1oqe4HMMrCUpBJIbpKqTyd-PAb/manifest.json"
+},
+{
+"title": "1625년 윤생원댁(尹生員宅) 노(奴) 득춘(得春) 소지(所志)",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XB.1625.4682-20101008.B003a_003_00301_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/nVHRSgJBFP2VZZ5WdNfZtUQWKrKHCOnJgoUIWTRQLDPdeolgrTWKBA0VrVYzUvLBYikLjah_CdZgZ_yH7lr0ATF35txzh3vPcGYfZZG0hpRkFq17kIokJPjFaZLXGWq06VGDXpVIIcda5vCrcm2Vb6yHvIsh-QFrdfqQlBv0pc5a77VRveNi6HGB3mns6FSzPmou5EExmAeQAFjEWHTPh8LuUHiZk4O8I8NP-QMiJ2IBFg7wQYx9SgQOZ2MhIssyNO9Cc1xV01nJ61Uy0Xhib4OH5_JKlE9mvJuJVJKPbc_FFFVZXVia-bdMGmTGVcN-vrefWqQ3oLpBmyVyW7D7GvOpvTJ_5Qlz0vb5LG3ppPFGDrukqE_q42ofGENrJile_DLHyUoXXBvSS5OcDUEtBWqO5x609WPRDgAxDfuxx5ATnbZyDDhPmx24UpxfEbHo5wSR8-EVjKVJoINv/manifest.json"
+},
+{
+"title": "1625년 호노(戶奴) 순충(順忠) 의송(議送)",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XB.1625.4682-20101008.B003a_003_00357_XXX",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQzMn3d2qLwdsaO1607NJ51bHu6dIumwpuOOW-2rdR4uaDt6f4FQO7cGW_aFmq8WLvhZUOjppKOUgpQK5DKBFLuBgZG2o7ewdrewb66EU56IBP1TMwsjHSNDAyB0MBCz8nAwDgxHkiAsKl5fEREBFBzKVBzRklJQbGVvn5iUXJGZlmqHtBleonJetlF-jmZedl6Kfn2KYkliaHOnrZkW1MAtObt1Dmvtq59tXnB6zU73rTMeTNvwuvFPa-2NCg8atilABcG80DMJRPt3ixoeT13z-umFa_7W8Dib6duAfIU3kzf8Lp_JpT3Zs6SN1NWKLxu3flm1obX3TuBtuUBbQMFr45SLiSICoHU6w1zXm1ao_C6o-XNgkaFN7MnvJm3FCiVCIoAIwMjM11DI11jgxADAyswUqoFAA/manifest.json"
 }
 ],
-"derived": 1
+"derived": 8
 },
 {
 "decade": "1630년대",
-"records": 1,
+"records": 4,
 "by_source": {
-"nedb": 1
+"nedb": 1,
+"aks": 3
 },
 "by_kind": {
-"document": 1
+"document": 4
 },
 "samples": [
 {
 "title": "三田渡碑石이 완성되었으니 淸國에 알리는 일에 대한 備邊司의 啓",
 "url": "https://db.history.go.kr/id/bb_005r_001_07_0140",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/bZBfS8JgFMa_yst7Pbd34hR2GX2E7iJGY5EjUnPrIiJYsoulQgsdKm3lhLpaMLNohZ8mmpLv6Tt0tNtuznM4D7_z75xaVN2ltQNDp3sCtalKv7KrZT9dZPFycrO8n0H0QmDkgjvl_hAGHoRz3vHI4i3Lww4MfAJBlz8mvN0nEM3XBd51foKQ5K3Rd6udX2cQDUke9KhADWyPYqLousaY0sQga6yiMbnE0DlFp2rbDUuVJEMXq6Zl15tn4mFdPGpKpiH9TzWQwomr1ydoJdtb5NP5IBCn4I43KX93-cxBi_emPI4QqCGwOVmgx38rnaDwNFw9J4R7LowvCdz6cPeA1v76KUVWLBdkuVAs7bCyKldURaEXvw/manifest.json"
+},
+{
+"title": "1630년 박광학(朴光鶴) 소지(所志)",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XB.1630.0000-20101008.B003a_003_00312_003",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQzNnjd2qLwesPUV1smvp06U-PZnC1PWztfbtuiqfCmrefN8gaNZ50NT_dP11TSUUoB6gBSmUDK3cDASNvRO1jbO9hXN8JJD2SQngEQ6BoZGAKhgYWek4GBcWI8kABhQyMQCdRcCtScUVJSUGylr59YlJyRWZaqB3SQXmKyXnaRfk5mXrZeSr59SmJJYqizpy3Z1hQArXk7dc6rrWtfbV7wes2ONy1z3syb8Hpxz6stDQqPGnYpwIXBPBBzyUS7NwtaXs_d87ppxev-FrD426lbgDyFN9M3vO6fCeW9mbPkzZQVCq9bd76ZteF1906gbXlA20ChqqOUCwmiQiD1esOcV5vWKLzuaHmzoFHhzewJb-YtBUolgsLdyMDITNfQSNfYIMTAwAqMlGoB/manifest.json"
+},
+{
+"title": "1635년 의송(議送)",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XB.1635.1221-20190131.B003a_000_B01700973",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrMLlaK1VEqUbJSMjQzNn3d2qLwZu6MN20LNV6s3fCyoVFTSUcpBSgJpDKBlLuBgZG2o3ewtnewr26Ekx5Ij56hkZGhrpGBoaWBobGhnpOBgXFivIGBQbyTgaG5gYGluTFQcylQc0ZJSUGxlb5-YlFyRmZZqh7Qbr3EZL3sIv2czLxsvZR8-5TEksRQZ09bsq0pAFrzduqcV1vXvtq84PWaHW9a5ryZN-H14p5XWxoUHjXsUoALg3kg5pKJdm8WtLyeu-d104rX_S1g8bdTtwB5Cm-mb3jdPxPKezNnyZspKxRet-58M2vD6-6dQNvygLaBAlBHKRcSRIVA6vWGOa82rVF43dHyZkGjwpvZE97MWwqUSgQFsZGBkZmuoZGusUGIgYEVGCnVAgA/manifest.json"
+},
+{
+"title": "1638년 한성부(漢城府) 소지(所志)",
+"url": "https://archive.aks.ac.kr/link.do?dataUCI=G002+AKS+KSM-XB.1638.1221-20190131.B003a_000_B01700960",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/nVDRSgJBFP2VYZ4S3fHOLlguVGQPEdKTBUGEDBoolpm79RLBFmsUSRokUm0mZeSDgZVFitC_BPawM_5DsxZ9QDBw5pzLmTP37GID6yuYZQy8GsAm1jENaRO8YKNhxRH2E3-zxr76t4Ob00HP8SFxWBQPUjm2Bh9VHw7gpHRISEuYA1D9M9GYPxpbUJYjxHuIUFWligo0DFSjJAKgsTgAxCNAxwHCIZDmbWlOmWbO0INBlk-k0jtrRH6IsATJ5IPr6WyGJDenk8xkS7Pzk_-OyckYuZT7-ui-1HnrXdiOqJX5XdHtWOjT6qE_ecS8a-NsStRtft3nB01eskf6sNKRDIlqm5cufplwGuK8iXihKy7b_KQr07IyzWs1gDd-KtqSwNuO-9xC_MgW9X0krsqidi9HzOtdBTWkUFXRYBFAHx289w0/manifest.json"
 }
 ],
-"derived": 1
+"derived": 4
 },
 {
 "decade": "1640년대",
-"records": 9,
+"records": 20,
 "by_source": {
 "nedb": 7,
+"aks": 11,
 "jsg": 2
 },
 "by_kind": {
-"document": 9
+"document": 20
 },
 "samples": [
 {
@@ -548,7 +771,7 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/bZBfS8JQGIe_ysu5VncmqbTL6CN0FyGNRUqUpusiIliyC7FAwYZam7lIKDLRtFixTxNu0M7rd-idddnN-R3Ow3PeP2esypRtdrSnqWwnwXSmsGA8Dsbv2DNg4TWCpgeiPUVnDqF_H07vQs9deH10uoDmQEysaOZDOB8GD89i6IMYzcXlI9q-cG0gCW-ellZXNK5h2WzFxDEBO2bk1f-e0fGx0wJxZSwtG4Ja77sW14z_D6w2SzCNOqIoUqhqnvP1Ch1yXuZ5Luc4kRMiBV0vVxVJ0tRUoVjVS5XT1H4pdVCRipr0v1UmiypGby9YG21uwJfxCehOaKbVVXyYYmYQotmF65BwRMJqSwl2-NvSMYWY2NHrCETdxMEF4G0L-0NCu_Ee0zydTcpyMr22xbOKnFMyGXb-Aw/manifest.json"
 }
 ],
-"derived": 9
+"derived": 20
 },
 {
 "decade": "17세기",
@@ -970,14 +1193,15 @@
 },
 {
 "decade": "1790년대",
-"records": 4,
+"records": 5,
 "by_source": {
 "tna": 2,
 "jsg": 1,
-"aks": 1
+"aks": 1,
+"ia": 1
 },
 "by_kind": {
-"document": 4
+"document": 5
 },
 "samples": [
 {
@@ -999,6 +1223,11 @@
 "title": "Judicial Committee of the Privy Council: Printed Cases in Indian and Colonial Appeals and Printed Papers in Appeals",
 "url": "https://discovery.nationalarchives.gov.uk/details/r/C16545",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/tna/C16545/manifest.json"
+},
+{
+"title": "Chungsu muwonnok taejon : Sangha",
+"url": "https://archive.org/details/chungsumuwonnokt008800",
+"iiif": "https://iiif.archive.org/iiif/3/chungsumuwonnokt008800/manifest.json"
 }
 ],
 "derived": 2
@@ -1053,13 +1282,14 @@
 },
 {
 "decade": "1820년대",
-"records": 4,
+"records": 8,
 "by_source": {
 "jsg": 3,
-"aks": 1
+"aks": 1,
+"ia": 4
 },
 "by_kind": {
-"document": 4
+"document": 8
 },
 "samples": [
 {
@@ -1081,6 +1311,11 @@
 "title": "순조 24년(1824, 갑신) 12월 일 / 禁衛營要覽 / K2-3298 / 장서각기록유산(TXT_JVJ) [원문텍스트]",
 "url": "https://jsg.aks.ac.kr/dir/view?dataId=JSG_K2-3298",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVsoqTleK1VEqUbJSetMx583CDQpGJq9bWzQMLYxMdBRebZj4pnuBpoKh0ZvZUxTezN2joK_wfFnji4Wzn7fPfwFkLNsLFPE20jU2srQAst7MW_qmZc6rDY2vdmx4vXDumzkL3jRt0AiJCIn3CvPSVIh-M3vC6zU73rb2vula8rZrR6ySjlIK0GYglQmkvILd46FmAUVKgSIZJSUFxVb6-kBX6iVmF-slJutlF-mnZBbpl2WmltunJJYkeqbYouorAOp7Onv2y-YVCo8adimgWQlUkAdUAPK2jlIuxO5CIPV6w5xXm9YovO5oebOgEaQJ6BWgVCIoYIwMjMx0DY10jUxCDCysTM2sDAyUagE/manifest.json"
+},
+{
+"title": "Samgyong saso taejon",
+"url": "https://archive.org/details/samgyongsasotaej03asam",
+"iiif": "https://iiif.archive.org/iiif/3/samgyongsasotaej03asam/manifest.json"
 }
 ],
 "derived": 3
@@ -1349,7 +1584,7 @@
 },
 {
 "decade": "1890년대",
-"records": 77,
+"records": 78,
 "by_source": {
 "kyudb": 9,
 "oldnews": 6,
@@ -1362,11 +1597,12 @@
 "jsg": 1,
 "aks": 19,
 "delpher": 6,
-"jacar": 1
+"jacar": 1,
+"dpla": 1
 },
 "by_kind": {
 "document": 71,
-"graphic": 5,
+"graphic": 6,
 "motion_picture": 1
 },
 "samples": [
@@ -1400,7 +1636,7 @@
 },
 {
 "decade": "1900년대",
-"records": 100,
+"records": 116,
 "by_source": {
 "jacar": 11,
 "heritage": 1,
@@ -1414,14 +1650,15 @@
 "jsg": 6,
 "earchive": 2,
 "europeana": 5,
-"dpla": 2,
+"dpla": 4,
 "kyudb": 21,
 "artmus": 1,
 "delpher": 10,
-"ia": 3
+"ia": 4,
+"dnz": 13
 },
 "by_kind": {
-"document": 92,
+"document": 108,
 "graphic": 6,
 "map": 2
 },
@@ -1510,7 +1747,7 @@
 },
 {
 "decade": "1910년대",
-"records": 89,
+"records": 90,
 "by_source": {
 "ndl": 8,
 "indy": 4,
@@ -1531,10 +1768,11 @@
 "europeana": 1,
 "kyudb": 1,
 "delpher": 2,
-"gallica": 1
+"gallica": 1,
+"dnz": 1
 },
 "by_kind": {
-"document": 73,
+"document": 74,
 "graphic": 16
 },
 "samples": [
@@ -1568,7 +1806,7 @@
 },
 {
 "decade": "1920년대",
-"records": 72,
+"records": 75,
 "by_source": {
 "nedb": 2,
 "tna": 1,
@@ -1576,7 +1814,7 @@
 "nlna": 1,
 "ndl": 3,
 "i815": 3,
-"dnz": 5,
+"dnz": 7,
 "naj": 2,
 "oldnews": 23,
 "nlk": 6,
@@ -1584,10 +1822,11 @@
 "jacar": 7,
 "delpher": 7,
 "frus": 3,
-"wellcome": 1
+"wellcome": 1,
+"dpla": 1
 },
 "by_kind": {
-"document": 67,
+"document": 70,
 "graphic": 5
 },
 "samples": [
@@ -1621,10 +1860,10 @@
 },
 {
 "decade": "1930년대",
-"records": 96,
+"records": 100,
 "by_source": {
 "okchf": 2,
-"earchive": 4,
+"earchive": 8,
 "ndl": 4,
 "europeana": 1,
 "indy": 4,
@@ -1642,7 +1881,7 @@
 },
 "by_kind": {
 "graphic": 3,
-"document": 93
+"document": 97
 },
 "samples": [
 {
@@ -1675,7 +1914,7 @@
 },
 {
 "decade": "1940년대",
-"records": 186,
+"records": 195,
 "by_source": {
 "nara": 31,
 "archives": 4,
@@ -1687,13 +1926,13 @@
 "koreanwar": 4,
 "oldnews": 50,
 "indy": 2,
-"earchive": 9,
+"earchive": 15,
 "naj": 3,
 "jacar": 16,
-"commons": 8,
+"commons": 9,
 "awm": 14,
 "europeana": 1,
-"dpla": 3,
+"dpla": 5,
 "dnz": 1,
 "smithsonian": 1,
 "delpher": 2,
@@ -1701,9 +1940,9 @@
 "nlk": 6
 },
 "by_kind": {
-"graphic": 31,
-"document": 144,
-"motion_picture": 11
+"graphic": 32,
+"document": 151,
+"motion_picture": 12
 },
 "samples": [
 {
@@ -1736,32 +1975,32 @@
 },
 {
 "decade": "1950년대",
-"records": 583,
+"records": 658,
 "by_source": {
 "nara": 83,
 "europeana": 14,
-"ia": 62,
+"ia": 107,
 "tna": 22,
 "gallery": 5,
-"awm": 80,
+"awm": 86,
 "archives": 24,
-"commons": 26,
+"commons": 27,
 "gallica": 2,
 "koreanwar": 117,
 "ndl": 2,
 "nlk": 1,
 "oldnews": 33,
-"earchive": 17,
+"earchive": 20,
 "nlna": 5,
 "nzarch": 3,
 "jacar": 4,
 "i815": 2,
 "dnz": 8,
 "nedb": 3,
-"wellcome": 2,
-"frus": 9,
+"wellcome": 3,
+"frus": 19,
 "delpher": 39,
-"dpla": 11,
+"dpla": 20,
 "ktv": 4,
 "naj": 2,
 "artmus": 1,
@@ -1769,8 +2008,8 @@
 },
 "by_kind": {
 "motion_picture": 61,
-"graphic": 149,
-"document": 373
+"graphic": 152,
+"document": 445
 },
 "samples": [
 {
@@ -1799,7 +2038,7 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/nara/24033/manifest.json"
 }
 ],
-"derived": 149
+"derived": 151
 },
 {
 "decade": "20세기",
@@ -1842,26 +2081,29 @@
 },
 {
 "decade": "1960년대",
-"records": 57,
+"records": 68,
 "by_source": {
-"ia": 10,
+"ia": 13,
 "i815": 2,
 "ktv": 13,
 "gonghun": 2,
 "much": 1,
 "nara": 6,
 "awm": 4,
-"earchive": 2,
+"earchive": 3,
 "frus": 1,
 "seoul": 7,
 "delpher": 7,
 "jacar": 1,
-"nedb": 1
+"nedb": 1,
+"commons": 3,
+"smithsonian": 3,
+"dpla": 1
 },
 "by_kind": {
-"document": 35,
+"document": 43,
 "motion_picture": 1,
-"graphic": 21
+"graphic": 24
 },
 "samples": [
 {
@@ -1890,7 +2132,7 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/ktv/movie~KV~766~4390~DH/manifest.json"
 }
 ],
-"derived": 14
+"derived": 15
 },
 {
 "decade": "광복 이후(1945~)",
@@ -1931,25 +2173,26 @@
 },
 {
 "decade": "1970년대",
-"records": 73,
+"records": 78,
 "by_source": {
 "nzarch": 1,
 "earchive": 13,
-"ia": 8,
+"ia": 9,
 "ktv": 15,
 "nara": 9,
 "seoul": 11,
 "delpher": 7,
 "europeana": 1,
-"dpla": 3,
+"dpla": 5,
 "frus": 2,
 "wellcome": 1,
 "nlk": 1,
-"gallica": 1
+"gallica": 1,
+"smithsonian": 2
 },
 "by_kind": {
-"document": 42,
-"graphic": 31
+"document": 45,
+"graphic": 33
 },
 "samples": [
 {
@@ -1982,26 +2225,26 @@
 },
 {
 "decade": "1980년대",
-"records": 96,
+"records": 99,
 "by_source": {
 "ktv": 35,
 "nara": 12,
 "nzarch": 1,
 "europeana": 2,
 "gallica": 2,
-"ia": 15,
+"ia": 17,
 "nlk": 6,
 "awm": 2,
 "ndl": 1,
 "earchive": 1,
 "delpher": 7,
-"smithsonian": 5,
+"smithsonian": 6,
 "seoul": 1,
 "dpla": 5,
 "frus": 1
 },
 "by_kind": {
-"document": 61,
+"document": 64,
 "motion_picture": 1,
 "map": 1,
 "graphic": 33
@@ -2037,15 +2280,15 @@
 },
 {
 "decade": "1990년대",
-"records": 148,
+"records": 154,
 "by_source": {
 "archives": 6,
-"commons": 4,
+"commons": 6,
 "ndl": 1,
 "nlk": 20,
 "ktv": 64,
 "nara": 21,
-"ia": 4,
+"ia": 6,
 "awm": 6,
 "gallica": 1,
 "earchive": 3,
@@ -2053,12 +2296,12 @@
 "dpla": 8,
 "seoul": 2,
 "europeana": 1,
-"smithsonian": 1,
+"smithsonian": 3,
 "gonghun": 1
 },
 "by_kind": {
-"document": 73,
-"graphic": 64,
+"document": 78,
+"graphic": 65,
 "motion_picture": 11
 },
 "samples": [
@@ -2088,16 +2331,16 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/TVDBTsJAEP2VzR48QbvbIg1NiBc_wIM3YwiBKo1Aa7tYE2MChBhuciHBSLUeiJBg0lQJxHjiUzzubv_BASNxDjsz783Om5kb7GPzBJe9Ss2-snx8msEMmzgNJ6I7lUkk-yMkkkhMPvh7lI5WMhyhdDhN7-dIduc8meEMrsIHWihQCG0INaIRSnKE6kYhmzcAbQFaY8z1TVUNgkD5U1POHeXCU5vWNYMn8K0Nofo1Jzi0WNmuHzluy1WqzoFXKVWcqlWkOiW6YexB7p3ZdavUdIr_5baEzazGhiA72w7hwhB88cbjNl_F4iWUjwP03f5E8mHFF4P1Mr1byPBrvYQaEc9gOfna2xakwzFgMurJ5w7SoFMTOu0OlsENSMFdghPxmCdzJPo9GXUQKMinCVBl9nuWfJbSrKYfE90k1Mzt49sf/manifest.json"
 }
 ],
-"derived": 28
+"derived": 29
 },
 {
 "decade": "2000년대",
-"records": 148,
+"records": 155,
 "by_source": {
 "archives": 4,
 "ktv": 23,
 "okchf": 5,
-"commons": 5,
+"commons": 8,
 "nrich": 5,
 "much": 6,
 "ndl": 5,
@@ -2113,14 +2356,14 @@
 "artmus": 1,
 "dpla": 13,
 "dnz": 2,
-"smithsonian": 6,
+"smithsonian": 10,
 "un": 7,
 "delpher": 2,
 "gonghun": 1
 },
 "by_kind": {
-"document": 106,
-"graphic": 42
+"document": 110,
+"graphic": 45
 },
 "samples": [
 {
@@ -2149,18 +2392,18 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/ktv/photo~BK~23~5241/manifest.json"
 }
 ],
-"derived": 14
+"derived": 16
 },
 {
 "decade": "2010년대",
-"records": 147,
+"records": 172,
 "by_source": {
-"ia": 34,
+"ia": 47,
 "un": 13,
 "gonghun": 2,
 "archives": 2,
 "nlk": 16,
-"commons": 20,
+"commons": 22,
 "ktv": 14,
 "okchf": 1,
 "dnz": 17,
@@ -2171,12 +2414,13 @@
 "gallica": 3,
 "wellcome": 1,
 "artmus": 1,
-"smithsonian": 7,
-"dpla": 5
+"smithsonian": 14,
+"dpla": 6,
+"awm": 2
 },
 "by_kind": {
-"document": 102,
-"graphic": 44,
+"document": 125,
+"graphic": 46,
 "motion_picture": 1
 },
 "samples": [
@@ -2206,28 +2450,28 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrPz0vPKM1TitVRKlGyUnozZ8GrLQ1vOuZovF_e-XT9mpcL2jQVDC0NjBTqgJSRgcKh7QrGeoZvZm153T8TxDEyMLTUN7Q0M1J43dPwduqc1-v3vNq69s28pfqv-1tfL9sLZCnpKKUAjYarBPIzgXxjU2MzILMUyMwoKSkottLXT9WFOkcvt6AsUS89Xy-7SL-0OLVI3zk_r6QoM6k0KLUgv6jEJbUkMTNHLyXfPj0_JD85PyXV1sjAwMBQLTcv3S_fFmSyWkFiempIZklOqi1ED9CqApAHwS5_tbnlzfQtCo8adiF8A1SQB1QACxAdpVwgD0gVAqnXG-a82rRG4XVHy5sFjQpvZk-AeCuxBOwvIzNdQ0NdI-MQA2MrA0MrQyOlWgA/manifest.json"
 }
 ],
-"derived": 22
+"derived": 24
 },
 {
 "decade": "2020년대",
-"records": 89,
+"records": 100,
 "by_source": {
 "ia": 19,
-"commons": 9,
-"dnz": 7,
+"commons": 13,
+"dnz": 11,
 "un": 12,
 "okchf": 3,
 "nrich": 4,
 "ndl": 1,
-"awm": 1,
+"awm": 3,
 "nlk": 19,
 "foia": 11,
 "dpla": 2,
-"smithsonian": 1
+"smithsonian": 2
 },
 "by_kind": {
-"document": 70,
-"graphic": 19
+"document": 77,
+"graphic": 23
 },
 "samples": [
 {
@@ -2256,11 +2500,11 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/commons/File%3AYeouido%2C%20Seoul.jpg/manifest.json"
 }
 ],
-"derived": 30
+"derived": 34
 },
 {
 "decade": "연대 미상",
-"records": 653,
+"records": 711,
 "by_source": {
 "nara": 14,
 "seoul": 35,
@@ -2268,13 +2512,13 @@
 "i815": 19,
 "jacar": 10,
 "nrich": 7,
-"earchive": 42,
+"earchive": 77,
 "jsg": 14,
 "kyudb": 5,
 "ndl": 10,
-"ia": 10,
-"aks": 56,
-"commons": 8,
+"ia": 11,
+"aks": 63,
+"commons": 23,
 "nlk": 17,
 "koreanwar": 8,
 "much": 5,
@@ -2288,9 +2532,9 @@
 "dnz": 6
 },
 "by_kind": {
-"document": 575,
-"graphic": 75,
-"motion_picture": 2,
+"document": 622,
+"graphic": 85,
+"motion_picture": 3,
 "map": 1
 },
 "samples": [
