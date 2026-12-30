@@ -1,6 +1,6 @@
 {
  "note": "KOREA ARCHIVE 인물 사전 — 원장 실측 2건 이상 인물, 표제·인물/주제/색인어 칸 매칭. sameAs = 국립중앙도서관 LOD 전거와 그 외부 전거(authorities.json). 누적, 지우지 않음.",
- "updated": "2026-12-29T21:58:33Z",
+ "updated": "2026-12-30T11:29:45Z",
  "persons": {
   "맥아더": {
    "labels": [
@@ -69,6 +69,7 @@
     "archives:201808301444-30",
     "delpher:ddd:010679559:mpeg21:a0014",
     "koreanwar:2022-KR-02-PF-D-00012",
+    "koreanwar:2022-KR-02-PF-D-00020",
     "oldnews:CNTS-00134989837",
     "oldnews:CNTS-00135338285"
    ],
@@ -107,9 +108,36 @@
    "uci": "G002+AKS-KHF_12C601C870FFFFB1694X0",
    "sameAs": [],
    "records": [
+    "itkc:ITKC_IT_U0_A41_05A_12A_00020",
+    "itkc:ITKC_IT_U0_A47_04A_23A_00040",
+    "itkc:ITKC_IT_U0_A48_03A_24A_00030",
+    "itkc:ITKC_IT_U0_A48_08A_02A_00030",
+    "itkc:ITKC_IT_U0_A48_08A_03A_00040",
+    "itkc:ITKC_JT_U0_A05_02A_25A_00030",
+    "itkc:ITKC_JT_U0_A23_01A_02A_00020",
     "itkc:ITKC_JT_U0_A30_04B_03A_00040",
+    "itkc:ITKC_ST_U0_A00_09A_24A_00770",
+    "itkc:ITKC_ST_U0_A00_10A_18A_00170",
+    "itkc:ITKC_ST_U0_A01_12A_25A_00190",
     "itkc:ITKC_ST_U0_A02_10A_28A_00210",
     "itkc:ITKC_ST_U0_A03_06A_15A_00080",
+    "itkc:ITKC_ST_U0_A05_02A_25A_00320",
+    "itkc:ITKC_ST_U0_A05_08A_29A_00220",
+    "itkc:ITKC_ST_U0_A07_05A_02A_00340",
+    "itkc:ITKC_ST_U0_A12_08A_29A_00270",
+    "itkc:ITKC_ST_U0_A15_03A_06A_00250",
+    "itkc:ITKC_ST_U0_A15_03A_11A_00240",
+    "itkc:ITKC_ST_U0_A15_03A_11A_00270",
+    "itkc:ITKC_ST_U0_A15_03A_15A_00310",
+    "itkc:ITKC_ST_U0_A15_06A_17A_00140",
+    "itkc:ITKC_ST_U0_A17_10A_30A_00130",
+    "itkc:ITKC_ST_U0_A20_07A_25A_00250",
+    "itkc:ITKC_ST_U0_A20_08A_11A_00210",
+    "itkc:ITKC_ST_U0_A23_02A_16A_00230",
+    "itkc:ITKC_ST_U0_A23_09A_25A_00460",
+    "itkc:ITKC_ST_U0_A23_10A_03A_00110",
+    "itkc:ITKC_ST_U0_A23_10A_09A_00160",
+    "itkc:ITKC_ST_U0_A23_11A_30A_00200",
     "jsg:JSG_K2-1131",
     "jsg:JSG_K2-2214",
     "jsg:JSG_K2-3349",
@@ -236,6 +264,24 @@
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-7c958e19.json"
   },
+  "중종": {
+   "labels": [
+    "中宗",
+    "중종"
+   ],
+   "authority": "",
+   "uci": "G002+AKS-KHF_12C911C885FFFFB1488X0",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_12C911C885FFFFB1488X0 원장 2건(v3.31)",
+   "sameAs": [],
+   "records": [
+    "jsg:K2-3695",
+    "jsg:K2-4201"
+   ],
+   "sources": [
+    "jsg"
+   ],
+   "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-3f21d05b.json"
+  },
   "태종": {
    "labels": [
     "태종",
@@ -295,15 +341,18 @@
   },
   "인조": {
    "labels": [
+    "仁祖",
     "인조"
    ],
    "authority": "",
    "uci": "G002+AKS-KHF_12C778C870FFFFB1595X0",
-   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_12C778C870FFFFB1595X0 원장 2건(v3.31)",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_12C778C870FFFFB1595X0 원장 4건(v3.31)",
    "sameAs": [],
    "records": [
     "jsg:JSG_K2-3349",
-    "jsg:JSG_K4-14"
+    "jsg:JSG_K4-14",
+    "jsg:K2-3762",
+    "jsg:K2-745"
    ],
    "sources": [
     "jsg"
@@ -317,17 +366,36 @@
    ],
    "authority": "",
    "uci": "G002+AKS-KHF_12C219C885FFFFB1661X0",
-   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_12C219C885FFFFB1661X0 원장 3건(v3.31)",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_12C219C885FFFFB1661X0 원장 5건(v3.31)",
    "sameAs": [],
    "records": [
+    "jsg:JSG_K2-173",
     "jsg:JSG_K2-2589",
     "jsg:JSG_K2-3349",
-    "jsg:JSG_K4-14"
+    "jsg:JSG_K4-14",
+    "jsg:K2-3695"
    ],
    "sources": [
     "jsg"
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-8f1a832e.json"
+  },
+  "광해군": {
+   "labels": [
+    "광해군"
+   ],
+   "authority": "",
+   "uci": "G002+AKS-KHF_13AD11D574AD70B1575X0",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_13AD11D574AD70B1575X0 원장 2건(v3.31)",
+   "sameAs": [],
+   "records": [
+    "jsg:JSG_K4-14",
+    "jsg:K2-745"
+   ],
+   "sources": [
+    "jsg"
+   ],
+   "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-5f1a4302.json"
   },
   "경종": {
    "labels": [
@@ -421,6 +489,120 @@
     "jsg"
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-b0539948.json"
+  },
+  "정종": {
+   "labels": [
+    "定宗",
+    "정종",
+    "정종대왕"
+   ],
+   "authority": "",
+   "uci": "G002+AKS-KHF_12C815C885FFFFB1357X0",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_12C815C885FFFFB1357X0 원장 4건(v3.31)",
+   "sameAs": [],
+   "records": [
+    "jsg:JSG_K2-1189",
+    "jsg:K2-3731",
+    "jsg:K2-3759",
+    "jsg:K2-3762"
+   ],
+   "sources": [
+    "jsg"
+   ],
+   "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-4f48154f.json"
+  },
+  "선조": {
+   "labels": [
+    "선조"
+   ],
+   "authority": "",
+   "uci": "G002+AKS-KHF_12C120C870FFFFB1552X0",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_12C120C870FFFFB1552X0 원장 2건(v3.31)",
+   "sameAs": [],
+   "records": [
+    "jsg:K2-3695",
+    "jsg:K2-745"
+   ],
+   "sources": [
+    "jsg"
+   ],
+   "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-9e8c8625.json"
+  },
+  "단종": {
+   "labels": [
+    "端宗",
+    "노산군",
+    "단종"
+   ],
+   "authority": "",
+   "uci": "G002+AKS-KHF_12B2E8C885FFFFB1441X0",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_12B2E8C885FFFFB1441X0 원장 4건(v3.31)",
+   "sameAs": [],
+   "records": [
+    "jsg:K2-3695",
+    "jsg:K2-3731",
+    "jsg:K2-3759",
+    "jsg:K2-3762"
+   ],
+   "sources": [
+    "jsg"
+   ],
+   "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-66b682c1.json"
+  },
+  "태조": {
+   "labels": [
+    "태조"
+   ],
+   "authority": "",
+   "uci": "G002+AKS-KHF_12D0DCC870FFFFB1335X0",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_12D0DCC870FFFFB1335X0 원장 4건(v3.31)",
+   "sameAs": [],
+   "records": [
+    "jsg:K2-3695",
+    "jsg:K2-3731",
+    "jsg:K2-3759",
+    "jsg:K2-3762"
+   ],
+   "sources": [
+    "jsg"
+   ],
+   "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-8aef96d1.json"
+  },
+  "명종": {
+   "labels": [
+    "명종"
+   ],
+   "authority": "",
+   "uci": "G002+AKS-KHF_12BA85C885FFFFB1534X0",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_12BA85C885FFFFB1534X0 원장 4건(v3.31)",
+   "sameAs": [],
+   "records": [
+    "jsg:K2-3695",
+    "jsg:K2-3731",
+    "jsg:K2-3759",
+    "jsg:K2-3762"
+   ],
+   "sources": [
+    "jsg"
+   ],
+   "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-0406a1e3.json"
+  },
+  "李泰淵": {
+   "labels": [
+    "李泰淵"
+   ],
+   "authority": "",
+   "uci": "G002+AKS-KHF_13C774D0DCC5F0B1615X0",
+   "basis": "전거 자동 — 한국역대인물 UCI(장서각 태깅) G002+AKS-KHF_13C774D0DCC5F0B1615X0 원장 2건(v3.31)",
+   "sameAs": [],
+   "records": [
+    "jsg:K2-3731",
+    "jsg:K2-3759"
+   ],
+   "sources": [
+    "jsg"
+   ],
+   "collection": "https://changgi.github.io/korea-archive-mcp/data/person/p-28027994.json"
   }
  }
 }

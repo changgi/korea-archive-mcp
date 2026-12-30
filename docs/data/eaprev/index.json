@@ -1593,6 +1593,65 @@
    "made": "2026-12-28",
    "via": "https://korea-archive-mcp.vercel.app/iiif/ea/DKI058_01_00C0181/p/N.jpg",
    "how": "브리지 원본 JPEG(기관 PDF 속 이미지 그대로) 1쪽 → 긴 변 1600px JPEG q82(화면용 파생본 — 원본 아님)"
+  },
+  "AUS002_24_05C0010": {
+   "title": "RG 59, Central Files, The Decimal File, 1910-63, 740.00119, Control(Korea) Series, 1946, Joint Soviet-American Korea Commission",
+   "total": 253,
+   "vol": "vol13",
+   "chunk": "001",
+   "access": "ACCESS_CONDITION-0-A",
+   "copy": "COPY_CONDITION-0-B",
+   "level": "LVL04-0-FILE",
+   "pdf_first": "https://archive.history.go.kr/proxy/pdf/get.do?vol=vol13&catalogId=AUS002_24_05C0010&chunk=001&pageNo=1&size=6",
+   "pdf_full": "https://archive.history.go.kr/proxy/pdf/down.do?catalogId=AUS002_24_05C0010",
+   "src_sha256": "0e7fbd892976bd4bf10d6b18852e299b80ef44d8891f2449ad919fe13608e326",
+   "src_bytes": 4673128,
+   "pages": [
+    {
+     "f": "eaprev/AUS002_24_05C0010-1.jpg",
+     "px": [
+      960,
+      1600
+     ]
+    },
+    {
+     "f": "eaprev/AUS002_24_05C0010-2.jpg",
+     "px": [
+      961,
+      1600
+     ]
+    },
+    {
+     "f": "eaprev/AUS002_24_05C0010-3.jpg",
+     "px": [
+      961,
+      1600
+     ]
+    },
+    {
+     "f": "eaprev/AUS002_24_05C0010-4.jpg",
+     "px": [
+      961,
+      1600
+     ]
+    },
+    {
+     "f": "eaprev/AUS002_24_05C0010-5.jpg",
+     "px": [
+      962,
+      1600
+     ]
+    },
+    {
+     "f": "eaprev/AUS002_24_05C0010-6.jpg",
+     "px": [
+      962,
+      1600
+     ]
+    }
+   ],
+   "made": "2026-12-30",
+   "how": "poppler pdftoppm 앞 6쪽 → 긴 변 1600px JPEG q82(화면용 파생본 — 원본 아님)"
   }
  }
 }

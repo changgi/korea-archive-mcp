@@ -101,7 +101,7 @@
 "rdfs:seeAlso": {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/person/syngman-rhee.json"
 },
-"ka:records": 5
+"ka:records": 6
 },
 {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EB%A6%AC%EC%A7%80%EC%9B%A8%EC%9D%B4",
@@ -149,7 +149,7 @@
 "rdfs:seeAlso": {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-246f5d7f.json"
 },
-"ka:records": 10
+"ka:records": 37
 },
 {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EA%B3%A0%EC%A2%85",
@@ -304,6 +304,32 @@
 "ka:records": 2
 },
 {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EC%A4%91%EC%A2%85",
+"@type": [
+"skos:Concept",
+"rico:Person"
+],
+"skos:inScheme": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld"
+},
+"skos:prefLabel": {
+"@value": "중종",
+"@language": "ko"
+},
+"skos:altLabel": [
+"中宗"
+],
+"skos:notation": {
+"@value": "G002+AKS-KHF_12C911C885FFFFB1488X0",
+"@type": "ka:UCI"
+},
+"owl:sameAs": [],
+"rdfs:seeAlso": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-3f21d05b.json"
+},
+"ka:records": 2
+},
+{
 "@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%ED%83%9C%EC%A2%85",
 "@type": [
 "skos:Concept",
@@ -394,7 +420,9 @@
 "@value": "인조",
 "@language": "ko"
 },
-"skos:altLabel": [],
+"skos:altLabel": [
+"仁祖"
+],
 "skos:notation": {
 "@value": "G002+AKS-KHF_12C778C870FFFFB1595X0",
 "@type": "ka:UCI"
@@ -403,7 +431,7 @@
 "rdfs:seeAlso": {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-6f234786.json"
 },
-"ka:records": 2
+"ka:records": 4
 },
 {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EC%88%99%EC%A2%85",
@@ -429,7 +457,31 @@
 "rdfs:seeAlso": {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-8f1a832e.json"
 },
-"ka:records": 3
+"ka:records": 5
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EA%B4%91%ED%95%B4%EA%B5%B0",
+"@type": [
+"skos:Concept",
+"rico:Person"
+],
+"skos:inScheme": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld"
+},
+"skos:prefLabel": {
+"@value": "광해군",
+"@language": "ko"
+},
+"skos:altLabel": [],
+"skos:notation": {
+"@value": "G002+AKS-KHF_13AD11D574AD70B1575X0",
+"@type": "ka:UCI"
+},
+"owl:sameAs": [],
+"rdfs:seeAlso": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-5f1a4302.json"
+},
+"ka:records": 2
 },
 {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EA%B2%BD%EC%A2%85",
@@ -563,6 +615,156 @@
 "owl:sameAs": [],
 "rdfs:seeAlso": {
 "@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-b0539948.json"
+},
+"ka:records": 2
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EC%A0%95%EC%A2%85",
+"@type": [
+"skos:Concept",
+"rico:Person"
+],
+"skos:inScheme": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld"
+},
+"skos:prefLabel": {
+"@value": "정종",
+"@language": "ko"
+},
+"skos:altLabel": [
+"定宗",
+"정종대왕"
+],
+"skos:notation": {
+"@value": "G002+AKS-KHF_12C815C885FFFFB1357X0",
+"@type": "ka:UCI"
+},
+"owl:sameAs": [],
+"rdfs:seeAlso": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-4f48154f.json"
+},
+"ka:records": 4
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EC%84%A0%EC%A1%B0",
+"@type": [
+"skos:Concept",
+"rico:Person"
+],
+"skos:inScheme": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld"
+},
+"skos:prefLabel": {
+"@value": "선조",
+"@language": "ko"
+},
+"skos:altLabel": [],
+"skos:notation": {
+"@value": "G002+AKS-KHF_12C120C870FFFFB1552X0",
+"@type": "ka:UCI"
+},
+"owl:sameAs": [],
+"rdfs:seeAlso": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-9e8c8625.json"
+},
+"ka:records": 2
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EB%8B%A8%EC%A2%85",
+"@type": [
+"skos:Concept",
+"rico:Person"
+],
+"skos:inScheme": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld"
+},
+"skos:prefLabel": {
+"@value": "단종",
+"@language": "ko"
+},
+"skos:altLabel": [
+"端宗",
+"노산군"
+],
+"skos:notation": {
+"@value": "G002+AKS-KHF_12B2E8C885FFFFB1441X0",
+"@type": "ka:UCI"
+},
+"owl:sameAs": [],
+"rdfs:seeAlso": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-66b682c1.json"
+},
+"ka:records": 4
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%ED%83%9C%EC%A1%B0",
+"@type": [
+"skos:Concept",
+"rico:Person"
+],
+"skos:inScheme": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld"
+},
+"skos:prefLabel": {
+"@value": "태조",
+"@language": "ko"
+},
+"skos:altLabel": [],
+"skos:notation": {
+"@value": "G002+AKS-KHF_12D0DCC870FFFFB1335X0",
+"@type": "ka:UCI"
+},
+"owl:sameAs": [],
+"rdfs:seeAlso": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-8aef96d1.json"
+},
+"ka:records": 4
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%EB%AA%85%EC%A2%85",
+"@type": [
+"skos:Concept",
+"rico:Person"
+],
+"skos:inScheme": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld"
+},
+"skos:prefLabel": {
+"@value": "명종",
+"@language": "ko"
+},
+"skos:altLabel": [],
+"skos:notation": {
+"@value": "G002+AKS-KHF_12BA85C885FFFFB1534X0",
+"@type": "ka:UCI"
+},
+"owl:sameAs": [],
+"rdfs:seeAlso": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-0406a1e3.json"
+},
+"ka:records": 4
+},
+{
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld#%E6%9D%8E%E6%B3%B0%E6%B7%B5",
+"@type": [
+"skos:Concept",
+"rico:Person"
+],
+"skos:inScheme": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/persons.jsonld"
+},
+"skos:prefLabel": {
+"@value": "李泰淵",
+"@language": "ko"
+},
+"skos:altLabel": [],
+"skos:notation": {
+"@value": "G002+AKS-KHF_13C774D0DCC5F0B1615X0",
+"@type": "ka:UCI"
+},
+"owl:sameAs": [],
+"rdfs:seeAlso": {
+"@id": "https://changgi.github.io/korea-archive-mcp/data/person/p-28027994.json"
 },
 "ka:records": 2
 }

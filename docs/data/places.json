@@ -1,6 +1,6 @@
 {
  "note": "KOREA ARCHIVE 지명 사전 — 다국어 변환표(TOPICS) 지명 대응 + 기관 로마자 변형을 표준명으로. 표제·기관 장소 칸에서만 매칭(요약 본문 제외). 기관 표기 장소는 subjects.json 그대로 — 이 사전은 그 위의 연결 층. 지우지 않음.",
- "updated": "2026-12-29T21:58:33Z",
+ "updated": "2026-12-30T11:29:45Z",
  "places": {
   "흥남": {
    "labels": [
@@ -45,6 +45,7 @@
     "ia:111-adc-8609",
     "ia:111-adc-8610",
     "ia:111-adc-8611",
+    "ia:111-adc-8617",
     "ia:111-adc-8630",
     "ia:111-adc-8632",
     "ia:111-adc-8634",
@@ -379,6 +380,8 @@
     "koreanwar:1990-US-01-PF-A-00094",
     "koreanwar:1990-US-01-PF-A-00095",
     "koreanwar:1990-US-01-PF-A-00096",
+    "koreanwar:2024-US-02-PF-D-00667",
+    "koreanwar:2024-US-02-PF-D-00668",
     "nara:NAID 102044973",
     "nara:NAID 102046649",
     "nara:NAID 19066",
@@ -515,6 +518,11 @@
     "indy:https://theme.archives.go.kr/next/indy/viewIndyDetail.do?IMSI_ARCHIVE_ID=0001352025&FK_ARCHIVE_EVNT_ID=0034970706&evntdowngbn=N&indpnId=0000003150&actionType=det&flag=1&search_region=",
     "indy:https://theme.archives.go.kr/next/indy/viewIndyDetail.do?IMSI_ARCHIVE_ID=0001352062&FK_ARCHIVE_EVNT_ID=0034971420&evntdowngbn=N&indpnId=0000003833&actionType=det&flag=1&search_region=",
     "itkc:ITKC_BT_B001A_0040_020_0010",
+    "itkc:ITKC_BT_B002A_0020_010_0020",
+    "itkc:ITKC_IT_W0_A07_09A_06A_00080",
+    "itkc:ITKC_IT_W0_A08_03A_19A_00160",
+    "itkc:ITKC_MO_0265A_0140_010_0100",
+    "itkc:ITKC_MP_0265A_0140_010_0100",
     "jacar:A10112616400",
     "jacar:B13080451400",
     "jsg:ANC_G002+KSMC+KSM-XA.1395.1100-20101027.ECD00086",
@@ -533,10 +541,12 @@
     "koreanwar:2024-KR-02-PF-D-02019",
     "ktv:28284",
     "ktv:3029",
+    "ktv:340918",
     "ktv:44347",
     "ktv:44361",
     "ktv:5241",
     "ktv:5272",
+    "ktv:5980",
     "ktv:7280",
     "ktv:8649",
     "much:PS01002025008-010069-00000",
@@ -581,6 +591,8 @@
     "oldnews:CNTS-00135245155",
     "oldnews:CNTS-00135301939",
     "oldnews:CNTS-00135338285",
+    "seoul:1175424",
+    "seoul:1406366",
     "seoul:7729"
    ],
    "sources": [
@@ -626,6 +638,7 @@
     "awm:LEEJ0285",
     "awm:P01813.443",
     "awm:P01813.445",
+    "heritage:17-0000820000100-21",
     "ia:111-adc-8305",
     "ia:111-adc-8634",
     "ia:24114-kobe-japan-world-war-2-mos-vwr",
@@ -637,6 +650,7 @@
     "koreanwar:2011-US-01-PF-A-00696",
     "koreanwar:2011-US-01-PF-A-00697",
     "ktv:267327",
+    "ktv:6068",
     "nara:NAID 102044822",
     "nara:NAID 102047495",
     "nara:NAID 22399",
@@ -658,6 +672,7 @@
    "sources": [
     "archives",
     "awm",
+    "heritage",
     "ia",
     "koreanwar",
     "ktv",
@@ -679,11 +694,13 @@
    "records": [
     "awm:F03507",
     "ia:111-adc-8582",
+    "itkc:ITKC_ST_P0_A08_02A_26A_00190",
     "ndl:https://ndlsearch.ndl.go.jp/books/R000000004-I023579204"
    ],
    "sources": [
     "awm",
     "ia",
+    "itkc",
     "ndl"
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/place/pyongyang.json"
@@ -897,7 +914,10 @@
     "earchive:AUS005_06_02V0000_032",
     "earchive:DCB050_12_00C1156",
     "earchive:DJE003_09_00C0001_002",
+    "heritage:17-0000950000000-50",
     "ia:111-adc-7115",
+    "itkc:ITKC_ST_P0_A14_01A_22A_00070",
+    "jsg:RD00291",
     "koreanwar:1989-KR-01-PF-A-00049",
     "koreanwar:1990-KR-01-PF-A-00009",
     "ktv:27504",
@@ -913,7 +933,10 @@
    ],
    "sources": [
     "earchive",
+    "heritage",
     "ia",
+    "itkc",
+    "jsg",
     "koreanwar",
     "ktv",
     "nara"
@@ -955,12 +978,14 @@
     "Suwon"
    ],
    "records": [
+    "ia:111-adc-8617",
     "koreanwar:2024-KR-02-PF-D-00414",
     "koreanwar:2024-KR-02-PF-D-00420",
     "nedb:bb_001r_007_21_0100",
     "nedb:bb_001r_007_21_0110"
    ],
    "sources": [
+    "ia",
     "koreanwar",
     "nedb"
    ],
@@ -976,7 +1001,9 @@
    "records": [
     "ia:111-adc-8389",
     "indy:https://theme.archives.go.kr/next/indy/viewIndyDetail.do?IMSI_ARCHIVE_ID=0001352109&FK_ARCHIVE_EVNT_ID=0034986760&evntdowngbn=N&indpnId=0000018129&actionType=det&flag=1&search_region=",
+    "itkc:ITKC_MO_1149A_0100_040_0010",
     "jsg:K2-4553",
+    "ktv:24120",
     "ktv:44438",
     "ktv:5034",
     "ktv:5078",
@@ -1002,6 +1029,7 @@
    "sources": [
     "ia",
     "indy",
+    "itkc",
     "jsg",
     "ktv",
     "nlk",
@@ -1188,11 +1216,13 @@
     "archives:201205069333-5",
     "archives:201205069333-7",
     "archives:201205069333-8",
-    "archives:201205069333-9"
+    "archives:201205069333-9",
+    "itkc:ITKC_BT_B002A_0050_010_0100"
    ],
    "sources": [
     "aks",
-    "archives"
+    "archives",
+    "itkc"
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/place/chinju.json"
   },
@@ -1230,10 +1260,17 @@
    ],
    "records": [
     "ia:111-adc-8634",
+    "itkc:ITKC_BT_0464A_0220_010_0020",
+    "itkc:ITKC_JT_D0_A28_01A_23A_00040",
+    "itkc:ITKC_JT_F0_A01_10A_18A_00040",
+    "itkc:ITKC_JT_F0_A01_11A_04A_00060",
+    "itkc:ITKC_MO_0061A_0360_010_0040",
+    "itkc:ITKC_MO_0321A_0340_010_0010",
     "nara:NAID 22399"
    ],
    "sources": [
     "ia",
+    "itkc",
     "nara"
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/place/uijongbu.json"
@@ -1249,6 +1286,7 @@
    "records": [
     "heritage:21-0000550000000-23",
     "itkc:ITKC_BT_0628A_0020_010_0520",
+    "itkc:ITKC_IT_V0_A18_09A_29A_00100",
     "jsg:JSG_K2-2589",
     "jsg:K2-2841"
    ],
@@ -1267,10 +1305,12 @@
    ],
    "records": [
     "ia:111-adc-8630",
+    "koreanwar:2022-US-02-AV-D-00155",
     "nara:NAID 22395"
    ],
    "sources": [
     "ia",
+    "koreanwar",
     "nara"
    ],
    "collection": "https://changgi.github.io/korea-archive-mcp/data/place/munsan.json"
