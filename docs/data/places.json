@@ -1,6 +1,6 @@
 {
  "note": "KOREA ARCHIVE 지명 사전 — 다국어 변환표(TOPICS) 지명 대응 + 기관 로마자 변형을 표준명으로. 표제·기관 장소 칸에서만 매칭(요약 본문 제외). 기관 표기 장소는 subjects.json 그대로 — 이 사전은 그 위의 연결 층. 지우지 않음.",
- "updated": "2026-12-30T21:35:19Z",
+ "updated": "2026-12-31T11:49:47Z",
  "places": {
   "흥남": {
    "labels": [
@@ -362,6 +362,7 @@
     "europeana:/488/https___www_esbirky_cz_detail_199257",
     "gallery:s01/4",
     "heritage:21-0000550000000-23",
+    "heritage:23-0000680000000-23",
     "ia:DTIC_ADA429076",
     "ia:bwb_C0-CEI-593",
     "ia:hellorhighwater00shel",
@@ -531,6 +532,8 @@
     "heritage:21-0000330000000-11",
     "heritage:21-0001160000000-11",
     "heritage:21-0001860000000-11",
+    "heritage:21-0005930000000-11",
+    "heritage:21-0006370000000-11",
     "ia:111-adc-8372",
     "ia:111-adc-8463",
     "ia:111-adc-8630",
@@ -678,6 +681,8 @@
     "koreanwar:2011-US-01-PF-A-00687",
     "koreanwar:2011-US-01-PF-A-00696",
     "koreanwar:2011-US-01-PF-A-00697",
+    "koreanwar:2022-KR-02-PF-D-00222",
+    "koreanwar:2022-KR-02-PF-D-00223",
     "ktv:267327",
     "ktv:6068",
     "nara:NAID 102044822",
@@ -689,12 +694,22 @@
     "nara:NAID 519786908",
     "nlk:122329919",
     "nlk:CNTS-00088136110",
+    "oldnews:CNTS-00114161631",
+    "oldnews:CNTS-00114162089",
     "oldnews:CNTS-00114203189",
     "oldnews:CNTS-00114242116",
     "oldnews:CNTS-00114290860",
     "oldnews:CNTS-00114293566",
+    "oldnews:CNTS-00114304280",
+    "oldnews:CNTS-00114340281",
+    "oldnews:CNTS-00114342609",
     "oldnews:CNTS-00114351715",
+    "oldnews:CNTS-00114364364",
+    "oldnews:CNTS-00114364375",
     "oldnews:CNTS-00115077424",
+    "oldnews:CNTS-00115131008",
+    "oldnews:CNTS-00115131136",
+    "oldnews:CNTS-00115146472",
     "oldnews:CNTS-00131743986",
     "smithsonian:siris_sil_386045"
    ],
@@ -945,6 +960,7 @@
     "earchive:DCB050_12_00C1156",
     "earchive:DJE003_09_00C0001_002",
     "heritage:17-0000950000000-50",
+    "heritage:25-0000010000600-50",
     "ia:111-adc-7115",
     "itkc:ITKC_ST_P0_A14_01A_22A_00070",
     "jsg:RD00291",
@@ -1251,6 +1267,7 @@
     "earchive:COH006_22",
     "europeana:/9200111/BibliographicResource_1000085970856",
     "koreanwar:1993-KR-05-BP-A-00011",
+    "koreanwar:2022-KR-02-PF-D-00348",
     "nara:NAID 20315"
    ],
    "sources": [
@@ -1301,6 +1318,8 @@
    "records": [
     "earchive:COH008_15_00A0008",
     "earchive:DSE051_03",
+    "heritage:11-0003180000000-37",
+    "heritage:12-0017580000000-37",
     "jsg:K2-4542",
     "nlk:179178908",
     "nlk:825280808",
@@ -1312,6 +1331,7 @@
    ],
    "sources": [
     "earchive",
+    "heritage",
     "jsg",
     "nlk"
    ],

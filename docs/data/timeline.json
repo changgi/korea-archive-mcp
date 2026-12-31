@@ -1,7 +1,24 @@
 {
-"updated": "2026-12-30T21:35:19Z",
+"updated": "2026-12-31T11:49:47Z",
 "note": "구간 = 연대(4자리 연도·8자리 날짜·연호 연도 明治·大正·昭和·光武·隆熙·檀紀 환산) → 세기 → 왕조·시대명. 근거 순서 date → 제목 → 메타(생산·시대·출판). 세기·시대 구간은 시간축 근사 정렬",
 "timeline": [
+{
+"decade": "선사시대",
+"records": 1,
+"by_source": {
+"heritage": 1
+},
+"by_kind": {
+"graphic": 1
+},
+"samples": [
+{
+"title": "고령 장기리 암각화(高靈 場基里 岩刻畫) [보물] — 경북 고령군",
+"url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=1123706050000",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/heritage/12-0006050000000-37/manifest.json"
+}
+]
+},
 {
 "decade": "고대",
 "records": 1,
@@ -21,18 +38,24 @@
 },
 {
 "decade": "삼국시대",
-"records": 1,
+"records": 2,
 "by_source": {
-"nrich": 1
+"nrich": 1,
+"heritage": 1
 },
 "by_kind": {
-"document": 1
+"document": 2
 },
 "samples": [
 {
 "title": "[한국고고학저널(유적)] 풍납토성, 능산리유적, 왕흥사지, 왕궁리유적, 미륵사지",
 "url": "http://portal.nrich.go.kr/kor/journalUsrDtlView.do?menuIdx=801&idx=5&d_idx=169",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/nrich/arch-169/manifest.json"
+},
+{
+"title": "영일 냉수리 고분(迎日 冷水里 古墳) [시도기념물] — 경북 포항시",
+"url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=2333700950000",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/heritage/23-0000950000000-37/manifest.json"
 }
 ]
 },
@@ -146,6 +169,24 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkosKsktLVaK1VEqUbJSck7NSUzJz1Nwyi_PUdJRSgEKGRoZGBQD2ZlAdnJuopWRgZGpnqG5JVCoFCiUUVJSUGylr5-ck1oG1JyXAjRQL78oXR9I6yOpLQCZDlOj8Khhl4J3flFqYp6CY1EJmOucWpSYm5kMVJoHVAp1lo5SLpId-QWpeYnJyanFxbrJKXl6GFbCrIMz4stTk_SyCtKB5hQCzXm9Yc6rTWsUXne0vFnQqPBm9oQ385YCpRJBPgdqMdM1NNI1MAwxMrIysbAyMVGqBQA/manifest.json"
 }
 ]
+},
+{
+"decade": "1210년대",
+"records": 1,
+"by_source": {
+"heritage": 1
+},
+"by_kind": {
+"document": 1
+},
+"samples": [
+{
+"title": "포항 오어사 동종(浦項 吾魚寺 銅鍾) [보물] — 경북 포항시",
+"url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=1123712800000",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/heritage/12-0012800000000-37/manifest.json"
+}
+],
+"derived": 1
 },
 {
 "decade": "1220년대",
@@ -316,6 +357,24 @@
 ]
 },
 {
+"decade": "1430년대",
+"records": 1,
+"by_source": {
+"heritage": 1
+},
+"by_kind": {
+"document": 1
+},
+"samples": [
+{
+"title": "포항 장기읍성(浦項 長鬐邑城) [사적] — 경북 포항시",
+"url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=1333703860000",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/heritage/13-0003860000000-37/manifest.json"
+}
+],
+"derived": 1
+},
+{
 "decade": "1450년대",
 "records": 3,
 "by_source": {
@@ -340,6 +399,23 @@
 "title": "[국조보감(國朝寶鑑)] · 국조보감 제9권 · 1년(계유, 1453)",
 "url": "https://db.itkc.or.kr/inLink?DCI=ITKC_BT_1295A_0100_010_0030_2000_001_XML",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVsosyU5WitVRKlGyUop-tXXtm4UbXm_e8mrDBI2nc7qfzZn7dP22lxMnasYqHNqugCyt8GbBHMtX23pA4oavW1s0Xm1ueTNngY6CoYmpsaaSjlIK0EAglQmkPEO8neOdQuINjSxNHeMNDA0MQES8gYGxAVBFKVBFRklJQbGVvn5Kkh7IQXr5RXrZRfqZeT6Zedn2Ls6etniMiDcyAPEMDOMjfH2A5hUAzXs7dQ7Qsa82L3izoOXNota3U1e6OCk8atilABF6vanjzfS1b1rmQMRw-hpoWh7QNHAY6SjlQnxUCKReb5jzatMahdcdLW8WNCq8mT3hzbylQKlEUCgaGRiZ6Roa6RobhBiYWwGRoaVSLQA/manifest.json"
+}
+]
+},
+{
+"decade": "15세기",
+"records": 1,
+"by_source": {
+"heritage": 1
+},
+"by_kind": {
+"document": 1
+},
+"samples": [
+{
+"title": "영일정씨 판결사공파‧승지공파 동춘 묘역(迎日鄭氏 判決事公派·承旨公派 東春 墓域) [시도기념물] — 인천 연수구",
+"url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=2332300680000",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/heritage/23-0000680000000-23/manifest.json"
 }
 ]
 },
@@ -553,14 +629,14 @@
 },
 {
 "decade": "조선시대",
-"records": 24,
+"records": 32,
 "by_source": {
 "nrich": 5,
 "nedb": 15,
-"heritage": 4
+"heritage": 12
 },
 "by_kind": {
-"document": 23,
+"document": 31,
 "graphic": 1
 },
 "samples": [
@@ -1075,13 +1151,14 @@
 },
 {
 "decade": "18세기",
-"records": 2,
+"records": 3,
 "by_source": {
 "okchf": 1,
-"nrich": 1
+"nrich": 1,
+"heritage": 1
 },
 "by_kind": {
-"graphic": 1,
+"graphic": 2,
 "document": 1
 },
 "samples": [
@@ -1094,6 +1171,11 @@
 "title": "[국외문화유산] 나전모란문흑칠접시(螺鈿牧丹文黑漆接匙) — 영국 영국박물관",
 "url": "https://portal.nrich.go.kr/kor/overseasSearchView.do?menuIdx=840&mseq=67574",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/nrich/ov-67574/manifest.json"
+},
+{
+"title": "청하성읍도(淸河城邑圖) [시도유형문화유산] — 서울 강서구",
+"url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=2112604020010",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/heritage/21-0006370000000-11/manifest.json"
 }
 ]
 },
@@ -1322,14 +1404,15 @@
 },
 {
 "decade": "1830년대",
-"records": 3,
+"records": 4,
 "by_source": {
 "jsg": 1,
 "jacar": 1,
-"europeana": 1
+"europeana": 1,
+"heritage": 1
 },
 "by_kind": {
-"document": 2,
+"document": 3,
 "graphic": 1
 },
 "samples": [
@@ -1347,6 +1430,11 @@
 "title": "Riskagepræger, Korea",
 "url": "https://www.europeana.eu/item/92023/images_billed_2010_okt_billeder_object50513",
 "iiif": "https://iiif.europeana.eu/presentation/92023/images_billed_2010_okt_billeder_object50513/manifest"
+},
+{
+"title": "완영일록(完營日錄) [시도유형문화유산] — 서울 종로구",
+"url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=2111105930000",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/heritage/21-0005930000000-11/manifest.json"
 }
 ],
 "derived": 1
@@ -1491,17 +1579,18 @@
 },
 {
 "decade": "1870년대",
-"records": 29,
+"records": 30,
 "by_source": {
 "kyudb": 2,
 "ia": 10,
 "nara": 4,
 "tna": 5,
 "jsg": 1,
-"jacar": 7
+"jacar": 7,
+"heritage": 1
 },
 "by_kind": {
-"document": 25,
+"document": 26,
 "graphic": 4
 },
 "samples": [
@@ -1531,15 +1620,15 @@
 "iiif": "https://iiif.archive.org/iiif/3/NPDP18760321/manifest.json"
 }
 ],
-"derived": 5
+"derived": 6
 },
 {
 "decade": "1880년대",
-"records": 21,
+"records": 22,
 "by_source": {
 "europeana": 1,
 "gallica": 2,
-"heritage": 1,
+"heritage": 2,
 "commons": 1,
 "tna": 5,
 "earchive": 3,
@@ -1551,7 +1640,7 @@
 },
 "by_kind": {
 "graphic": 4,
-"document": 17
+"document": 18
 },
 "samples": [
 {
@@ -1584,11 +1673,11 @@
 },
 {
 "decade": "1890년대",
-"records": 78,
+"records": 79,
 "by_source": {
 "kyudb": 9,
 "oldnews": 6,
-"heritage": 4,
+"heritage": 5,
 "tna": 15,
 "gallica": 2,
 "commons": 1,
@@ -1601,7 +1690,7 @@
 "dpla": 1
 },
 "by_kind": {
-"document": 71,
+"document": 72,
 "graphic": 6,
 "motion_picture": 1
 },
@@ -1632,7 +1721,7 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/heritage/21-0001160000000-11/manifest.json"
 }
 ],
-"derived": 28
+"derived": 29
 },
 {
 "decade": "1900년대",
@@ -1806,17 +1895,17 @@
 },
 {
 "decade": "1920년대",
-"records": 75,
+"records": 78,
 "by_source": {
 "nedb": 2,
 "tna": 1,
 "indy": 5,
 "nlna": 1,
 "ndl": 3,
-"i815": 3,
+"i815": 4,
 "dnz": 7,
 "naj": 2,
-"oldnews": 23,
+"oldnews": 25,
 "nlk": 6,
 "europeana": 3,
 "jacar": 7,
@@ -1826,7 +1915,7 @@
 "dpla": 1
 },
 "by_kind": {
-"document": 70,
+"document": 73,
 "graphic": 5
 },
 "samples": [
@@ -1860,7 +1949,7 @@
 },
 {
 "decade": "1930년대",
-"records": 100,
+"records": 108,
 "by_source": {
 "okchf": 2,
 "earchive": 8,
@@ -1868,7 +1957,7 @@
 "europeana": 1,
 "indy": 4,
 "nedb": 3,
-"oldnews": 37,
+"oldnews": 45,
 "nara": 1,
 "nlk": 12,
 "jacar": 18,
@@ -1881,7 +1970,7 @@
 },
 "by_kind": {
 "graphic": 3,
-"document": 97
+"document": 105
 },
 "samples": [
 {
@@ -1975,7 +2064,7 @@
 },
 {
 "decade": "1950년대",
-"records": 658,
+"records": 665,
 "by_source": {
 "nara": 83,
 "europeana": 14,
@@ -1986,7 +2075,7 @@
 "archives": 24,
 "commons": 27,
 "gallica": 2,
-"koreanwar": 117,
+"koreanwar": 123,
 "ndl": 2,
 "nlk": 1,
 "oldnews": 33,
@@ -2001,15 +2090,15 @@
 "frus": 19,
 "delpher": 39,
 "dpla": 20,
-"ktv": 4,
+"ktv": 5,
 "naj": 2,
 "artmus": 1,
 "smithsonian": 2
 },
 "by_kind": {
 "motion_picture": 61,
-"graphic": 152,
-"document": 445
+"graphic": 158,
+"document": 446
 },
 "samples": [
 {
@@ -2038,7 +2127,7 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/nara/24033/manifest.json"
 }
 ],
-"derived": 151
+"derived": 152
 },
 {
 "decade": "20세기",
@@ -2081,11 +2170,11 @@
 },
 {
 "decade": "1960년대",
-"records": 68,
+"records": 76,
 "by_source": {
 "ia": 13,
 "i815": 2,
-"ktv": 13,
+"ktv": 20,
 "gonghun": 2,
 "much": 1,
 "nara": 6,
@@ -2098,10 +2187,11 @@
 "nedb": 1,
 "commons": 3,
 "smithsonian": 3,
-"dpla": 1
+"dpla": 1,
+"nlk": 1
 },
 "by_kind": {
-"document": 43,
+"document": 51,
 "motion_picture": 1,
 "graphic": 24
 },
@@ -2173,12 +2263,12 @@
 },
 {
 "decade": "1970년대",
-"records": 78,
+"records": 86,
 "by_source": {
 "nzarch": 1,
 "earchive": 13,
 "ia": 9,
-"ktv": 15,
+"ktv": 22,
 "nara": 9,
 "seoul": 11,
 "delpher": 7,
@@ -2186,13 +2276,13 @@
 "dpla": 5,
 "frus": 2,
 "wellcome": 1,
-"nlk": 1,
+"nlk": 2,
 "gallica": 1,
 "smithsonian": 2
 },
 "by_kind": {
-"document": 45,
-"graphic": 33
+"document": 52,
+"graphic": 34
 },
 "samples": [
 {
@@ -2225,15 +2315,15 @@
 },
 {
 "decade": "1980년대",
-"records": 99,
+"records": 113,
 "by_source": {
-"ktv": 35,
+"ktv": 47,
 "nara": 12,
 "nzarch": 1,
 "europeana": 2,
 "gallica": 2,
 "ia": 17,
-"nlk": 6,
+"nlk": 8,
 "awm": 2,
 "ndl": 1,
 "earchive": 1,
@@ -2244,10 +2334,10 @@
 "frus": 1
 },
 "by_kind": {
-"document": 64,
+"document": 76,
 "motion_picture": 1,
 "map": 1,
-"graphic": 33
+"graphic": 35
 },
 "samples": [
 {
@@ -2280,13 +2370,13 @@
 },
 {
 "decade": "1990년대",
-"records": 154,
+"records": 168,
 "by_source": {
 "archives": 6,
 "commons": 6,
 "ndl": 1,
 "nlk": 20,
-"ktv": 64,
+"ktv": 78,
 "nara": 21,
 "ia": 6,
 "awm": 6,
@@ -2300,9 +2390,9 @@
 "gonghun": 1
 },
 "by_kind": {
-"document": 78,
-"graphic": 65,
-"motion_picture": 11
+"document": 84,
+"graphic": 71,
+"motion_picture": 13
 },
 "samples": [
 {
@@ -2335,16 +2425,16 @@
 },
 {
 "decade": "2000년대",
-"records": 155,
+"records": 164,
 "by_source": {
 "archives": 4,
-"ktv": 23,
+"ktv": 28,
 "okchf": 5,
 "commons": 8,
 "nrich": 5,
 "much": 6,
 "ndl": 5,
-"nlk": 25,
+"nlk": 29,
 "ia": 18,
 "nara": 4,
 "europeana": 3,
@@ -2362,8 +2452,8 @@
 "gonghun": 1
 },
 "by_kind": {
-"document": 110,
-"graphic": 45
+"document": 116,
+"graphic": 48
 },
 "samples": [
 {
@@ -2396,13 +2486,13 @@
 },
 {
 "decade": "2010년대",
-"records": 172,
+"records": 179,
 "by_source": {
-"ia": 47,
+"ia": 52,
 "un": 13,
 "gonghun": 2,
 "archives": 2,
-"nlk": 16,
+"nlk": 18,
 "commons": 22,
 "ktv": 14,
 "okchf": 1,
@@ -2419,7 +2509,7 @@
 "awm": 2
 },
 "by_kind": {
-"document": 125,
+"document": 132,
 "graphic": 46,
 "motion_picture": 1
 },
@@ -2454,9 +2544,9 @@
 },
 {
 "decade": "2020년대",
-"records": 100,
+"records": 104,
 "by_source": {
-"ia": 19,
+"ia": 23,
 "commons": 13,
 "dnz": 11,
 "un": 12,
@@ -2470,8 +2560,9 @@
 "smithsonian": 2
 },
 "by_kind": {
-"document": 77,
-"graphic": 23
+"document": 80,
+"graphic": 23,
+"motion_picture": 1
 },
 "samples": [
 {
@@ -2500,29 +2591,29 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/commons/File%3AYeouido%2C%20Seoul.jpg/manifest.json"
 }
 ],
-"derived": 34
+"derived": 35
 },
 {
 "decade": "연대 미상",
-"records": 711,
+"records": 765,
 "by_source": {
 "nara": 14,
 "seoul": 35,
 "europeana": 22,
-"i815": 19,
-"jacar": 10,
+"i815": 24,
+"jacar": 14,
 "nrich": 7,
 "earchive": 77,
 "jsg": 14,
 "kyudb": 5,
 "ndl": 10,
-"ia": 11,
+"ia": 12,
 "aks": 63,
 "commons": 23,
-"nlk": 17,
+"nlk": 22,
 "koreanwar": 8,
 "much": 5,
-"heritage": 10,
+"heritage": 49,
 "nzarch": 1,
 "foia": 34,
 "awm": 3,
@@ -2532,8 +2623,8 @@
 "dnz": 6
 },
 "by_kind": {
-"document": 622,
-"graphic": 85,
+"document": 674,
+"graphic": 87,
 "motion_picture": 3,
 "map": 1
 },
