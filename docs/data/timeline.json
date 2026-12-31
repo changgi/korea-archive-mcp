@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-31T11:49:47Z",
+"updated": "2026-12-31T21:32:44Z",
 "note": "구간 = 연대(4자리 연도·8자리 날짜·연호 연도 明治·大正·昭和·光武·隆熙·檀紀 환산) → 세기 → 왕조·시대명. 근거 순서 date → 제목 → 메타(생산·시대·출판). 세기·시대 구간은 시간축 근사 정렬",
 "timeline": [
 {
@@ -60,19 +60,57 @@
 ]
 },
 {
-"decade": "1010년대",
+"decade": "1000년대",
 "records": 1,
 "by_source": {
-"commons": 1
+"ia": 1
 },
 "by_kind": {
 "document": 1
 },
 "samples": [
 {
+"title": "USPTO Patents Application 10070316",
+"url": "https://archive.org/details/gov.uspto.patents.application.10070316",
+"iiif": "https://iiif.archive.org/iiif/3/gov.uspto.patents.application.10070316/manifest.json"
+}
+]
+},
+{
+"decade": "1010년대",
+"records": 5,
+"by_source": {
+"commons": 1,
+"earchive": 4
+},
+"by_kind": {
+"document": 5
+},
+"samples": [
+{
 "title": "East gate edition - USACE-p16021coll8-1014.pdf",
 "url": "https://commons.wikimedia.org/wiki/File%3AEast_gate_edition_-_USACE-p16021coll8-1014.pdf",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/commons/File%3AEast%20gate%20edition%20-%20USACE-p16021coll8-1014.pdf/manifest.json"
+},
+{
+"title": "[FK 1015/111, Telegrams from Korea to Foreign Office dated 16/17th July 1950: Mr. Sawbridge's Arrival at",
+"url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000000646460",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/ea/AGB002_02_01C0008_013/manifest.json"
+},
+{
+"title": "[FK 1015/158], Translations from Daily Newspapers, Pusan, Korea dated 13th-14th May 1951, Prepared by Central",
+"url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000000648445",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/ea/AGB002_08_00C0018_036/manifest.json"
+},
+{
+"title": "[FK 1015/263], Translations from Daily Newspapers, Pusan, Korea dated 7th-8th October 1951, Prepared by Centra",
+"url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000000648911",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/ea/AGB002_08_00C0028_008/manifest.json"
+},
+{
+"title": "[FK 1015/269], Translations from Daily Newspapers, Pusan, Korea dated 21st-22nd October 1951, Prepared by Cent",
+"url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000000648950",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/ea/AGB002_08_00C0028_047/manifest.json"
 }
 ]
 },
@@ -137,6 +175,23 @@
 ]
 },
 {
+"decade": "1120년대",
+"records": 1,
+"by_source": {
+"commons": 1
+},
+"by_kind": {
+"document": 1
+},
+"samples": [
+{
+"title": "East gate edition - USACE-p16021coll8-1129.pdf",
+"url": "https://commons.wikimedia.org/wiki/File%3AEast_gate_edition_-_USACE-p16021coll8-1129.pdf",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/commons/File%3AEast%20gate%20edition%20-%20USACE-p16021coll8-1129.pdf/manifest.json"
+}
+]
+},
+{
 "decade": "1130년대",
 "records": 1,
 "by_source": {
@@ -150,6 +205,40 @@
 "title": "李德夏 / 太宗大王子孫錄 敬寧君派 / K2-1135 / 장서각기록유산(TXT_JVJ) [원문텍스트]",
 "url": "https://jsg.aks.ac.kr/dir/view?dataId=JSG_K2-1135",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVsoqTleK1VEqUbJSeja37-m-7U-X9CvoKzxdsurpuulPlyx_3tf9dO2Ep2tXv-xpUXg2dc3T9cufTpj9bMs-oCJvI11DQ2NTIOvNvKVvWua82tD4aseG1wvnvpmz4E3TBo2QiJB4rzAvTYXoN7MnvF6z421r75uuJW-7dsQq6SilAG0EUplAyivYPR5qFlCkFCiSUVJSUGylrw90nV5idrFeYrJedpF-SmaRfllmarl9SmJJomeKLaq-AqC-p7Nnv2xeofCoYZcCmpVABXlABSDv6ijlQuwuBFKvN8x5tWmNwuuOljcLGkGagF4BSiWCAsTIwMhM19BI18AwxNDQytjIytRAqRYA/manifest.json"
+}
+]
+},
+{
+"decade": "1150년대",
+"records": 1,
+"by_source": {
+"earchive": 1
+},
+"by_kind": {
+"document": 1
+},
+"samples": [
+{
+"title": "II/1 1153/63, A 10258, Botschaft Phoengjang. Hilfe der DDR beim Aufbau von verschiedenen Industrieobjekten in",
+"url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000000600488",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/ea/ADE003_04_00C0067/manifest.json"
+}
+]
+},
+{
+"decade": "1180년대",
+"records": 1,
+"by_source": {
+"earchive": 1
+},
+"by_kind": {
+"document": 1
+},
+"samples": [
+{
+"title": "RG 338, Records of Eighth Army, Entry 1182-A-54, 2nd Logistical Command, 1951, Box 28 (2)-2",
+"url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000000044765",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/ea/AUS004_28_00C0007/manifest.json"
 }
 ]
 },
@@ -883,14 +972,15 @@
 },
 {
 "decade": "1650년대",
-"records": 5,
+"records": 7,
 "by_source": {
 "aks": 1,
 "nedb": 3,
-"jsg": 1
+"jsg": 1,
+"earchive": 2
 },
 "by_kind": {
-"document": 5
+"document": 7
 },
 "samples": [
 {
@@ -923,13 +1013,14 @@
 },
 {
 "decade": "1660년대",
-"records": 2,
+"records": 3,
 "by_source": {
 "nedb": 1,
-"itkc": 1
+"itkc": 1,
+"earchive": 1
 },
 "by_kind": {
-"document": 2
+"document": 3
 },
 "samples": [
 {
@@ -941,22 +1032,28 @@
 "title": "[국조보감(國朝寶鑑)] · 국조보감 제40권 · 9년(무신, 1668)",
 "url": "https://db.itkc.or.kr/inLink?DCI=ITKC_BT_1295A_0410_010_0040_2000_004_XML",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVsosyU5WitVRKlGyUop-tXXtm4UbXm_e8mrDBI2nc7qfzZn7dP22lxMnasYqHNqugCyt8GbBHBODV9t6QBKWr1tbNF6v2fKme4GOgqGZmYWmko5SCtBEIJUJpDxDvJ3jnULiDY0sTR3jDUwMDeINQNjAxACoohSoIqOkpKDYSl8_JUkP5CK9_CK97CL9zDyfzLxsexdnT1s8RsQbGRiAWfERvj5A8wqA5r2dOgfo2lebF7xZ0PJmUevbqStdnBQeNexSgAi93tTxZvraNy1zIGI4vQ00LQ9oGjiQdJRyIT4qBFKvN8x5tWmNwuuOljcLGhXezJ7wZt5SoFQiKBiNDIzMdA2NdI0NQgzMrUDIRKkWAA/manifest.json"
+},
+{
+"title": "[FK 1661/9, Telegram from Tokyo to Foreign Office dated 17th August 1950: Transmitting Message from Mr. Sawbri",
+"url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000000647647",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/ea/AGB002_02_01C0105_009/manifest.json"
 }
 ],
 "derived": 1
 },
 {
 "decade": "1670년대",
-"records": 7,
+"records": 8,
 "by_source": {
 "gallica": 2,
 "commons": 1,
 "jsg": 2,
 "jacar": 1,
-"itkc": 1
+"itkc": 1,
+"earchive": 1
 },
 "by_kind": {
-"document": 7
+"document": 8
 },
 "samples": [
 {
@@ -1181,13 +1278,15 @@
 },
 {
 "decade": "1750년대",
-"records": 4,
+"records": 5,
 "by_source": {
 "jsg": 2,
-"aks": 2
+"aks": 2,
+"earchive": 1
 },
 "by_kind": {
-"document": 4
+"document": 4,
+"graphic": 1
 },
 "samples": [
 {
@@ -1209,55 +1308,79 @@
 "title": "淸州 / 성호보휘(姓號譜彙v10) / K2-1759 / 디지털아카이브(TXT_ARC_AA) [원문텍스트]",
 "url": "https://jsg.aks.ac.kr/dir/view?dataId=JSG_K2-1759",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVsoqTleK1VEqUbJSerZ9x9Pt8xT0Fd60bHw7Y8frzVvezpmh8XT55Bcz579YO-fp3pllhgaaQHlvI11Dc1NLIOv1lClvlje8bdnxZmrLm51b3szd8npHj0ZIREi8Y5BzvKOjpkL0m9kTXq_Z8ba1903XkrddO2KVdJRSgJYBqUwg5RXsHg81DihSChTJKCkpKLbS1wc6TC8xu1gvMVkvu0g_JbNIvywztdw-JbEk0TPFFlVfAVDf09mzXzavUHjUsEsBzUqggjygApBPdZRyIXYXAqnXG-a82rRG4XVHy5sFjSBNb-YtBUolgsLCyMDITNfQSNfIJMTAwsrUzMrAQKkWAA/manifest.json"
+},
+{
+"title": "Signal Corps Photographs of American Military Activity, 1754 - 1954 [111-SC]",
+"url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000000032388",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/ea/AUS005_06/manifest.json"
 }
 ],
 "derived": 3
 },
 {
 "decade": "1760년대",
-"records": 1,
+"records": 2,
 "by_source": {
-"nrich": 1
+"nrich": 1,
+"earchive": 1
 },
 "by_kind": {
-"graphic": 1
+"graphic": 2
 },
 "samples": [
 {
 "title": "[조선시대 개인일기] 성호초상일기 (星湖初喪日記)",
 "url": "http://portal.nrich.go.kr/kor/diaryUsrView.do?menuIdx=1035&idx=476",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/nrich/diary-476/manifest.json"
+},
+{
+"title": "1763년 통신사행 화원 金有聲_壽老圖",
+"url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000001025278",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/ea/AJP052_01_00V0012/manifest.json"
 }
-]
+],
+"derived": 1
 },
 {
 "decade": "1770년대",
-"records": 1,
+"records": 3,
 "by_source": {
-"jsg": 1
+"jsg": 1,
+"earchive": 2
 },
 "by_kind": {
-"document": 1
+"document": 3
 },
 "samples": [
 {
 "title": "개건도감의궤(改建都監儀軌)",
 "url": "https://jsg.aks.ac.kr/dir/view?dataId=JSG_K2-3556",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVsoqTleK1VEqUbJSerVhzquNW173t7zaMOHN3Bmvti3ReDZl59Pdu142730-e_HTloYXu3s0lXSUUoCKgVQmkPI20jU2NTUD8kqBvIySkoJiK319oKF6idnFeonJetlF-imZRfplmanl9imJJYmeKbZewe7xCH0FQH1PZ89-2bxC4VHDLoWn_ZuATA1vI5BFeUA5kAN1lHIhVhYCqddAZ25ao_C6o-XNgkaFN7MnvJm3FCiVCPKCkYGRma6hoa6RcYihsZWJgZWpgVItAA/manifest.json"
+},
+{
+"title": "1774년 김강0(金江0)­김혁(金赫) 토지매매명문(土地賣買明文)",
+"url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000000563101",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/ea/DDG023_02_00K0211/manifest.json"
+},
+{
+"title": "1777년 옥천군(沃川郡) 이명득(李命得) 준호구(准戶口)",
+"url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000001402770",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/ea/DBG078_01_04K0001_101/manifest.json"
 }
 ],
 "derived": 1
 },
 {
 "decade": "1780년대",
-"records": 2,
+"records": 7,
 "by_source": {
 "nrich": 1,
-"nedb": 1
+"nedb": 1,
+"earchive": 5
 },
 "by_kind": {
 "graphic": 1,
-"document": 1
+"document": 6
 },
 "samples": [
 {
@@ -1269,21 +1392,38 @@
 "title": "癸卯十月二十七日",
 "url": "https://db.history.go.kr/id/ks_001_0020_0090",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVspLTUlSitVRKlGyUno-c8fT3vVPexufzel4sqsHyHiyo_nZ9KVKOkopQGkglQmksovjDQwMgdjIAEhYGgCFS4HCGSUlBcVW-vopSXoZmcUl-UWVeun5etlF-pkp-li0FAC1vJ0659XWtW-a1rg4KTxq2KXwZuGGNy0LwMxXGxqB4q8nb3y9cC5QdR5QNdilOkq5EJcUAqnXG-a82rRG4XVHy5sFjQpvZk94Mw_k1kSQX4wMjMx0DQ11jYxDDI2tTAysTEyVagE/manifest.json"
+},
+{
+"title": "1789년 류성득(劉聖得) 다짐",
+"url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000001165792",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/ea/DBG070_03_00K0087_007/manifest.json"
+},
+{
+"title": "1789년 류성복(劉聖卜) 다짐",
+"url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000001165793",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/ea/DBG070_03_00K0087_008/manifest.json"
+},
+{
+"title": "1789년 류성덕(劉聖德) 초사",
+"url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000001165794",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/ea/DBG070_03_00K0087_009/manifest.json"
 }
 ],
-"derived": 1
+"derived": 5
 },
 {
 "decade": "1790년대",
-"records": 5,
+"records": 6,
 "by_source": {
 "tna": 2,
 "jsg": 1,
 "aks": 1,
-"ia": 1
+"ia": 1,
+"dpla": 1
 },
 "by_kind": {
-"document": 5
+"document": 5,
+"graphic": 1
 },
 "samples": [
 {
@@ -1347,31 +1487,39 @@
 },
 {
 "decade": "1810년대",
-"records": 1,
+"records": 2,
 "by_source": {
-"nlna": 1
+"nlna": 1,
+"dpla": 1
 },
 "by_kind": {
-"document": 1
+"document": 1,
+"graphic": 1
 },
 "samples": [
 {
 "title": "Inventaris van het archief van het Ministerie van Buitenlandse Zaken: ratificaties van verdrage [문서군]",
 "url": "https://www.nationaalarchief.nl/onderzoeken/archief/2.05.02",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/ZZC_SgNBEMZfZdkqgfu3l0TidtoJmsrKkGLJTbzFcy7ube5AESKksLQVg9jYXRGCSvBxLHP3EE5i0MJmZn4zzPcNc8MzLvscE1R84HDLJT_CHNAqozOWK2QxWKbMMNYw-uUTjTqzYDRsW4cTbQEThVEG7ExdAEpmlNUjPaQIPzo5mMioc2D9qlzVs_n6fTHgDo_IUXRFyxX77YBYE4de0PGCkGhCFFs7zqTvF0XhIemlqFSyu8jDxE8xAnOdAtn6u7b_pzAmhd5Bo3fcZF_TT7YZsPpxVZVv1ce08f_yJu0g7Ww_4vBLKildUaoW8_WyZNX9rH65Y_XTQ_38SiO1-VkYhHuuCN2weypaUrSl6PDbbw/manifest.json"
+},
+{
+"title": "Sketch of Fort Kearny - Plan.",
+"url": "http://catalog.archives.gov/id/117886697",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/nara/117886697/manifest.json"
 }
 ]
 },
 {
 "decade": "1820년대",
-"records": 8,
+"records": 10,
 "by_source": {
 "jsg": 3,
 "aks": 1,
-"ia": 4
+"ia": 4,
+"earchive": 2
 },
 "by_kind": {
-"document": 8
+"document": 10
 },
 "samples": [
 {
@@ -1404,15 +1552,16 @@
 },
 {
 "decade": "1830년대",
-"records": 4,
+"records": 11,
 "by_source": {
 "jsg": 1,
 "jacar": 1,
 "europeana": 1,
-"heritage": 1
+"heritage": 1,
+"earchive": 7
 },
 "by_kind": {
-"document": 3,
+"document": 10,
 "graphic": 1
 },
 "samples": [
@@ -1435,9 +1584,14 @@
 "title": "완영일록(完營日錄) [시도유형문화유산] — 서울 종로구",
 "url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=2111105930000",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/heritage/21-0005930000000-11/manifest.json"
+},
+{
+"title": "1838년 7월 朝鮮國禮曹叅議兪星煥이 日本國對馬州少將平公에게 보낸 서계를 베껴쓰고 일본어한자읽기를 붙인 것",
+"url": "https://archive.history.go.kr/record/catalog/catalogView.do?systemId=000001479117",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/ea/AJP048_02_01K0689/manifest.json"
 }
 ],
-"derived": 1
+"derived": 2
 },
 {
 "decade": "1840년대",
@@ -1498,16 +1652,17 @@
 },
 {
 "decade": "1850년대",
-"records": 4,
+"records": 6,
 "by_source": {
 "okchf": 1,
 "tna": 1,
 "jsg": 1,
-"nedb": 1
+"nedb": 1,
+"dpla": 2
 },
 "by_kind": {
-"graphic": 1,
-"document": 3
+"graphic": 2,
+"document": 4
 },
 "samples": [
 {
@@ -1529,13 +1684,18 @@
 "title": "戊午五月初三日",
 "url": "https://db.history.go.kr/id/ks_032_0040_0570",
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVspLTUlSitVRKlGyUnrW0fW0t-PJrinP5nQ87Zj7ZEfns-lLlXSUUoByQCoTSGUXxxsYG8UbGJgYxBuYmhsAhUuBwhklJQXFVvr6KUl6GZnFJflFlXrp-XrZRfqZKfpYtBQAtbydOufV1rVvmta4OCk8atil8GbhhjctC8DMVxsageKvJ298vXAuUHUeUDXYmTpKuRCXFAKp1xvmvNq0RuF1R8ubBY0Kb2ZPeDMP5NZEkEeMDIzMdA2NdA0MQwxNrYyMrIzNlGoB/manifest.json"
+},
+{
+"title": "Korea.",
+"url": "https://digitalcollections.nypl.org/items/cc52d6f0-c55e-012f-b908-58d385a7bc34",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/ZZC9SgNBFIVfZZjCKrs7s5vZnSwECQoWBkmRRsRiduZuMrh_7k7QIIKChaW9IjZ2FmLp41iaPITXFBKwO5dzz3d_rmhH0xNqmkLR0x51NKWHdQvKpz1qsOBSMJQWZW7kIOkDz3UGTMWMsb6MY6M0jzIFRmHbAtvmzjVdGgTGzqxTha6LArSzddX51bIp_LqdBdZB2QVai9DEOfO0EOAxHuZeNmDSE9JEUqgk01EfoQ1C9yfjEfm6-STTOZAjuCDHdXtGJoussJqMbdaqdrnxDwD5QEYtVK4je3_D_f9JRFeI3pzeo-XW6rZUM9hetzJw6TfzZtcN3Y41Qy6SkHGOsXOMrd6fvj_eyOr-bv1yS9aPD-vnV7TU7zNDFsYeD72IT3mScpEKSa9_AA/manifest.json"
 }
 ],
 "derived": 2
 },
 {
 "decade": "1860년대",
-"records": 9,
+"records": 10,
 "by_source": {
 "aks": 1,
 "tna": 1,
@@ -1543,10 +1703,11 @@
 "heritage": 3,
 "jsg": 1,
 "kyudb": 1,
-"wellcome": 1
+"wellcome": 1,
+"earchive": 1
 },
 "by_kind": {
-"document": 9
+"document": 10
 },
 "samples": [
 {
@@ -1579,7 +1740,7 @@
 },
 {
 "decade": "1870년대",
-"records": 30,
+"records": 31,
 "by_source": {
 "kyudb": 2,
 "ia": 10,
@@ -1587,10 +1748,11 @@
 "tna": 5,
 "jsg": 1,
 "jacar": 7,
-"heritage": 1
+"heritage": 1,
+"earchive": 1
 },
 "by_kind": {
-"document": 26,
+"document": 27,
 "graphic": 4
 },
 "samples": [
@@ -1624,7 +1786,7 @@
 },
 {
 "decade": "1880년대",
-"records": 22,
+"records": 30,
 "by_source": {
 "europeana": 1,
 "gallica": 2,
@@ -1636,11 +1798,14 @@
 "nedb": 1,
 "artmus": 2,
 "oldnews": 3,
-"aks": 1
+"aks": 1,
+"dpla": 5,
+"frus": 1,
+"dnz": 2
 },
 "by_kind": {
-"graphic": 4,
-"document": 18
+"graphic": 6,
+"document": 24
 },
 "samples": [
 {
@@ -1673,13 +1838,13 @@
 },
 {
 "decade": "1890년대",
-"records": 79,
+"records": 88,
 "by_source": {
 "kyudb": 9,
 "oldnews": 6,
 "heritage": 5,
 "tna": 15,
-"gallica": 2,
+"gallica": 3,
 "commons": 1,
 "ia": 8,
 "nara": 5,
@@ -1687,10 +1852,11 @@
 "aks": 19,
 "delpher": 6,
 "jacar": 1,
-"dpla": 1
+"dpla": 2,
+"earchive": 7
 },
 "by_kind": {
-"document": 72,
+"document": 81,
 "graphic": 6,
 "motion_picture": 1
 },
@@ -1721,35 +1887,35 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/heritage/21-0001160000000-11/manifest.json"
 }
 ],
-"derived": 29
+"derived": 30
 },
 {
 "decade": "1900년대",
-"records": 116,
+"records": 137,
 "by_source": {
 "jacar": 11,
 "heritage": 1,
 "gallica": 3,
-"oldnews": 16,
+"oldnews": 20,
 "nlna": 1,
 "tna": 8,
 "nara": 4,
 "nedb": 1,
 "i815": 5,
 "jsg": 6,
-"earchive": 2,
+"earchive": 5,
 "europeana": 5,
-"dpla": 4,
+"dpla": 15,
 "kyudb": 21,
 "artmus": 1,
 "delpher": 10,
-"ia": 4,
-"dnz": 13
+"ia": 5,
+"dnz": 15
 },
 "by_kind": {
-"document": 108,
+"document": 128,
 "graphic": 6,
-"map": 2
+"map": 3
 },
 "samples": [
 {
@@ -1836,21 +2002,21 @@
 },
 {
 "decade": "1910년대",
-"records": 90,
+"records": 96,
 "by_source": {
 "ndl": 8,
 "indy": 4,
 "okchf": 3,
 "heritage": 1,
 "jacar": 20,
-"oldnews": 18,
+"oldnews": 20,
 "i815": 1,
 "jsg": 5,
 "tna": 3,
 "nara": 4,
 "gallery": 1,
 "nlk": 5,
-"earchive": 2,
+"earchive": 5,
 "naj": 1,
 "ia": 3,
 "awm": 5,
@@ -1858,10 +2024,11 @@
 "kyudb": 1,
 "delpher": 2,
 "gallica": 1,
-"dnz": 1
+"dnz": 1,
+"dpla": 1
 },
 "by_kind": {
-"document": 74,
+"document": 80,
 "graphic": 16
 },
 "samples": [
@@ -1895,7 +2062,7 @@
 },
 {
 "decade": "1920년대",
-"records": 78,
+"records": 89,
 "by_source": {
 "nedb": 2,
 "tna": 1,
@@ -1905,17 +2072,18 @@
 "i815": 4,
 "dnz": 7,
 "naj": 2,
-"oldnews": 25,
+"oldnews": 26,
 "nlk": 6,
 "europeana": 3,
 "jacar": 7,
 "delpher": 7,
 "frus": 3,
 "wellcome": 1,
-"dpla": 1
+"dpla": 2,
+"earchive": 9
 },
 "by_kind": {
-"document": 73,
+"document": 84,
 "graphic": 5
 },
 "samples": [
@@ -1945,19 +2113,19 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/fVDLSsNQEP2Vy13ncZOQolmKn-BOJLREbBDb2EZBREhrRAW1XRi1mMZsVJBWiq1YNV8jROrN5B-cFNeu5syZc5gzs0-b1FiltXWrQtcE6lKDps-nP8fn3_H77OEpTe4I9rPWFfYkvfic9QKBQD_JxtPszOMTD_o-geAS2pM8uOHTEYHQRwRBQvLOMBuF-aFfaPjIg0ePj-M_N1x3CUQxREdUoBauVRZVVWS6qDAkbCRqjlU2C9Zkuqkwc5cxpplMKxWCHRRUXddpGrJsVaSq3XTrjT1poy5tNmTbkv81O2jOg5C_DqE9WF4iX94H4W8JHjSHWacHgT-POUF1rchS_EegWwixbGPBy_jLgGQnPsQtArddiO5xVC4-qDK1JCqKqOorjBm6ZigL9OAX/manifest.json"
 }
 ],
-"derived": 1
+"derived": 4
 },
 {
 "decade": "1930년대",
-"records": 108,
+"records": 129,
 "by_source": {
 "okchf": 2,
-"earchive": 8,
+"earchive": 23,
 "ndl": 4,
 "europeana": 1,
 "indy": 4,
 "nedb": 3,
-"oldnews": 45,
+"oldnews": 48,
 "nara": 1,
 "nlk": 12,
 "jacar": 18,
@@ -1966,11 +2134,12 @@
 "dnz": 1,
 "frus": 2,
 "smithsonian": 1,
-"awm": 2
+"awm": 2,
+"dpla": 3
 },
 "by_kind": {
-"graphic": 3,
-"document": 105
+"graphic": 4,
+"document": 125
 },
 "samples": [
 {
@@ -1999,11 +2168,11 @@
 "iiif": "https://iiif.europeana.eu/presentation/10001/5207913015F426D6F71EE6D6E703C3453356D859/manifest"
 }
 ],
-"derived": 10
+"derived": 13
 },
 {
 "decade": "1940년대",
-"records": 195,
+"records": 419,
 "by_source": {
 "nara": 31,
 "archives": 4,
@@ -2011,26 +2180,26 @@
 "nedb": 11,
 "i815": 5,
 "nlna": 2,
-"ia": 4,
-"koreanwar": 4,
-"oldnews": 50,
+"ia": 5,
+"koreanwar": 7,
+"oldnews": 59,
 "indy": 2,
-"earchive": 15,
+"earchive": 189,
 "naj": 3,
 "jacar": 16,
 "commons": 9,
 "awm": 14,
 "europeana": 1,
-"dpla": 5,
+"dpla": 40,
 "dnz": 1,
-"smithsonian": 1,
+"smithsonian": 2,
 "delpher": 2,
-"frus": 8,
+"frus": 9,
 "nlk": 6
 },
 "by_kind": {
-"graphic": 32,
-"document": 151,
+"graphic": 57,
+"document": 350,
 "motion_picture": 12
 },
 "samples": [
@@ -2060,26 +2229,26 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/VVBNS8NAEP0ryx5EIV_bpB9JKSIIPYgg4k2klDbaYNvEJjWCCKmKFCrYi2Bp1PRg6aFiUAvFn-Mxu_0PTlosuoedmfdm5s3MObaxto-LjVLFONVtfMBhB2t4du9Hk1cWXLPnFofo2xRlokmYRf9xgNjlOPoI6HhKO6PVre2N_BrmcBk6EFVJgmuAm5ASMiGKJElymlcUQJuAVhzHsjVRdF1X-JUXjkzhuCHW9TMHPtfWY0K0K6a7qTtFo7pjWk1LKJvrjVKhZJb1HJEJNE2vQNw4NKp6oW7m_srNCcPRazEhLd98CAuGgGWi0IumIR08sn4XfXtfaDdPCIl3Zv4ANpzdTFgnoLceWqQBxCGSSak8UTPJbJwYZ_V8eteLPj0ajBB47KHFrlqIdXw6HLNhG0pUJQ0lqVi6DtLLk3O4BiGYEzA09KP3MaLtaxZAeb_Lnl6AKjqLO6Z4QviEvCfJmkQ0ksQXPw/manifest.json"
 }
 ],
-"derived": 40
+"derived": 57
 },
 {
 "decade": "1950년대",
-"records": 665,
+"records": 1140,
 "by_source": {
 "nara": 83,
 "europeana": 14,
-"ia": 107,
+"ia": 124,
 "tna": 22,
 "gallery": 5,
-"awm": 86,
+"awm": 98,
 "archives": 24,
-"commons": 27,
+"commons": 30,
 "gallica": 2,
-"koreanwar": 123,
+"koreanwar": 132,
 "ndl": 2,
 "nlk": 1,
-"oldnews": 33,
-"earchive": 20,
+"oldnews": 44,
+"earchive": 393,
 "nlna": 5,
 "nzarch": 3,
 "jacar": 4,
@@ -2087,18 +2256,19 @@
 "dnz": 8,
 "nedb": 3,
 "wellcome": 3,
-"frus": 19,
+"frus": 32,
 "delpher": 39,
-"dpla": 20,
+"dpla": 47,
 "ktv": 5,
 "naj": 2,
 "artmus": 1,
-"smithsonian": 2
+"smithsonian": 12
 },
 "by_kind": {
 "motion_picture": 61,
-"graphic": 158,
-"document": 446
+"graphic": 201,
+"document": 872,
+"map": 6
 },
 "samples": [
 {
@@ -2127,18 +2297,19 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/nara/24033/manifest.json"
 }
 ],
-"derived": 152
+"derived": 227
 },
 {
 "decade": "20세기",
-"records": 11,
+"records": 12,
 "by_source": {
 "okchf": 9,
-"nrich": 2
+"nrich": 2,
+"earchive": 1
 },
 "by_kind": {
 "graphic": 9,
-"document": 2
+"document": 3
 },
 "samples": [
 {
@@ -2170,30 +2341,31 @@
 },
 {
 "decade": "1960년대",
-"records": 76,
+"records": 166,
 "by_source": {
-"ia": 13,
+"ia": 16,
 "i815": 2,
-"ktv": 20,
+"ktv": 22,
 "gonghun": 2,
 "much": 1,
 "nara": 6,
 "awm": 4,
-"earchive": 3,
-"frus": 1,
+"earchive": 65,
+"frus": 2,
 "seoul": 7,
 "delpher": 7,
 "jacar": 1,
 "nedb": 1,
 "commons": 3,
 "smithsonian": 3,
-"dpla": 1,
-"nlk": 1
+"dpla": 22,
+"nlk": 1,
+"koreanwar": 1
 },
 "by_kind": {
-"document": 51,
+"document": 107,
 "motion_picture": 1,
-"graphic": 24
+"graphic": 58
 },
 "samples": [
 {
@@ -2222,7 +2394,7 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/ktv/movie~KV~766~4390~DH/manifest.json"
 }
 ],
-"derived": 15
+"derived": 28
 },
 {
 "decade": "광복 이후(1945~)",
@@ -2263,17 +2435,17 @@
 },
 {
 "decade": "1970년대",
-"records": 86,
+"records": 158,
 "by_source": {
 "nzarch": 1,
-"earchive": 13,
-"ia": 9,
-"ktv": 22,
+"earchive": 50,
+"ia": 11,
+"ktv": 27,
 "nara": 9,
 "seoul": 11,
 "delpher": 7,
 "europeana": 1,
-"dpla": 5,
+"dpla": 33,
 "frus": 2,
 "wellcome": 1,
 "nlk": 2,
@@ -2281,8 +2453,8 @@
 "smithsonian": 2
 },
 "by_kind": {
-"document": 52,
-"graphic": 34
+"document": 80,
+"graphic": 78
 },
 "samples": [
 {
@@ -2311,33 +2483,34 @@
 "iiif": "https://iiif.archive.org/iiif/3/DTIC_ADB006731/manifest.json"
 }
 ],
-"derived": 13
+"derived": 24
 },
 {
 "decade": "1980년대",
-"records": 113,
+"records": 150,
 "by_source": {
-"ktv": 47,
+"ktv": 51,
 "nara": 12,
 "nzarch": 1,
 "europeana": 2,
 "gallica": 2,
-"ia": 17,
+"ia": 22,
 "nlk": 8,
 "awm": 2,
 "ndl": 1,
-"earchive": 1,
+"earchive": 22,
 "delpher": 7,
-"smithsonian": 6,
+"smithsonian": 9,
 "seoul": 1,
-"dpla": 5,
-"frus": 1
+"dpla": 8,
+"frus": 1,
+"tna": 1
 },
 "by_kind": {
-"document": 76,
+"document": 104,
 "motion_picture": 1,
-"map": 1,
-"graphic": 35
+"map": 2,
+"graphic": 43
 },
 "samples": [
 {
@@ -2366,33 +2539,35 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/TZA9S8RAEIb_yjCNTe72NhsuyZYK2gg2dscVmy9dbt2Lm00lgoKFpb0iNiLCFWIl194_sTT5Ec6pAat3hnee-brABuUMT5QxOlc4D9CjxEMFe0u3eS2h9GB2jvJcF6X1IKHQVdU2emmhKMEoyFvjW1dC5ZTdvCjdEGIHeHbw2xb6-7tu9THHAAvqztMkplBTqNxCMh7yKGF5JqI0FmnIBZktmafe141k7G-5cWarceXYPyar_XQhRBLzVNRE1UQNMz-v1rBr93-0UH7AqcpS1XBwgGeUkZyTdG8PX-8r6G5v-qfr7dL94zNZavuScBJOR5yPQnHMhYwmMorx8hs/manifest.json"
 }
 ],
-"derived": 12
+"derived": 14
 },
 {
 "decade": "1990년대",
-"records": 168,
+"records": 212,
 "by_source": {
 "archives": 6,
 "commons": 6,
 "ndl": 1,
 "nlk": 20,
-"ktv": 78,
+"ktv": 95,
 "nara": 21,
-"ia": 6,
+"ia": 8,
 "awm": 6,
-"gallica": 1,
-"earchive": 3,
+"gallica": 2,
+"earchive": 11,
 "delpher": 5,
-"dpla": 8,
+"dpla": 9,
 "seoul": 2,
-"europeana": 1,
-"smithsonian": 3,
-"gonghun": 1
+"europeana": 2,
+"smithsonian": 8,
+"gonghun": 1,
+"dnz": 6,
+"un": 3
 },
 "by_kind": {
-"document": 84,
-"graphic": 71,
-"motion_picture": 13
+"document": 109,
+"graphic": 89,
+"motion_picture": 14
 },
 "samples": [
 {
@@ -2421,39 +2596,40 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/TVDBTsJAEP2VzR48QbvbIg1NiBc_wIM3YwiBKo1Aa7tYE2MChBhuciHBSLUeiJBg0lQJxHjiUzzubv_BASNxDjsz783Om5kb7GPzBJe9Ss2-snx8msEMmzgNJ6I7lUkk-yMkkkhMPvh7lI5WMhyhdDhN7-dIduc8meEMrsIHWihQCG0INaIRSnKE6kYhmzcAbQFaY8z1TVUNgkD5U1POHeXCU5vWNYMn8K0Nofo1Jzi0WNmuHzluy1WqzoFXKVWcqlWkOiW6YexB7p3ZdavUdIr_5baEzazGhiA72w7hwhB88cbjNl_F4iWUjwP03f5E8mHFF4P1Mr1byPBrvYQaEc9gOfna2xakwzFgMurJ5w7SoFMTOu0OlsENSMFdghPxmCdzJPo9GXUQKMinCVBl9nuWfJbSrKYfE90k1Mzt49sf/manifest.json"
 }
 ],
-"derived": 29
+"derived": 30
 },
 {
 "decade": "2000년대",
-"records": 164,
+"records": 224,
 "by_source": {
 "archives": 4,
-"ktv": 28,
+"ktv": 45,
 "okchf": 5,
-"commons": 8,
+"commons": 10,
 "nrich": 5,
 "much": 6,
 "ndl": 5,
 "nlk": 29,
-"ia": 18,
+"ia": 23,
 "nara": 4,
 "europeana": 3,
 "awm": 4,
-"gallica": 2,
+"gallica": 3,
 "seoul": 2,
-"earchive": 3,
+"earchive": 28,
 "wellcome": 2,
 "artmus": 1,
-"dpla": 13,
-"dnz": 2,
-"smithsonian": 10,
-"un": 7,
+"dpla": 14,
+"dnz": 8,
+"smithsonian": 11,
+"un": 8,
 "delpher": 2,
-"gonghun": 1
+"gonghun": 1,
+"koreanwar": 1
 },
 "by_kind": {
-"document": 116,
-"graphic": 48
+"document": 139,
+"graphic": 85
 },
 "samples": [
 {
@@ -2482,36 +2658,36 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/ktv/photo~BK~23~5241/manifest.json"
 }
 ],
-"derived": 16
+"derived": 36
 },
 {
 "decade": "2010년대",
-"records": 179,
+"records": 235,
 "by_source": {
-"ia": 52,
-"un": 13,
+"ia": 80,
+"un": 14,
 "gonghun": 2,
 "archives": 2,
 "nlk": 18,
 "commons": 22,
-"ktv": 14,
+"ktv": 18,
 "okchf": 1,
-"dnz": 17,
+"dnz": 24,
 "nrich": 4,
 "ndl": 1,
 "koreanwar": 3,
-"earchive": 3,
+"earchive": 7,
 "gallica": 3,
 "wellcome": 1,
 "artmus": 1,
 "smithsonian": 14,
-"dpla": 6,
+"dpla": 18,
 "awm": 2
 },
 "by_kind": {
-"document": 132,
-"graphic": 46,
-"motion_picture": 1
+"document": 171,
+"graphic": 62,
+"motion_picture": 2
 },
 "samples": [
 {
@@ -2540,28 +2716,28 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/q1YqVrKKVkrPz0vPKM1TitVRKlGyUnozZ8GrLQ1vOuZovF_e-XT9mpcL2jQVDC0NjBTqgJSRgcKh7QrGeoZvZm153T8TxDEyMLTUN7Q0M1J43dPwduqc1-v3vNq69s28pfqv-1tfL9sLZCnpKKUAjYarBPIzgXxjU2MzILMUyMwoKSkottLXT9WFOkcvt6AsUS89Xy-7SL-0OLVI3zk_r6QoM6k0KLUgv6jEJbUkMTNHLyXfPj0_JD85PyXV1sjAwMBQLTcv3S_fFmSyWkFiempIZklOqi1ED9CqApAHwS5_tbnlzfQtCo8adiF8A1SQB1QACxAdpVwgD0gVAqnXG-a82rRG4XVHy5sFjQpvZk-AeCuxBOwvIzNdQ0NdI-MQA2MrA0MrQyOlWgA/manifest.json"
 }
 ],
-"derived": 24
+"derived": 28
 },
 {
 "decade": "2020년대",
-"records": 104,
+"records": 123,
 "by_source": {
-"ia": 23,
-"commons": 13,
-"dnz": 11,
-"un": 12,
+"ia": 32,
+"commons": 14,
+"dnz": 12,
+"un": 13,
 "okchf": 3,
 "nrich": 4,
 "ndl": 1,
 "awm": 3,
 "nlk": 19,
-"foia": 11,
+"foia": 17,
 "dpla": 2,
-"smithsonian": 2
+"smithsonian": 3
 },
 "by_kind": {
-"document": 80,
-"graphic": 23,
+"document": 98,
+"graphic": 24,
 "motion_picture": 1
 },
 "samples": [
@@ -2591,42 +2767,60 @@
 "iiif": "https://korea-archive-mcp.vercel.app/iiif/commons/File%3AYeouido%2C%20Seoul.jpg/manifest.json"
 }
 ],
-"derived": 35
+"derived": 39
+},
+{
+"decade": "2030년대",
+"records": 1,
+"by_source": {
+"un": 1
+},
+"by_kind": {
+"document": 1
+},
+"samples": [
+{
+"title": "Eradicating rural poverty to implement the 2030 Agenda for Sustainable Development : resolution",
+"url": "https://digitallibrary.un.org/record/4136612",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/rec/RY-xSgNBEIZfZZg6yd3uySHbCfoE2onFJjdeFvZ217nZQBALwcLSXhEbOwvxscw9hBtTpPr4mH_-Ye5xRHONOeDNDAUNXrDt3MqKCz1wZushxQ2xbEEiuCF5GigIyJpA100NZz2FzsJtZLjMo1gX7NITnNOGfEz_WQNMY_RZXAw4w65cKXAFJ6ppW6WL5WJrkTSaqupc78R675ZsebvIYRG5r5hWkbvquJIOPaEg73uHg98V7L7ffn--YPf8NH08wvT6Mr1_lpHdP6hr3c6VnjfqSp0arUzd4MMf/manifest.json"
+}
+]
 },
 {
 "decade": "연대 미상",
-"records": 765,
+"records": 1798,
 "by_source": {
 "nara": 14,
-"seoul": 35,
-"europeana": 22,
+"seoul": 37,
+"europeana": 28,
 "i815": 24,
 "jacar": 14,
 "nrich": 7,
-"earchive": 77,
+"earchive": 1038,
 "jsg": 14,
 "kyudb": 5,
 "ndl": 10,
-"ia": 12,
+"ia": 16,
 "aks": 63,
-"commons": 23,
+"commons": 54,
 "nlk": 22,
-"koreanwar": 8,
-"much": 5,
+"koreanwar": 13,
+"much": 9,
 "heritage": 49,
 "nzarch": 1,
-"foia": 34,
-"awm": 3,
+"foia": 42,
+"awm": 4,
 "itkc": 292,
 "naj": 10,
-"dpla": 15,
-"dnz": 6
+"dpla": 19,
+"dnz": 6,
+"un": 7
 },
 "by_kind": {
-"document": 674,
-"graphic": 87,
-"motion_picture": 3,
-"map": 1
+"document": 1635,
+"graphic": 147,
+"motion_picture": 5,
+"map": 11
 },
 "samples": [
 {

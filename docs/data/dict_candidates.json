@@ -72,10 +72,14 @@
   "CHONGJU": {
    "first_seen": "2026-12-01",
    "records": [
+    "awm:P01472.012",
+    "dpla:83e2b8e77143e1bc4010f5f37dfc2f6c",
     "ia:111-adc-8417",
     "nara:NAID 22182"
    ],
    "sources": [
+    "awm",
+    "dpla",
     "ia",
     "nara"
    ],
@@ -84,10 +88,12 @@
   "SUKCHON": {
    "first_seen": "2026-12-01",
    "records": [
+    "dpla:83e2b8e77143e1bc4010f5f37dfc2f6c",
     "ia:111-adc-8417",
     "nara:NAID 22182"
    ],
    "sources": [
+    "dpla",
     "ia",
     "nara"
    ],
@@ -365,9 +371,57 @@
     "awm"
    ],
    "last_seen": "2026-12-31"
+  },
+  "AND KUMI": {
+   "first_seen": "2026-12-31",
+   "records": [
+    "commons:https://commons.wikimedia.org/wiki/File%3ARADIO_RELAY_STATIONS%2C_TAEJON_AND_KUMI%2C_KOREA.webm",
+    "dpla:32fb9b1dda6c2ec08056db291d9e13b8",
+    "dpla:87c05e7ef00680bcebaa4b4398c30580",
+    "dpla:ec42562bb5c6aab5c781afe7bf83e6e7"
+   ],
+   "sources": [
+    "commons",
+    "dpla"
+   ],
+   "last_seen": "2026-12-31"
+  },
+  "ZOCZIWON": {
+   "first_seen": "2026-12-31",
+   "records": [
+    "dpla:e8aa54d6a5ad43ca83dbaa89cbb8cff1",
+    "ia:111-adc-8086"
+   ],
+   "sources": [
+    "dpla",
+    "ia"
+   ],
+   "last_seen": "2026-12-31"
+  },
+  "NAMPO SHIPYARD": {
+   "first_seen": "2026-12-31",
+   "records": [
+    "ia:cia-readingroom-document-cia-rdp82t00709r000101810001-6",
+    "ia:cia-readingroom-document-cia-rdp90t00784r000100250009-9"
+   ],
+   "sources": [
+    "ia"
+   ],
+   "last_seen": "2026-12-31"
+  },
+  "BUPO": {
+   "first_seen": "2026-12-31",
+   "records": [
+    "awm:P00716.019",
+    "awm:P00716.020"
+   ],
+   "sources": [
+    "awm"
+   ],
+   "last_seen": "2026-12-31"
   }
  },
- "updated": "2026-12-31T11:49:47Z",
+ "updated": "2026-12-31T21:32:44Z",
  "persons": {
   "영조": {
    "first_seen": "2026-11-25",
