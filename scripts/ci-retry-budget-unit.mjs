@@ -6,7 +6,7 @@
 // 2026-12-18: 'Error: HTTP 429'(기관 호출 한도)가 failed(우리 회귀)로 떨어지던 분류 불일치를 transient로 맞췄다.
 //   HTTP 5xx·파싱 오류는 여전히 failed — 429와 섞어 진짜 회귀를 숨기지 않는다.
 import fs from 'fs';
-import { BLOCKED_RX, TRANSIENT_RX, classifyChannelError, healthChannels } from '../lib/health_classify.js';
+import { BLOCKED_RX, TRANSIENT_RX, classifyChannelError, healthChannels, externalCause, TLS_CERT_RX } from '../lib/health_classify.js';
 import { SOURCE_TIMEBOX_MS, SOURCE_RETRY_BUDGET_MS, MIN_ATTEMPT_MS, deadlineOf, remainingOf, canAfford, attemptTimeout } from '../lib/retry_budget.js';
 
 let pass = 0, fail = 0;
@@ -50,6 +50,12 @@ ok(TRANSIENT_RX.test('HTTP 429') && !TRANSIENT_RX.test('HTTP 4290'), '429 표지
 ok(classifyChannelError('Error: HTTP 429') === 'transient', 'HTTP 429는 transient — /api/channels/status의 일시 조회 불가 표지와 같다', classifyChannelError('Error: HTTP 429'));
 ok(classifyChannelError('Commons API 오류: cirrussearch-too-busy-error') === 'transient', '위키미디어 CirrusSearch 과부하(too-busy)는 transient — 12-30 commons 실측', classifyChannelError('Commons API 오류: cirrussearch-too-busy-error'));
 ok(classifyChannelError('Error: HTTP 503') === 'failed' && classifyChannelError('Error: HTTP 500') === 'failed', '일반 5xx는 회귀로 남는다 — 429와 섞지 않는다', classifyChannelError('Error: HTTP 503'));
+// 2027-01-01 실패(이슈 #552) — 외부 503·TLS 인증서 만료 안내도 현행 판정(failed)은 그대로다. 원인만 갈라 표시한다.
+ok(classifyChannelError('독립기념관 검색 서버 장애(HTTP 503) — 0건 아님') === 'failed', 'i815 외부 503 안내도 failed 유지(정책 변경 아님)', classifyChannelError('독립기념관 검색 서버 장애(HTTP 503) — 0건 아님'));
+ok(classifyChannelError('NDL 검색 서버 장애(HTTP 503) — 0건 아님') === 'failed', 'ndl 외부 503 안내도 failed 유지', classifyChannelError('NDL 검색 서버 장애(HTTP 503) — 0건 아님'));
+ok(classifyChannelError('규장각 TLS 인증서 오류(CERT_HAS_EXPIRED) — 기관 서버 인증서 갱신·설정 대기 · 우회하지 않음 · 0건 아님') === 'failed', 'kyudb TLS 인증서 만료 안내도 failed 유지', classifyChannelError('규장각 TLS 인증서 오류(CERT_HAS_EXPIRED) — 우회하지 않음 · 0건 아님'));
+ok(externalCause('Error: HTTP 503') === 'http-5xx' && externalCause('Error: HTTP 429') === '' && externalCause('응답 구조 판독 불가') === '' && externalCause('TypeError: fetch failed (CERT_HAS_EXPIRED)') === 'tls-cert', '외부 장애 원인 구분(5xx·TLS)은 failed 판정과 별개', externalCause('Error: HTTP 503'));
+ok(TLS_CERT_RX.test('TypeError: fetch failed (CERT_HAS_EXPIRED)'), 'TLS 인증서 만료 표지를 읽는다');
 
 // ── 2. health 텍스트 파싱 — 채널 줄만 센다 ─────────────────────────
 const sample = [
@@ -79,6 +85,11 @@ ok(attemptTimeout(dl, 6000, 1000 + SOURCE_RETRY_BUDGET_MS) === MIN_ATTEMPT_MS, '
 
 // ── 4. 코드가 이 규칙을 실제로 쓰는가(드리프트 방지) ──────────────────
 const route = fs.readFileSync(new URL('../app/api/[transport]/route.js', import.meta.url), 'utf8');
+const classifySrc = fs.readFileSync(new URL('../lib/health_classify.js', import.meta.url), 'utf8');
+ok(/CERT_HAS_EXPIRED/.test(classifySrc) && /TLS_CERT_RX/.test(route), 'route.js가 TLS 인증서 만료 표지(lib)를 실제로 쓴다');
+ok(!/rejectUnauthorized\s*:\s*false|\bverify\s*=\s*False|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['"]?0/.test(route + classifySrc), 'TLS 검증 우회(verify=False·rejectUnauthorized:false)가 없다');
+ok(/const cert = \(one\.match\(TLS_CERT_RX\)/.test(route) && /규장각 TLS 인증서 오류/.test(route), 'kyudb는 인증서 만료를 원인 이름으로 적는다');
+ok(/NDL 검색 서버 장애/.test(route) && /독립기념관 검색 서버 장애/.test(route), 'ndl·i815는 외부 5xx를 채널 이름과 0건 아님으로 적는다');
 ok(!/^const BLOCKED_RX =/m.test(route), 'route.js가 차단 표지를 따로 정의하지 않는다(lib에서 가져온다)');
 ok(/classifyChannelError\(m\)/.test(route), 'source_profile(health)가 공용 분류기를 쓴다');
 // 2026-12-10 09:50Z: 헬스 probe가 채널 하나에 끌려 Vercel 함수 상한(60s)까지 가서 결과 없는 응답이 왔고 CI가 KeyError로 죽었다.

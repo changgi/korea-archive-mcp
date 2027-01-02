@@ -101,6 +101,24 @@ ok(r['transient'] == ['commons'] and r['exit'] == 1, 'commons too-busy 는 재�
 merged_busy = W.merge_reprobe(r, W.judge(health('🟢 commons: 3건 · 800ms'), portal=NO))
 ok(merged_busy['recovered'] == ['commons'] and merged_busy['exit'] == 0, 'too-busy 재확인에서 회복하면 실패 아님', merged_busy)
 
+# ── 4a-3. 외부 5xx·TLS 인증서 만료 — 판정은 failed 유지, 원인만 갈라 표시(cause) ──────
+#   2027-01-01 실패(이슈 #552): i815 HTTP 503 · ndl HTTP 503 · kyudb TLS 인증서 만료(CERT_HAS_EXPIRED).
+#   현행 원칙(5xx·파싱은 failed, 기지 목록은 사람이 결정)을 바꾸지 않고 외부 장애임을 표시만 한다.
+TLSROW = '🔴 kyudb: 규장각 TLS 인증서 오류(CERT_HAS_EXPIRED) — 기관 서버 인증서 갱신·설정 대기 · 우회하지 않음 · 0건 아님 · 2046ms'
+r = W.judge(health(TLSROW), portal=NO)
+ok(r['failed'] == ['kyudb'] and r['exit'] == 1 and r.get('external', {}).get('kyudb') == 'tls-cert', 'kyudb TLS 인증서 만료는 failed 유지 + 외부 원인 tls-cert', r)
+I503 = '🔴 i815: 독립기념관 검색 서버 장애(HTTP 503) — 0건 아님 · 2104ms'
+N503 = '🔴 ndl: NDL 검색 서버 장애(HTTP 503) — 0건 아님 · 2810ms'
+r = W.judge(health(I503, N503), portal=NO)
+ok(r['failed'] == ['i815', 'ndl'] and r['exit'] == 1 and r.get('external') == {'i815': 'http-5xx', 'ndl': 'http-5xx'},
+   '외부 503은 failed 유지 + 외부 원인 http-5xx', r)
+ok(W.cause('Error: HTTP 503') == 'http-5xx' and W.cause('Error: HTTP 429') == '' and W.cause('응답 구조 판독 불가') == '',
+   '원인 구분: 503은 외부 5xx, 429·파싱 오류는 외부 5xx 아님', (W.cause('Error: HTTP 503'), W.cause('Error: HTTP 429')))
+ok(W.kind('규장각 TLS 인증서 오류(CERT_HAS_EXPIRED) — 기관 서버 인증서 갱신·설정 대기 · 우회하지 않음 · 0건 아님') == 'failed',
+   'TLS 인증서 만료 문구는 차단·일시 지연이 아니라 failed(현행 기준 유지)')
+merged_503 = W.merge_reprobe(r, W.judge(health(I503, N503), portal=NO))
+ok(merged_503.get('external') == {'i815': 'http-5xx', 'ndl': 'http-5xx'} and merged_503['exit'] == 1, '재확인 뒤에도 외부 원인 표시는 남는다', merged_503)
+
 # ── 4b. 연결 불가 — 러너 망에서도 안 열릴 때만 '기관 측 접속 제한' ────────
 #   2026-12-08: 서울정보소통광장이 데이터센터·해외 망 접속을 받지 않아(연결 시간 초과) foia가 매일 🔴이었다.
 #   기관 사정인지 우리 출구 문제인지 가르는 근거는 '러너 망에서 같은 호스트가 열리는가' 하나다.
@@ -126,6 +144,10 @@ if js_block and js_trans:
     to_py = lambda s: tuple(re.findall(r"'([^']+)'", s))  # noqa: E731
     ok(to_py(js_block.group(1)) == W.BLOCK_MARKERS, '차단 표지가 파이썬과 같다', (to_py(js_block.group(1)), W.BLOCK_MARKERS))
     ok(to_py(js_trans.group(1)) == W.TRANSIENT_MARKERS, '일시 지연 표지가 파이썬과 같다', (to_py(js_trans.group(1)), W.TRANSIENT_MARKERS))
+# 외부 장애 원인 표지(TLS 인증서)도 서버·감시가 같은 문자열을 쓴다 — 다르면 한쪽만 외부 원인으로 본다.
+js_tls = re.search(r"TLS_CERT_MARKERS = \[(.*?)\]", js, re.S)
+ok(js_tls is not None and tuple(re.findall(r"'([^']+)'", js_tls.group(1))) == W.TLS_CERT_MARKERS,
+   'TLS 인증서 표지가 파이썬과 같다', (js_tls.group(1) if js_tls else None, W.TLS_CERT_MARKERS))
 
 wf = (ROOT / '.github' / 'workflows' / 'health.yml').read_text(encoding='utf-8')
 uses_cli = 'health_watchdog.py' in wf

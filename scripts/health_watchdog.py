@@ -35,6 +35,10 @@ import urllib.request
 BLOCK_MARKERS = ('접근 차단', 'WAF 차단', '접근 거부', '접속 불가', 'HTTP 401', 'HTTP 403', 'Forbidden')
 TRANSIENT_MARKERS = ('일시 조회 불가', 'timebox', '응답 지연', 'HTTP 429', 'cirrussearch-too-busy')
 TRANSIENT_429_RX = re.compile(r'HTTP\s+429(?!\d)')  # 'HTTP 4290' 같은 다른 코드를 429로 읽지 않는다
+# 외부 장애 원인(판정은 현행대로 failed — 정책 결정 전에는 기준을 바꾸지 않는다). 표시만 갈라 '우리 회귀'와 구분한다.
+# lib/health_classify.js TLS_CERT_MARKERS와 같은 문자열(다르면 scripts/ci-health-watchdog-unit.py가 실패한다).
+TLS_CERT_MARKERS = ('CERT_HAS_EXPIRED', 'CERT_NOT_YET_VALID', 'DEPTH_ZERO_SELF_SIGNED_CERT', 'SELF_SIGNED_CERT_IN_CHAIN', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'ERR_TLS_CERT_ALTNAME_INVALID')
+HTTP_5XX_RX = re.compile(r'HTTP\s+5\d\d(?!\d)')
 CH_LINE = re.compile(r'^(🟢|🟡|🔴|⛔)\s+([a-z0-9_]+):\s*(.+)$')
 PORTAL = 'https://www.archives.go.kr/next/newsearch/listSubjectDescription.do?query=%ED%95%9C%EA%B5%AD%EC%A0%84%EC%9F%81'
 DOWN_RX = re.compile(r'Service Failure|시스템 점검')
@@ -70,6 +74,20 @@ def kind(msg: str) -> str:
     return 'failed'
 
 
+def cause(msg: str) -> str:
+    """failed 채널의 외부 장애 원인 — tls-cert | http-5xx | '' (kind()의 failed 판정 자체는 바꾸지 않는다).
+
+    2027-01-01 실측: kyudb TLS 인증서 만료(CERT_HAS_EXPIRED) · i815/ndl HTTP 503. 우리 파서·키 회귀와
+    구분해 보고하되, 현행 원칙(HTTP 5xx·TLS 문제도 failed)은 정책 결정 전까지 그대로 둔다.
+    """
+    m = str(msg or '')
+    if any(s in m for s in TLS_CERT_MARKERS):
+        return 'tls-cert'
+    if HTTP_5XX_RX.search(m):
+        return 'http-5xx'
+    return ''
+
+
 def channels(text: str) -> dict:
     """채널 줄만 — 파이프라인 신선도 줄('🔴 연구원 연구DB 색인(…)')과 범례는 채널이 아니다."""
     out = {}
@@ -93,7 +111,7 @@ def judge(text: str, portal=None, prober=None) -> dict:
     """한 번의 헬스 응답 판정. portal: () -> bool (국가기록원 점검 여부). None이면 확인하지 않는다.
     prober: (url) -> bool (러너 망에서 호스트가 열리는지). None이면 네트워크 단절 판정을 하지 않는다(오프라인 시험)."""
     rows = channels(text)
-    res = {'channels': len(rows), 'blocked': [], 'known': {}, 'transient': [], 'unreachable': [], 'failed': [], 'text': text}
+    res = {'channels': len(rows), 'blocked': [], 'known': {}, 'transient': [], 'unreachable': [], 'failed': [], 'external': {}, 'text': text}
     for key, row in rows.items():
         if row['icon'] == '⛔':
             res['blocked'].append(key)
@@ -118,6 +136,9 @@ def judge(text: str, portal=None, prober=None) -> dict:
                 res['transient'].append(key)
         else:
             res['failed'].append(key)
+            c = cause(row['msg'])
+            if c:  # 판정은 failed 유지 — 보고서에서 외부 장애(5xx·TLS)와 우리 회귀를 갈라 보여 준다
+                res['external'][key] = c
     res['exit'] = 1 if (res['failed'] or res['transient']) else 0
     return res
 
@@ -133,6 +154,8 @@ def merge_reprobe(first: dict, second: dict) -> dict:
     # 두 번째에 여전히 없거나 실패면 그대로 실패 — 일시 장애가 계속되면 알린다.
     out['transient'] = sorted(set(second['transient']))
     out['failed'] = sorted(set(second['failed']) | set(missing))
+    ext = {**(first.get('external') or {}), **(second.get('external') or {})}
+    out['external'] = {k: v for k, v in ext.items() if k in out['failed']}
     out['blocked'] = sorted(set(first['blocked']) | set(second['blocked']))
     out['unreachable'] = sorted(set(first.get('unreachable') or []) | set(second.get('unreachable') or []))
     out['known'] = {**first['known'], **second['known']}
@@ -232,6 +255,9 @@ def report(res: dict, summary: str | None, text: str) -> None:
     print(text)
     lines = [f'- 채널 {res["channels"]}개 · 🔴 실패 {len(res["failed"])} · ⛔ 차단 {len(res["blocked"])}'
              f' · 연결 불가 {len(res.get("unreachable", []))} · 일시 지연 {len(res["transient"])} · 기지 {sorted(res["known"])}']
+    ext = res.get('external') or {}
+    if ext:
+        lines.append('- 외부 장애 원인(판정은 failed 유지): ' + ', '.join(f'{k}={v}' for k, v in sorted(ext.items())))
     if res.get('recovered'):
         lines.append(f'- 다시 확인에서 회복: {res["recovered"]} (일시 지연 — 고장 아님)')
     for k, why in res['known'].items():
@@ -244,6 +270,11 @@ def report(res: dict, summary: str | None, text: str) -> None:
         print(f'::warning::연결 불가 🔴 {k} — 러너 망에서도 기관 호스트가 안 열린다(우리 회귀 아님 · 기관 접속 제한/장애)')
     for k in res['transient']:
         print(f'::warning::일시 지연 🔴 {k} — 다시 확인에서도 같은 지연')
+    for k, c in sorted((res.get('external') or {}).items()):
+        if c == 'tls-cert':
+            print(f'::warning::외부 TLS 인증서 문제 🔴 {k} — 기관 서버 인증서 만료·불일치(우회하지 않음 · 우리 회귀 아님 후보)')
+        elif c == 'http-5xx':
+            print(f'::warning::외부 5xx 🔴 {k} — 기관 서버가 HTTP 5xx 응답(우리 회귀 아님 후보 · 판정 기준은 현행 failed 유지)')
     if res['failed']:
         print(f'::error::🔴 기지 외 채널 장애 {len(res["failed"])}곳({", ".join(res["failed"])}) — 기지 '
               f'{sorted(res["known"])}·차단 {sorted(res["blocked"])} 외 🔴는 즉시 점검'
