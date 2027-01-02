@@ -1,5 +1,5 @@
 {
-"updated": "2027-01-02T11:04:49Z",
+"updated": "2027-01-02T20:08:25Z",
 "note": "구간 = 연대(4자리 연도·8자리 날짜·연호 연도 明治·大正·昭和·光武·隆熙·檀紀 환산) → 세기 → 왕조·시대명. 근거 순서 date → 제목 → 메타(생산·시대·출판). 세기·시대 구간은 시간축 근사 정렬",
 "timeline": [
 {
@@ -742,6 +742,24 @@
 }
 ],
 "derived": 10
+},
+{
+"decade": "1580년대",
+"records": 1,
+"by_source": {
+"nara": 1
+},
+"by_kind": {
+"graphic": 1
+},
+"samples": [
+{
+"title": "Relations with Japan: 793.94/1586-1774: November 1925 - December 1929",
+"url": "https://catalog.archives.gov/id/608499056",
+"iiif": "https://korea-archive-mcp.vercel.app/iiif/nara/608499056/manifest.json"
+}
+],
+"derived": 1
 },
 {
 "decade": "1590년대",
@@ -1974,7 +1992,7 @@
 },
 {
 "decade": "1900년대",
-"records": 179,
+"records": 184,
 "by_source": {
 "jacar": 17,
 "heritage": 1,
@@ -1987,7 +2005,7 @@
 "i815": 5,
 "jsg": 8,
 "earchive": 7,
-"europeana": 7,
+"europeana": 10,
 "dpla": 15,
 "kyudb": 21,
 "artmus": 1,
@@ -1996,11 +2014,11 @@
 "dnz": 18,
 "commons": 6,
 "frus": 2,
-"naj": 8,
+"naj": 10,
 "smithsonian": 1
 },
 "by_kind": {
-"document": 167,
+"document": 172,
 "graphic": 9,
 "map": 3
 },
@@ -2150,7 +2168,7 @@
 },
 {
 "decade": "1920년대",
-"records": 240,
+"records": 244,
 "by_source": {
 "nedb": 2,
 "tna": 1,
@@ -2160,7 +2178,7 @@
 "i815": 4,
 "dnz": 7,
 "naj": 4,
-"oldnews": 69,
+"oldnews": 73,
 "nlk": 84,
 "europeana": 3,
 "jacar": 21,
@@ -2173,7 +2191,7 @@
 "smithsonian": 1
 },
 "by_kind": {
-"document": 233,
+"document": 237,
 "graphic": 7
 },
 "samples": [
@@ -2207,7 +2225,7 @@
 },
 {
 "decade": "1930년대",
-"records": 163,
+"records": 168,
 "by_source": {
 "okchf": 2,
 "earchive": 24,
@@ -2215,7 +2233,7 @@
 "europeana": 1,
 "indy": 5,
 "nedb": 3,
-"oldnews": 62,
+"oldnews": 67,
 "nara": 1,
 "nlk": 27,
 "jacar": 20,
@@ -2229,7 +2247,7 @@
 },
 "by_kind": {
 "graphic": 4,
-"document": 159
+"document": 164
 },
 "samples": [
 {
@@ -2324,10 +2342,10 @@
 },
 {
 "decade": "1950년대",
-"records": 1258,
+"records": 1266,
 "by_source": {
 "nara": 110,
-"europeana": 14,
+"europeana": 16,
 "ia": 129,
 "tna": 22,
 "gallery": 7,
@@ -2349,7 +2367,7 @@
 "wellcome": 3,
 "frus": 36,
 "delpher": 44,
-"dpla": 55,
+"dpla": 61,
 "ktv": 5,
 "naj": 2,
 "artmus": 1,
@@ -2357,8 +2375,8 @@
 },
 "by_kind": {
 "motion_picture": 68,
-"graphic": 214,
-"document": 970,
+"graphic": 216,
+"document": 976,
 "map": 6
 },
 "samples": [
@@ -2432,11 +2450,11 @@
 },
 {
 "decade": "1960년대",
-"records": 195,
+"records": 196,
 "by_source": {
 "ia": 16,
 "i815": 2,
-"ktv": 25,
+"ktv": 26,
 "gonghun": 2,
 "much": 1,
 "nara": 6,
@@ -2454,7 +2472,7 @@
 "koreanwar": 1
 },
 "by_kind": {
-"document": 132,
+"document": 133,
 "motion_picture": 1,
 "graphic": 62
 },
@@ -2526,10 +2544,10 @@
 },
 {
 "decade": "1970년대",
-"records": 174,
+"records": 175,
 "by_source": {
 "nzarch": 1,
-"earchive": 60,
+"earchive": 61,
 "ia": 11,
 "ktv": 33,
 "nara": 9,
@@ -2544,7 +2562,7 @@
 "smithsonian": 2
 },
 "by_kind": {
-"document": 90,
+"document": 91,
 "graphic": 84
 },
 "samples": [
@@ -2578,7 +2596,7 @@
 },
 {
 "decade": "1980년대",
-"records": 174,
+"records": 196,
 "by_source": {
 "ktv": 67,
 "nara": 12,
@@ -2586,22 +2604,23 @@
 "europeana": 4,
 "gallica": 2,
 "ia": 23,
-"nlk": 8,
+"nlk": 12,
 "awm": 2,
 "ndl": 1,
-"earchive": 26,
+"earchive": 28,
 "delpher": 7,
 "smithsonian": 10,
-"seoul": 1,
+"seoul": 6,
 "dpla": 8,
 "frus": 1,
-"tna": 1
+"tna": 1,
+"naj": 11
 },
 "by_kind": {
-"document": 110,
+"document": 127,
 "motion_picture": 1,
 "map": 2,
-"graphic": 61
+"graphic": 66
 },
 "samples": [
 {
@@ -2634,13 +2653,13 @@
 },
 {
 "decade": "1990년대",
-"records": 254,
+"records": 259,
 "by_source": {
 "archives": 6,
 "commons": 6,
 "ndl": 1,
-"nlk": 27,
-"ktv": 115,
+"nlk": 28,
+"ktv": 118,
 "nara": 22,
 "ia": 10,
 "awm": 6,
@@ -2654,11 +2673,11 @@
 "gonghun": 2,
 "dnz": 6,
 "un": 3,
-"naj": 6,
+"naj": 7,
 "wellcome": 1
 },
 "by_kind": {
-"document": 131,
+"document": 136,
 "graphic": 109,
 "motion_picture": 14
 },
@@ -2885,15 +2904,15 @@
 },
 {
 "decade": "연대 미상",
-"records": 2062,
+"records": 2083,
 "by_source": {
-"nara": 47,
+"nara": 48,
 "seoul": 54,
-"europeana": 51,
+"europeana": 52,
 "i815": 24,
 "jacar": 30,
 "nrich": 7,
-"earchive": 1116,
+"earchive": 1118,
 "jsg": 27,
 "kyudb": 5,
 "ndl": 10,
@@ -2913,12 +2932,12 @@
 "dnz": 6,
 "un": 7,
 "frus": 1,
-"okchf": 15,
+"okchf": 32,
 "smithsonian": 4
 },
 "by_kind": {
 "document": 1824,
-"graphic": 215,
+"graphic": 236,
 "motion_picture": 9,
 "map": 14
 },
