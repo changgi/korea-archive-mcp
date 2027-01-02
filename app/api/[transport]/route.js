@@ -15,7 +15,7 @@ import { stash, stashCall, argKey, ledgerConf, LEDGER_PAGE } from '../../../lib/
 import { ARCHIVE_META, CH_KEY, CH_NOTE, CH_FLAG, keyOn, GOLD } from '../../../lib/channels.js';
 import { RESEARCH_PRESETS, pickKnown } from '../../../lib/presets.js';
 import { WAF_RX, WAF_MARK, ZERO_RX, classifyNedbPage, isWafPage, wafSummary, stampKst } from '../../../lib/nedb_waf.js';
-import { BLOCKED_RX, classifyChannelError } from '../../../lib/health_classify.js';
+import { BLOCKED_RX, TLS_CERT_RX, classifyChannelError } from '../../../lib/health_classify.js';
 import { parseFrusResults, FRUS_ZERO_RX } from '../../../lib/frus_parse.js';
 import { deadlineOf, canAfford, attemptTimeout, SOURCE_RETRY_BUDGET_MS } from '../../../lib/retry_budget.js';
 import { checkRate, clientIp, costOf, bodyForCost, RL } from '../../../lib/ratelimit.js'; // v5.6 공개 MCP 보호 — IP별 요청 상한(감사 K-2)
@@ -135,7 +135,12 @@ async function robustFetch(url, headers = {}) {
       const r = await fetch(url, { headers: { 'User-Agent': UA, ...headers }, signal: AbortSignal.timeout(FETCH_TIMEOUT) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r;
-    } catch (e) { lastErr = e; if (attempt === 0) await sleep(300); }
+    } catch (e) {
+      lastErr = e;
+      const code = String((e && e.cause && (e.cause.code || e.cause.message)) || '');
+      if (TLS_CERT_RX.test(code)) break; // TLS 인증서 검증 실패는 같은 요청을 다시 보내도 같다 — 우회(인증서 검증 해제·http 폴백)하지 않고 한 번에 알린다
+      if (attempt === 0) await sleep(300);
+    }
   }
   throw new Error(errInfo(lastErr));
 }
@@ -1128,10 +1133,12 @@ const COLLECT = {
     let ja = koToJa(q); if (!ja || hg(ja)) ja = hg(q) ? (koToEn(q) || q) : q;
     // v1.91.1: any= 는 광역 일치 후 표제 가나순 정렬로 잡음 상위화(실측 '朝鮮総督府'→アーカイブズ…) — title= 우선, 0건이면 any= 폴백
     const NUA = { 'User-Agent': 'KoreaArchiveMCP/1.0 (https://github.com/changgi/korea-archive-mcp; archival discovery)' };
-    const ndlq = (f) => cachedText(`ndl:${f}:${ja}:${Math.min(n, 10)}`, 6 * 3600e3, () => gtext(`https://ndlsearch.ndl.go.jp/api/opensearch?${f}=${encodeURIComponent(ja)}&cnt=${Math.min(n, 10)}`, NUA), 'totalResults'); // v3.79 6h 캐시(정상 응답만 — totalResults 표지) — 실측 응답 3~34s 편차로 title→any 2회 호출이 12s 상한을 넘기던 실패 완화
+    // 2027-01-01 실측: OpenSearch API가 CloudFront HTTP 503 — 기관 서버 장애를 파서 회귀와 구분해 적고 0건으로 읽지 않는다(우회 없음).
+    const ndlText = (u) => gtext(u, NUA).catch((e) => { const m = String(e && e.message || e); throw /^Error: HTTP 5\d\d/.test(m) ? new Error(`NDL 검색 서버 장애(${m.replace(/^Error:\s*/, '')}) — 0건 아님`) : e; });
+    const ndlq = (f) => cachedText(`ndl:${f}:${ja}:${Math.min(n, 10)}`, 6 * 3600e3, () => ndlText(`https://ndlsearch.ndl.go.jp/api/opensearch?${f}=${encodeURIComponent(ja)}&cnt=${Math.min(n, 10)}`), 'totalResults'); // v3.79 6h 캐시(정상 응답만 — totalResults 표지) — 실측 응답 3~34s 편차로 title→any 2회 호출이 12s 상한을 넘기던 실패 완화
     // v1.96: 수천 건 일치 시 표제 가나순이라 무관 자료 상위 — 당대 자료(until=1945)를 병행 조회하고, 검색어(신·구자체)를 표제에 포함한 것부터
     // 순차 — NDL 동시접속 429 실측. v1.96.5: 두 질의 합이 소스 타임박스(12s)를 넘던 문제 — 당대 질의 5s 상한, 당대 결과가 충분하면 일반 질의 생략
-    const bc = await Promise.race([cachedText(`ndl:c1945:${ja}:${Math.min(n * 2, 20)}`, 6 * 3600e3, () => gtext(`https://ndlsearch.ndl.go.jp/api/opensearch?title=${encodeURIComponent(ja)}&until=1945&cnt=${Math.min(n * 2, 20)}`, NUA), 'totalResults').catch(() => ''), sleep(5000).then(() => '')]); // v3.79.1 당대 보조 조회도 6h 캐시
+    const bc = await Promise.race([cachedText(`ndl:c1945:${ja}:${Math.min(n * 2, 20)}`, 6 * 3600e3, () => ndlText(`https://ndlsearch.ndl.go.jp/api/opensearch?title=${encodeURIComponent(ja)}&until=1945&cnt=${Math.min(n * 2, 20)}`), 'totalResults').catch(() => ''), sleep(5000).then(() => '')]); // v3.79.1 당대 보조 조회도 6h 캐시
     const enough = (bc.match(/<item>/g) || []).length >= n;
     const ba = enough ? '' : await Promise.race([ndlq('title').catch(() => ''), sleep(6000).then(() => '')]);
     let b = (bc.includes('<item>') ? bc.replace(/<\/channel>[\s\S]*$/, '') : '') + ba;
@@ -1376,7 +1383,14 @@ const COLLECT = {
   },
   kyudb: async (q, n) => { // 서울대 규장각 — 기존 jKyu(목록+해제 POST) 코어 재사용
     const r = await jKyu(q);
-    if (!Array.isArray(r['목록']) && !Array.isArray(r['해제'])) throw new Error('규장각 목록·해제 조회 모두 실패 — ' + [r['목록'], r['해제']].map((x) => (x && x.error) || '').filter(Boolean).join(' / ').slice(0, 120)); // v3.33 둘 다 실패를 0건으로 보고하던 결함
+    if (!Array.isArray(r['목록']) && !Array.isArray(r['해제'])) { // v3.33 둘 다 실패를 0건으로 보고하던 결함
+      const errs = [...new Set([r['목록'], r['해제']].map((x) => (x && x.error) || '').filter(Boolean))];
+      const one = errs.join(' / ');
+      const cert = (one.match(TLS_CERT_RX) || [])[0];
+      // 2027-01-01 실측: 인증서 만료(CERT_HAS_EXPIRED) — 기관 서버 인증서 갱신 대기. 우회하지 않는다(인증서 검증 해제·http 폴백 금지).
+      if (cert) throw new Error(`규장각 TLS 인증서 오류(${cert}) — 기관 서버 인증서 갱신·설정 대기 · 우회하지 않음 · 0건 아님`);
+      throw new Error('규장각 목록·해제 조회 모두 실패 — ' + one.slice(0, 120));
+    }
     const list = Array.isArray(r['목록']) ? r['목록'] : [];
     const rows = r['목록항목'] || [];
     if (rows.length) return rows.slice(0, n).map((x) => { const km = x.call.match(/^(奎|古|想白|一簑)/); const kn = km && { '奎': '규장각도서(奎)', '古': '고도서(古)', '想白': '상백문고', '一簑': '일사문고' }[km[1]];
@@ -1388,7 +1402,8 @@ const COLLECT = {
   },
   i815: async (q, n) => { // 독립기념관 — v1.32 목록 실체화: 최대 카테고리의 실제 자료 제목+GET 딥링크(data-mngno/gubun → detail.do), 나머지는 집계 신호
     const base = 'https://search.i815.or.kr';
-    const b = await gtext(base + '/main/totalSearch.do?searchWord=' + encodeURIComponent(q) + '&searchMenu=all');
+    // 2027-01-01 실측: 검색 서브도메인이 HTTP 503 — 기관 서버 장애를 파서 회귀와 구분해 적고 0건으로 읽지 않는다.
+    const b = await gtext(base + '/main/totalSearch.do?searchWord=' + encodeURIComponent(q) + '&searchMenu=all').catch((e) => { const m = String(e && e.message || e); throw /^Error: HTTP 5\d\d/.test(m) ? new Error(`독립기념관 검색 서버 장애(${m.replace(/^Error:\s*/, '')}) — 0건 아님`) : e; });
     const cats = [];
     for (const m of b.matchAll(/href="(\/main\/moreContentsSearchList\.do[^"]*)"[^>]*>([^<]+?)\s*([\d,]+)\s*건</g)) {
       if (m[3] === '0') continue;
